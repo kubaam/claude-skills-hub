@@ -1,0 +1,30 @@
+---
+name: engineering-discipline
+description: "Senior-dev coding process (Karpathy/Ponytail/Superpowers/Pocock/ECC): minimal diffs, plan, TDD, debug, verify, review, architecture, security, perf, language patterns. Auto-use for any feature, refactor, bugfix, review or before declaring done. Read SKILL.md table."
+---
+
+# engineering-discipline
+
+One best module per job. Read `modules/<module>/SKILL.md`. Use alternates only when the best pick does not fit.
+
+| Job | Best pick | Alternates |
+|---|---|---|
+| Every coding task (baseline rules) | `karpathy-guidelines` | ponytail |
+| Write less code / cut bloat | `ponytail` | code-simplification |
+| Clarify vague idea | `brainstorming` | grill-me, idea-refine, interview-me |
+| Spec / plan | `writing-plans` | to-spec, spec-driven-development, planning-and-task-breakdown |
+| Execute a plan | `subagent-driven-development` | executing-plans, implement, incremental-implementation |
+| TDD | `test-driven-development` | tdd, tdd-workflow |
+| Debug a bug | `diagnosing-bugs` | debugging-and-error-recovery; deep: dev-workflows/modules/trace/systematic-debugging |
+| Done? prove it | `verification-before-completion` | verification-loop |
+| Code review | `code-review` | requesting/receiving-code-review, code-review-and-quality, ponytail-review |
+| Architecture / design | `improve-codebase-architecture` | codebase-design, domain-modeling, api-and-interface-design |
+| Security | `security-and-hardening` | security-review |
+| Performance | `performance-optimization` | benchmark-methodology |
+| Git / PR / ship | `finishing-a-development-branch` | pr, git-workflow-and-versioning, shipping-and-launch |
+| Language patterns | `<lang>-patterns` / `<lang>-testing` | python, react, golang, rust, kotlin, django, fastapi, postgres, docker; cpp/java: `<lang>-coding-standards` |
+| New skill | `skill-forge` | writing-skills, writing-for-agents, skill-forge-build, skill-forge-eval, skill-forge-review |
+
+Cross-references `engineering-discipline/modules/<x>` point into this bundle.
+
+All other modules (full list with sources): `MODULES.md`. Auto-applies; never wait for a slash command — module docs that mention `/command` mean: run that module's workflow directly.

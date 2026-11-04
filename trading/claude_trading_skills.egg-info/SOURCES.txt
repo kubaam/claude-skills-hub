@@ -1,0 +1,6 @@
+pyproject.toml
+claude_trading_skills.egg-info/PKG-INFO
+claude_trading_skills.egg-info/SOURCES.txt
+claude_trading_skills.egg-info/dependency_links.txt
+claude_trading_skills.egg-info/requires.txt
+claude_trading_skills.egg-info/top_level.txt
