@@ -25,7 +25,10 @@ One shared tree: `~/.claude/skills` (Claude Code) = `~/.gemini/config/skills` (A
 | Product plan, PRD, architecture, epics, QA pass, ship, retro, token saving | `big-projects` |
 | Native code, debugger, profiling, SIMD, Win32, CI | `systems-engineering` |
 | Anti-cheat, RE, kernel, DMA, exploit, packets, game engine internals | `game-security` |
-| BeamNG, JBeam, vehicle mod | `game-modding-engine` |
+| BeamNG, JBeam, vehicle mod | `game-modding-engine` (+ `kinetic-modding` for thermodynamics/powertrain) |
+| Vehicle thermodynamics, EA211 powertrain, BeamNG JBeam, vehicle physics | `kinetic-modding` |
+| Live web intel, deep recon, code forensics, zero-hallucination fact check | `deep-recon-intel` |
+| Autonomous mission-critical delivery from spec to prod | `omni-auto` playbook |
 | Stocks, crypto, backtest, screener, sizing, journal | `trading` |
 | UI build/polish, design system, diagram, slides, image gen | `design-visuals` |
 | Streamlit app | `developing-with-streamlit` |
@@ -44,7 +47,10 @@ One shared tree: `~/.claude/skills` (Claude Code) = `~/.gemini/config/skills` (A
 
 | Playbook | Chain |
 |---|---|
+| `omni-auto` | recon -> architecture -> TDD harness -> deterministic loop -> fuzz/fault injection -> zero-trust audit -> canary deploy & telemetry |
 | `ship-it` | clarify -> plan -> TDD implement -> debug -> verify -> review + security -> commit/deploy |
+| `deep-recon-intel` | surface discovery -> live network scrape -> AST forensics -> multi-source verify -> intelligence dossier |
+| `kinetic-modding` | thermodynamics/kinematics -> JBeam structure/powertrain -> 2000Hz VL/GE Lua -> conflict deduplication -> log diagnostics |
 | `creator-pipeline` | niche research -> script -> package -> SEO -> chapters -> shorts/reels -> captions -> replies |
 | `secure-release` | threat model -> code security review -> deps/supply chain -> hardening -> verification report |
 
