@@ -380,7 +380,7 @@ Discover and install agent skills from the open skills ecosystem. Use when the u
 
 ## `game-modding-engine`
 
-BeamNG.drive modding: Lua runtime lifecycles (GE/vehicle VMs, extensions), JBeam structures (nodes, beams, slots, powertrain), Collada DAE meshes, materials.json diagnostics, mod packaging and log debugging. Auto-use for any BeamNG, JBeam or vehicle-mod task.
+BeamNG.drive and vehicle physics engine modding: JBeam powertrain kinematics, EA211 1.4 TSI thermodynamic mapping (turbo boost limits, adiabatic expansion, 250-270Nm torque curves, thermal dissipation), node-beam structural integrity, Lua runtime hook lifecycles (GE and vehicle VMs), Collada DAE meshes, and log diagnostics. Auto-use for any BeamNG, JBeam, vehicle dynamics, powertrain modding, or runtime engine task.
 
 ## `game-security`
 
@@ -470,7 +470,7 @@ Pre-release security playbook chaining engineering-discipline, game-security and
 
 ## `seo`
 
-SEO hub (claude-seo + Agentic SEO): site/page audits, technical, Core Web Vitals, schema, E-E-A-T, sitemaps, local, e-commerce, GEO/AI Overviews, backlinks, keyword plans. Auto-use for any SEO task; routes to modules/seo-* or modules/agentic-seo.
+Autonomous SEO and Search Experience Optimization engine: technical audits, Core Web Vitals, E-E-A-T, schema validation, sitemaps, local SEO, programmatic pages, GEO/AI search citability, backlink analysis, and neuromarketing SERP CTR engineering. Auto-use for any SEO audit, URL analysis, keyword research, or search performance task.
 
 | Module (`seo/modules/<m>/SKILL.md`) | Use for |
 |---|---|
@@ -514,7 +514,7 @@ End-to-end delivery playbook chaining engineering-discipline, dev-workflows and 
 
 ## `systems-engineering`
 
-Systems engineering: WinDbg/GDB/LLDB debugging, profiling (VTune/ETW/Tracy/perf), HPC and SIMD, lock-free queues, Windows systems programming (Win32, NT, IOCP), CI/CD pipelines, resilient automation/networking. Auto-use for native C/C++/Rust work, crashes, perf bottlenecks, Win32 APIs or CI setup. Read SKILL.md index, then the matching module.
+Systems engineering and low-level architecture: manual memory management, raw pointer safety, cache line alignment, SIMD vectorization (AVX2/AVX-512), NT syscalls, I/O Completion Ports (IOCP), lock-free queues, WinDbg/GDB debugging, hardware profiling (VTune/ETW/Tracy), and deterministic systems. Auto-use for any native C/C++/Rust systems programming, high-performance computing, kernel/NT syscall interaction, memory allocator, concurrency, or performance bottleneck task.
 
 | Module (`systems-engineering/modules/<m>/SKILL.md`) | Use for |
 |---|---|

@@ -1,49 +1,63 @@
 ---
 name: yt-package
-description: >-
-  Write and lint the title and thumbnail for a YouTube video as one pairing,
-  checking truncation, duplication and vagueness before publish. Use for
-  "title ideas", "what should I call this", "thumbnail text", "my CTR is
-  bad", packaging, or any request to rename or repackage an existing video.
+description: "YouTube packaging engine: title and thumbnail CTR tension equations, non-duplication linting via title.py, cognitive glance mechanics, and neuromarketing packaging triggers. Auto-use whenever generating video titles, thumbnail briefs, repackaging existing videos, or optimizing click-through rate (CTR)."
 ---
 
-# yt-package
+# yt-package: YouTube Packaging & CTR Tension Engine
 
-The title and the thumbnail are ONE unit. Writing them separately is why most packaging fails: the
-thumbnail repeats the title, and half the click surface says the same thing twice.
+The title and thumbnail form a single, unified cognitive unit. Generating them independently produces redundant click surfaces where the thumbnail merely repeats the title words, diluting click-through rate (CTR).
 
+Automated linting runs directly from this directory:
 ```bash
-python3 title.py --title "..." --thumb "AI RAN IT"
-python3 title.py titles.txt            # one per line, ranked
+python title.py --title "..." --thumb "AI RAN IT"
+python title.py titles.txt                     # Rank 10+ titles per line
+python title.py --title "..." --json           # Machine-readable output
 ```
 
-## Before you write
+---
 
-1. Read `~/.claude/youtube/voice.md` if it exists. That is the user's voice profile: how they talk
-   on camera, the words they never use, who they are talking to, what they will not claim. If it
-   does not exist, ask for **three of their own videos**, read or transcribe them, infer the voice,
-   and write the file. A script in the wrong voice is worse than no script, because they have to
-   read it out loud.
-2. Never invent a number, a result or a source. If a figure would strengthen it and you do not have
-   one, ask for it or write the line without it.
+## 1. The CTR Tension Equation
 
-## Rules the tool enforces, and why
+High-performing YouTube packaging operates on the mathematical tension between image and text:
 
-- **60 characters** is where desktop search truncates, **40** is a mobile home feed. Both are
-  reported because they fail differently: a desktop cut loses the tail, a mobile cut can lose the
-  subject.
-- **The thumbnail must not repeat the title.** Different words, same promise.
-- **Three words maximum on the thumbnail.** At feed size a fourth word is a grey smear.
-- **A number, a name or a date** beats every adjective available to you.
-- **Two all-caps words is the ceiling** before a title reads as spam.
+$$\text{CTR Tension} = \frac{\text{Visual Curiosity Gap} \times \text{Emotional Voltage} \times \text{Title Complementarity}}{\text{Cognitive Friction}}$$
 
-## Write ten, keep two
+Where:
+- **Visual Curiosity Gap**: The thumbnail image depicts an incomplete scenario, tension state, or visual anomaly that cannot be resolved without watching.
+- **Emotional Voltage**: Strong neuromarketing stimuli—threat detection, loss aversion, contrarian disbelief, or asymmetric upside.
+- **Title Complementarity**: The title and thumbnail present two distinct pieces of a narrative puzzle. **Zero repeated words**. The thumbnail asks the question; the title frames the stakes (or vice-versa).
+- **Cognitive Friction**: Cluttered compositions, low visual contrast, illegible fonts, or exceeding 3 words on screen.
 
-Generate ten titles, run them all through `title.py`, show the user the top three with their scores
-and the specific issue on each. For the winner, write the thumbnail brief: the expression, the
-framing, the three words, and what the background has to do to hold contrast at feed size.
+---
 
-## The gate
+## 2. Feed Glance Mechanics & Truncation Rules
 
-Nothing here publishes. This skill writes and you publish. Every output ends in a block the user
-copies, and the last line of every run is the question: **ship it, or change it?**
+1. **The 0.4-Second Glance Window**:
+   - Mobile feed scrollers evaluate an impression in **300 - 400 milliseconds**.
+   - Eye scan sequence: Visual focal element $\to$ Thumbnail text (1-3 words) $\to$ First 4 words of the Title.
+2. **Strict Truncation Thresholds**:
+   - **40 Characters**: Mobile home feed truncation threshold. The core subject, villain, or high-stakes figure MUST appear within the first 40 characters.
+   - **60 Characters**: Desktop search truncation threshold.
+   - Hard cap at 100 characters.
+3. **The 3-Word Thumbnail Rule**:
+   - Maximum 3 words on the thumbnail graphic. At mobile feed resolution (under 300px wide), a 4th word becomes illegible noise.
+4. **Concrete Figures Beat Adjectives**:
+   - Specific numbers, dates, dollar amounts, or proper nouns ($14,200, 2026, Python 3.14) consistently outperform vague superlatives ("insane", "massive", "ultimate").
+5. **Casing & Spam Gates**:
+   - Maximum 2 all-caps words in a title. More than two triggers spam filters and algorithmic suppression.
+
+---
+
+## 3. Production Protocol: Generate Ten, Select Two
+
+1. **Title Generation & Linting**:
+   - Formulate 10 distinct title candidates attacking different psychological angles (loss aversion, curiosity gap, contrarian stance, insider teardown).
+   - Run all candidates through `title.py`.
+   - Select the top 3 scoring variants with clean mobile truncation profiles.
+2. **Thumbnail Production Brief for the Winner**:
+   - **Subject & Framing**: Exact facial expression (intense focus, shock, disbelief, looking toward the focal object), framing (medium close-up vs macro crop).
+   - **Visual Anomaly / Prop**: What visual element creates the curiosity gap.
+   - **Thumbnail Copy (1-3 Words)**: High-contrast typography complementary to the title.
+   - **Color Palette & Contrast**: Foreground subject luminance separated from background (minimum 3:1 luminance contrast ratio).
+
+Deliver the top 3 ranked pairs with complete thumbnail briefs, ready for immediate design and upload.

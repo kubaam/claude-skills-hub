@@ -1,11 +1,53 @@
 ---
 name: trading
-description: "Trading toolkit: crypto/HFT execution, backtesting, swing trading, screeners (CANSLIM, VCP, PEAD, value), intraday day trading (ORB scan, entry/exit, Monte Carlo replay, order tickets), breadth/regime, earnings and macro calendars, position sizing, risk gates, journaling, edge research. Auto-use for any market, stock, crypto, strategy or trading-bot task. Read SKILL.md index."
+description: "Quantitative trading and execution engine: crypto/HFT execution, backtesting, swing trading, equity screeners (CANSLIM, VCP, PEAD), intraday ORB, Monte Carlo validation, Fractional Kelly risk gates, latency minimization, and zero-drift circuit breakers. Auto-use for any market, equity, crypto, strategy, or automated trading task."
 ---
 
-# trading
+# trading: Quantitative Execution, Edge Research & Strict Risk Gates
 
-Pick the module that matches the task and read `modules/<module>/SKILL.md` (relative to this file).
+Systematic trading, market intelligence, algorithmic execution, and deterministic risk management across US Equities, Futures, and Crypto/HFT markets. Enforces strict mathematical risk barriers, latency minimization, and zero emotional drift.
+
+Autonomous execution: select the module matching the strategy/asset class and read `modules/<module>/SKILL.md` (relative to this file). Never prompt for or wait on slash commands.
+
+---
+
+## 1. Strict Mathematical Risk Gates & Capital Preservation
+
+Every strategy, automated bot, and discretionary setup MUST clear four mathematical risk gates before capital allocation:
+
+### A. Fractional Kelly Criterion Position Sizing
+Never risk capital without calculating mathematically optimal edge sizing:
+$$f^* = \frac{p \cdot b - q}{b}$$
+Where:
+- $p = \text{Empirical Win Probability}$
+- $q = 1 - p = \text{Loss Probability}$
+- $b = \frac{\text{Average Win Size}}{\text{Average Loss Size}} = \text{Payoff Ratio}$
+
+**Mandatory Hard Constraints**:
+1. **Fractional Kelly**: Always scale by $0.25\times$ to $0.50\times$ (Quarter-to-Half Kelly) to mitigate parameter estimation error and fat-tailed distribution risk. Full Kelly leads to unacceptable geometric drawdown.
+2. **Absolute Account Risk Ceiling**: Max risk per trade is hard-capped at **$1.0\%$ to $2.0\%$ of total liquid equity**, regardless of Kelly output.
+3. **Correlation Cap**: Maximum total open risk across all correlated positions $\le 5.0\%$ of account equity.
+
+### B. Monte Carlo Robustness Validation
+Before live or paper execution, backtested strategies must undergo **10,000-session Monte Carlo resampling**:
+- **Ruin Probability**: Probability of reaching account drawdown $\ge 25\%$ must be $< 0.01\%$.
+- **Path Permutation**: Randomize trade order sequences, inject $\pm 25\%$ slippage variance, and deduct full exchange taker fees.
+- **Out-of-Sample Metrics**: Must sustain $\text{Sharpe} > 1.5$, $\text{Sortino} > 2.0$, and $\text{Calmar} > 2.0$ across 95% of simulated distribution paths.
+
+### C. Execution Latency Minimization & Orderbook Mechanics
+- **Direct Streaming**: Hot paths must use persistent WebSockets (`aiohttp`, `websockets`) with sub-millisecond local parsing; poll-based REST is banned on execution loops.
+- **Asynchronous Architecture**: Zero blocking calls in trade execution pipelines. Target tick-to-order turnaround ($t_{\text{recv}} \to t_{\text{submit}}$) $< 5\text{ms}$ on crypto exchanges.
+- **Execution Venue Selection**: Match order type to urgency: passive post-only limit orders at top of book to capture maker rebates; aggressive IOC/FOK taker orders only on validated breakout triggers with strict slippage limits.
+
+### D. Zero Emotional Drift & Automated Circuit Breakers
+- **Atomic Bracket Orders**: Stop-loss and take-profit orders must be submitted **atomically** with the parent entry order (OCO/bracket). Mental stops are strictly prohibited.
+- **Daily Loss Circuit Breaker**: If portfolio NAV drops by **$\ge 2.0\%$ in a single session**, all automated execution immediately halts, open orders are purged, intraday exposure is flattened, and trading is locked for 24 hours.
+- **Losing Streak Lockout**: 3 consecutive losses on any single strategy triggers an automatic cooldown and invokes `drawdown-circuit-breaker` for structural review.
+- **Time-Based Invalidation**: If price action fails to follow through within $N$ predefined bars (e.g., ORB setup stagnating past 60 minutes), the position is liquidated at market. Never hold a dead trade on hope.
+
+---
+
+## 2. Module Index
 
 | Module | Use for |
 |---|---|
@@ -99,14 +141,16 @@ Pick the module that matches the task and read `modules/<module>/SKILL.md` (rela
 | `vcp-screener` | Screen US equities for Mark Minervini Volatility Contraction Patterns (VCP) with volume dry-ups. |
 | `weekly-performance-digest` | Generate weekly trading performance reports summarizing win rates, R-multiples, and expectancy metrics. |
 
-Python: run module scripts with `~/.claude/skills/trading/.venv/Scripts/python.exe` (all module deps installed; never `python3`, it is the Windows Store stub). `PYTHONUTF8=1` is set in Claude settings. Exception: `tradingagents-astock` has its own `modules/tradingagents-astock/.venv`. The bundle root is a uv project (`pyproject.toml`, `uv.lock`) and `skills/` is a junction to `modules/`, so upstream commands like `python skills/<m>/scripts/x.py` work with cwd = bundle root. `trader-*` modules write state into `./trader/` of the current project; SEC tools need `SEC_USER_AGENT="Name email"`.
+---
 
-- FMP free keys: 402 on many symbols (QQQ, indexes), 403 on legacy /api/v3, 250 calls/day. The 21 `fmp_client.py` copies fall back to Yahoo (`_yahoo_fallback.py`) for quote/historical once every FMP endpoint fails; `FMP_YAHOO_FALLBACK=0` disables. Screener universes, calendars and fundamentals still need FMP quota or a paid tier.
+## 3. Environment & Execution Infrastructure
 
-## Domain rules
-
-- `rules/09-algo-trading-and-crypto-execution.md`
-
-Also: `skillsets/` (YAML definitions used by the modules above).
-
-Also: `workflows/` (YAML definitions used by the modules above).
+- **Python Runtime**: Execute module scripts exclusively using the dedicated virtual environment:
+  `~/.claude/skills/trading/.venv/Scripts/python.exe`
+  (Do not invoke system `python3` or Windows Store stubs. `PYTHONUTF8=1` is active).
+  *Exception*: `tradingagents-astock` uses its own runtime at `modules/tradingagents-astock/.venv`.
+- **Package Architecture**: Root is managed via uv (`pyproject.toml`, `uv.lock`); `skills/` is a junction to `modules/`. Execute commands like `python skills/<m>/scripts/x.py` from the bundle root.
+- **Trader State Directory**: `trader-*` modules persist runtime state into `./trader/` in the active project directory.
+- **SEC Filing Compliance**: SEC tools require compliant user agent format: `SEC_USER_AGENT="Name email"`.
+- **Data Fallbacks**: FMP client automatically degrades to Yahoo Finance (`_yahoo_fallback.py`) upon 402/403 errors or quota limits. Disable via `FMP_YAHOO_FALLBACK=0`.
+- **Domain Directives**: Refer to `rules/09-algo-trading-and-crypto-execution.md` for low-level socket protocol and safety constraints.
