@@ -1,6 +1,6 @@
 ---
 name: instagram
-description: "Instagram reels, carousels, stories, captions, DMs, comments, profile audit, weekly plan, viral outliers, repurposing."
+description: "Use for instagram reels, carousels, stories, captions, DMs, comments, profile audit, weekly plan, viral outliers, repurposing."
 ---
 
 # instagram: Reels, Carousels, Stories, Captions, DMs, Profile, Viral Outliers

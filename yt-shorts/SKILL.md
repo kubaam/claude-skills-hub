@@ -1,6 +1,6 @@
 ---
 name: yt-shorts
-description: "Find and write Shorts from a long video transcript."
+description: "Use for find and write Shorts from a long video transcript."
 ---
 
 # yt-shorts

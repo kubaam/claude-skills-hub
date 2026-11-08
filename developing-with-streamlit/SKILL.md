@@ -1,6 +1,6 @@
 ---
 name: developing-with-streamlit
-description: "Any Streamlit work: build, edit, debug, style, theme, cache, fragments, custom components, deploy. Loads version-matched docs."
+description: "Use for any Streamlit work: build, edit, debug, style, theme, cache, fragments, custom components, deploy. Loads version-matched docs."
 allowed-tools: Bash(python ${CLAUDE_SKILL_DIR}/scripts/discover.py:*) Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/discover.py:*)
 ---
 

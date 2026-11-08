@@ -1,6 +1,6 @@
 ---
 name: yt-plan
-description: "Plan a week or month of YouTube uploads sized to real capacity."
+description: "Use for plan a week or month of YouTube uploads sized to real capacity."
 ---
 
 # yt-plan

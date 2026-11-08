@@ -1,6 +1,6 @@
 ---
 name: research-understanding
-description: "Understand code and documents: codebase/diff explanation, onboarding, MarkItDown doc-to-markdown, last-30-days research, jobs/CV."
+description: "Use for understand code and documents: codebase/diff explanation, onboarding, MarkItDown doc-to-markdown, last-30-days research, jobs/CV."
 ---
 
 # research-understanding

@@ -1,6 +1,6 @@
 ---
 name: yt-edit
-description: "Edit decision list from a raw recording transcript: dead air, fillers, retakes, with timecodes."
+description: "Use for edit decision list from a raw recording transcript: dead air, fillers, retakes, with timecodes."
 ---
 
 # yt-edit

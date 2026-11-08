@@ -1,6 +1,6 @@
 ---
 name: secure-release
-description: "Pre-release security playbook: threat model, code review, dependency audit, hardening, report. Use before shipping code that touches input, auth, files, network, secrets or payments."
+description: "Use for pre-release security playbook: threat model, code review, dependency audit, hardening, report. Use before shipping code that touches input, auth, files, network, secrets or payments."
 ---
 
 # secure-release

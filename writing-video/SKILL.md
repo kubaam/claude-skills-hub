@@ -1,6 +1,6 @@
 ---
 name: writing-video
-description: "Copy and video production hub: copywriting, humanizer/anti-slop, marketing, ads, emails, CRO, pricing, HyperFrames, Remotion, code-drawn series, AI video/audio, ffmpeg, motion graphics."
+description: "Use for copy and video production hub: copywriting, humanizer/anti-slop, marketing, ads, emails, CRO, pricing, HyperFrames, Remotion, code-drawn series, AI video/audio, ffmpeg, motion graphics."
 ---
 
 # writing-video: Copy & Video Production Hub

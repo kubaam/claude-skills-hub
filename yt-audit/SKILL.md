@@ -1,6 +1,6 @@
 ---
 name: yt-audit
-description: "Audit a YouTube channel: packaging, consistency, first 15 seconds, priority fixes."
+description: "Use for audit a YouTube channel: packaging, consistency, first 15 seconds, priority fixes."
 ---
 
 # yt-audit

@@ -1,6 +1,6 @@
 ---
 name: agy-toolkit
-description: "Configure, debug or extend Antigravity and Claude Code: skills, rules, hooks, MCP, plugins, automations, new skill authoring."
+description: "Use for configure, debug or extend Antigravity and Claude Code: skills, rules, hooks, MCP, plugins, automations, new skill authoring."
 ---
 
 # agy-toolkit

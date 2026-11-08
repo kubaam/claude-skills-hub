@@ -1,6 +1,6 @@
 ---
 name: kinetic-modding
-description: "Vehicle powertrain thermodynamics (EA211, turbo, torque curves) and BeamNG JBeam physics tuning/diagnostics."
+description: "Use for vehicle powertrain thermodynamics (EA211, turbo, torque curves) and BeamNG JBeam physics tuning/diagnostics."
 ---
 
 # kinetic-modding: Automotive Thermodynamics & BeamNG Physics Simulation

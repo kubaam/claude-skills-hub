@@ -1,64 +1,53 @@
 ---
 name: auto-router
-description: "Router over all skills and modules (Claude Code + Antigravity). Use at the start of every task to pick 1-3 skills from the lane table or INDEX.md; also after adding or editing a skill."
+description: "Use for router over all skills and modules (Claude Code + Antigravity). Use at the start of every task to pick 1-3 skills from the lane table or INDEX.md; also after adding or editing a skill."
 ---
 
 # auto-router
 
-One shared tree: `~/.claude/skills` (Claude Code) = `~/.gemini/config/skills` (Antigravity, junction). `~/.agents/skills/*` are junctions into it. Edit only under `~/.claude/skills`.
+Shared tree: `~/.claude/skills` (Claude Code) = `~/.gemini/config/skills` (junction). Edit under `~/.claude/skills`.
 
-## Procedure (every task, silent)
+## Procedure (silent)
 
-1. Classify the request into one or more lanes from the table below.
-2. Multi-step goal matching a playbook -> load the playbook skill; it chains the rest.
-3. Otherwise load the lane's hub `SKILL.md`, then exactly the module its table names as best pick. Alternates only when the best pick does not fit.
-4. Lane unclear -> grep `INDEX.md` (this folder) for the domain nouns; it lists every skill and module with its description.
-5. Always-on layers, no loading needed: `engineering-discipline` baseline rules for code, `delegate` for bulk reading, `task-observer` for lessons.
-6. Never ask the user which skill to use; never narrate picks. Platform skills/plugins (science, data-agent-kit, gemini-api) are routed by their own descriptions.
+1. Classify request into lanes below. Multi-step playbook → load it.
+2. Else load hub `SKILL.md` + module from its table. Lane unclear → grep `INDEX.md`.
+3. Always-on: `engineering-discipline`, `delegate`, `task-observer`.
+4. Never ask user which skill; never narrate.
 
 ## Lanes
 
-| Signal in request | Load |
+| Signal | Load |
 |---|---|
-| Feature, refactor, bugfix, review, "is it done" | `engineering-discipline` (+ `ship-it` playbook if end-to-end) |
-| Bug, failing test, crash, deploy, webhook, Playwright QA | `dev-workflows` |
-| Product plan, PRD, architecture, epics, QA pass, ship, retro, token saving | `big-projects` |
-| Native code, debugger, profiling, SIMD, Win32, CI | `systems-engineering` |
-| Anti-cheat, RE, kernel, DMA, exploit, packets, game engine internals | `game-security` |
-| BeamNG, JBeam, vehicle mod | `game-modding-engine` (+ `kinetic-modding` for thermodynamics/powertrain) |
-| Vehicle thermodynamics, EA211 powertrain, BeamNG JBeam, vehicle physics | `kinetic-modding` |
-| Live web intel, deep recon, code forensics, zero-hallucination fact check | `deep-recon-intel` |
-| Autonomous mission-critical delivery from spec to prod | `omni-auto` playbook |
-| Stocks, crypto, backtest, screener, sizing, journal | `trading` |
-| UI build/polish, design system, diagram, slides, image gen | `design-visuals` |
-| Streamlit app | `developing-with-streamlit` |
-| Copy, marketing, humanize, emails, ads, video generation, ffmpeg | `writing-video` |
-| SEO audit, schema, CWV, GEO | `seo` |
-| YouTube anything | `yt-*` skills or `creator-pipeline` playbook |
-| Instagram anything | `instagram` or `creator-pipeline` playbook |
-| Explain codebase/diff, last-30-days research, jobs/CV | `research-understanding` |
-| Repo with `graphify-out/`, or large repo questions / token saving | `graphify` (build once: `/graphify .`, then `graphify query`) |
-| Any PDF/Office/HTML/EPUB/audio input | `research-understanding` -> `markitdown` |
-| Video series, faceless/explainer video, Remotion | `writing-video` -> `code-video-series` / `remotion` |
-| Read Twitter/Reddit/YouTube/Bilibili/XHS/LinkedIn content | `agent-reach` |
-| Gemini API code | `gemini` (+ platform `gemini-api-dev`) |
-| Antigravity / Claude Code config, new skill, hooks, plugins | `agy-toolkit` (+ `auto-router` maintenance below) |
-| Security audit of own code before release | `secure-release` playbook |
+| Feature/refactor/bug/review | `engineering-discipline` (+`ship-it` if end-to-end) |
+| Bug/test/crash/deploy/QA | `dev-workflows` |
+| PRD/arch/epics/ship/retro | `big-projects` |
+| Native/debugger/SIMD/Win32/CI | `systems-engineering` |
+| Anti-cheat/RE/kernel/exploit | `game-security` |
+| BeamNG/JBeam | `game-modding-engine` (+`kinetic-modding`) |
+| Vehicle thermo/powertrain | `kinetic-modding` |
+| Web intel/recon/forensics | `deep-recon-intel` |
+| Spec→prod autonomous | `omni-auto` |
+| Stocks/crypto/backtest | `trading` |
+| UI/design/diagram/slides | `design-visuals` |
+| Streamlit | `developing-with-streamlit` |
+| Copy/marketing/video/ffmpeg | `writing-video` |
+| SEO/schema/CWV | `seo` |
+| YouTube | `yt-*` or `creator-pipeline` |
+| Instagram | `instagram` or `creator-pipeline` |
+| Codebase/diff/research | `research-understanding` |
+| Large repo/graphify-out | `graphify` |
+| PDF/Office/HTML/audio | `research-understanding`→`markitdown` |
+| Video series/Remotion | `writing-video`→`code-video-series`/`remotion` |
+| Social content read | `agent-reach` |
+| Gemini API | `gemini` |
+| Config/skill/hooks | `agy-toolkit` |
+| Security audit pre-release | `secure-release` |
 | Missing capability | `find-skills` |
 
-## Playbooks (composite skills built from the above)
+## Playbooks
 
-| Playbook | Chain |
-|---|---|
-| `omni-auto` | recon -> architecture -> TDD harness -> deterministic loop -> fuzz/fault injection -> zero-trust audit -> canary deploy & telemetry |
-| `ship-it` | clarify -> plan -> TDD implement -> debug -> verify -> review + security -> commit/deploy |
-| `deep-recon-intel` | surface discovery -> live network scrape -> AST forensics -> multi-source verify -> intelligence dossier |
-| `kinetic-modding` | thermodynamics/kinematics -> JBeam structure/powertrain -> 2000Hz VL/GE Lua -> conflict deduplication -> log diagnostics |
-| `creator-pipeline` | niche research -> script -> package -> SEO -> chapters -> shorts/reels -> captions -> replies |
-| `secure-release` | threat model -> code security review -> deps/supply chain -> hardening -> verification report |
+`omni-auto`: recon→arch→TDD→loop→fuzz→audit→canary. `ship-it`: plan→TDD→debug→verify→review→commit. `deep-recon-intel`: discover→scrape→AST→verify→dossier. `kinetic-modding`: thermo→JBeam→Lua→dedupe→diagnostics. `creator-pipeline`: research→script→package→SEO→chapters→shorts. `secure-release`: threat→review→deps→harden→report.
 
 ## Maintenance
 
-- After adding, renaming or editing any skill description: `powershell -NoProfile -File ~/.claude/skills/auto-router/scripts/build-index.ps1` (regenerates `INDEX.md`, validates frontmatter, name = folder, description <= 1024 chars, no broken encoding). `-Check` validates without writing.
-- New skill: folder `~/.claude/skills/<name>/SKILL.md`, `name` equal to folder, description = what + "Use when / Auto-use for" triggers. Prefer adding a module to an existing hub over a new top-level skill.
-- Commit the change in the `~/.claude/skills` git repo (atomic, imperative).
+After skill edits: `powershell -NoProfile -File ~/.claude/skills/auto-router/scripts/build-index.ps1` (regenerates `INDEX.md`, validates). `-Check` validates only. New skill: `~/.claude/skills/<name>/SKILL.md`, name=folder. Commit in repo.

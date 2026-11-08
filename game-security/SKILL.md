@@ -1,6 +1,6 @@
 ---
 name: game-security
-description: "Game security and RE: anti-tamper, anti-cheat, memory integrity, binary analysis, packet validation, kernel telemetry, DMA defense, overlays. Defensive and authorized research only."
+description: "Use for game security and RE: anti-tamper, anti-cheat, memory integrity, binary analysis, packet validation, kernel telemetry, DMA defense, overlays. Defensive and authorized research only."
 ---
 
 # Game Security Architecture & Runtime Integrity Engineering

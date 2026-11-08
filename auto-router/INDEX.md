@@ -6,11 +6,11 @@ Skills: 40 top-level, 669 hub modules. Root: `~/.claude/skills` (= `~/.gemini/co
 
 ## `agent-reach`
 
-Read-only reading of social/video platforms (X, Reddit, YouTube transcripts, Bilibili, XHS, LinkedIn, Instagram, V2EX, GitHub) when built-in web tools fail. Also install/login/status of Agent Reach.
+Use for read-only reading of social/video platforms (X, Reddit, YouTube transcripts, Bilibili, XHS, LinkedIn, Instagram, V2EX, GitHub) when built-in web tools fail. Also install/login/status of Agent Reach.
 
 ## `agy-toolkit`
 
-Configure, debug or extend Antigravity and Claude Code: skills, rules, hooks, MCP, plugins, automations, new skill authoring.
+Use for configure, debug or extend Antigravity and Claude Code: skills, rules, hooks, MCP, plugins, automations, new skill authoring.
 
 | Module (`agy-toolkit/modules/<m>/SKILL.md`) | Use for |
 |---|---|
@@ -31,11 +31,11 @@ Configure, debug or extend Antigravity and Claude Code: skills, rules, hooks, MC
 
 ## `auto-router`
 
-Router over all skills and modules (Claude Code + Antigravity). Use at the start of every task to pick 1-3 skills from the lane table or INDEX.md; also after adding or editing a skill.
+Use for router over all skills and modules (Claude Code + Antigravity). Use at the start of every task to pick 1-3 skills from the lane table or INDEX.md; also after adding or editing a skill.
 
 ## `big-projects`
 
-Multi-phase projects with fewer tokens: product plans, CEO/eng reviews, PRD, architecture, epics, QA, ship, retro, caveman terse mode, context save.
+Use for multi-phase projects with fewer tokens: product plans, CEO/eng reviews, PRD, architecture, epics, QA, ship, retro, caveman terse mode, context save.
 
 | Module (`big-projects/modules/<m>/SKILL.md`) | Use for |
 |---|---|
@@ -161,7 +161,7 @@ Deep research and fact verification: live web sources, code forensics, cross-sou
 
 ## `delegate`
 
-Offload bulk low-judgment reading or drafting (>300 lines: files, logs, diffs, pages, transcripts, boilerplate) to free models via cheap-llm, then verify. Never secrets or final judgment.
+Use for offload bulk low-judgment reading or drafting (>300 lines: files, logs, diffs, pages, transcripts, boilerplate) to free models via cheap-llm, then verify. Never secrets or final judgment.
 
 ## `design-visuals`
 
@@ -190,7 +190,7 @@ UI and visuals: web UI build/polish, design systems, brand, banners, diagrams, s
 
 ## `developing-with-streamlit`
 
-Any Streamlit work: build, edit, debug, style, theme, cache, fragments, custom components, deploy. Loads version-matched docs.
+Use for any Streamlit work: build, edit, debug, style, theme, cache, fragments, custom components, deploy. Loads version-matched docs.
 
 ## `dev-workflows`
 
@@ -376,15 +376,15 @@ Senior coding process: minimal diffs, plan, TDD, debugging, verification, review
 
 ## `find-skills`
 
-Find and install skills from the open ecosystem when no installed skill or router lane covers the task.
+Use for find and install skills from the open ecosystem when no installed skill or router lane covers the task.
 
 ## `game-modding-engine`
 
-BeamNG.drive modding: JBeam, powertrain, node-beam structure, GE/vehicle Lua, DAE meshes, log diagnostics.
+Use for beamNG.drive modding: JBeam, powertrain, node-beam structure, GE/vehicle Lua, DAE meshes, log diagnostics.
 
 ## `game-security`
 
-Game security and RE: anti-tamper, anti-cheat, memory integrity, binary analysis, packet validation, kernel telemetry, DMA defense, overlays. Defensive and authorized research only.
+Use for game security and RE: anti-tamper, anti-cheat, memory integrity, binary analysis, packet validation, kernel telemetry, DMA defense, overlays. Defensive and authorized research only.
 
 | Module (`game-security/modules/<m>/SKILL.md`) | Use for |
 |---|---|
@@ -424,7 +424,7 @@ Use for any question about a codebase, its architecture, file relationships, or 
 
 ## `instagram`
 
-Instagram reels, carousels, stories, captions, DMs, comments, profile audit, weekly plan, viral outliers, repurposing.
+Use for instagram reels, carousels, stories, captions, DMs, comments, profile audit, weekly plan, viral outliers, repurposing.
 
 | Module (`instagram/modules/<m>/SKILL.md`) | Use for |
 |---|---|
@@ -444,7 +444,7 @@ Instagram reels, carousels, stories, captions, DMs, comments, profile audit, wee
 
 ## `kinetic-modding`
 
-Vehicle powertrain thermodynamics (EA211, turbo, torque curves) and BeamNG JBeam physics tuning/diagnostics.
+Use for vehicle powertrain thermodynamics (EA211, turbo, torque curves) and BeamNG JBeam physics tuning/diagnostics.
 
 ## `omni-auto`
 
@@ -452,7 +452,7 @@ End-to-end autonomous delivery playbook: research, design, TDD, fuzzing, securit
 
 ## `research-understanding`
 
-Understand code and documents: codebase/diff explanation, onboarding, MarkItDown doc-to-markdown, last-30-days research, jobs/CV.
+Use for understand code and documents: codebase/diff explanation, onboarding, MarkItDown doc-to-markdown, last-30-days research, jobs/CV.
 
 | Module (`research-understanding/modules/<m>/SKILL.md`) | Use for |
 |---|---|
@@ -471,7 +471,7 @@ Understand code and documents: codebase/diff explanation, onboarding, MarkItDown
 
 ## `secure-release`
 
-Pre-release security playbook: threat model, code review, dependency audit, hardening, report. Use before shipping code that touches input, auth, files, network, secrets or payments.
+Use for pre-release security playbook: threat model, code review, dependency audit, hardening, report. Use before shipping code that touches input, auth, files, network, secrets or payments.
 
 ## `seo`
 
@@ -632,11 +632,11 @@ Quant trading: crypto/equity execution, backtests, screeners (CANSLIM, VCP, PEAD
 
 ## `uv`
 
-Ensure the uv Python package manager is installed and on PATH.
+Use for ensure the uv Python package manager is installed and on PATH.
 
 ## `writing-video`
 
-Copy and video production hub: copywriting, humanizer/anti-slop, marketing, ads, emails, CRO, pricing, HyperFrames, Remotion, code-drawn series, AI video/audio, ffmpeg, motion graphics.
+Use for copy and video production hub: copywriting, humanizer/anti-slop, marketing, ads, emails, CRO, pricing, HyperFrames, Remotion, code-drawn series, AI video/audio, ffmpeg, motion graphics.
 
 | Module (`writing-video/modules/<m>/SKILL.md`) | Use for |
 |---|---|
@@ -826,15 +826,15 @@ Copy and video production hub: copywriting, humanizer/anti-slop, marketing, ads,
 
 ## `yt-audit`
 
-Audit a YouTube channel: packaging, consistency, first 15 seconds, priority fixes.
+Use for audit a YouTube channel: packaging, consistency, first 15 seconds, priority fixes.
 
 ## `yt-chapters`
 
-YouTube chapters from a transcript, validated against YouTube rules.
+Use for youTube chapters from a transcript, validated against YouTube rules.
 
 ## `yt-comment`
 
-Triage and draft YouTube comment replies in the creator's voice.
+Use for triage and draft YouTube comment replies in the creator's voice.
 
 ## `yt-dream-team`
 
@@ -842,33 +842,33 @@ Reference SOPs and role prompts for 30 YouTube jobs (strategy, SEO, scripts, ret
 
 ## `yt-edit`
 
-Edit decision list from a raw recording transcript: dead air, fillers, retakes, with timecodes.
+Use for edit decision list from a raw recording transcript: dead air, fillers, retakes, with timecodes.
 
 ## `yt-package`
 
-YouTube titles and thumbnail briefs: CTR packaging, repackaging, duplicate-title lint.
+Use for youTube titles and thumbnail briefs: CTR packaging, repackaging, duplicate-title lint.
 
 ## `yt-plan`
 
-Plan a week or month of YouTube uploads sized to real capacity.
+Use for plan a week or month of YouTube uploads sized to real capacity.
 
 ## `yt-retention`
 
-Diagnose YouTube retention: parse Studio CSV, map drop-offs to transcript, fix hooks and pacing.
+Use for diagnose YouTube retention: parse Studio CSV, map drop-offs to transcript, fix hooks and pacing.
 
 ## `yt-script`
 
-Write YouTube scripts and hooks: scored hook formulas, first 3 seconds, pacing, pattern interrupts, subtitles.
+Use for write YouTube scripts and hooks: scored hook formulas, first 3 seconds, pacing, pattern interrupts, subtitles.
 
 ## `yt-seo`
 
-YouTube description, tags and search text for a video.
+Use for youTube description, tags and search text for a video.
 
 ## `yt-shorts`
 
-Find and write Shorts from a long video transcript.
+Use for find and write Shorts from a long video transcript.
 
 ## `yt-viral`
 
-Find viral outlier videos in a niche (views vs channel median) and extract repeatable formats.
+Use for find viral outlier videos in a niche (views vs channel median) and extract repeatable formats.
 

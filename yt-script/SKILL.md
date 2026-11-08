@@ -1,6 +1,6 @@
 ---
 name: yt-script
-description: "Write YouTube scripts and hooks: scored hook formulas, first 3 seconds, pacing, pattern interrupts, subtitles."
+description: "Use for write YouTube scripts and hooks: scored hook formulas, first 3 seconds, pacing, pattern interrupts, subtitles."
 ---
 
 # yt-script: YouTube Scripts & Hooks

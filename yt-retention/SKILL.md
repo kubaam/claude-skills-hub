@@ -1,6 +1,6 @@
 ---
 name: yt-retention
-description: "Diagnose YouTube retention: parse Studio CSV, map drop-offs to transcript, fix hooks and pacing."
+description: "Use for diagnose YouTube retention: parse Studio CSV, map drop-offs to transcript, fix hooks and pacing."
 ---
 
 # yt-retention: YouTube Retention Diagnostics

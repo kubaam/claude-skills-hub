@@ -1,6 +1,6 @@
 ---
 name: uv
-description: "Ensure the uv Python package manager is installed and on PATH."
+description: "Use for ensure the uv Python package manager is installed and on PATH."
 ---
 
 # uv (Python Package Manager)

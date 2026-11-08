@@ -1,6 +1,6 @@
 ---
 name: big-projects
-description: "Multi-phase projects with fewer tokens: product plans, CEO/eng reviews, PRD, architecture, epics, QA, ship, retro, caveman terse mode, context save."
+description: "Use for multi-phase projects with fewer tokens: product plans, CEO/eng reviews, PRD, architecture, epics, QA, ship, retro, caveman terse mode, context save."
 ---
 
 # big-projects

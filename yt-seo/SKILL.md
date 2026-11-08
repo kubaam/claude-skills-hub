@@ -1,6 +1,6 @@
 ---
 name: yt-seo
-description: "YouTube description, tags and search text for a video."
+description: "Use for youTube description, tags and search text for a video."
 ---
 
 # yt-seo

@@ -1,6 +1,6 @@
 ---
 name: yt-comment
-description: "Triage and draft YouTube comment replies in the creator's voice."
+description: "Use for triage and draft YouTube comment replies in the creator's voice."
 ---
 
 # yt-comment

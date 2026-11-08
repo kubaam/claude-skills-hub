@@ -1,6 +1,6 @@
 ---
 name: yt-viral
-description: "Find viral outlier videos in a niche (views vs channel median) and extract repeatable formats."
+description: "Use for find viral outlier videos in a niche (views vs channel median) and extract repeatable formats."
 ---
 
 # yt-viral: Find Viral Outliers in a Niche
