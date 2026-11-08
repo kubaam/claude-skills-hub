@@ -1,6 +1,6 @@
 ---
 name: yt-chapters
-description: "Use for youTube chapters from a transcript, validated against YouTube rules."
+description: "Use for YouTube chapters from a transcript, validated against YouTube rules."
 ---
 
 # yt-chapters

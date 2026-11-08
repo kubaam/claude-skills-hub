@@ -380,7 +380,7 @@ Use for find and install skills from the open ecosystem when no installed skill 
 
 ## `game-modding-engine`
 
-Use for beamNG.drive modding: JBeam, powertrain, node-beam structure, GE/vehicle Lua, DAE meshes, log diagnostics.
+Use for BeamNG.drive modding: JBeam, powertrain, node-beam structure, GE/vehicle Lua, DAE meshes, log diagnostics.
 
 ## `game-security`
 
@@ -424,7 +424,7 @@ Use for any question about a codebase, its architecture, file relationships, or 
 
 ## `instagram`
 
-Use for instagram reels, carousels, stories, captions, DMs, comments, profile audit, weekly plan, viral outliers, repurposing.
+Use for Instagram reels, carousels, stories, captions, DMs, comments, profile audit, weekly plan, viral outliers, repurposing.
 
 | Module (`instagram/modules/<m>/SKILL.md`) | Use for |
 |---|---|
@@ -830,7 +830,7 @@ Use for audit a YouTube channel: packaging, consistency, first 15 seconds, prior
 
 ## `yt-chapters`
 
-Use for youTube chapters from a transcript, validated against YouTube rules.
+Use for YouTube chapters from a transcript, validated against YouTube rules.
 
 ## `yt-comment`
 
@@ -846,7 +846,7 @@ Use for edit decision list from a raw recording transcript: dead air, fillers, r
 
 ## `yt-package`
 
-Use for youTube titles and thumbnail briefs: CTR packaging, repackaging, duplicate-title lint.
+Use for YouTube titles and thumbnail briefs: CTR packaging, repackaging, duplicate-title lint.
 
 ## `yt-plan`
 
@@ -862,7 +862,7 @@ Use for write YouTube scripts and hooks: scored hook formulas, first 3 seconds, 
 
 ## `yt-seo`
 
-Use for youTube description, tags and search text for a video.
+Use for YouTube description, tags and search text for a video.
 
 ## `yt-shorts`
 

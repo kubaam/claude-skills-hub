@@ -1,6 +1,6 @@
 ---
 name: game-modding-engine
-description: "Use for beamNG.drive modding: JBeam, powertrain, node-beam structure, GE/vehicle Lua, DAE meshes, log diagnostics."
+description: "Use for BeamNG.drive modding: JBeam, powertrain, node-beam structure, GE/vehicle Lua, DAE meshes, log diagnostics."
 ---
 
 # Game Modding Engine: BeamNG Runtime Architecture & Powertrain Physics

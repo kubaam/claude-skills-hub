@@ -1,6 +1,6 @@
 ---
 name: yt-package
-description: "Use for youTube titles and thumbnail briefs: CTR packaging, repackaging, duplicate-title lint."
+description: "Use for YouTube titles and thumbnail briefs: CTR packaging, repackaging, duplicate-title lint."
 ---
 
 # yt-package: YouTube Titles & Thumbnail Briefs
