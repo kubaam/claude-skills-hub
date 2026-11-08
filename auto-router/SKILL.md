@@ -37,6 +37,9 @@ One shared tree: `~/.claude/skills` (Claude Code) = `~/.gemini/config/skills` (A
 | YouTube anything | `yt-*` skills or `creator-pipeline` playbook |
 | Instagram anything | `instagram` or `creator-pipeline` playbook |
 | Explain codebase/diff, last-30-days research, jobs/CV | `research-understanding` |
+| Repo with `graphify-out/`, or large repo questions / token saving | `graphify` (build once: `/graphify .`, then `graphify query`) |
+| Any PDF/Office/HTML/EPUB/audio input | `research-understanding` -> `markitdown` |
+| Video series, faceless/explainer video, Remotion | `writing-video` -> `code-video-series` / `remotion` |
 | Read Twitter/Reddit/YouTube/Bilibili/XHS/LinkedIn content | `agent-reach` |
 | Gemini API code | `gemini` (+ platform `gemini-api-dev`) |
 | Antigravity / Claude Code config, new skill, hooks, plugins | `agy-toolkit` (+ `auto-router` maintenance below) |

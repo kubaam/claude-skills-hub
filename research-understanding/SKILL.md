@@ -11,6 +11,8 @@ One best module per job. Read `modules/<module>/SKILL.md`. Use alternates only w
 |---|---|---|
 | Understand a codebase | `understand` | understand-onboard, understand-explain, understand-domain |
 | Explain a diff/PR | `understand-diff` |  |
+| Map a repo to save tokens, architecture/path questions | top-level `graphify` skill (`graphify-out/` present -> query it first) | `understand` |
+| Read PDF/DOCX/PPTX/XLSX/HTML/EPUB/audio | `markitdown` |  |
 | Recent opinions / trends (30 days) | `last30days` | agent-reach skill for platform reading |
 | Jobs + CV | `career-ops` |  |
 

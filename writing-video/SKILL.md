@@ -68,6 +68,8 @@ Read `modules/<module>/SKILL.md` (relative to this file) and execute directly:
 | **Direct Response Emails** | `emails` | `cold-email`, `sms` | Curiosity-driven subject lines, PAS body copy, 1-click CTAs. |
 | **Paid Ad Creatives** | `ads` | `ad-creative`, `ab-testing` | High-CTR hook variants, pattern-interrupt creative scripts. |
 | **Ad Accounts Multi-Channel** | `claude-ads` | `ads-meta`, `ads-google`, `ads-tiktok`, `ads-budget` | Full paid acquisition audits, ROAS optimization, audience segmentation. |
+| **Episodic Series Drawn by Code** | `code-video-series` | `remotion`, `hyperframes` | One-line premise to multi-part vertical series: script, TTS voices, frame QA, vote cliffhanger. |
+| **React Code Video (Remotion)** | `remotion` | `remotion/remotion-render`, `remotion/remotion-captions`, `remotion/remotion-maps` | Data/maps/charts motion graphics in React, `npx remotion render`. |
 | **Web-Code Video Rendering** | `hyperframes` | `hyperframes-media`, `motion-doctrine` | Automated programmatic HTML/CSS/JS motion video generation. |
 | **AI Video Production Pipeline** | `create-video` | `ai-video-gen`, `ffmpeg`, `elevenlabs` | Complete text-to-video workflow with voice synthesis and audio beds. |
 | **Motion Graphics & Animations** | `motion-graphics` | `gsap-*`, `framer-motion`, `manim-composer`, `lottie-bodymovin` | Kinetic typography, algorithmic math visualizations, dynamic SVGs. |
