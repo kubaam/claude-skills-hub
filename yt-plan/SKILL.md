@@ -1,10 +1,6 @@
 ---
 name: yt-plan
-description: >-
-  Plan a week or a month of YouTube uploads - what to post, when, and in
-  what order, sized to the creator's actual capacity. Use for "plan my
-  week", "content calendar", "what should I post", "I have no idea what to
-  make next".
+description: "Plan a week or month of YouTube uploads sized to real capacity."
 ---
 
 # yt-plan

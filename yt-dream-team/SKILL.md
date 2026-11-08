@@ -1,10 +1,6 @@
 ---
 name: yt-dream-team
-description: >-
-  Reference kit of 30 YouTube specialist-agent SOPs (Augmented AI, "YouTube AI Dream Team"):
-  channel strategy, ideation, SEO, titles/thumbnails, hooks, scripts, retention, Shorts,
-  community, comments, analytics, A/B tests, monetization. Use when the user asks for an SOP,
-  a role prompt template or a checklist for one of these YouTube jobs.
+description: "Reference SOPs and role prompts for 30 YouTube jobs (strategy, SEO, scripts, retention, Shorts, analytics, monetization). Use when the user wants an SOP or checklist."
 ---
 
 # yt-dream-team

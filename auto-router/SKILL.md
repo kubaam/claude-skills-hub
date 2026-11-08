@@ -1,6 +1,6 @@
 ---
 name: auto-router
-description: "Master router over every installed skill and hub module (Claude Code + Antigravity share one tree). Auto-use at the start of EVERY task, before the first tool call: classify the request, pick the 1-3 best skills/modules from INDEX.md or a playbook, load them, then execute without asking. Also use when the user asks which skill fits, wants skills combined, or adds/changes a skill (re-run scripts/build-index.ps1)."
+description: "Router over all skills and modules (Claude Code + Antigravity). Use at the start of every task to pick 1-3 skills from the lane table or INDEX.md; also after adding or editing a skill."
 ---
 
 # auto-router

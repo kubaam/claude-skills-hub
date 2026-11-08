@@ -1,6 +1,6 @@
 ---
 name: design-visuals
-description: "Design and visuals: non-generic web UI, design systems, brand, banners, live architecture and editorial diagrams, real PowerPoint decks from docs. Auto-use for any UI build/polish, design review, diagram or slide deck. Read SKILL.md table."
+description: "UI and visuals: web UI build/polish, design systems, brand, banners, diagrams, slide decks. Use for any UI, design review, diagram or deck."
 ---
 
 # design-visuals

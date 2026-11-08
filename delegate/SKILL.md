@@ -1,34 +1,21 @@
 ---
 name: delegate
-description: "Offload bulk low-judgment reading/drafting (big files, logs, diffs, docs, pages, transcripts, extraction, translation, boilerplate, test/doc drafts) to free models via `cheap-llm`, then verify. Auto-use whenever a task needs reading or drafting more than ~300 lines of non-sensitive text. Never for secrets, final judgment or security code."
+description: "Offload bulk low-judgment reading or drafting (>300 lines: files, logs, diffs, pages, transcripts, boilerplate) to free models via cheap-llm, then verify. Never secrets or final judgment."
 ---
 
 # Delegate to free worker models
 
-Claude is the orchestrator: it writes the brief, the worker does the bulk, Claude verifies and fixes. The user sees Claude's quality bar, not the worker's.
+Claude orchestrates, worker executes bulk, Claude verifies.
 
-Command (bash: `cheap-llm`, cmd/PowerShell: `cheap-llm.cmd`, both in `~/.local/bin`):
+`cheap-llm "<brief>" [-f file]... [--stdin] [-s "<role>"] [-t smart|fast|reliable|balanced] [--json] [--max-tokens N] [-o out] [--feedback "<errors>" --previous prev.txt]`
 
-```bash
-cheap-llm "<brief>" [-f file]... [--stdin] [-s "<role + hard rules>"] [-t smart|fast|reliable|balanced] [--json] [--max-tokens N] [-o out] [--feedback "<errors>" --previous prev_out.txt]
-```
+Result → stdout (fence stripped), footer → stderr (model/tokens). Exit 2 = all failed → do yourself. Inputs >9k auto map-reduced. Worker code on Windows: short dir (`mktemp -d /c/Users/jakub/AppData/Local/Temp/dlgXXXX`).
 
-Result goes to stdout (a fence wrapping the whole answer is stripped); a footer on stderr shows served model, calls, chunks and tokens. Exit 2 = every backend failed → do the step yourself. Inputs over `--chunk-chars` (default 9k, sized for Groq's free ITPM, which counts input + max_tokens) are map-reduced automatically; raise it only after the user adds larger-context providers. stdin is read only with `--stdin`.
+## When
 
-Practical limits (verified 2026-10-26): router now has Groq + NVIDIA NIM + keyless Kilo/OVH; direct-Groq fallback still caps one request at ~4.5k input tokens. On Windows, run worker-generated code in a short dir (`mktemp -d /c/Users/jakub/AppData/Local/Temp/dlgXXXX`), the session scratchpad path exceeds the Win32 cwd limit.
+**Delegate**: High-volume, checkable: logs, >300-line files, summaries, extraction (`--json`), drafts (tests, docs, commits), second-opinion scans.
 
-## When to delegate
-
-Delegate when the step is high-volume and checkable:
-- Reading: logs, large files (>300 lines) or many files where you need a summary, an index, specific facts or a list of locations; long web pages, transcripts, search dumps.
-- Extraction: structured data out of text (`--json`), tables, entities, error signatures.
-- Drafting: unit-test scaffolds, docstrings, README sections, commit messages from diffs, translations, regex/SQL/shell one-offs, data-mapping boilerplate.
-- Second opinion: "list possible bugs in this file" as a cheap first pass before your own review.
-
-Do it yourself when:
-- It is short (writing the brief costs as much as doing it).
-- It needs judgment you must own: architecture, final review, security, money/trading logic, anything the user asked you specifically to decide.
-- The input contains secrets or private data (see below).
+**Don't**: Short tasks, judgment (architecture, security, trading), secrets/private data.
 
 ## Privacy: hard rule
 

@@ -1,6 +1,6 @@
 ---
 name: secure-release
-description: "Pre-release security playbook chaining engineering-discipline, game-security and systems-engineering modules: threat model -> code security review -> dependency/supply-chain audit -> hardening fixes -> verification report. Auto-use before shipping, publishing or deploying code that handles input, auth, files, network, secrets, payments, MCP servers or game clients, and when the user asks for a security review of their own project."
+description: "Pre-release security playbook: threat model, code review, dependency audit, hardening, report. Use before shipping code that touches input, auth, files, network, secrets or payments."
 ---
 
 # secure-release

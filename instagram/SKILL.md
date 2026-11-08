@@ -1,98 +1,67 @@
 ---
 name: instagram
-description: "Instagram growth & monetization engine: reels (swipe-proof 3s hooks, dynamic subtitles, pattern interrupts), carousels, stories, DMs, comments, replies, profile audit, weekly plan, viral outlier swipe, and long-form repurposing. Injects algorithmic retention mechanics and neuromarketing triggers. Auto-use for any Instagram content or growth task."
+description: "Instagram reels, carousels, stories, captions, DMs, comments, profile audit, weekly plan, viral outliers, repurposing."
 ---
 
-# instagram: Algorithmic Retention & Direct-Response Growth Engine
+# instagram: Reels, Carousels, Stories, Captions, DMs, Profile, Viral Outliers
 
-Production framework for organic reach, high-retention video Reels, viral carousels, and automated DM lead generation. Engineered around Meta's algorithmic ranking signals, neuro-visual hooks, and direct-response conversion funnels.
+Reels, carousels, stories, captions, DMs, comments, profile audit, weekly plan, viral outliers, repurposing. Auto-execute `modules/<module>/SKILL.md`, never slash commands. Every draft filtered through `ig-human` before delivery.
 
-Autonomous execution: select the required sub-module from `modules/<module>/SKILL.md` and execute directly. Never prompt for or require slash commands. Every draft is automatically filtered through `ig-human` before final delivery.
+## 1. Meta Algorithm
 
----
+**Completion/Loop** (>85% completion, >15% rewatch):
+- Under 15s must loop seamlessly for >100% avg watch time.
+- 30–60s needs progressive pacing to prevent drop-off.
 
-## 1. Algorithmic Retention & Distribution Mechanics
+**Shares/Saves**:
+- Shares ≥3% reach: identity reinforcement ("This is literally you"), contrarian truths, high-utility frameworks.
+- Saves ≥2% reach: checklists, SOPs, tools too dense for one sitting.
 
-Meta's Reels algorithm distributes content through progressive exposure tiers based on three ruthless telemetry thresholds:
+**Comments/DMs**: spikes in first 60min signal momentum. Keyword triggers ("Comment SCRIPT").
 
-1. **Completion & Loop Rate ($>85\%$ completion, $>15\%$ rewatch)**:
-   - A video under 15 seconds must loop seamlessly to achieve $>100\%$ average watch time.
-   - Videos between 30 and 60 seconds require progressive dopamine pacing to prevent drop-off.
-2. **High-Value Signals (Shares & Saves)**:
-   - **Shares Ratio ($\ge 3\%$ of reach)**: The single highest-weighted distribution signal. Triggered by identity reinforcement ("This is literally you"), contrarian truths, or high-utility frameworks.
-   - **Saves Ratio ($\ge 2\%$ of reach)**: Triggered by dense reference checklists, step-by-step SOPs, or tools that the viewer cannot absorb in a single sitting.
-3. **Comment Velocity & DM Triggers**:
-   - Spikes within the first 60 minutes signal algorithmic momentum. Drive comments with single-word keyword automation triggers (e.g., "Comment SCRIPT to get the raw template").
+## 2. 0.8s Hook (Swipe-Proof Gate)
 
----
+Feed scroll threshold 0.8s. Opening needs:
+- **Visual**: movement toward lens, b-roll cut, prop drop, screen cap, zoom. Zero static headshot.
+- **Audio**: immediate stakes. Ban: "Hey guys", "Happy Monday". High-stakes loss ("Doing X costs you $500/week") or counter-intuitive.
+- **Text**: high-contrast sans-serif, safe zone (35–65% screen height). 65% watch silent initially.
 
-## 2. The Swipe-Proof 3-Second Architecture
+## 3. Pacing & Subtitles
 
-Instagram feed users scroll with a reaction threshold of **0.8 seconds**. The opening must execute three synchronized vectors:
+- Pattern interrupt every 3.5–5s: wide/tight zoom (1.15–1.25×), screen, graphic, b-roll. Audio swoosh or UI click.
+- Subtitles: 1–3 words/frame max. Karaoke highlight in neon yellow (#FFEE00) or lime (#00FF66). Avoid UI dead zones: right (buttons), bottom 20% (caption), top 15% (header).
 
-- **Visual Pattern Interrupt (0:00 - 0:80s)**:
-  - Zero static headshots. Use physical movement toward the lens, sudden b-roll cut, physical prop drop, screen capture with red cursor highlight, or abrupt zoom.
-- **Audio / Spoken Hook**:
-  - Cut straight to the stake. Ban greetings ("Hey guys", "Happy Monday").
-  - Use high-stakes loss aversion or counter-intuitive assertions:
-    - *"Doing X is costing you $500 every single week."*
-    - *"Stop using [Standard Tool]—it just got obsolete."*
-- **Text Anchor (The Golden Frame)**:
-  - High-contrast sans-serif font centered in the safe viewing zone (35% to 65% screen height).
-  - Must survive silent viewing (over 65% of feed users watch without audio initially).
+## 4. Carousel & Story
 
----
+**Carousel**:
+- Slide 1: bold curiosity headline + numeric scope ("7 Patterns for 10M+ Users").
+- Slides 2–8: one insight/slide. Big header → 2 bullets → diagram. Bridge arrow bottom-right.
+- Final slide: concrete CTA ("Save for next refactor" or "Comment SYSTEM").
 
-## 3. Visual Pacing & Dynamic Subtitle Standards
+**Story**: 3–4 frames: poll/sticker → problem → proof → link/DM CTA.
 
-1. **Pattern Interrupt Frequency (Every 3.5 to 5.0 Seconds)**:
-   - Switch between wide, tight punch zoom (1.15x - 1.25x), screen share, graphic illustration, or b-roll.
-   - Punctuate every shift with low-frequency audio swooshes or subtle UI clicks.
-2. **Dynamic Subtitle Formatting**:
-   - Display **1 to 3 words per frame** maximum. Large blocks of static text destroy engagement velocity.
-   - Active word highlighting (karaoke style) in high-contrast neon yellow (`#FFEE00`) or lime (`#00FF66`) against dark outlines.
-   - Strictly avoid Instagram UI dead-zones: right side (action buttons), bottom 20% (caption overlay & audio title), and top 15% (header profile bar).
+## 5. Modules
 
----
+Read `modules/<module>/SKILL.md` and run:
 
-## 4. Carousel & Story High-Conversion Blueprint
+| Module | Purpose |
+|--------|---------|
+| `ig-audit` | 30-day post-mortem: outliers, retention drops, dead formats. |
+| `ig-caption` | 1st-line hook surviving "...more" cut, scannable body, keyword CTA, SEO tags. |
+| `ig-carousel` | Cover hook, slide copy, diagrams, 1080x1350 specs. |
+| `ig-comment` | High-authority comments on target accounts, siphon visits. |
+| `ig-dm` | Keyword fulfillment, qualification, booking/asset handoff. |
+| `ig-human` | **Mandatory** de-AI: kill robotic transitions, em dashes, AI cliches, synthetic cadence. |
+| `ig-plan` | Weekly blueprint: Reels/Carousels/Stories allocation, timing, engagement windows. |
+| `ig-profile` | 12-point audit: bio hook, value prop, proof, link-in-bio routing. |
+| `ig-reel` | 26 hook formulas, script, on-screen text, pattern interrupts, audio. |
+| `ig-reply` | Comment triage, high-value replies, conversation stimulation. |
+| `ig-repurpose` | Long-form (YT, podcasts, webinars) → week of Reels/Carousels/Stories. |
+| `ig-story` | 24h sequence: stickers, behind-scenes, conversion frames. |
+| `ig-viral` | Scrape accounts, calc M≥2.5×, extract visual patterns. |
 
-- **Carousel Slide 1 (The Cover)**:
-  - Must command a swipe with a bold, curiosity-driven headline + clear numeric scope (e.g., "7 Architecture Patterns for 10M+ Users").
-- **Slides 2 to 8 (The Density Body)**:
-  - One core insight per slide. Visual hierarchy: Big Bold Header $\to$ 2 bullet takeaways $\to$ Visual diagram/screenshot.
-  - Slide bridge at the bottom right: subtle arrow or trailing sentence pulling the eye rightward.
-- **Terminal Slide (Direct Call to Action)**:
-  - Concrete instruction: "Save this reference for your next refactor" or "Comment 'SYSTEM' to get the full architecture repo".
-- **Daily Story Funnels**:
-  - 3 to 4 frame progression: Poll/Sticker engagement hook $\to$ Problem agitation $\to$ Proof/Behind the scenes $\to$ Direct link/DM keyword CTA.
+## 6. Rules
 
----
-
-## 5. Sub-Module Directory
-
-Read `modules/<module>/SKILL.md` (relative to this directory) and run directly:
-
-| Module | Purpose & Core Directives |
-|--------|---------------------------|
-| `ig-audit` | Forensic post-mortem on user's past 30 days: identify outliers, analyze retention drop points, eliminate dead formats. |
-| `ig-caption` | Craft the caption: 1st-line hook that survives the "... more" truncation cut, scannable body, single keyword CTA, search SEO tags. |
-| `ig-carousel` | Complete carousel architecture: cover hook, slide-by-slide copy, high-density diagrams, 1080x1350 vertical aspect specs. |
-| `ig-comment` | Authentic, high-authority comments on target industry accounts to siphon profile visits without looking like spam. |
-| `ig-dm` | High-converting direct message flows: keyword fulfillment, automated qualification, friction-free booking or asset handoff. |
-| `ig-human` | Mandatory de-AI pass: eliminate robotic transitions, em dashes, AI cliches, and synthetic sentence cadence from all drafts. |
-| `ig-plan` | Data-backed weekly posting blueprint: format allocation (Reels/Carousels/Stories), timing matrix, and engagement windows. |
-| `ig-profile` | 12-point profile conversion audit: bio hook, clear value proposition, proof metrics, link-in-bio frictionless routing. |
-| `ig-reel` | End-to-end Reel production: 26 proven hook formulas, spoken script, on-screen text, pattern interrupts, audio recommendations. |
-| `ig-reply` | Rapid comment triage on published posts: high-value reply drafts designed to stimulate ongoing conversation threads. |
-| `ig-repurpose` | Repurpose long-form assets (YouTube, podcasts, webinars) into a full week of high-retention Reels, Carousels, and Stories. |
-| `ig-story` | High-engagement 24h story sequence: interactive stickers, behind-the-scenes authority, and direct conversion frames. |
-| `ig-viral` | Real-time outlier research: scrape niche accounts, calculate multiple over median ($M \ge 2.5\times$), extract winning visual patterns. |
-
----
-
-## 6. Autonomous Rules & Quality Gates
-
-- **Auto-Routing**: Automatically execute the appropriate sub-module based on the user's intent. Never ask the user to type slash commands like `/ig-reel`.
-- **Mandatory `ig-human` Filter**: Never deliver any caption, script, or copy without first running it through the `ig-human` filter.
-- **Zero Vague Claims**: Anchor every hook in concrete metrics, tangible stakes, or specific names.
+- Auto-route to sub-module on intent—never ask for `/ig-reel`.
+- **Mandatory `ig-human` filter** on every caption, script, copy.
+- Concrete metrics, tangible stakes, specific names—no vague claims.

@@ -1,6 +1,6 @@
 ---
 name: gemini
-description: "Google Gemini API development: generateContent, Interactions API, Live API (realtime audio/video), Omni Flash video, generative UI. Auto-use whenever code calls Gemini / google-genai or the user builds with Gemini models. Read SKILL.md index, then the matching module."
+description: "Google Gemini API code: generateContent, Interactions, Live API, Omni Flash video, generative UI. Use when code calls google-genai."
 ---
 
 # gemini

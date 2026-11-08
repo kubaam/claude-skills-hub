@@ -1,6 +1,6 @@
 ---
 name: agy-toolkit
-description: "Antigravity (agy) and Claude Code customization: agy guide, skills/rules/hooks/MCP/plugins, UI extensions and plugin navigation, scheduled automations, workflow/skill creation and testing, tweakcc, credentials, permissioned GitHub, DAK setup. Auto-use whenever configuring, debugging or extending Antigravity or Claude Code, or writing a new skill. Read SKILL.md index, then the matching module."
+description: "Configure, debug or extend Antigravity and Claude Code: skills, rules, hooks, MCP, plugins, automations, new skill authoring."
 ---
 
 # agy-toolkit

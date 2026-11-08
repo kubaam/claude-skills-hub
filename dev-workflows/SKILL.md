@@ -1,6 +1,6 @@
 ---
 name: dev-workflows
-description: "Delivery: scaffold projects, deploy and verify, wire webhooks/APIs/MCP, incident response, causal bug tracing, systematic debugging, screenshot-vs-reference QA, Playwright web testing. Auto-use for any bug, test failure, deploy or web QA. Read SKILL.md table."
+description: "Delivery: scaffold, deploy, webhooks/APIs/MCP, incidents, systematic debugging, screenshot QA, Playwright testing. Use for bugs, failing tests, deploys, web QA."
 ---
 
 # dev-workflows

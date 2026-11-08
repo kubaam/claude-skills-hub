@@ -6,11 +6,11 @@ Skills: 40 top-level, 669 hub modules. Root: `~/.claude/skills` (= `~/.gemini/co
 
 ## `agent-reach`
 
-只读读取各平台内容：搜索、读帖、看评论、取字幕、查行情和职位。 Use when 用户提到或贴出链接：小红书/xiaohongshu、B站/bilibili、Twitter/X、Reddit、 YouTube（字幕、转录）、GitHub、V2EX、雪球/股票行情、LinkedIn/Boss直聘 职位、 Instagram、Facebook、小宇宙播客；或说"帮我搜/看看/读一下这个链接"而自带网页搜索/读取不可用、失败或拿不到正文； 或要安装、加上/去掉某个平台、登录/退出、看状态、更新、卸载 Agent Reach。 不做：发帖、评论、点赞、私信等任何写操作；不替用户登录、不索要密码。 公开内容优先用 Agent 自带工具，Reach 补缺口。
+Read-only reading of social/video platforms (X, Reddit, YouTube transcripts, Bilibili, XHS, LinkedIn, Instagram, V2EX, GitHub) when built-in web tools fail. Also install/login/status of Agent Reach.
 
 ## `agy-toolkit`
 
-Antigravity (agy) and Claude Code customization: agy guide, skills/rules/hooks/MCP/plugins, UI extensions and plugin navigation, scheduled automations, workflow/skill creation and testing, tweakcc, credentials, permissioned GitHub, DAK setup. Auto-use whenever configuring, debugging or extending Antigravity or Claude Code, or writing a new skill. Read SKILL.md index, then the matching module.
+Configure, debug or extend Antigravity and Claude Code: skills, rules, hooks, MCP, plugins, automations, new skill authoring.
 
 | Module (`agy-toolkit/modules/<m>/SKILL.md`) | Use for |
 |---|---|
@@ -31,11 +31,11 @@ Antigravity (agy) and Claude Code customization: agy guide, skills/rules/hooks/M
 
 ## `auto-router`
 
-Master router over every installed skill and hub module (Claude Code + Antigravity share one tree). Auto-use at the start of EVERY task, before the first tool call: classify the request, pick the 1-3 best skills/modules from INDEX.md or a playbook, load them, then execute without asking. Also use when the user asks which skill fits, wants skills combined, or adds/changes a skill (re-run scripts/build-index.ps1).
+Router over all skills and modules (Claude Code + Antigravity). Use at the start of every task to pick 1-3 skills from the lane table or INDEX.md; also after adding or editing a skill.
 
 ## `big-projects`
 
-Multi-phase projects with fewer tokens (gstack/BMAD/Caveman): product plans, CEO/eng reviews, PRD/architecture/epics, QA, ship/deploy, retro, terse mode, context save. Auto-use for big projects, QA, shipping. Read SKILL.md table.
+Multi-phase projects with fewer tokens: product plans, CEO/eng reviews, PRD, architecture, epics, QA, ship, retro, caveman terse mode, context save.
 
 | Module (`big-projects/modules/<m>/SKILL.md`) | Use for |
 |---|---|
@@ -153,19 +153,19 @@ Multi-phase projects with fewer tokens (gstack/BMAD/Caveman): product plans, CEO
 
 ## `creator-pipeline`
 
-End-to-end creator monetization and content production playbook chaining yt-*, instagram, writing-video, and market skills. Injects brutal PAS/AIDA direct-response frameworks, neuromarketing triggers, scarcity, authority matrices, loss aversion, swipe-proof hooks, and algorithmic retention pacing. Auto-use for any video, post, content calendar, or multi-platform repurposing pipeline.
+YouTube/Instagram content playbook: niche research, script, packaging, SEO, chapters, shorts/reels, captions, replies. Use for any video/post pipeline or content calendar.
 
 ## `deep-recon-intel`
 
-Autonomous deep intelligence, live web reconnaissance, code auditing, and zero-hallucination fact verification engine. Chains live network scraping, dependency graph discovery, AST code analysis, cross-source corroboration, and adversarial claim auditing. Auto-use when investigating unknown systems, performing forensic security audits, verifying factual claims against ground truth, or conducting real-time technical reconnaissance.
+Deep research and fact verification: live web sources, code forensics, cross-source corroboration, claim auditing. Use for unknown systems or when claims must be proven.
 
 ## `delegate`
 
-Offload bulk low-judgment reading/drafting (big files, logs, diffs, docs, pages, transcripts, extraction, translation, boilerplate, test/doc drafts) to free models via `cheap-llm`, then verify. Auto-use whenever a task needs reading or drafting more than ~300 lines of non-sensitive text. Never for secrets, final judgment or security code.
+Offload bulk low-judgment reading or drafting (>300 lines: files, logs, diffs, pages, transcripts, boilerplate) to free models via cheap-llm, then verify. Never secrets or final judgment.
 
 ## `design-visuals`
 
-Design and visuals: non-generic web UI, design systems, brand, banners, live architecture and editorial diagrams, real PowerPoint decks from docs. Auto-use for any UI build/polish, design review, diagram or slide deck. Read SKILL.md table.
+UI and visuals: web UI build/polish, design systems, brand, banners, diagrams, slide decks. Use for any UI, design review, diagram or deck.
 
 | Module (`design-visuals/modules/<m>/SKILL.md`) | Use for |
 |---|---|
@@ -190,11 +190,11 @@ Design and visuals: non-generic web UI, design systems, brand, banners, live arc
 
 ## `developing-with-streamlit`
 
-Use for ALL Streamlit tasks: creating, editing, debugging, beautifying, styling, theming, optimizing, or deploying Streamlit apps. Also custom components, st.components.v2, HTML/JS/CSS work. Discovers and loads version-matched reference docs from the user's installed Streamlit (>=1.57). Triggers: streamlit, st., dashboard, app.py, beautify, style, CSS, color, background, theme, button, widget styling, custom component, st.components, CCv2, session state, performance, cache, fragment, slow rerun, deploy.
+Any Streamlit work: build, edit, debug, style, theme, cache, fragments, custom components, deploy. Loads version-matched docs.
 
 ## `dev-workflows`
 
-Delivery: scaffold projects, deploy and verify, wire webhooks/APIs/MCP, incident response, causal bug tracing, systematic debugging, screenshot-vs-reference QA, Playwright web testing. Auto-use for any bug, test failure, deploy or web QA. Read SKILL.md table.
+Delivery: scaffold, deploy, webhooks/APIs/MCP, incidents, systematic debugging, screenshot QA, Playwright testing. Use for bugs, failing tests, deploys, web QA.
 
 | Module (`dev-workflows/modules/<m>/SKILL.md`) | Use for |
 |---|---|
@@ -209,7 +209,7 @@ Delivery: scaffold projects, deploy and verify, wire webhooks/APIs/MCP, incident
 
 ## `engineering-discipline`
 
-Senior-dev coding process (Karpathy/Ponytail/Superpowers/Pocock/ECC): minimal diffs, plan, TDD, debug, verify, review, architecture, security, perf, language patterns. Auto-use for any feature, refactor, bugfix, review or before declaring done. Read SKILL.md table.
+Senior coding process: minimal diffs, plan, TDD, debugging, verification, review, architecture, security, performance. Use for any feature, refactor, bugfix or review.
 
 | Module (`engineering-discipline/modules/<m>/SKILL.md`) | Use for |
 |---|---|
@@ -376,15 +376,15 @@ Senior-dev coding process (Karpathy/Ponytail/Superpowers/Pocock/ECC): minimal di
 
 ## `find-skills`
 
-Discover and install agent skills from the open skills ecosystem. Use when the user asks "how do I do X", "find a skill for X", "is there a skill that can...", or when no installed skill or auto-router entry covers the task.
+Find and install skills from the open ecosystem when no installed skill or router lane covers the task.
 
 ## `game-modding-engine`
 
-BeamNG.drive and vehicle physics engine modding: JBeam powertrain kinematics, EA211 1.4 TSI thermodynamic mapping (turbo boost limits, adiabatic expansion, 250-270Nm torque curves, thermal dissipation), node-beam structural integrity, Lua runtime hook lifecycles (GE and vehicle VMs), Collada DAE meshes, and log diagnostics. Auto-use for any BeamNG, JBeam, vehicle dynamics, powertrain modding, or runtime engine task.
+BeamNG.drive modding: JBeam, powertrain, node-beam structure, GE/vehicle Lua, DAE meshes, log diagnostics.
 
 ## `game-security`
 
-Game security engineering and reverse engineering: defensive anti-tamper mechanisms, memory integrity verification, binary reverse engineering, secure execution boundaries, zero-trust host validation, packet integrity validation, DMA defenses, Windows kernel telemetry, and graphics overlays. Auto-use for any game security, reverse engineering, anti-tamper, memory integrity, binary analysis, packet validation, kernel security, or exploit mitigation task.
+Game security and RE: anti-tamper, anti-cheat, memory integrity, binary analysis, packet validation, kernel telemetry, DMA defense, overlays. Defensive and authorized research only.
 
 | Module (`game-security/modules/<m>/SKILL.md`) | Use for |
 |---|---|
@@ -408,7 +408,7 @@ Game security engineering and reverse engineering: defensive anti-tamper mechani
 
 ## `gemini`
 
-Google Gemini API development: generateContent, Interactions API, Live API (realtime audio/video), Omni Flash video, generative UI. Auto-use whenever code calls Gemini / google-genai or the user builds with Gemini models. Read SKILL.md index, then the matching module.
+Google Gemini API code: generateContent, Interactions, Live API, Omni Flash video, generative UI. Use when code calls google-genai.
 
 | Module (`gemini/modules/<m>/SKILL.md`) | Use for |
 |---|---|
@@ -424,7 +424,7 @@ Use for any question about a codebase, its architecture, file relationships, or 
 
 ## `instagram`
 
-Instagram growth & monetization engine: reels (swipe-proof 3s hooks, dynamic subtitles, pattern interrupts), carousels, stories, DMs, comments, replies, profile audit, weekly plan, viral outlier swipe, and long-form repurposing. Injects algorithmic retention mechanics and neuromarketing triggers. Auto-use for any Instagram content or growth task.
+Instagram reels, carousels, stories, captions, DMs, comments, profile audit, weekly plan, viral outliers, repurposing.
 
 | Module (`instagram/modules/<m>/SKILL.md`) | Use for |
 |---|---|
@@ -444,15 +444,15 @@ Instagram growth & monetization engine: reels (swipe-proof 3s hooks, dynamic sub
 
 ## `kinetic-modding`
 
-Physics-grounded automotive thermodynamics, EA211 powertrain modeling, and BeamNG JBeam simulation meta-skill. Integrates adiabatic expansion, thermal efficiency limits, turbocharger pressure mapping, 2000 Hz vehicle Lua dynamics, structural node-beam elasticity, and clash-free mod integration. Auto-use when modeling vehicle powertrain thermodynamics, authoring or tuning BeamNG JBeam physics, or diagnosing vehicle simulation dynamics.
+Vehicle powertrain thermodynamics (EA211, turbo, torque curves) and BeamNG JBeam physics tuning/diagnostics.
 
 ## `omni-auto`
 
-The ultimate end-to-end autonomous execution meta-skill chaining research, architectural design, TDD implementation, adversarial fuzzing, security review, and zero-downtime deployment without human intervention. Auto-use when executing mission-critical autonomous objectives requiring complete end-to-end delivery from raw specification or ambiguous prompt to fully verified, hardened, and deployed production state.
+End-to-end autonomous delivery playbook: research, design, TDD, fuzzing, security review, deploy. Use for mission-critical spec-to-production work.
 
 ## `research-understanding`
 
-Understand and explain any codebase or diff, onboard, research what people said in the last 30 days, job search with tailored CV. Auto-use for repo comprehension, code explanation, recent trends, job applications. Read SKILL.md table.
+Understand code and documents: codebase/diff explanation, onboarding, MarkItDown doc-to-markdown, last-30-days research, jobs/CV.
 
 | Module (`research-understanding/modules/<m>/SKILL.md`) | Use for |
 |---|---|
@@ -471,11 +471,11 @@ Understand and explain any codebase or diff, onboard, research what people said 
 
 ## `secure-release`
 
-Pre-release security playbook chaining engineering-discipline, game-security and systems-engineering modules: threat model -> code security review -> dependency/supply-chain audit -> hardening fixes -> verification report. Auto-use before shipping, publishing or deploying code that handles input, auth, files, network, secrets, payments, MCP servers or game clients, and when the user asks for a security review of their own project.
+Pre-release security playbook: threat model, code review, dependency audit, hardening, report. Use before shipping code that touches input, auth, files, network, secrets or payments.
 
 ## `seo`
 
-Autonomous SEO and Search Experience Optimization engine: technical audits, Core Web Vitals, E-E-A-T, schema validation, sitemaps, local SEO, programmatic pages, GEO/AI search citability, backlink analysis, and neuromarketing SERP CTR engineering. Auto-use for any SEO audit, URL analysis, keyword research, or search performance task.
+SEO: technical audit, Core Web Vitals, schema, sitemaps, local, programmatic pages, GEO/AI citability, backlinks, keywords. Use for any URL or search-performance task.
 
 | Module (`seo/modules/<m>/SKILL.md`) | Use for |
 |---|---|
@@ -515,11 +515,11 @@ Autonomous SEO and Search Experience Optimization engine: technical audits, Core
 
 ## `ship-it`
 
-End-to-end delivery playbook chaining engineering-discipline, dev-workflows and big-projects: clarify -> plan -> TDD implement -> debug -> verify -> review + security -> commit/deploy. Auto-use when the user asks to build, add or fix something and expects it finished, tested and shipped (feature, app, script, integration), not for one-line edits.
+Build-to-ship playbook: clarify, plan, TDD, debug, verify, review + security, commit/deploy. Use when a feature, app or fix must be finished and tested, not for one-line edits.
 
 ## `systems-engineering`
 
-Systems engineering and low-level architecture: manual memory management, raw pointer safety, cache line alignment, SIMD vectorization (AVX2/AVX-512), NT syscalls, I/O Completion Ports (IOCP), lock-free queues, WinDbg/GDB debugging, hardware profiling (VTune/ETW/Tracy), and deterministic systems. Auto-use for any native C/C++/Rust systems programming, high-performance computing, kernel/NT syscall interaction, memory allocator, concurrency, or performance bottleneck task.
+Native C/C++/Rust and Win32/NT: memory, pointers, SIMD, IOCP, lock-free, syscalls, WinDbg/GDB, profiling (VTune/ETW/Tracy). Use for low-level or performance work.
 
 | Module (`systems-engineering/modules/<m>/SKILL.md`) | Use for |
 |---|---|
@@ -532,11 +532,11 @@ Systems engineering and low-level architecture: manual memory management, raw po
 
 ## `task-observer`
 
-Monitors task execution for skill improvement opportunities: logs patterns, user corrections and methodology worth preserving to the workspace, turns them into skill updates in a weekly review, and flags repeating work as new skills. Use during ANY multi-step task, agentic workflow, or work session. Also triggers in post-task feedback discussions and when the user mentions skill observations, the observation log, or skill taxonomy. Also known as "One Skill to Rule Them All" — trigger on this phrase too. IMPORTANT: invoke this skill before the FIRST tool call of any session and before writing or proposing a plan — any turn that will involve a tool call counts. This sentence is the session-start trigger and the only activation layer that survives an unreachable config file; pair it with a CLAUDE.md instruction or a session-start hook (references/environments.md). A subagent dispatched by a session already running it does not run it: it writes nothing and puts its findings in its report.
+Capture lessons, corrections and repeated friction during work and persist them to CLAUDE.md or skill rules. Always-on background layer; use when the user corrects you or a non-obvious lesson appears.
 
 ## `trading`
 
-Quantitative trading and execution engine: crypto/HFT execution, backtesting, swing trading, equity screeners (CANSLIM, VCP, PEAD), intraday ORB, Monte Carlo validation, Fractional Kelly risk gates, latency minimization, and zero-drift circuit breakers. Auto-use for any market, equity, crypto, strategy, or automated trading task.
+Quant trading: crypto/equity execution, backtests, screeners (CANSLIM, VCP, PEAD, ORB), Monte Carlo, Kelly sizing, risk gates. Use for any market or strategy task.
 
 | Module (`trading/modules/<m>/SKILL.md`) | Use for |
 |---|---|
@@ -632,11 +632,11 @@ Quantitative trading and execution engine: crypto/HFT execution, backtesting, sw
 
 ## `uv`
 
-Checks whether the uv Python package manager is installed and installs it if missing. Ensures uv is on PATH. Use when another skill requires uv as a prerequisite.
+Ensure the uv Python package manager is installed and on PATH.
 
 ## `writing-video`
 
-Direct-response copy, neuromarketing frameworks, and high-retention video production: PAS/AIDA architecture, loss aversion, authority matrices, CRO, pricing, launch, email, ads, HyperFrames, AI video/audio generation, and motion graphics. Auto-use for copy, marketing, advertising, scriptwriting, or video tasks.
+Copy and video production hub: copywriting, humanizer/anti-slop, marketing, ads, emails, CRO, pricing, HyperFrames, Remotion, code-drawn series, AI video/audio, ffmpeg, motion graphics.
 
 | Module (`writing-video/modules/<m>/SKILL.md`) | Use for |
 |---|---|
@@ -826,49 +826,49 @@ Direct-response copy, neuromarketing frameworks, and high-retention video produc
 
 ## `yt-audit`
 
-Audit a YouTube channel end to end - packaging, consistency, the first fifteen seconds, and what to fix first. Use for "audit my channel", "why isn't my channel growing", "review my videos", or a pasted channel URL.
+Audit a YouTube channel: packaging, consistency, first 15 seconds, priority fixes.
 
 ## `yt-chapters`
 
-Write YouTube chapters from a transcript, validated against YouTube's own rules so they actually render. Use for "add chapters", "timestamps", "break this video into sections".
+YouTube chapters from a transcript, validated against YouTube rules.
 
 ## `yt-comment`
 
-Draft replies to YouTube comments in the creator's voice, triaged by which ones are worth answering. Use for "reply to my comments", "handle the comment section", "someone asked X", or a pasted comment thread.
+Triage and draft YouTube comment replies in the creator's voice.
 
 ## `yt-dream-team`
 
-Reference kit of 30 YouTube specialist-agent SOPs (Augmented AI, "YouTube AI Dream Team"): channel strategy, ideation, SEO, titles/thumbnails, hooks, scripts, retention, Shorts, community, comments, analytics, A/B tests, monetization. Use when the user asks for an SOP, a role prompt template or a checklist for one of these YouTube jobs.
+Reference SOPs and role prompts for 30 YouTube jobs (strategy, SEO, scripts, retention, Shorts, analytics, monetization). Use when the user wants an SOP or checklist.
 
 ## `yt-edit`
 
-Turn a raw recording's transcript into an edit decision list - dead air, filler cues and retakes, with timecodes. Use for "edit this", "cut the dead space", "tighten this video", "I rambled", or any request to shorten footage from a transcript.
+Edit decision list from a raw recording transcript: dead air, fillers, retakes, with timecodes.
 
 ## `yt-package`
 
-YouTube packaging engine: title and thumbnail CTR tension equations, non-duplication linting via title.py, cognitive glance mechanics, and neuromarketing packaging triggers. Auto-use whenever generating video titles, thumbnail briefs, repackaging existing videos, or optimizing click-through rate (CTR).
+YouTube titles and thumbnail briefs: CTR packaging, repackaging, duplicate-title lint.
 
 ## `yt-plan`
 
-Plan a week or a month of YouTube uploads - what to post, when, and in what order, sized to the creator's actual capacity. Use for "plan my week", "content calendar", "what should I post", "I have no idea what to make next".
+Plan a week or month of YouTube uploads sized to real capacity.
 
 ## `yt-retention`
 
-Audience retention diagnostic engine: parses YouTube Studio retention CSVs via retention.py, correlates steep cliffs with transcripts, isolates hook leaks, mid-video slide, and prescribes algorithmic pacing fixes. Auto-use whenever analyzing retention charts, diagnosing viewer drop-offs, fixing pacing, or conducting post-mortems.
+Diagnose YouTube retention: parse Studio CSV, map drop-offs to transcript, fix hooks and pacing.
 
 ## `yt-script`
 
-High-retention YouTube video scriptwriter: 21 neuromarketing hook formulas scored via hookscore.py, swipe-proof first 3 seconds, algorithmic retention pacing, pattern interrupts every 4-6s, and dynamic subtitle formatting. Auto-use whenever scripting a YouTube video, generating hooks, crafting openings, or pacing spoken content.
+Write YouTube scripts and hooks: scored hook formulas, first 3 seconds, pacing, pattern interrupts, subtitles.
 
 ## `yt-seo`
 
-Write the description, tags and search-facing text for a YouTube video, aimed at the query a real person types. Use for "write my description", "tags", "SEO", "help this video get found", "nobody is finding this".
+YouTube description, tags and search text for a video.
 
 ## `yt-shorts`
 
-Find the Shorts hiding inside a long video and write them, using the transcript to pick self-contained moments. Use for "cut this into shorts", "clip this", "repurpose this video", "what should I clip".
+Find and write Shorts from a long video transcript.
 
 ## `yt-viral`
 
-Algorithmic viral outlier research engine: scrapes and ranks niche YouTube videos by multiple over channel median via swipe.py, deconstructs neuromarketing formulas, and extracts repeatable concepts. Auto-use whenever identifying viral outliers, analyzing competitor breakout hits, or mining high-performing video concepts.
+Find viral outlier videos in a niche (views vs channel median) and extract repeatable formats.
 

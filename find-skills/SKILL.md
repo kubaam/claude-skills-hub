@@ -1,6 +1,6 @@
 ---
 name: find-skills
-description: "Discover and install agent skills from the open skills ecosystem. Use when the user asks \"how do I do X\", \"find a skill for X\", \"is there a skill that can...\", or when no installed skill or auto-router entry covers the task."
+description: "Find and install skills from the open ecosystem when no installed skill or router lane covers the task."
 ---
 
 # Find Skills

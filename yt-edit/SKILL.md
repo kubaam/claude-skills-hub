@@ -1,10 +1,6 @@
 ---
 name: yt-edit
-description: >-
-  Turn a raw recording's transcript into an edit decision list - dead air,
-  filler cues and retakes, with timecodes. Use for "edit this", "cut the
-  dead space", "tighten this video", "I rambled", or any request to shorten
-  footage from a transcript.
+description: "Edit decision list from a raw recording transcript: dead air, fillers, retakes, with timecodes."
 ---
 
 # yt-edit

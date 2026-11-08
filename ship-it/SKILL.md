@@ -1,6 +1,6 @@
 ---
 name: ship-it
-description: "End-to-end delivery playbook chaining engineering-discipline, dev-workflows and big-projects: clarify -> plan -> TDD implement -> debug -> verify -> review + security -> commit/deploy. Auto-use when the user asks to build, add or fix something and expects it finished, tested and shipped (feature, app, script, integration), not for one-line edits."
+description: "Build-to-ship playbook: clarify, plan, TDD, debug, verify, review + security, commit/deploy. Use when a feature, app or fix must be finished and tested, not for one-line edits."
 ---
 
 # ship-it

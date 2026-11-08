@@ -1,6 +1,6 @@
 ---
 name: engineering-discipline
-description: "Senior-dev coding process (Karpathy/Ponytail/Superpowers/Pocock/ECC): minimal diffs, plan, TDD, debug, verify, review, architecture, security, perf, language patterns. Auto-use for any feature, refactor, bugfix, review or before declaring done. Read SKILL.md table."
+description: "Senior coding process: minimal diffs, plan, TDD, debugging, verification, review, architecture, security, performance. Use for any feature, refactor, bugfix or review."
 ---
 
 # engineering-discipline

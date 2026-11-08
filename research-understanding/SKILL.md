@@ -1,6 +1,6 @@
 ---
 name: research-understanding
-description: Understand and explain any codebase or diff, onboard, research what people said in the last 30 days, job search with tailored CV. Auto-use for repo comprehension, code explanation, recent trends, job applications. Read SKILL.md table.
+description: "Understand code and documents: codebase/diff explanation, onboarding, MarkItDown doc-to-markdown, last-30-days research, jobs/CV."
 ---
 
 # research-understanding

@@ -1,9 +1,6 @@
 ---
 name: yt-shorts
-description: >-
-  Find the Shorts hiding inside a long video and write them, using the
-  transcript to pick self-contained moments. Use for "cut this into shorts",
-  "clip this", "repurpose this video", "what should I clip".
+description: "Find and write Shorts from a long video transcript."
 ---
 
 # yt-shorts
