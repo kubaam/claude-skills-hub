@@ -14,21 +14,21 @@ Use for configure, debug or extend Antigravity and Claude Code: skills, rules, h
 
 | Module (`agy-toolkit/modules/<m>/SKILL.md`) | Use for |
 |---|---|
-| `agy-customizations` | Comprehensive guide and reference for the Antigravity Customization System. Use to explain how customizations work, their loading priority, discovery mechanisms, and to guide th... |
-| `antigravity_guide` | Provides a comprehensive guide, quick reference, and sitemap for Google Antigravity (AGY), including the Antigravity CLI (agy), Antigravity 2.0, Antigravity IDE, Python SDK, sla... |
-| `automation` | Interactive guide to design and create a scheduled background automation. Use this skill when the user wants to create an automated or recurring scheduled task (e.g. "summarize... |
-| `credentials` | Instructions for handling API keys and credentials safely, verifying their presence, and prompting the user to add them if missing using a safe protocol. |
-| `dak-setup` | Configures (or reconfigures) the Google Cloud Data Agent Kit (DAK) plugin by checking gcloud and ADC credentials, collecting the GCP project ID, region, and services, and runnin... |
-| `permissioned-github` | Guidelines for interacting with GitHub and request permissions from the user when commands fail due to restrictions in the agent environment. |
-| `plugin` | How to manage and create plugins — namespaced bundles of skills, agents, rules, MCP servers and hooks that install, enable and disable as a single unit. Use this skill when the... |
-| `project-sync` | Bidirectional project and instruction sync between Claude Code, Claude Desktop, and Antigravity via ~/.claude/tools/project_sync.py and @dallay/agentsync. |
-| `skill-designer` | Generate structured specifications, test cases, and prompts to build new skills following repository conventions. |
+| `agy-customizations` | Comprehensive guide and reference for the Antigravity Customization System. Use to explain how customizatio... |
+| `antigravity_guide` | Provides a comprehensive guide, quick reference, and sitemap for Google Antigravity (AGY), including the An... |
+| `automation` | Interactive guide to design and create a scheduled background automation. Use this skill when the user want... |
+| `credentials` | Instructions for handling API keys and credentials safely, verifying their presence, and prompting the user... |
+| `dak-setup` | Configures (or reconfigures) the Google Cloud Data Agent Kit (DAK) plugin by checking gcloud and ADC creden... |
+| `permissioned-github` | Guidelines for interacting with GitHub and request permissions from the user when commands fail due to rest... |
+| `plugin` | How to manage and create plugins — namespaced bundles of skills, agents, rules, MCP servers and hooks that... |
+| `project-sync` | Bidirectional project and instruction sync between Claude Code, Claude Desktop, and Antigravity via ~/.clau... |
+| `skill-designer` | Generate structured specifications, test cases, and prompts to build new skills following repository conven... |
 | `skill-idea-miner` | Extract, score, and backlog new skill ideas from assistant session interaction logs. |
 | `skill-integration-tester` | Validate inter-skill handoffs, JSON schemas, workflows, and consistency across skills. |
 | `tweakcc` | Customize and patch Claude Code CLI settings, prompts, themes, thinking verbs, and MCP configurations. |
-| `ui-extension` | Build, package, run, and debug UI extensions for Antigravity: interactive web panels that render in the side pane, served by a Node.js sidecar using the built-in Sidecar SDK. |
-| `ui-plugin-navigation` | Discover UI plugin panels relevant to the current task and surface a one-click pill in chat to open (toggle) them in the side pane. Use when a running UI plugin's panel would he... |
-| `workflow_skill_creator` | Distills a completed user workflow or interaction into a reusable agent skill. Use when the user asks to turn their workflow, interaction, or multi-step process into a skill, or... |
+| `ui-extension` | Build, package, run, and debug UI extensions for Antigravity: interactive web panels that render in the sid... |
+| `ui-plugin-navigation` | Discover UI plugin panels relevant to the current task and surface a one-click pill in chat to open (toggle... |
+| `workflow_skill_creator` | Distills a completed user workflow or interaction into a reusable agent skill. Use when the user asks to tu... |
 
 ## `auto-router`
 
@@ -40,70 +40,70 @@ Use for multi-phase projects with fewer tokens: product plans, CEO/eng reviews, 
 
 | Module (`big-projects/modules/<m>/SKILL.md`) | Use for |
 |---|---|
-| `autoplan` | Auto-review pipeline — reads the full CEO, design, eng, and DX review skills from disk and runs them sequentially with auto-decisions using 6 decision principles. (gstack) |
+| `autoplan` | Auto-review pipeline — reads the full CEO, design, eng, and DX review skills from disk and runs them sequen... |
 | `benchmark` | Web performance regression detection. (gstack) |
 | `benchmark-models` | Cross-model benchmark for gstack skills. (gstack) |
-| `bmad` | 'Answers BMad questions and recommends the next skill from what is installed. Use when the user asks bmad for help, what to do next or where to start; to set up, update, repair,... |
-| `bmad-advanced-elicitation` | 'Push the LLM to reconsider, refine, and improve its recent output. Use when user asks for deeper critique or mentions a known deeper critique method, e.g. socratic, first princ... |
-| `bmad-agent-analyst` | Business analyst for market research, competitive analysis, and requirements. Use when the user asks to talk to Mary or requests the business analyst |
-| `bmad-agent-architect` | System architect and technical design leader. Use when the user asks to talk to Winston or requests the architect |
-| `bmad-agent-dev` | Senior software engineer who implements stories and code changes. Use when the user asks to talk to Amelia or requests the developer agent |
-| `bmad-agent-pm` | Product manager for PRD creation and requirements discovery. Use when the user asks to talk to John or requests the product manager |
-| `bmad-agent-po` | 'Sofia, the Product Owner: turns any input (an idea, brief, PRD, transcript, notes) into a ticket''s requirements, slices initiatives into epics and epics into stories, writes a... |
+| `bmad` | 'Answers BMad questions and recommends the next skill from what is installed. Use when the user asks bmad f... |
+| `bmad-advanced-elicitation` | 'Push the LLM to reconsider, refine, and improve its recent output. Use when user asks for deeper critique... |
+| `bmad-agent-analyst` | Business analyst for market research, competitive analysis, and requirements. Use when the user asks to tal... |
+| `bmad-agent-architect` | System architect and technical design leader. Use when the user asks to talk to Winston or requests the arc... |
+| `bmad-agent-dev` | Senior software engineer who implements stories and code changes. Use when the user asks to talk to Amelia... |
+| `bmad-agent-pm` | Product manager for PRD creation and requirements discovery. Use when the user asks to talk to John or requ... |
+| `bmad-agent-po` | 'Sofia, the Product Owner: turns any input (an idea, brief, PRD, transcript, notes) into a ticket''s requir... |
 | `bmad-agent-ux-designer` | UX designer and UI specialist. Use when the user asks to talk to Sally or requests the UX designer |
-| `bmad-architecture` | 'Work out and record the architecture decisions that keep separately built parts of a system consistent, in a short architecture document. Creates, updates, or validates one; wo... |
-| `bmad-brainstorming` | Facilitate a brainstorming session using diverse creative techniques. Use when the user says 'help me brainstorm' or 'help me ideate' |
-| `bmad-build` | 'Turns implementation work into working code, reviewed and verified. Use when the user delegates a feature, story, bug fix, or meaningful change; a bare story or issue link coun... |
+| `bmad-architecture` | 'Work out and record the architecture decisions that keep separately built parts of a system consistent, in... |
+| `bmad-brainstorming` | Facilitate a brainstorming session using diverse creative techniques. Use when the user says 'help me brain... |
+| `bmad-build` | 'Turns implementation work into working code, reviewed and verified. Use when the user delegates a feature,... |
 | `bmad-build-auto` | 'One iteration of an unattended development loop. Use when invoked by name' |
-| `bmad-code-review` | 'Review code changes with several independent reviewers in parallel, then triage and present the findings. Use when the user says "run code review" or "review this code"' |
-| `bmad-customize` | Authors and updates customization overrides for installed BMad skills. Use when the user says 'customize bmad', 'override a skill', 'change agent behavior', or 'customize a work... |
-| `bmad-deep-recon` | 'Decision-grade research on a topic or this repository. Use when the user says "deep recon", "research this", "draft a research prompt", "process this research report", "market... |
-| `bmad-eval` | 'Runs the evals of a BMad skill through the agent harness the user works in and reports what they show: baseline against the bare model, variant against a stripped or prior vers... |
-| `bmad-forge-idea` | Test a half-formed idea in a questioning conversation, with different personas probing its weak points, until the user can act on it or drop it with confidence. Optionally write... |
-| `bmad-party-mode` | 'Orchestrates lively group discussions between installed BMAD agents or custom personas, and helps author custom parties. Use when the user requests party mode, a roundtable, or... |
+| `bmad-code-review` | 'Review code changes with several independent reviewers in parallel, then triage and present the findings.... |
+| `bmad-customize` | Authors and updates customization overrides for installed BMad skills. Use when the user says 'customize bm... |
+| `bmad-deep-recon` | 'Decision-grade research on a topic or this repository. Use when the user says "deep recon", "research this... |
+| `bmad-eval` | 'Runs the evals of a BMad skill through the agent harness the user works in and reports what they show: bas... |
+| `bmad-forge-idea` | Test a half-formed idea in a questioning conversation, with different personas probing its weak points, unt... |
+| `bmad-party-mode` | 'Orchestrates lively group discussions between installed BMAD agents or custom personas, and helps author c... |
 | `bmad-prd` | Create, update, or validate a PRD. Use when the user wants help producing, editing, or validating a PRD |
-| `bmad-prfaq` | Test a product concept with Amazon's Working Backwards method: write the press release for the finished product first, then answer hard customer and stakeholder questions, endin... |
-| `bmad-product-brief` | Create, update, or validate a product brief. Use when the user wants help producing, editing, or validating a brief |
-| `bmad-project-context` | 'Set up, adopt, refresh, or audit a repository''s agent instructions (the AGENTS.md block) so AI agents work well in that repo. Also records observed agent mistakes as pitfalls.... |
-| `bmad-qa-generate-e2e-tests` | 'Add end-to-end and API tests for features that already work, following the project''s existing test harness. Use when the user asks for e2e tests, API tests, or automated cover... |
-| `bmad-retrospective` | 'Review a finished epic folder in the ticket tree against the evidence it left behind — the epic file, each ticket's story file and plan, diffs, commits — and produce a retrospe... |
-| `bmad-review` | 'Runs one or more installed review lenses — adversarial critique, edge cases, verification gaps, structure, prose — and reports triaged findings. Use when, and only when, the us... |
-| `bmad-toolsmith` | 'Smithy the Toolsmith builds and maintains BMad skills, agents and modules. Use when the user asks for Smithy or says "build a skill", "make an agent", "scaffold a skill", "turn... |
-| `bmad-ux` | 'Capture the user''s UX vision in two documents: DESIGN.md for how the product looks and EXPERIENCE.md for how it behaves. Use when the user says "lets create UX design" or "cre... |
+| `bmad-prfaq` | Test a product concept with Amazon's Working Backwards method: write the press release for the finished pro... |
+| `bmad-product-brief` | Create, update, or validate a product brief. Use when the user wants help producing, editing, or validating... |
+| `bmad-project-context` | 'Set up, adopt, refresh, or audit a repository''s agent instructions (the AGENTS.md block) so AI agents wor... |
+| `bmad-qa-generate-e2e-tests` | 'Add end-to-end and API tests for features that already work, following the project''s existing test harnes... |
+| `bmad-retrospective` | 'Review a finished epic folder in the ticket tree against the evidence it left behind — the epic file, each... |
+| `bmad-review` | 'Runs one or more installed review lenses — adversarial critique, edge cases, verification gaps, structure,... |
+| `bmad-toolsmith` | 'Smithy the Toolsmith builds and maintains BMad skills, agents and modules. Use when the user asks for Smit... |
+| `bmad-ux` | 'Capture the user''s UX vision in two documents: DESIGN.md for how the product looks and EXPERIENCE.md for... |
 | `bmad-walkthrough` | 'Guide a human review of a commit, PR, file, or directory. Use when invoked by name' |
 | `bmod-core-tools` | Required bmod metadata. Never invoke this skill. |
 | `bmod-method` | Required bmod metadata. Never invoke this skill. |
 | `bmod-toolsmith` | Required bmod metadata. Never invoke this skill. |
-| `browse` | Drive a real browser through Aside: open a page, read it, click through a flow, take screenshots, check console errors. (gstack) |
+| `browse` | Drive a real browser through Aside: open a page, read it, click through a flow, take screenshots, check con... |
 | `canary` | Post-deploy canary monitoring. (gstack) |
-| `captain` | Run a crew of coding agents from one controller (also /crew): lanes send READY blocks and never merge; the controller merges through trains, keeps the digest, relays approvals,... |
+| `captain` | Run a crew of coding agents from one controller (also /crew): lanes send READY blocks and never merge; the... |
 | `careful` | Safety guardrails for destructive commands. (gstack) |
-| `cavecrew` | When to delegate to `cavecrew-investigator` (locate code), `cavecrew-builder` (1-2 file edit) or `cavecrew-reviewer` (diff review) instead of working inline or using `Explore`.... |
-| `caveman` | Terse caveman voice: answer first, fluff gone, every technical fact kept. Use for /caveman, "caveman mode", "talk like caveman", "be brief", "less tokens". Stays on until "stop... |
-| `caveman-commit` | Write a Conventional Commits message compressed to intent only. Use for "write a commit", "commit message", /commit or /caveman-commit. |
-| `caveman-compress` | Compress a memory file such as CLAUDE.md or a todo list into caveman format to save input tokens, keeping a readable backup. Sends the file's text to the configured model provid... |
-| `caveman-discover` | Find and label every LLM workflow in the repository so Caveman Cloud groups spend by workflow instead of one bucket. Use for "discover workflows" or breaking LLM spend down by w... |
-| `caveman-evidence-review` | Read-only review of Caveman Cloud evidence: cost, Cave Score, workflows, traces, latency, errors, routing, savings. Use when asked what Caveman found or where LLM spend goes. |
-| `caveman-explore` | Read-only repository explorer for cold-start orientation, broad cross-file localization, or when a direct search failed. Skip it when the exact file or symbol is already named.... |
-| `caveman-help` | Quick-reference card for the three caveman skills and their commands. Trigger: /caveman-help or "caveman help". |
-| `caveman-learn` | Act on a Caveman learn report - review the ranked token sinks, apply cost-lowering fixes with per-edit consent, and report what those fixes returned. Use when asked to lower an... |
-| `caveman-manage` | Inspect Caveman Cloud's experiment lifecycle and block unsafe execution. Use when asked to start, approve, cancel, promote or roll back a Caveman experiment. |
-| `caveman-optimize` | Turn a Caveman optimization observation into an operator-chosen candidate with a paired baseline evaluation. Use when asked to inspect or evaluate a Caveman optimization report.... |
-| `caveman-review` | Compressed code review - one line per finding with location, problem and fix. Use for /caveman-review, "review this PR", or "review the diff". |
-| `caveman-setup` | Wire a repository through the Caveman Cloud gateway so every LLM request is measured, with no behavior change. Use for "set up caveman" or adding LLM spend observability. |
-| `caveman-stats` | Show recorded output and cache-read token usage and mode attribution for the current Claude Code session, or locate the host's native usage report. Trigger: /caveman-stats. |
+| `cavecrew` | When to delegate to `cavecrew-investigator` (locate code), `cavecrew-builder` (1-2 file edit) or `cavecrew-... |
+| `caveman` | Terse caveman voice: answer first, fluff gone, every technical fact kept. Use for /caveman, "caveman mode",... |
+| `caveman-commit` | Write a Conventional Commits message compressed to intent only. Use for "write a commit", "commit message",... |
+| `caveman-compress` | Compress a memory file such as CLAUDE.md or a todo list into caveman format to save input tokens, keeping a... |
+| `caveman-discover` | Find and label every LLM workflow in the repository so Caveman Cloud groups spend by workflow instead of on... |
+| `caveman-evidence-review` | Read-only review of Caveman Cloud evidence: cost, Cave Score, workflows, traces, latency, errors, routing,... |
+| `caveman-explore` | Read-only repository explorer for cold-start orientation, broad cross-file localization, or when a direct s... |
+| `caveman-help` | Quick-reference card for the three caveman skills and their commands. Trigger: /caveman-help or "caveman he... |
+| `caveman-learn` | Act on a Caveman learn report - review the ranked token sinks, apply cost-lowering fixes with per-edit cons... |
+| `caveman-manage` | Inspect Caveman Cloud's experiment lifecycle and block unsafe execution. Use when asked to start, approve,... |
+| `caveman-optimize` | Turn a Caveman optimization observation into an operator-chosen candidate with a paired baseline evaluation... |
+| `caveman-review` | Compressed code review - one line per finding with location, problem and fix. Use for /caveman-review, "rev... |
+| `caveman-setup` | Wire a repository through the Caveman Cloud gateway so every LLM request is measured, with no behavior chan... |
+| `caveman-stats` | Show recorded output and cache-read token usage and mode attribution for the current Claude Code session, o... |
 | `codex` | OpenAI Codex CLI wrapper — three modes. (gstack) |
 | `context-restore` | Restore working context saved earlier by /context-save. (gstack) |
 | `context-save` | Save working context. (gstack) |
 | `cso` | Security audit: supported static findings; qualified profiles add reproduction and repair candidates. (gstack) |
-| `design-consultation` | Design consultation: understands your product, researches the landscape, proposes a complete design system (aesthetic, typography, color, layout, spacing, motion), and generates... |
+| `design-consultation` | Design consultation: understands your product, researches the landscape, proposes a complete design system... |
 | `design-html` | Design finalization: generates production-quality Pretext-native HTML/CSS. (gstack) |
 | `design-motion` | Design motion: animate an approved design into a seamless MP4 and GIF loop. (gstack) |
-| `design-review` | Designer's eye QA: finds visual inconsistency, spacing issues, hierarchy problems, AI slop patterns, and slow interactions — then fixes them. (gstack) |
-| `design-shotgun` | Design shotgun: generate multiple AI design variants, open a comparison board, collect structured feedback, and iterate. (gstack) |
+| `design-review` | Designer's eye QA: finds visual inconsistency, spacing issues, hierarchy problems, AI slop patterns, and sl... |
+| `design-shotgun` | Design shotgun: generate multiple AI design variants, open a comparison board, collect structured feedback,... |
 | `deslop-shared-libs` | Find worthwhile shared-code extractions in recent work. (gstack) |
 | `devex-review` | Live developer experience audit. (gstack) |
-| `diagram` | Turn an English description (or mermaid source) into a diagram triplet: the source, an editable .excalidraw file you can open on excalidraw.com, and rendered SVG + PNG. (gstack) |
+| `diagram` | Turn an English description (or mermaid source) into a diagram triplet: the source, an editable .excalidraw... |
 | `document-generate` | Generate missing documentation from scratch for a feature, module, or entire project. (gstack) |
 | `document-release` | Release documentation audit. (gstack) |
 | `eval-plan` | / |
@@ -112,7 +112,7 @@ Use for multi-phase projects with fewer tokens: product plans, CEO/eng reviews, 
 | `guard` | Full safety mode: destructive command warnings + directory-scoped edits. (gstack) |
 | `health` | Code quality dashboard. (gstack) |
 | `investigate` | Systematic debugging with root cause investigation. (gstack) |
-| `investigate-first` | Diagnose ambiguous failures before editing. Use for unknown causes, intermittent behavior, performance regressions, or investigations needing evidence-ranked hypotheses. |
+| `investigate-first` | Diagnose ambiguous failures before editing. Use for unknown causes, intermittent behavior, performance regr... |
 | `ios-clean` | Remove the DebugBridge SPM package and all #if DEBUG wiring from an iOS app. (gstack) |
 | `ios-design-review` | Visual design audit for iOS apps on real hardware. (gstack) |
 | `ios-fix` | Autonomous iOS bug fixer. (gstack) |
@@ -120,12 +120,12 @@ Use for multi-phase projects with fewer tokens: product plans, CEO/eng reviews, 
 | `ios-sync` | Regenerate the iOS debug bridge against the latest upstream gstack templates. (gstack) |
 | `land-and-deploy` | Land and deploy workflow. (gstack) |
 | `landing-report` | Read-only queue dashboard for workspace-aware ship. (gstack) |
-| `lean-build` | Build feature work with high overbuilding risk. Use for new behavior, product slices, or integrations where repository reuse, strict scope, and an explicit stop condition matter. |
+| `lean-build` | Build feature work with high overbuilding risk. Use for new behavior, product slices, or integrations where... |
 | `learn` | Manage project learnings. |
 | `make-pdf` | Turn any markdown file into a publication-quality PDF. (gstack) |
-| `megacave` | Caveman in Classical Chinese: 文言文 register, far fewer characters, technical terms verbatim. Invoke only with /megacave or /caveman wenyan. Stays on until "stop caveman" or "norm... |
-| `migration` | Implement reversible compatibility-safe transitions. Use for schema, data, API, protocol, configuration, or dependency migrations requiring rollback and preservation proof. |
-| `modernize` | Bring an aging pull request onto its current base and decide whether it should still exist: MODERNIZE, REWORK or CLOSE, with range-diff proof before any push. (gstack) |
+| `megacave` | Caveman in Classical Chinese: 文言文 register, far fewer characters, technical terms verbatim. Invoke only wit... |
+| `migration` | Implement reversible compatibility-safe transitions. Use for schema, data, API, protocol, configuration, or... |
+| `modernize` | Bring an aging pull request onto its current base and decide whether it should still exist: MODERNIZE, REWO... |
 | `office-hours` | YC Office Hours — two modes. (gstack) |
 | `open-gstack-browser` | Launch GStack Browser — AI-controlled Chromium with the sidebar extension baked in. |
 | `pair-agent` | Pair a remote AI agent with your browser. (gstack) |
@@ -138,19 +138,19 @@ Use for multi-phase projects with fewer tokens: product plans, CEO/eng reviews, 
 | `qa-only` | Report browser/API/CLI/job/worker/webhook bugs. (gstack) |
 | `retro` | Weekly engineering retrospective. (gstack) |
 | `review` | Pre-landing PR review. (gstack) |
-| `safe-refactor` | Restructure code while preserving behavior. Use for extraction, consolidation, ownership moves, or cleanup where verification must bracket structural edits. |
+| `safe-refactor` | Restructure code while preserving behavior. Use for extraction, consolidation, ownership moves, or cleanup... |
 | `scrape` | Pull data from a web page through the Aside browser — your real, already signed-in sessions. (gstack) |
 | `setup-browser-cookies` | Import cookies from your real Chromium browser into the headless browse session. (gstack) |
 | `setup-deploy` | Configure deployment settings for /land-and-deploy. |
-| `setup-gbrain` | Set up gbrain for this coding agent: install the CLI, initialize a local PGLite or Supabase brain, register MCP, capture per-remote trust policy. (gstack) |
-| `ship` | Ship workflow: detect + merge base branch, run tests, review diff, bump VERSION, update CHANGELOG, commit, push, create PR. (gstack) |
+| `setup-gbrain` | Set up gbrain for this coding agent: install the CLI, initialize a local PGLite or Supabase brain, register... |
+| `ship` | Ship workflow: detect + merge base branch, run tests, review diff, bump VERSION, update CHANGELOG, commit,... |
 | `skillify` | Codify the most recent successful /scrape flow into a permanent browser-skill on disk. (gstack) |
 | `spec` | Turn vague intent into a precise, executable spec in five phases. (gstack) |
-| `surgical-patch` | Fix bugs and small behavior changes at the narrowest responsible layer. Use when regression proof, preserved surrounding behavior, and task-relevant tests matter. |
+| `surgical-patch` | Fix bugs and small behavior changes at the narrowest responsible layer. Use when regression proof, preserve... |
 | `sync-gbrain` | Keep gbrain current with this repo's code and refresh agent search guidance in CLAUDE.md. (gstack) |
 | `test-audit` | Find low-value or duplicate tests and the test-only code they keep alive. (gstack) |
-| `ultracave` | Caveman at maximum compression: fragments, one word when one word is enough, each fact once. Invoke only with /ultracave or /caveman ultra. Stays on until "stop caveman" or "nor... |
-| `verify-and-stop` | Prove existing work meets acceptance conditions without expanding scope. Use for validation-only tasks, completion checks, focused gate runs, and last-mile proof. |
+| `ultracave` | Caveman at maximum compression: fragments, one word when one word is enough, each fact once. Invoke only wi... |
+| `verify-and-stop` | Prove existing work meets acceptance conditions without expanding scope. Use for validation-only tasks, com... |
 
 ## `creator-pipeline`
 
@@ -170,24 +170,24 @@ UI and visuals: web UI build/polish, design systems, brand, banners, diagrams, s
 
 | Module (`design-visuals/modules/<m>/SKILL.md`) | Use for |
 |---|---|
-| `archify` | Create validated architecture, workflow, sequence, data-flow, lifecycle/state, ERD, class, tree, timeline, and waterfall diagrams as explorable standalone HTML with dark/light t... |
-| `archify-review` | Review Archify issues, PRs, or code through value, cost, and impact to support evidence-based maintenance decisions. Use for issue triage, change reviews, and code quality asses... |
-| `archify-tuning` | Improve Archify diagram accuracy, visual quality and complete authoring speed with fewer repairs. Use for generation experiments or evaluating changes to layout, routing, diagno... |
-| `banana` | Plan, generate, edit, compare, and review images with Google Gemini (Nano Banana) image models, with an exact plan and explicit approval before every paid call. Use when the use... |
-| `banner-design` | Design banners for social media, ads, website heroes, creative assets, and print. Multiple art direction options with optional generated or supplied visuals. Actions: design, cr... |
-| `brand` | Brand voice, visual identity, messaging frameworks, asset management, brand consistency. Activate for branded content, tone of voice, marketing assets, brand compliance, style g... |
-| `design` | Comprehensive design skill: brand identity, design tokens, UI styling, logo generation (55 styles, Gemini, Atlas Cloud, or MuAPI AI), corporate identity program (50 deliverables... |
-| `design-system` | Token architecture, component specifications, and slide generation. Three-layer tokens (primitive→semantic→component), CSS variables, spacing/typography scales, component specs,... |
-| `design-taste-frontend` | tasteskill v2, the anti-slop frontend skill. Art direction for websites, distilled from a study of 247 curated gallery sites (One Page Love, Awwwards Sites of the Day). Deals re... |
-| `diagram-design` | Create branded architecture, architecture delta, IT current-state, flowchart, sequence, state machine, ER/data model, timeline, swimlane, quadrant, radar/spider, polar chart (po... |
-| `frontend-design` | Guidance for distinctive, intentional visual design when building new UI or reshaping an existing one. Helps with aesthetic direction, typography, and making choices that don't... |
-| `impeccable` | Use when the user wants to design, redesign, shape, critique, audit, polish, simplify, harden, animate, or otherwise improve a frontend interface: websites, landing pages, dashb... |
-| `ppt-master` | AI-driven presentation workflow for generating editable PPTX decks and slides, reconstructing page visuals, creating reusable Brand/Style/Layout/Deck workspaces, filling native... |
-| `simplify-codebase` | Simplification audit or authorized codebase simplification whose stated objective is to remove accidental complexity. Use for evidence-backed deletion or consolidation of dead c... |
-| `slides` | Create strategic HTML presentations with Chart.js, design tokens, responsive layouts, copywriting formulas, and contextual slide strategies. |
-| `test-value` | Improve test value and feedback cost when auditing slow, flaky, redundant or brittle tests; choosing tests during implementation; or reviewing test changes before a commit or PR... |
-| `ui-styling` | Create beautiful, accessible user interfaces with shadcn/ui components (built on Radix UI + Tailwind), Tailwind CSS utility-first styling, and canvas-based visual designs. Use w... |
-| `ui-ux-pro-max` | UI/UX design intelligence for web, mobile, and desktop. This skill should be used when designing, building, reviewing, or fixing interfaces, including pages, components, design... |
+| `archify` | Create validated architecture, workflow, sequence, data-flow, lifecycle/state, ERD, class, tree, timeline,... |
+| `archify-review` | Review Archify issues, PRs, or code through value, cost, and impact to support evidence-based maintenance d... |
+| `archify-tuning` | Improve Archify diagram accuracy, visual quality and complete authoring speed with fewer repairs. Use for g... |
+| `banana` | Plan, generate, edit, compare, and review images with Google Gemini (Nano Banana) image models, with an exa... |
+| `banner-design` | Design banners for social media, ads, website heroes, creative assets, and print. Multiple art direction op... |
+| `brand` | Brand voice, visual identity, messaging frameworks, asset management, brand consistency. Activate for brand... |
+| `design` | Comprehensive design skill: brand identity, design tokens, UI styling, logo generation (55 styles, Gemini,... |
+| `design-system` | Token architecture, component specifications, and slide generation. Three-layer tokens (primitive→semantic→... |
+| `design-taste-frontend` | tasteskill v2, the anti-slop frontend skill. Art direction for websites, distilled from a study of 247 cura... |
+| `diagram-design` | Create branded architecture, architecture delta, IT current-state, flowchart, sequence, state machine, ER/d... |
+| `frontend-design` | Guidance for distinctive, intentional visual design when building new UI or reshaping an existing one. Help... |
+| `impeccable` | Use when the user wants to design, redesign, shape, critique, audit, polish, simplify, harden, animate, or... |
+| `ppt-master` | AI-driven presentation workflow for generating editable PPTX decks and slides, reconstructing page visuals,... |
+| `simplify-codebase` | Simplification audit or authorized codebase simplification whose stated objective is to remove accidental c... |
+| `slides` | Create strategic HTML presentations with Chart.js, design tokens, responsive layouts, copywriting formulas,... |
+| `test-value` | Improve test value and feedback cost when auditing slow, flaky, redundant or brittle tests; choosing tests... |
+| `ui-styling` | Create beautiful, accessible user interfaces with shadcn/ui components (built on Radix UI + Tailwind), Tail... |
+| `ui-ux-pro-max` | UI/UX design intelligence for web, mobile, and desktop. This skill should be used when designing, building,... |
 
 ## `developing-with-streamlit`
 
@@ -199,13 +199,13 @@ Delivery: scaffold, deploy, webhooks/APIs/MCP, incidents, systematic debugging, 
 
 | Module (`dev-workflows/modules/<m>/SKILL.md`) | Use for |
 |---|---|
-| `always-complete` | Enforces writing, editing, or outputting full complete code without placeholders, ellipses, or truncated snippets. |
+| `always-complete` | Enforces writing, editing, or outputting full complete code without placeholders, ellipses, or truncated sn... |
 | `deploy` | One-command deployment — detect stack, build, ship, verify, report URL |
 | `incident` | Production incident response — triage, diagnose, fix, restore, document |
 | `scaffold` | Generate complete runnable projects from a description — API, CLI, MCP server, full-stack app |
 | `trace` | Evidence-driven tracing lane that orchestrates competing tracer hypotheses in Claude built-in team mode |
 | `visual-verdict` | Structured visual QA verdict for screenshot-to-reference comparisons |
-| `webapp-testing` | Toolkit for interacting with and testing local web applications using Playwright. Supports verifying frontend functionality, debugging UI behavior, capturing browser screenshots... |
+| `webapp-testing` | Toolkit for interacting with and testing local web applications using Playwright. Supports verifying fronte... |
 | `wire` | Connect any two services — webhooks, MCP tools, API adapters, data pipelines |
 
 ## `engineering-discipline`
@@ -214,166 +214,166 @@ Senior coding process: minimal diffs, plan, TDD, debugging, verification, review
 
 | Module (`engineering-discipline/modules/<m>/SKILL.md`) | Use for |
 |---|---|
-| `agentic-engineering` | Operate as an agentic engineer using eval-first execution, decomposition, and cost-aware model routing. Use when AI agents perform most implementation work and humans enforce qu... |
-| `agent-introspection-debugging` | Structured self-debugging workflow for AI agent failures using capture, diagnosis, contained recovery, and introspection reports. Use when an agent run fails and you need a repr... |
-| `agent-sort` | Build an evidence-backed ECC install plan for a specific repo by sorting skills, commands, rules, hooks, and extras into DAILY vs LIBRARY buckets using parallel repo-aware revie... |
-| `api-and-interface-design` | Guides stable API and interface design. Use when designing APIs, module boundaries, or any public interface. Use when creating REST or GraphQL endpoints, defining type contracts... |
-| `api-design` | REST API design patterns including resource naming, status codes, pagination, filtering, error responses, versioning, and rate limiting for production APIs. Use when designing o... |
-| `article-writing` | Write articles, guides, blog posts, tutorials, newsletter issues, and other long-form content in a distinctive voice derived from supplied examples or brand guidance. Use when t... |
+| `agentic-engineering` | Operate as an agentic engineer using eval-first execution, decomposition, and cost-aware model routing. Use... |
+| `agent-introspection-debugging` | Structured self-debugging workflow for AI agent failures using capture, diagnosis, contained recovery, and... |
+| `agent-sort` | Build an evidence-backed ECC install plan for a specific repo by sorting skills, commands, rules, hooks, an... |
+| `api-and-interface-design` | Guides stable API and interface design. Use when designing APIs, module boundaries, or any public interface... |
+| `api-design` | REST API design patterns including resource naming, status codes, pagination, filtering, error responses, v... |
+| `article-writing` | Write articles, guides, blog posts, tutorials, newsletter issues, and other long-form content in a distinct... |
 | `ask-matt` | Ask which skill or flow fits your situation. A router over the skills in this repo. |
-| `autonomous-loops` | Patterns and architectures for autonomous Claude Code loops — from simple sequential pipelines to RFC-driven multi-agent DAG systems. |
-| `backend-patterns` | Backend architecture patterns, API design, database optimization, and server-side best practices for Node.js, Express, and Next.js API routes. Use when building or reviewing Nod... |
-| `benchmark-methodology` | Use after competitive-platform-analysis has produced a tiered competitor set. Scores each competitor across nine weighted dimensions (positioning, voice, visual craft, offer pac... |
-| `brainstorming` | You MUST use this before any creative work - creating features, building components, adding functionality, modifying behavior, or planning anything new, in software or out of it... |
-| `brand-discovery` | Use when a brand needs to discover or articulate its identity through structured multi-session interviews. Covers purpose, positioning, audience, personality, voice, narrative,... |
-| `brand-voice` | Build a source-derived writing style profile from real posts, essays, launch notes, docs, or site copy, then reuse that profile across content, outreach, and social workflows. U... |
-| `browser-testing-with-devtools` | Tests in real browsers via Chrome DevTools MCP. Use when building or debugging anything that runs in a browser. Use when you need to inspect the DOM, capture console errors, ana... |
-| `bun-runtime` | Bun as runtime, package manager, bundler, and test runner. When to choose Bun vs Node, migration notes, and Vercel support. |
-| `change-impact` | Perform evidence-backed impact analysis before changing code, data, interfaces, or governance documents, then compare the planned impact with the actual diff after implementatio... |
-| `ci-cd-and-automation` | Automates CI/CD pipeline setup. Use when setting up or modifying build and deployment pipelines. Use when you need to automate quality gates, configure test runners in CI, or es... |
-| `codebase-design` | Shared vocabulary for designing deep modules. Use when the user wants to design or improve a module's interface, find deepening opportunities, decide where a seam goes, make cod... |
-| `code-review` | Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes: Standards (does the code follow this repo's documented coding standards?) and Spec (d... |
-| `code-review-and-quality` | Conducts multi-axis code review. Use before merging any change. Use when reviewing code written by yourself, another agent, or a human. Use when you need to assess code quality... |
-| `code-simplification` | Simplifies code for clarity. Use when refactoring code for clarity without changing behavior. Use when code works but is harder to read, maintain, or extend than it should be. U... |
-| `coding-standards` | Baseline cross-project coding conventions for naming, readability, immutability, and code-quality review. Use detailed frontend or backend skills for framework-specific patterns... |
-| `competitive-platform-analysis` | Use when scoping a competitive landscape — identifying, categorising, and score-filtering a competitor set before any benchmarking begins. Decides who counts as a competitor, wh... |
-| `competitive-report-structure` | Use after benchmark-methodology has produced scored competitor profile cards. Assembles findings into a decision-grade report: landscape map, competitor profiles, benchmarking m... |
-| `constraint-driven-development` | Establishes a project's quality bar as a written contract and stops agents quietly lowering it. Interviews the user on which dimensions matter, supplies sane default thresholds... |
-| `content-engine` | Create platform-native content systems for X, LinkedIn, TikTok, YouTube, newsletters, and repurposed multi-platform campaigns. Use when the user wants social posts, threads, scr... |
-| `content-hash-cache-pattern` | Cache expensive file processing results using SHA-256 content hashes — path-independent, auto-invalidating, with service layer separation. |
-| `context-and-decisions` | Govern stable domain context with a narrowly scoped CONTEXT.md when needed, and route hard-to-reverse decisions to ECC's existing architecture-decision-records skill. Use when d... |
-| `context-engineering` | Optimizes agent context setup. Use when starting a new session, when agent output quality degrades, when switching between tasks, or when you need to configure rules files and c... |
-| `cpp-coding-standards` | C++ coding standards based on the C++ Core Guidelines (isocpp.github.io). Use when writing, reviewing, or refactoring C++ code to enforce modern, safe, and idiomatic practices. |
-| `cpp-testing` | Use only when writing/updating/fixing C++ tests, configuring GoogleTest/CTest, diagnosing failing or flaky tests, or adding coverage/sanitizers. |
-| `crosspost` | Multi-platform content distribution across X, LinkedIn, Threads, and Bluesky. Adapts content per platform using content-engine patterns. Never posts identical content cross-plat... |
-| `database-migrations` | Database migration best practices for schema changes, data migrations, rollbacks, and zero-downtime deployments across PostgreSQL, MySQL, and common ORMs (Prisma, Drizzle, Djang... |
-| `debugging-and-error-recovery` | Guides systematic root-cause debugging. Use when tests fail, builds break, something that worked yesterday broke, behavior doesn't match expectations, or you encounter any unexp... |
-| `deep-research` | Multi-source deep research using firecrawl and exa MCPs. Searches the web, synthesizes findings, and delivers cited reports with source attribution. Use when the user wants thor... |
-| `deployment-patterns` | Deployment workflows, CI/CD pipeline patterns, Docker containerization, health checks, rollback strategies, and production readiness checklists for web applications. Use when se... |
-| `deprecation-and-migration` | Manages deprecation and migration. Use when removing old systems, APIs, or features. Use when migrating users from one implementation to another. Use when migrating a database s... |
-| `diagnosing-bugs` | Diagnosis loop for hard bugs and performance regressions. Use when the user says "diagnose"/"debug this", or reports something broken/throwing/failing/slow. |
+| `autonomous-loops` | Patterns and architectures for autonomous Claude Code loops — from simple sequential pipelines to RFC-drive... |
+| `backend-patterns` | Backend architecture patterns, API design, database optimization, and server-side best practices for Node.j... |
+| `benchmark-methodology` | Use after competitive-platform-analysis has produced a tiered competitor set. Scores each competitor across... |
+| `brainstorming` | You MUST use this before any creative work - creating features, building components, adding functionality,... |
+| `brand-discovery` | Use when a brand needs to discover or articulate its identity through structured multi-session interviews.... |
+| `brand-voice` | Build a source-derived writing style profile from real posts, essays, launch notes, docs, or site copy, the... |
+| `browser-testing-with-devtools` | Tests in real browsers via Chrome DevTools MCP. Use when building or debugging anything that runs in a brow... |
+| `bun-runtime` | Bun as runtime, package manager, bundler, and test runner. When to choose Bun vs Node, migration notes, and... |
+| `change-impact` | Perform evidence-backed impact analysis before changing code, data, interfaces, or governance documents, th... |
+| `ci-cd-and-automation` | Automates CI/CD pipeline setup. Use when setting up or modifying build and deployment pipelines. Use when y... |
+| `codebase-design` | Shared vocabulary for designing deep modules. Use when the user wants to design or improve a module's inter... |
+| `code-review` | Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes: Standards (does... |
+| `code-review-and-quality` | Conducts multi-axis code review. Use before merging any change. Use when reviewing code written by yourself... |
+| `code-simplification` | Simplifies code for clarity. Use when refactoring code for clarity without changing behavior. Use when code... |
+| `coding-standards` | Baseline cross-project coding conventions for naming, readability, immutability, and code-quality review. U... |
+| `competitive-platform-analysis` | Use when scoping a competitive landscape — identifying, categorising, and score-filtering a competitor set... |
+| `competitive-report-structure` | Use after benchmark-methodology has produced scored competitor profile cards. Assembles findings into a dec... |
+| `constraint-driven-development` | Establishes a project's quality bar as a written contract and stops agents quietly lowering it. Interviews... |
+| `content-engine` | Create platform-native content systems for X, LinkedIn, TikTok, YouTube, newsletters, and repurposed multi-... |
+| `content-hash-cache-pattern` | Cache expensive file processing results using SHA-256 content hashes — path-independent, auto-invalidating,... |
+| `context-and-decisions` | Govern stable domain context with a narrowly scoped CONTEXT.md when needed, and route hard-to-reverse decis... |
+| `context-engineering` | Optimizes agent context setup. Use when starting a new session, when agent output quality degrades, when sw... |
+| `cpp-coding-standards` | C++ coding standards based on the C++ Core Guidelines (isocpp.github.io). Use when writing, reviewing, or r... |
+| `cpp-testing` | Use only when writing/updating/fixing C++ tests, configuring GoogleTest/CTest, diagnosing failing or flaky... |
+| `crosspost` | Multi-platform content distribution across X, LinkedIn, Threads, and Bluesky. Adapts content per platform u... |
+| `database-migrations` | Database migration best practices for schema changes, data migrations, rollbacks, and zero-downtime deploym... |
+| `debugging-and-error-recovery` | Guides systematic root-cause debugging. Use when tests fail, builds break, something that worked yesterday... |
+| `deep-research` | Multi-source deep research using firecrawl and exa MCPs. Searches the web, synthesizes findings, and delive... |
+| `deployment-patterns` | Deployment workflows, CI/CD pipeline patterns, Docker containerization, health checks, rollback strategies,... |
+| `deprecation-and-migration` | Manages deprecation and migration. Use when removing old systems, APIs, or features. Use when migrating use... |
+| `diagnosing-bugs` | Diagnosis loop for hard bugs and performance regressions. Use when the user says "diagnose"/"debug this", o... |
 | `dispatching-parallel-agents` | Use when facing 2+ independent tasks that can be worked on without shared state or sequential dependencies |
-| `django-patterns` | Django architecture patterns, REST API design with DRF, ORM best practices, caching, signals, middleware, and production-grade Django apps. |
-| `django-security` | Django security best practices, authentication, authorization, CSRF protection, SQL injection prevention, XSS prevention, and secure deployment configurations. |
-| `dmux-workflows` | Multi-agent orchestration using dmux (tmux pane manager for AI agents). Patterns for parallel agent workflows across Claude Code, Codex, OpenCode, and other harnesses. Use when... |
-| `docker-patterns` | Docker and Docker Compose patterns for local development, container security, networking, volume strategies, and multi-service orchestration. Use when setting up containerized d... |
-| `docs-governance` | Route broad documentation-governance requests to existing ECC skills and run an opt-in, read-only audit of mapped documentation roles, links, ADR indexes, and evidence reference... |
-| `documentation-and-adrs` | Records decisions and documentation. Use when you need to document an architecture decision (ADR) or the reasoning behind a design choice, when changing public APIs, shipping fe... |
-| `documentation-lookup` | Use up-to-date library and framework docs via Context7 MCP instead of training data. Activates for setup questions, API references, code examples, or when the user names a frame... |
-| `domain-modeling` | Build and sharpen a project's domain model. Use when discussing codebase terminology, writing or editing a GLOSSARY.md, or recording or editing an ADR. |
-| `doubt-driven-development` | Subjects every non-trivial decision to a fresh-context adversarial review before it stands. Use when you want every assumption cross-examined before proceeding, when stress-test... |
-| `e2e-testing` | Playwright E2E testing patterns, Page Object Model, configuration, CI/CD integration, artifact management, and flaky test strategies. Use when writing Playwright tests, structur... |
+| `django-patterns` | Django architecture patterns, REST API design with DRF, ORM best practices, caching, signals, middleware, a... |
+| `django-security` | Django security best practices, authentication, authorization, CSRF protection, SQL injection prevention, X... |
+| `dmux-workflows` | Multi-agent orchestration using dmux (tmux pane manager for AI agents). Patterns for parallel agent workflo... |
+| `docker-patterns` | Docker and Docker Compose patterns for local development, container security, networking, volume strategies... |
+| `docs-governance` | Route broad documentation-governance requests to existing ECC skills and run an opt-in, read-only audit of... |
+| `documentation-and-adrs` | Records decisions and documentation. Use when you need to document an architecture decision (ADR) or the re... |
+| `documentation-lookup` | Use up-to-date library and framework docs via Context7 MCP instead of training data. Activates for setup qu... |
+| `domain-modeling` | Build and sharpen a project's domain model. Use when discussing codebase terminology, writing or editing a... |
+| `doubt-driven-development` | Subjects every non-trivial decision to a fresh-context adversarial review before it stands. Use when you wa... |
+| `e2e-testing` | Playwright E2E testing patterns, Page Object Model, configuration, CI/CD integration, artifact management,... |
 | `ecc-conventions` | Development conventions and patterns for ECC. JavaScript project with conventional commits. |
-| `eval-harness` | Formal evaluation framework for Claude Code sessions implementing eval-driven development (EDD) principles. Use when a Claude Code workflow needs a formal eval before it is trus... |
-| `exa-search` | Neural search via Exa MCP for web, code, and company research. Use when the user needs web search, code examples, company intel, people lookup, or AI-powered deep research with... |
-| `executing-plans` | Use when executing an implementation plan in the current session as the implementer yourself — your human partner chose inline execution, or no subagent tool is available |
-| `fal-ai-media` | Unified media generation via fal.ai MCP — image, video, and audio. Covers text-to-image (Nano Banana), text/image-to-video (Seedance, Kling, Veo 3), text-to-speech (CSM-1B), and... |
-| `fastapi-patterns` | FastAPI patterns for async APIs, dependency injection, Pydantic request and response models, OpenAPI docs, tests, security, and production readiness. |
+| `eval-harness` | Formal evaluation framework for Claude Code sessions implementing eval-driven development (EDD) principles.... |
+| `exa-search` | Neural search via Exa MCP for web, code, and company research. Use when the user needs web search, code exa... |
+| `executing-plans` | Use when executing an implementation plan in the current session as the implementer yourself — your human p... |
+| `fal-ai-media` | Unified media generation via fal.ai MCP — image, video, and audio. Covers text-to-image (Nano Banana), text... |
+| `fastapi-patterns` | FastAPI patterns for async APIs, dependency injection, Pydantic request and response models, OpenAPI docs,... |
 | `finishing-a-development-branch` | Use when implementation is complete, all tests pass, and you need to decide how to integrate the work |
-| `frontend-patterns` | Frontend development patterns for React, Next.js, state management, performance optimization, and UI best practices. Use when building or reviewing React or Next.js components,... |
-| `frontend-slides` | Create stunning, animation-rich HTML presentations from scratch or by converting PowerPoint files. Use when the user wants to build a presentation, convert a PPT/PPTX to web, or... |
-| `frontend-ui-engineering` | Builds production-quality, accessible, responsive user-facing UIs. Use when building or modifying interfaces and pages, creating components, implementing layouts, meeting WCAG a... |
-| `git-guardrails-claude-code` | Set up Claude Code hooks to block dangerous git commands (push, reset --hard, clean, branch -D, etc.) before they execute. Use when user wants to prevent destructive git operati... |
-| `git-workflow-and-versioning` | Structures git workflow practices. Use when making any code change. Use when committing, branching, resolving conflicts, splitting uncommitted work in a messy working tree into... |
-| `golang-patterns` | Go-specific design patterns and best practices including functional options, small interfaces, dependency injection, concurrency patterns, error handling, and package organizati... |
-| `golang-testing` | Go testing best practices including table-driven tests, test helpers, benchmarking, race detection, coverage analysis, and integration testing patterns. Use when writing or impr... |
-| `grilling` | Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trigger phrases. |
+| `frontend-patterns` | Frontend development patterns for React, Next.js, state management, performance optimization, and UI best p... |
+| `frontend-slides` | Create stunning, animation-rich HTML presentations from scratch or by converting PowerPoint files. Use when... |
+| `frontend-ui-engineering` | Builds production-quality, accessible, responsive user-facing UIs. Use when building or modifying interface... |
+| `git-guardrails-claude-code` | Set up Claude Code hooks to block dangerous git commands (push, reset --hard, clean, branch -D, etc.) befor... |
+| `git-workflow-and-versioning` | Structures git workflow practices. Use when making any code change. Use when committing, branching, resolvi... |
+| `golang-patterns` | Go-specific design patterns and best practices including functional options, small interfaces, dependency i... |
+| `golang-testing` | Go testing best practices including table-driven tests, test helpers, benchmarking, race detection, coverag... |
+| `grilling` | Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their t... |
 | `grill-me` | A relentless interview to sharpen a plan or design. |
 | `grill-with-docs` | A relentless interview to sharpen a plan or design, which also creates docs (ADR's and glossary) as we go. |
 | `handoff` | Compact the current conversation into a handoff document for another agent to pick up. |
-| `idea-refine` | Refines raw ideas into sharp, actionable concepts through structured divergent and convergent thinking. Use when an idea is still vague, when you need to stress-test assumptions... |
+| `idea-refine` | Refines raw ideas into sharp, actionable concepts through structured divergent and convergent thinking. Use... |
 | `implement` | Implement a piece of work based on a spec or set of tickets. |
 | `implement-spec` | Implement the result of /to-spec and /to-tickets in code. |
-| `improve-codebase-architecture` | Scan a codebase for deepening opportunities, present them as a visual HTML report, then grill through whichever one you pick. |
-| `incremental-implementation` | Delivers changes incrementally in thin, verifiable slices. Use when implementing any feature or change that touches more than one file, or when picking up the next task from a p... |
-| `interview-me` | Extracts what the user actually wants instead of what they think they should want. Achieves this through one-question-at-a-time interview until ~95% confidence about the underly... |
-| `investor-materials` | Create and update pitch decks, one-pagers, investor memos, accelerator applications, financial models, and fundraising materials. Use when the user needs investor-facing documen... |
-| `investor-outreach` | Draft cold emails, warm intro blurbs, follow-ups, update emails, and investor communications for fundraising. Use when the user wants outreach to angels, VCs, strategic investor... |
-| `java-coding-standards` | Java coding standards for Spring Boot and Quarkus services: naming, immutability, Optional usage, streams, exceptions, generics, CDI, reactive patterns, and project layout. Auto... |
-| `jpa-patterns` | JPA/Hibernate patterns for entity design, relationships, query optimization, transactions, auditing, indexing, pagination, and pooling in Spring Boot. |
-| `karpathy-guidelines` | Behavioral guidelines to reduce common LLM coding mistakes. Use when writing, reviewing, or refactoring code to avoid overcomplication, make surgical changes, surface assumption... |
-| `kotlin-patterns` | Idiomatic Kotlin patterns, best practices, and conventions for building robust, efficient, and maintainable Kotlin applications with coroutines, null safety, and DSL builders. |
-| `kotlin-testing` | Kotlin testing patterns with Kotest, MockK, coroutine testing, property-based testing, and Kover coverage. Follows TDD methodology with idiomatic Kotlin practices. |
-| `market-research` | Conduct market research, competitive analysis, investor due diligence, and industry intelligence with source attribution and decision-oriented summaries. Use when the user wants... |
-| `mcp-dependency-review` | Statically review MCP configuration for mutable package references before approval or CI, without executing discovered MCP servers. Use when reviewing .mcp.json, Cursor, VS Code... |
-| `mcp-server-patterns` | Build MCP servers with Node/TypeScript SDK — tools, resources, prompts, Zod validation, stdio vs Streamable HTTP. Use Context7 or official MCP docs for latest API. Use when buil... |
-| `migrate-to-shoehorn` | Migrate test files from `as` type assertions to @total-typescript/shoehorn. Use when user mentions shoehorn, wants to replace `as` in tests, or needs partial test data. |
-| `mle-workflow` | Production machine-learning engineering workflow for data contracts, reproducible training, model evaluation, deployment, monitoring, and rollback. Use when building, reviewing,... |
-| `module-regression` | Govern cross-module regression in large repositories with a REGRESSION.md ledger that records each module's downstream consumers and executable acceptance command. After a chang... |
-| `nestjs-patterns` | NestJS architecture patterns for modules, controllers, providers, DTO validation, guards, interceptors, config, and production-grade TypeScript backends. |
+| `improve-codebase-architecture` | Scan a codebase for deepening opportunities, present them as a visual HTML report, then grill through which... |
+| `incremental-implementation` | Delivers changes incrementally in thin, verifiable slices. Use when implementing any feature or change that... |
+| `interview-me` | Extracts what the user actually wants instead of what they think they should want. Achieves this through on... |
+| `investor-materials` | Create and update pitch decks, one-pagers, investor memos, accelerator applications, financial models, and... |
+| `investor-outreach` | Draft cold emails, warm intro blurbs, follow-ups, update emails, and investor communications for fundraisin... |
+| `java-coding-standards` | Java coding standards for Spring Boot and Quarkus services: naming, immutability, Optional usage, streams,... |
+| `jpa-patterns` | JPA/Hibernate patterns for entity design, relationships, query optimization, transactions, auditing, indexi... |
+| `karpathy-guidelines` | Behavioral guidelines to reduce common LLM coding mistakes. Use when writing, reviewing, or refactoring cod... |
+| `kotlin-patterns` | Idiomatic Kotlin patterns, best practices, and conventions for building robust, efficient, and maintainable... |
+| `kotlin-testing` | Kotlin testing patterns with Kotest, MockK, coroutine testing, property-based testing, and Kover coverage.... |
+| `market-research` | Conduct market research, competitive analysis, investor due diligence, and industry intelligence with sourc... |
+| `mcp-dependency-review` | Statically review MCP configuration for mutable package references before approval or CI, without executing... |
+| `mcp-server-patterns` | Build MCP servers with Node/TypeScript SDK — tools, resources, prompts, Zod validation, stdio vs Streamable... |
+| `migrate-to-shoehorn` | Migrate test files from `as` type assertions to @total-typescript/shoehorn. Use when user mentions shoehorn... |
+| `mle-workflow` | Production machine-learning engineering workflow for data contracts, reproducible training, model evaluatio... |
+| `module-regression` | Govern cross-module regression in large repositories with a REGRESSION.md ledger that records each module's... |
+| `nestjs-patterns` | NestJS architecture patterns for modules, controllers, providers, DTO validation, guards, interceptors, con... |
 | `nextjs-turbopack` | Next.js 16+ and Turbopack — incremental bundling, FS caching, dev speed, and when to use Turbopack vs webpack. |
-| `observability-and-instrumentation` | Instruments code so production behavior is visible and diagnosable. Use when adding logging, metrics, tracing, or alerting. Use when shipping any feature that runs in production... |
-| `performance-optimization` | Optimizes application performance across frontend, backend, queries, and databases. Use when performance requirements exist, when you suspect performance regressions, when Core... |
-| `plan-canvas` | Open plans and HTML artifacts in a local browser canvas where the human annotates elements, chats, and approves or requests changes without leaving the page. Use when presenting... |
-| `planning-and-task-breakdown` | Breaks work into ordered tasks. Use when you have a spec or clear requirements and need to break work into implementable tasks. Use when a task feels too large to start, when yo... |
-| `ponytail` | Lazy senior dev mode: the smallest change that fully solves the task, and a reply a busy human understands in one read. Use on any coding task (writing, fixing, refactoring, rev... |
-| `ponytail-audit` | Quality audit of a whole repo: bugs, security holes, what breaks under real load, risky code without tests, slow paths, and what to delete, merge or split. Ranked, each finding... |
-| `ponytail-debt` | List every `shortcut:` comment (and older `ponytail:` ones) as a debt ledger. One-shot report, changes nothing. Use for "ponytail debt", "what did ponytail defer", "list the sho... |
-| `ponytail-gain` | Show ponytail's measured savings (code, cost, speed) from the benchmark. One-shot display. Use for /ponytail-gain, "what does ponytail save", "ponytail impact". |
-| `ponytail-help` | Quick reference for ponytail levels, skills and commands. One-shot display. Use for /ponytail-help, "ponytail help", "how do I use ponytail". |
-| `ponytail-review` | Quality review of a change: is the logic right, is it safe, does it hold under real load, is risky code tested, is it fast enough, and is every line needed. Reads the connected... |
-| `postgres-patterns` | PostgreSQL database patterns for query optimization, schema design, indexing, and security. Quick reference for common patterns, index types, data types, and anti-pattern detect... |
+| `observability-and-instrumentation` | Instruments code so production behavior is visible and diagnosable. Use when adding logging, metrics, traci... |
+| `performance-optimization` | Optimizes application performance across frontend, backend, queries, and databases. Use when performance re... |
+| `plan-canvas` | Open plans and HTML artifacts in a local browser canvas where the human annotates elements, chats, and appr... |
+| `planning-and-task-breakdown` | Breaks work into ordered tasks. Use when you have a spec or clear requirements and need to break work into... |
+| `ponytail` | Lazy senior dev mode: the smallest change that fully solves the task, and a reply a busy human understands... |
+| `ponytail-audit` | Quality audit of a whole repo: bugs, security holes, what breaks under real load, risky code without tests,... |
+| `ponytail-debt` | List every `shortcut:` comment (and older `ponytail:` ones) as a debt ledger. One-shot report, changes noth... |
+| `ponytail-gain` | Show ponytail's measured savings (code, cost, speed) from the benchmark. One-shot display. Use for /ponytai... |
+| `ponytail-help` | Quick reference for ponytail levels, skills and commands. One-shot display. Use for /ponytail-help, "ponyta... |
+| `ponytail-review` | Quality review of a change: is the logic right, is it safe, does it hold under real load, is risky code tes... |
+| `postgres-patterns` | PostgreSQL database patterns for query optimization, schema design, indexing, and security. Quick reference... |
 | `pr` | Use when writing a PR body. |
-| `product-capability` | Translate PRD intent, roadmap asks, or product discussions into an implementation-ready capability plan that exposes constraints, invariants, interfaces, and unresolved decision... |
-| `prototype` | Build a throwaway prototype to answer a design question. Use when the user wants to sanity-check whether a state model or logic feels right, or explore what a UI should look like. |
-| `python-patterns` | Python-specific design patterns and best practices including protocols, dataclasses, context managers, decorators, async/await, type hints, and package organization. Use when wo... |
-| `python-testing` | Python testing best practices using pytest including fixtures, parametrization, mocking, coverage analysis, async testing, and test organization. Use when writing or improving P... |
-| `pytorch-patterns` | PyTorch deep learning patterns and best practices for building robust, efficient, and reproducible training pipelines, model architectures, and data loading. |
-| `react-patterns` | React 18/19 patterns including hooks discipline, server/client component boundaries, Suspense + error boundaries, form actions, data fetching, state management decision trees, a... |
-| `react-testing` | React component testing with React Testing Library, Vitest/Jest, MSW for network mocking, accessibility assertions with axe, and the decision boundary between component tests an... |
-| `receiving-code-review` | Use when receiving code review feedback, before implementing suggestions, especially if feedback seems unclear or technically questionable - requires technical rigor and verific... |
+| `product-capability` | Translate PRD intent, roadmap asks, or product discussions into an implementation-ready capability plan tha... |
+| `prototype` | Build a throwaway prototype to answer a design question. Use when the user wants to sanity-check whether a... |
+| `python-patterns` | Python-specific design patterns and best practices including protocols, dataclasses, context managers, deco... |
+| `python-testing` | Python testing best practices using pytest including fixtures, parametrization, mocking, coverage analysis,... |
+| `pytorch-patterns` | PyTorch deep learning patterns and best practices for building robust, efficient, and reproducible training... |
+| `react-patterns` | React 18/19 patterns including hooks discipline, server/client component boundaries, Suspense + error bound... |
+| `react-testing` | React component testing with React Testing Library, Vitest/Jest, MSW for network mocking, accessibility ass... |
+| `receiving-code-review` | Use when receiving code review feedback, before implementing suggestions, especially if feedback seems uncl... |
 | `requesting-code-review` | Use when completing tasks, implementing major features, or before merging to verify work meets requirements |
-| `research` | Investigate a question against high-trust primary sources and capture the findings as a Markdown file in the repo. Use when the user wants a topic researched, docs or API facts... |
+| `research` | Investigate a question against high-trust primary sources and capture the findings as a Markdown file in th... |
 | `retro` | Conduct a retrospective on a coding session. |
-| `rust-patterns` | Idiomatic Rust patterns, ownership, error handling, traits, concurrency, and best practices for building safe, performant applications. |
-| `rust-testing` | Rust testing patterns including unit tests, integration tests, async testing, property-based testing, mocking, and coverage. Follows TDD methodology. |
-| `scaffold-exercises` | Create exercise directory structures with sections, problems, solutions, and explainers that pass linting. Use when user wants to scaffold exercises, create exercise stubs, or s... |
-| `search-first` | Research-before-coding workflow. Search for existing tools, libraries, and patterns before writing custom code. Systematizes the "search for existing solutions before implementi... |
-| `security-and-hardening` | Hardens code against vulnerabilities. Use when auditing an input handler for vulnerabilities, when handling user input, authentication, data storage, or external integrations, o... |
-| `security-review` | Use this skill when adding authentication, handling user input, working with secrets, creating API endpoints, or implementing payment/sensitive features. Provides comprehensive... |
-| `setup-matt-pocock-skills` | Configure this repo for the engineering skills: set up its issue tracker, triage label vocabulary, and domain doc layout. Run once before first use of the other engineering skills. |
-| `setup-pre-commit` | Set up Husky pre-commit hooks with lint-staged (Prettier), type checking, and tests in the current repo. Use when user wants to add pre-commit hooks, set up Husky, configure lin... |
-| `shipping-and-launch` | Prepares production launches. Use when preparing to deploy to production, or when asking what needs to be in place before shipping. Use when you need a pre-launch checklist, whe... |
-| `skill-forge` | Ultimate Claude Code skill creator and architect. Designs, scaffolds, builds, reviews, evolves, and publishes production-grade Claude Code skills following the Agent Skills open... |
-| `skill-forge-benchmark` | Benchmark Claude Code skill performance with variance analysis, tracking pass rate, execution time, and token usage across iterations. Runs multiple trials per eval for statisti... |
-| `skill-forge-build` | Scaffold and build Claude Code skills from plans or descriptions. Generates SKILL.md files, sub-skills, scripts, references, agents, and templates following the Agent Skills sta... |
-| `skill-forge-convert` | Convert Claude Code skills to work on OpenAI Codex, Google Gemini CLI, Google Antigravity, and Cursor. Analyzes platform-specific features, generates target files (openai.yaml,... |
-| `skill-forge-eval` | Run evaluation pipelines on Claude Code skills to test triggering accuracy, workflow correctness, and output quality. Spawns executor, grader, comparator, and analyzer sub-agent... |
-| `skill-forge-evolve` | Improve and iterate on existing Claude Code skills based on usage feedback, test results, or changing requirements. Handles under/over-triggering fixes, instruction refinement,... |
-| `skill-forge-plan` | Architecture and design planning for new Claude Code skills. Guides through use case definition, complexity tier selection, sub-skill decomposition, and file structure planning.... |
-| `skill-forge-publish` | Package and distribute Claude Code skills for sharing via GitHub, Claude.ai uploads, or team deployment. Creates install scripts, documentation, and .skill packages. Use when us... |
-| `skill-forge-review` | Audit and validate existing Claude Code skills for quality, triggering accuracy, structure compliance, and best practices. Scores skills on a 0-100 scale and provides prioritize... |
+| `rust-patterns` | Idiomatic Rust patterns, ownership, error handling, traits, concurrency, and best practices for building sa... |
+| `rust-testing` | Rust testing patterns including unit tests, integration tests, async testing, property-based testing, mocki... |
+| `scaffold-exercises` | Create exercise directory structures with sections, problems, solutions, and explainers that pass linting.... |
+| `search-first` | Research-before-coding workflow. Search for existing tools, libraries, and patterns before writing custom c... |
+| `security-and-hardening` | Hardens code against vulnerabilities. Use when auditing an input handler for vulnerabilities, when handling... |
+| `security-review` | Use this skill when adding authentication, handling user input, working with secrets, creating API endpoint... |
+| `setup-matt-pocock-skills` | Configure this repo for the engineering skills: set up its issue tracker, triage label vocabulary, and doma... |
+| `setup-pre-commit` | Set up Husky pre-commit hooks with lint-staged (Prettier), type checking, and tests in the current repo. Us... |
+| `shipping-and-launch` | Prepares production launches. Use when preparing to deploy to production, or when asking what needs to be i... |
+| `skill-forge` | Ultimate Claude Code skill creator and architect. Designs, scaffolds, builds, reviews, evolves, and publish... |
+| `skill-forge-benchmark` | Benchmark Claude Code skill performance with variance analysis, tracking pass rate, execution time, and tok... |
+| `skill-forge-build` | Scaffold and build Claude Code skills from plans or descriptions. Generates SKILL.md files, sub-skills, scr... |
+| `skill-forge-convert` | Convert Claude Code skills to work on OpenAI Codex, Google Gemini CLI, Google Antigravity, and Cursor. Anal... |
+| `skill-forge-eval` | Run evaluation pipelines on Claude Code skills to test triggering accuracy, workflow correctness, and outpu... |
+| `skill-forge-evolve` | Improve and iterate on existing Claude Code skills based on usage feedback, test results, or changing requi... |
+| `skill-forge-plan` | Architecture and design planning for new Claude Code skills. Guides through use case definition, complexity... |
+| `skill-forge-publish` | Package and distribute Claude Code skills for sharing via GitHub, Claude.ai uploads, or team deployment. Cr... |
+| `skill-forge-review` | Audit and validate existing Claude Code skills for quality, triggering accuracy, structure compliance, and... |
 | `skill-host-compat` | Lint ECC skills for Codex/Cursor-safe frontmatter and Claude-only substitutions before a skill PR. |
-| `source-driven-development` | Grounds every implementation decision in official documentation. Use when you want to verify an approach against the official docs before implementing it, or when you want autho... |
-| `spec-driven-development` | Creates specs before coding. Use when starting a new project, feature, or significant change and no specification exists yet. Use when drafting a PRD or requirements document wi... |
-| `springboot-patterns` | Spring Boot architecture patterns, REST API design, layered services, data access, caching, async processing, and logging. Use for Java Spring Boot backend work. |
-| `springboot-security` | Spring Security best practices for authn/authz, validation, CSRF, secrets, headers, rate limiting, and dependency security in Java Spring Boot services. |
-| `strategic-compact` | Suggests manual context compaction at logical intervals to preserve context through task phases rather than arbitrary auto-compaction. Use when a session is approaching a contex... |
+| `source-driven-development` | Grounds every implementation decision in official documentation. Use when you want to verify an approach ag... |
+| `spec-driven-development` | Creates specs before coding. Use when starting a new project, feature, or significant change and no specifi... |
+| `springboot-patterns` | Spring Boot architecture patterns, REST API design, layered services, data access, caching, async processin... |
+| `springboot-security` | Spring Security best practices for authn/authz, validation, CSRF, secrets, headers, rate limiting, and depe... |
+| `strategic-compact` | Suggests manual context compaction at logical intervals to preserve context through task phases rather than... |
 | `subagent-driven-development` | Use when executing implementation plans with independent tasks in the current session |
-| `swift-actor-persistence` | Thread-safe data persistence in Swift using actors — in-memory cache with file-backed storage, eliminating data races by design. |
-| `swift-protocol-di-testing` | Protocol-based dependency injection for testable Swift code — mock file system, network, and external APIs using focused protocols and Swift Testing. |
-| `tdd` | Test-driven development. Use when the user wants to build features or fix bugs test-first, mentions "red-green-refactor", or wants integration tests. |
-| `tdd-workflow` | Use this skill when writing new features, fixing bugs, or refactoring code. Enforces test-driven development with 80%+ coverage including unit, integration, and E2E tests. |
+| `swift-actor-persistence` | Thread-safe data persistence in Swift using actors — in-memory cache with file-backed storage, eliminating... |
+| `swift-protocol-di-testing` | Protocol-based dependency injection for testable Swift code — mock file system, network, and external APIs... |
+| `tdd` | Test-driven development. Use when the user wants to build features or fix bugs test-first, mentions "red-gr... |
+| `tdd-workflow` | Use this skill when writing new features, fixing bugs, or refactoring code. Enforces test-driven developmen... |
 | `teach` | Teach the user a new skill or concept, within this workspace. |
-| `test-collaboration` | Inventory and govern a project's test assets. Connect requirements, business rules, risks, bugs, and cross-boundary contracts to stable TEST-IDs and executable evidence in the r... |
+| `test-collaboration` | Inventory and govern a project's test assets. Connect requirements, business rules, risks, bugs, and cross-... |
 | `test-driven-development` | Use when implementing any feature or bugfix, before writing implementation code |
 | `to-questionnaire` | Turn a decision you can't fully answer into a questionnaire for someone else to fill in. |
-| `to-spec` | Turn the current conversation into a spec and publish it to the project issue tracker: no interview, just synthesis of what you've already discussed. |
-| `to-tickets` | Break a plan, spec, or the current conversation into a set of tracer-bullet tickets, each declaring its blocking edges, published to the configured tracker (edges as text in one... |
-| `triage` | Move issues and external PRs through a state machine of triage roles, categorise, verify, grill if needed, and write agent-ready briefs. |
-| `unified-memory` | Share durable, inspectable context and handoffs between Claude, Codex, Hermes, Cursor, OpenCode, and other agents through the local ECC Memory Vault. Use when an agent must save... |
-| `using-agent-skills` | Discovers and invokes agent skills. Use when starting a session, or when you need to decide which skill or workflow applies to the piece of work at hand. This is the meta-skill... |
-| `using-git-worktrees` | Use when starting feature work that needs isolation from current workspace or before executing implementation plans - ensures an isolated workspace exists via native tools or gi... |
-| `verification-before-completion` | Use when about to claim work is complete, fixed, or passing, before committing or creating PRs - requires running verification commands and confirming output before making any s... |
-| `verification-loop` | A comprehensive verification system for Claude Code sessions. Use when verifying a Claude Code session's work before claiming it is complete. |
-| `video-editing` | AI-assisted video editing workflows for cutting, structuring, and augmenting real footage. Covers the full pipeline from raw capture through FFmpeg, Remotion, ElevenLabs, fal.ai... |
+| `to-spec` | Turn the current conversation into a spec and publish it to the project issue tracker: no interview, just s... |
+| `to-tickets` | Break a plan, spec, or the current conversation into a set of tracer-bullet tickets, each declaring its blo... |
+| `triage` | Move issues and external PRs through a state machine of triage roles, categorise, verify, grill if needed,... |
+| `unified-memory` | Share durable, inspectable context and handoffs between Claude, Codex, Hermes, Cursor, OpenCode, and other... |
+| `using-agent-skills` | Discovers and invokes agent skills. Use when starting a session, or when you need to decide which skill or... |
+| `using-git-worktrees` | Use when starting feature work that needs isolation from current workspace or before executing implementati... |
+| `verification-before-completion` | Use when about to claim work is complete, fixed, or passing, before committing or creating PRs - requires r... |
+| `verification-loop` | A comprehensive verification system for Claude Code sessions. Use when verifying a Claude Code session's wo... |
+| `video-editing` | AI-assisted video editing workflows for cutting, structuring, and augmenting real footage. Covers the full... |
 | `wait-what` | Stop. That last message did not land: re-pitch it. |
-| `wayfinder` | Plan a huge chunk of work (more than one agent session can hold) as a shared map of decision tickets on your issue tracker, and resolve them one at a time until the way to the d... |
-| `wizard` | Generate an interactive bash wizard that walks a human through steps only they can perform. Use when provisioning infrastructure, setting up credentials or CI secrets, walking a... |
+| `wayfinder` | Plan a huge chunk of work (more than one agent session can hold) as a shared map of decision tickets on you... |
+| `wizard` | Generate an interactive bash wizard that walks a human through steps only they can perform. Use when provis... |
 | `writing-for-agents` | Writing documents for agents. Use when creating or editing skills, or modifying AGENTS.md or CLAUDE.md. |
 | `writing-plans` | Use when you have a spec or requirements for a multi-step task, before touching code |
 | `writing-skills` | Use when creating new skills, editing existing skills, or verifying skills work before deployment |
-| `x-api` | X/Twitter API integration for posting tweets, threads, reading timelines, search, and analytics. Covers OAuth auth patterns, rate limits, and platform-native content posting. Us... |
+| `x-api` | X/Twitter API integration for posting tweets, threads, reading timelines, search, and analytics. Covers OAu... |
 
 ## `find-skills`
 
@@ -389,17 +389,17 @@ Use for game security and RE: anti-tamper, anti-cheat, memory integrity, binary 
 
 | Module (`game-security/modules/<m>/SKILL.md`) | Use for |
 |---|---|
-| `anti-cheat` | Analyze anti-cheat architectures, telemetry, detection mechanisms, and enforcement tradeoffs for game security. |
+| `anti-cheat` | Analyze anti-cheat architectures, telemetry, detection mechanisms, and enforcement tradeoffs for game secur... |
 | `binary-reverse-engineering` | Binary analysis, PE/PE32+ headers, IAT/EAT resolution, memory mapping, SIMD pattern scanning, and hooking. |
-| `directx-imgui-overlays` | DirectX 11/12 and Dear ImGui transparent overlays, 3D coordinate projection, and real-time visual telemetry HUDs. |
-| `dma-attack` | Analyze PCIe DMA threats, host-mediated memory acquisition, FPGA behavior, and IOMMU hardware security defenses. |
+| `directx-imgui-overlays` | DirectX 11/12 and Dear ImGui transparent overlays, 3D coordinate projection, and real-time visual telemetry... |
+| `dma-attack` | Analyze PCIe DMA threats, host-mediated memory acquisition, FPGA behavior, and IOMMU hardware security defe... |
 | `game-engine` | Analyze game engine internals, object models, and runtime architectures for Unreal, Unity, Godot, and Source. |
 | `game-hacking` | Classify game cheat mechanisms across memory injection, input, and render pipelines for defensive analysis. |
 | `game-server-security` | Analyze multiplayer game server authority, RPC security, state replication, session validation, and anticheat. |
-| `game-supply-chain-security` | Assess game client build integrity, launcher pipelines, binary signing, mod sandboxing, and supply chain security. |
-| `graphics-api` | Analyze Direct3D, DXGI, Vulkan, and OpenGL rendering pipelines, frame capture, presentation, and overlay hooks. |
+| `game-supply-chain-security` | Assess game client build integrity, launcher pipelines, binary signing, mod sandboxing, and supply chain se... |
+| `graphics-api` | Analyze Direct3D, DXGI, Vulkan, and OpenGL rendering pipelines, frame capture, presentation, and overlay ho... |
 | `linux-platform-security` | Analyze Linux, SteamOS, Wine/Proton security boundaries, ELF processes, namespaces, and memory protections. |
-| `mobile-security` | Analyze Android and iOS application security boundaries, binary protections, anti-tamper, and integrity checks. |
+| `mobile-security` | Analyze Android and iOS application security boundaries, binary protections, anti-tamper, and integrity che... |
 | `overview` | Navigate, categorize, and maintain resources across awesome-game-security directories and topics. |
 | `packet-network-analysis` | Packet capture, protocol dissection, Wireshark/Npcap PCAP parsing, and low-level binary socket serialization. |
 | `research-rigor` | Apply evidentiary rigor, primary sourcing, and reproducible validation to game security and systems claims. |
@@ -413,11 +413,11 @@ Google Gemini API code: generateContent, Interactions, Live API, Omni Flash vide
 
 | Module (`gemini/modules/<m>/SKILL.md`) | Use for |
 |---|---|
-| `gemini-api-dev` | Use this skill when writing code that calls the Gemini API for text generation, multi-turn chat, multimodal understanding, image generation, video generation, speech generation... |
-| `gemini-interactions-api` | Use this skill when writing code that calls the Gemini API for text generation, multi-turn chat, multimodal understanding, image generation, video generation, streaming response... |
-| `gemini-live-api-dev` | Use this skill when building real-time, bidirectional streaming applications with the Gemini Live API, or migrating legacy Live models (2.0/2.5/3.1) to Gemini 3.8 Live. Covers W... |
-| `gemini-omni-flash-api` | Use this skill for generative video editing, text-to-video, image-referenced video generation, first-frame-to-video, first-and-last-frame transitions, and video extensions using... |
-| `generative_ui` | How to render rich interactive HTML widgets inline in the chat or as standalone artifacts. Use this skill when you want to show the user diagrams, data visualizations, interacti... |
+| `gemini-api-dev` | Use this skill when writing code that calls the Gemini API for text generation, multi-turn chat, multimodal... |
+| `gemini-interactions-api` | Use this skill when writing code that calls the Gemini API for text generation, multi-turn chat, multimodal... |
+| `gemini-live-api-dev` | Use this skill when building real-time, bidirectional streaming applications with the Gemini Live API, or m... |
+| `gemini-omni-flash-api` | Use this skill for generative video editing, text-to-video, image-referenced video generation, first-frame-... |
+| `generative_ui` | How to render rich interactive HTML widgets inline in the chat or as standalone artifacts. Use this skill w... |
 
 ## `graphify`
 
@@ -429,19 +429,19 @@ Use for Instagram reels, carousels, stories, captions, DMs, comments, profile au
 
 | Module (`instagram/modules/<m>/SKILL.md`) | Use for |
 |---|---|
-| `ig-audit` | Post-mortem on what the user has already posted - which reels actually worked, why, and what to stop making. Use when the user pastes their Instagram insights or past posts and... |
-| `ig-caption` | Write the Instagram caption - the line that survives the "... more" cut, the body, the single ask, the search terms and the three hashtags - and lint it before it goes out. Use... |
-| `ig-carousel` | Build an Instagram carousel - the cover that earns the swipe, slide-by-slide copy, and the 1080x1350 files to upload. Use when the user says "carousel", "slides", "swipe post",... |
-| `ig-comment` | Write comments on other people's Instagram posts and reels that read as a person with an opinion, not a bot. Use when the user pastes a post or a reel and wants a comment, says... |
-| `ig-dm` | Write Instagram DMs that get replies - the keyword delivery, the first message to someone who engaged, the collab pitch, and the two follow-ups. Use when the user says "DM this... |
-| `ig-human` | Strip the machine fingerprint out of any draft - em dashes, AI slop words, invisible watermark characters - and score it against a five-check detection panel before it goes out.... |
-| `ig-plan` | Build the week on Instagram - what to post, which format, when, and who to engage with. Use when the user says "plan my week", "what should I post", "content calendar", "I have... |
-| `ig-profile` | Score an Instagram profile out of 100 against a 12-part rubric and rewrite the parts that lose points - name field, bio, link, highlights, pinned three, grid. Use when the user... |
-| `ig-reel` | Write an Instagram Reel from a raw idea - hook options off 26 formulas, the spoken script, the on-screen text, a timed beat sheet and the linted caption - in the user's own voic... |
-| `ig-reply` | Handle the comments under the user's own reels and posts - draft replies to the ones worth answering, sorted by which ones are. Use when the user pastes their comments, says "re... |
-| `ig-repurpose` | Turn one long asset - a YouTube video, podcast, livestream, newsletter, blog post or client call - into a week of reels and carousels. Use when the user says "repurpose this", "... |
-| `ig-story` | Write the day's Instagram Stories - the frame-by-frame sequence, which stickers to use where, and the one that moves people into the DMs. Use when the user says "stories", "what... |
-| `ig-viral` | Go and find the reels that are actually working right now in the user's niche, rank them by how far each beat its own account, name the hook formula each one used, and turn that... |
+| `ig-audit` | Post-mortem on what the user has already posted - which reels actually worked, why, and what to stop making... |
+| `ig-caption` | Write the Instagram caption - the line that survives the "... more" cut, the body, the single ask, the sear... |
+| `ig-carousel` | Build an Instagram carousel - the cover that earns the swipe, slide-by-slide copy, and the 1080x1350 files... |
+| `ig-comment` | Write comments on other people's Instagram posts and reels that read as a person with an opinion, not a bot... |
+| `ig-dm` | Write Instagram DMs that get replies - the keyword delivery, the first message to someone who engaged, the... |
+| `ig-human` | Strip the machine fingerprint out of any draft - em dashes, AI slop words, invisible watermark characters -... |
+| `ig-plan` | Build the week on Instagram - what to post, which format, when, and who to engage with. Use when the user s... |
+| `ig-profile` | Score an Instagram profile out of 100 against a 12-part rubric and rewrite the parts that lose points - nam... |
+| `ig-reel` | Write an Instagram Reel from a raw idea - hook options off 26 formulas, the spoken script, the on-screen te... |
+| `ig-reply` | Handle the comments under the user's own reels and posts - draft replies to the ones worth answering, sorte... |
+| `ig-repurpose` | Turn one long asset - a YouTube video, podcast, livestream, newsletter, blog post or client call - into a w... |
+| `ig-story` | Write the day's Instagram Stories - the frame-by-frame sequence, which stickers to use where, and the one t... |
+| `ig-viral` | Go and find the reels that are actually working right now in the user's niche, rank them by how far each be... |
 
 ## `kinetic-modding`
 
@@ -457,17 +457,17 @@ Use for understand code and documents: codebase/diff explanation, onboarding, Ma
 
 | Module (`research-understanding/modules/<m>/SKILL.md`) | Use for |
 |---|---|
-| `career-ops` | Job search pipeline - find and score job postings against the user's profile, tailor CV and cover letter per posting, track applications. Use for job hunting, "find me a job", C... |
-| `last30days` | Research what people actually say about any topic in the last 30 days. Pulls posts and engagement from Reddit, X, YouTube, TikTok, Hacker News, Polymarket, GitHub, and the web.... |
-| `markitdown` | Convert PDF, DOCX, PPTX, XLSX, XLS, CSV, HTML, EPUB, images (OCR/EXIF), audio (transcript), ZIP and YouTube URLs into clean Markdown with Microsoft MarkItDown before reading the... |
-| `understand` | Analyze a codebase to produce an interactive knowledge graph for understanding architecture, components, and relationships |
+| `career-ops` | Job search pipeline - find and score job postings against the user's profile, tailor CV and cover letter pe... |
+| `last30days` | Research what people actually say about any topic in the last 30 days. Pulls posts and engagement from Redd... |
+| `markitdown` | Convert PDF, DOCX, PPTX, XLSX, XLS, CSV, HTML, EPUB, images (OCR/EXIF), audio (transcript), ZIP and YouTube... |
+| `understand` | Analyze a codebase to produce an interactive knowledge graph for understanding architecture, components, an... |
 | `understand-chat` | Use when you need to ask questions about a codebase or understand code using a knowledge graph |
 | `understand-dashboard` | Launch the interactive web dashboard to visualize a codebase's knowledge graph |
-| `understand-diff` | Use when you need to analyze git diffs or pull requests to understand what changed, affected components, and risks |
-| `understand-domain` | Extract business domain knowledge from a codebase and generate an interactive domain flow graph. Works standalone (lightweight scan) or derives from an existing /understand know... |
+| `understand-diff` | Use when you need to analyze git diffs or pull requests to understand what changed, affected components, an... |
+| `understand-domain` | Extract business domain knowledge from a codebase and generate an interactive domain flow graph. Works stan... |
 | `understand-explain` | Use when you need a deep-dive explanation of a specific file, function, or module in the codebase |
-| `understand-figma` | Analyze a Figma file via the Figma REST API and generate an interactive design knowledge graph (pages, screens, components, component sets, instances, design tokens) with a kind... |
-| `understand-knowledge` | Analyze a Karpathy-pattern LLM wiki knowledge base and generate an interactive knowledge graph with entity extraction, implicit relationships, and topic clustering. |
+| `understand-figma` | Analyze a Figma file via the Figma REST API and generate an interactive design knowledge graph (pages, scre... |
+| `understand-knowledge` | Analyze a Karpathy-pattern LLM wiki knowledge base and generate an interactive knowledge graph with entity... |
 | `understand-onboard` | Use when you need to generate an onboarding guide for new team members joining a project |
 
 ## `secure-release`
@@ -481,38 +481,38 @@ SEO: technical audit, Core Web Vitals, schema, sitemaps, local, programmatic pag
 | Module (`seo/modules/<m>/SKILL.md`) | Use for |
 |---|---|
 | `agentic-seo` | Technical SEO audits, schema validation, performance metrics, and content optimization for web and GitHub. |
-| `seo-agentic` | Audit and fix agent readiness: the Lighthouse Agentic Browsing fraction, accessibility tree for agents, robots.txt and Content-Signal for AI agents, WAF treatment of agent traff... |
-| `seo-ahrefs` | Ahrefs API analyst (extension). Reads referring domains, backlinks, organic keywords, and content explorer data via the tested @ahrefs/mcp@0.0.11 server. Pairs with seo-backlink... |
-| `seo-audit` | Run a full-site SEO audit and return a scored, prioritized report. Use only for site-wide checks; use seo-page for one URL or seo-technical for a technical-only review. |
-| `seo-backlinks` | Analyze a site's backlink profile, anchors, toxic signals, competitors, gaps, and disavow candidates. Use only when links or referring domains are the requested focus. |
-| `seo-bing` | Bing Webmaster Tools + IndexNow extension. Microsoft Copilot citations are fed by the Bing index; this skill makes Bing visibility, link data, and IndexNow URL submission first-... |
-| `seo-cluster` | Cluster keywords by SERP overlap and design hub-and-spoke content architecture with internal links. Use for planning; `/seo cluster execute` then writes the posts with claude-bl... |
-| `seo-competitor-pages` | Generate SEO-optimized competitor comparison and alternatives pages. Covers "X vs Y" layouts, "alternatives to X" pages, feature matrices, schema markup, and conversion optimiza... |
-| `seo-content` | Evaluate page content for usefulness, E-E-A-T, readability, thinness, and AI citation readiness, plus last-mile draft cleanup (AI-typical phrasing and invisible Unicode watermar... |
-| `seo-content-brief` | Generate competitive SEO content briefs with per-section word counts, competitor scoring, keyword placement guidance, and page-type templates. Supports both new page briefs and... |
-| `seo-dataforseo` | Live SEO data via DataForSEO MCP server: SERP analysis, keyword research (volume, difficulty, intent, trends), backlink profiles, on-page analysis, competitor and content analys... |
-| `seo-drift` | SEO drift monitoring: capture baselines of SEO-critical elements, detect changes, and track regressions over time. Git for SEO: baseline, diff, and track changes to your on-page... |
-| `seo-ecommerce` | Analyze ecommerce SEO across product pages, product schema, Shopping visibility, marketplace signals, and keyword gaps. Use only for stores, catalogs, or product listings. |
-| `seo-firecrawl` | Full-site crawling, scraping, and site mapping via Firecrawl MCP. Use when user says "crawl site", "map site", "full crawl", "find all pages", "broken links", "site structure",... |
-| `seo-flow` | FLOW framework integration: evidence-led SEO using the Find → Leverage → Optimize → Win loop. Surfaces stage-specific AI prompts from the FLOW knowledge base (41 prompts, CC BY... |
-| `seo-geo` | Audit and improve content for AI Overviews and answer engines, including citability, entity clarity, crawler access, brand signals, and passage structure. Use when the user asks... |
-| `seo-google` | Google SEO APIs: Search Console (Search Analytics, URL Inspection, Sitemaps), PageSpeed Insights v5, CrUX field data with 25-week history, Indexing API v3, and GA4 organic traff... |
-| `seo-hreflang` | Hreflang and international SEO audit, validation, and generation. Detects common mistakes, validates language/region codes, and generates correct hreflang implementations. Use w... |
-| `seo-image-gen` | AI image generation for SEO assets: OG/social preview images, blog hero images, schema images, product photography, infographics. Powered by Gemini via nanobanana-mcp. Requires... |
-| `seo-images` | Image optimization analysis for SEO and performance. Checks alt text, file sizes, formats, responsive images, lazy loading, CLS prevention, image SERP rankings (via DataForSEO),... |
-| `seo-local` | Audit local SEO, including Google Business Profile, NAP consistency, citations, reviews, local schema, location pages, and multi-location structure. Use when the user asks about... |
-| `seo-maps` | Maps intelligence for local SEO: geo-grid rank tracking, GBP profile auditing via API, review intelligence across Google/Tripadvisor/Trustpilot, cross-platform NAP verification,... |
-| `seo-matomo` | Matomo Reporting API extension. Self-hosted or Matomo Cloud analytics as a GA4 alternative or complement. Organic traffic, landing pages, device / country breakdowns, referrers,... |
-| `seo-page` | Analyze one supplied URL across on-page, content, technical metadata, schema, images, and performance. Use only for a single-page review. |
-| `seo-plan` | Strategic SEO planning for new or existing websites. Industry-specific templates, competitive analysis, content strategy, and implementation roadmap. Use when user says "SEO pla... |
-| `seo-profound` | Profound LLM citation tracker (extension). Time-series brand citation rates across ChatGPT, Perplexity, and other LLMs. Pairs with seo-seranking for triangulated AI visibility c... |
-| `seo-programmatic` | Programmatic SEO planning and analysis for pages generated at scale from data sources. Covers template engines, URL patterns, internal linking automation, thin content safeguard... |
-| `seo-schema` | Detect, validate, or generate Schema.org JSON-LD for a supplied page or entity. Use only when structured data or rich-result markup is requested. |
-| `seo-seranking` | SE Ranking AI visibility analyst (extension). Tracks AI Share-of-Voice across ChatGPT, Gemini, Perplexity, AI Overviews, and AI Mode in a single query. |
-| `seo-sitemap` | Analyze existing XML sitemaps or generate new ones with industry templates. Validates format, URLs, and structure. Use when user says "sitemap", "generate sitemap", "sitemap iss... |
-| `seo-sxo` | Diagnose search-experience and intent mismatches using SERP page types, user stories, and persona scoring. Use when ranking problems appear intent- or layout-driven. |
-| `seo-technical` | Audit technical SEO across crawlability, indexability, security, URLs, mobile, Core Web Vitals, rendering, structured data, and IndexNow. Use when the user asks for a technical... |
-| `seo-unlighthouse` | Multi-page Lighthouse audit via the MIT-licensed Unlighthouse CLI. Free-tier alternative to running PageSpeed against every URL on a site, no API quota burn, runs locally. |
+| `seo-agentic` | Audit and fix agent readiness: the Lighthouse Agentic Browsing fraction, accessibility tree for agents, rob... |
+| `seo-ahrefs` | Ahrefs API analyst (extension). Reads referring domains, backlinks, organic keywords, and content explorer... |
+| `seo-audit` | Run a full-site SEO audit and return a scored, prioritized report. Use only for site-wide checks; use seo-p... |
+| `seo-backlinks` | Analyze a site's backlink profile, anchors, toxic signals, competitors, gaps, and disavow candidates. Use o... |
+| `seo-bing` | Bing Webmaster Tools + IndexNow extension. Microsoft Copilot citations are fed by the Bing index; this skil... |
+| `seo-cluster` | Cluster keywords by SERP overlap and design hub-and-spoke content architecture with internal links. Use for... |
+| `seo-competitor-pages` | Generate SEO-optimized competitor comparison and alternatives pages. Covers "X vs Y" layouts, "alternatives... |
+| `seo-content` | Evaluate page content for usefulness, E-E-A-T, readability, thinness, and AI citation readiness, plus last-... |
+| `seo-content-brief` | Generate competitive SEO content briefs with per-section word counts, competitor scoring, keyword placement... |
+| `seo-dataforseo` | Live SEO data via DataForSEO MCP server: SERP analysis, keyword research (volume, difficulty, intent, trend... |
+| `seo-drift` | SEO drift monitoring: capture baselines of SEO-critical elements, detect changes, and track regressions ove... |
+| `seo-ecommerce` | Analyze ecommerce SEO across product pages, product schema, Shopping visibility, marketplace signals, and k... |
+| `seo-firecrawl` | Full-site crawling, scraping, and site mapping via Firecrawl MCP. Use when user says "crawl site", "map sit... |
+| `seo-flow` | FLOW framework integration: evidence-led SEO using the Find → Leverage → Optimize → Win loop. Surfaces stag... |
+| `seo-geo` | Audit and improve content for AI Overviews and answer engines, including citability, entity clarity, crawle... |
+| `seo-google` | Google SEO APIs: Search Console (Search Analytics, URL Inspection, Sitemaps), PageSpeed Insights v5, CrUX f... |
+| `seo-hreflang` | Hreflang and international SEO audit, validation, and generation. Detects common mistakes, validates langua... |
+| `seo-image-gen` | AI image generation for SEO assets: OG/social preview images, blog hero images, schema images, product phot... |
+| `seo-images` | Image optimization analysis for SEO and performance. Checks alt text, file sizes, formats, responsive image... |
+| `seo-local` | Audit local SEO, including Google Business Profile, NAP consistency, citations, reviews, local schema, loca... |
+| `seo-maps` | Maps intelligence for local SEO: geo-grid rank tracking, GBP profile auditing via API, review intelligence... |
+| `seo-matomo` | Matomo Reporting API extension. Self-hosted or Matomo Cloud analytics as a GA4 alternative or complement. O... |
+| `seo-page` | Analyze one supplied URL across on-page, content, technical metadata, schema, images, and performance. Use... |
+| `seo-plan` | Strategic SEO planning for new or existing websites. Industry-specific templates, competitive analysis, con... |
+| `seo-profound` | Profound LLM citation tracker (extension). Time-series brand citation rates across ChatGPT, Perplexity, and... |
+| `seo-programmatic` | Programmatic SEO planning and analysis for pages generated at scale from data sources. Covers template engi... |
+| `seo-schema` | Detect, validate, or generate Schema.org JSON-LD for a supplied page or entity. Use only when structured da... |
+| `seo-seranking` | SE Ranking AI visibility analyst (extension). Tracks AI Share-of-Voice across ChatGPT, Gemini, Perplexity,... |
+| `seo-sitemap` | Analyze existing XML sitemaps or generate new ones with industry templates. Validates format, URLs, and str... |
+| `seo-sxo` | Diagnose search-experience and intent mismatches using SERP page types, user stories, and persona scoring.... |
+| `seo-technical` | Audit technical SEO across crawlability, indexability, security, URLs, mobile, Core Web Vitals, rendering,... |
+| `seo-unlighthouse` | Multi-page Lighthouse audit via the MIT-licensed Unlighthouse CLI. Free-tier alternative to running PageSpe... |
 
 ## `ship-it`
 
@@ -541,95 +541,95 @@ Quant trading: crypto/equity execution, backtests, screeners (CANSLIM, VCP, PEAD
 
 | Module (`trading/modules/<m>/SKILL.md`) | Use for |
 |---|---|
-| `algo-trading-crypto` | HFT crypto algorithmic trading, exchange APIs (Binance, Bybit, OKX), Solana DEX, orderbook microstructure, and execution loops. |
-| `backtest-expert` | Expert guidance for systematic backtesting of trading strategies. Use when developing, testing, stress-testing, or validating quantitative trading strategies. Covers "beating id... |
-| `breadth-chart-analyst` | This skill should be used when analyzing market breadth charts, specifically the S&P 500 Breadth Index (200-Day MA based) and the US Stock Market Uptrend Stock Ratio charts. Use... |
-| `breakout-trade-planner` | Generate Minervini-style breakout trade plans from VCP screener output with worst-case risk calculation, portfolio heat management, and Alpaca-compatible order templates (stop-l... |
-| `canslim-screener` | Screen US stocks using William O'Neil's CANSLIM growth stock methodology. Use when user requests CANSLIM stock screening, growth stock analysis, momentum stock identification, o... |
-| `contrarian-setup-gate` | Synthesize the three Jason Shapiro contrarian-pipeline verdicts (COT crowding, news-reaction failure, weekly price-action confirmation) into one actionable setup_status via a fa... |
-| `cot-contrarian-detector` | Detect crowded speculative positioning in CFTC futures markets (COT report analysis) to find contrarian setups using Jason Shapiro's methodology. Screens large-speculator ("non-... |
-| `crypto-regime-analyzer` | Quantifies crypto market regime health using free, keyless public data (CoinGecko + Binance funding). Generates a 0-100 composite score across 6 components (100 = risk-on) with... |
-| `data-quality-checker` | Validate data quality in market analysis documents and blog articles before publication. Use when checking for price scale inconsistencies (ETF vs futures), instrument notation... |
-| `dividend-growth-pullback-screener` | Use this skill to find high-quality dividend growth stocks (12%+ annual dividend growth, 1.5%+ yield) that are experiencing temporary pullbacks, identified by RSI oversold condi... |
-| `downtrend-duration-analyzer` | Analyze historical downtrend durations and generate interactive HTML histograms showing typical correction lengths by sector and market cap. |
-| `drawdown-circuit-breaker` | Evaluate account-level drawdown circuit breaker rules from trader-memory-core state and decide whether new trade risk is allowed today. Uses realized P&L, losing-streak cooldown... |
-| `dual-axis-skill-reviewer` | Review skills in any project using a dual-axis method: (1) deterministic code-based checks (structure, scripts, tests, execution safety) and (2) LLM deep review findings. Use wh... |
-| `earnings-calendar` | This skill retrieves upcoming earnings announcements for US stocks using the Financial Modeling Prep (FMP) API. Use this when the user requests earnings calendar data, wants to... |
-| `earnings-trade-analyzer` | Analyze recent post-earnings stocks using a 5-factor scoring system (Gap Size, Pre-Earnings Trend, Volume Trend, MA200 Position, MA50 Position). Scores each stock 0-100 and assi... |
-| `economic-calendar-fetcher` | Fetch upcoming economic events and data releases using FMP API. Retrieve scheduled central bank decisions, employment reports, inflation data, GDP releases, and other market-mov... |
-| `edge-candidate-agent` | Generate and prioritize US equity long-side edge research tickets from EOD observations, then export pipeline-ready candidate specs for trade-strategy-pipeline Phase I. Use when... |
-| `edge-concept-synthesizer` | Abstract detector tickets and hints into reusable edge concepts with thesis, invalidation signals, and strategy playbooks before strategy design/export. |
-| `edge-hint-extractor` | Extract edge hints from daily market observations and news reactions, with optional LLM ideation, and output canonical hints.yaml for downstream concept synthesis and auto detec... |
-| `edge-pipeline-orchestrator` | Orchestrate the full edge research pipeline from candidate detection through strategy design, review, revision, and export. Use when coordinating multi-stage edge research workf... |
-| `edge-signal-aggregator` | Aggregate and rank signals from multiple edge-finding skills (edge-candidate-agent, theme-detector, sector-analyst, institutional-flow-tracker) into a prioritized conviction das... |
-| `edge-strategy-designer` | Convert abstract edge concepts into strategy draft variants and optional exportable ticket YAMLs for edge-candidate-agent export/validation. |
-| `edge-strategy-reviewer` | Critically review strategy drafts from edge-strategy-designer for edge plausibility, overfitting risk, sample size adequacy, and execution realism. Use when strategy_drafts/*.ya... |
-| `exposure-coach` | Generate a one-page Market Posture summary with net exposure ceiling, growth-vs-value bias, participation breadth, and new-entry-allowed vs cash-priority recommendation by integ... |
-| `finviz-screener` | Build and open FinViz screener URLs from natural language requests. Use when user wants to screen stocks, find stocks matching criteria, filter by fundamentals or technicals, or... |
-| `ftd-detector` | Detects Follow-Through Day (FTD) signals for market bottom confirmation using William O'Neil's methodology. Dual-index tracking (S&P 500 + NASDAQ) with state machine for rally a... |
-| `futures-position-sizer` | Calculate contract-based futures position sizes from a direction, entry, and stop-loss, using verified per-symbol contract specs (multiplier, tick size, tick value). Use when th... |
-| `fxmacrodata-calendar` | Fetch official FXMacroData macro release-calendar events for trade planning, macro regime checks, and event-risk filters. Use before CPI, NFP, GDP, PCE, retail sales, PMI, and c... |
-| `ibd-distribution-day-monitor` | Detect IBD-style Distribution Days for QQQ/SPY (close down at least 0.2% on higher volume), track 25-session expiration and 5% invalidation, count d5/d15/d25 clusters, classify... |
-| `institutional-flow-tracker` | Use this skill to track institutional investor ownership changes and portfolio flows using 13F filings data. Analyzes hedge funds, mutual funds, and other institutional holders... |
-| `kanchi-dividend-review-monitor` | Monitor dividend portfolios with Kanchi-style forced-review triggers (T1-T5) and convert anomalies into OK/WARN/REVIEW states without auto-selling. Use when users ask for 減配検知,... |
-| `kanchi-dividend-sop` | Convert Kanchi-style dividend investing into a repeatable US-stock operating procedure. Use when users ask for かんち式配当投資, dividend screening, dividend growth quality checks, PERx... |
-| `kanchi-dividend-us-tax-accounting` | Provide US dividend tax and account-location workflow for Kanchi-style income portfolios. Use when users ask about qualified vs ordinary dividends, 1099-DIV interpretation, REIT... |
-| `macro-regime-detector` | Detect structural macro regime transitions (1-2 year horizon) using cross-asset ratio analysis. Analyze RSP/SPY concentration, yield curve, credit conditions, size factor, equit... |
-| `manifoldbt-backtester` | Runs a declarative strategy spec over OHLCV bars with the manifoldbt Rust engine, pairs the fill log into round trips, and emits the eight inputs the backtest-expert skill score... |
-| `market-breadth-analyzer` | Quantifies market breadth health using TraderMonty's public CSV data. Generates a 0-100 composite score across 6 components (100 = healthy). No API key required. Use when user a... |
-| `market-environment-analysis` | Comprehensive market environment analysis and reporting tool. Analyzes global markets including US, European, Asian markets, forex, commodities, and economic indicators. Provide... |
-| `market-news-analyst` | This skill should be used when analyzing recent market-moving news events and their impact on equity markets and commodities. Use this skill when the user requests analysis of m... |
-| `market-top-detector` | Assesses heuristic market top risk using O'Neil Distribution Days, Minervini Leading Stock Deterioration, and Monty Defensive Sector Rotation. Generates a 0-100 composite score... |
-| `mt5-robot-tester` | Select the best MetaTrader 5 trading robots (Expert Advisors) that have not been backtested yet, by running the MT5 Strategy Tester from the command line through a 3-round pipel... |
-| `news-reaction-failure-analyzer` | Judge whether a market FAILED to react to news favorable to a crowded speculative position — step 2 of Jason Shapiro's COT contrarian process. Consumes a cot-contrarian-detector... |
-| `options-strategy-advisor` | Options trading strategy analysis and simulation tool. Provides theoretical pricing using Black-Scholes model, Greeks calculation, strategy P/L simulation, and risk management g... |
-| `pair-trade-screener` | Statistical arbitrage tool for identifying and analyzing pair trading opportunities. Detects cointegrated stock pairs within sectors, analyzes spread behavior, calculates z-scor... |
-| `parabolic-short-trade-planner` | Screen US equities for parabolic exhaustion patterns and generate conditional pre-market short plans, then evaluate intraday trigger fires from live 5-min bars. Phase 1 daily 5-... |
-| `pead-screener` | Screen post-earnings gap-up stocks for PEAD (Post-Earnings Announcement Drift) patterns. Analyzes weekly candle formation to detect red candle pullbacks and breakout signals. Su... |
-| `portfolio-manager` | Comprehensive portfolio analysis using Alpaca MCP Server integration to fetch holdings and positions, then analyze asset allocation, risk metrics, individual stock positions, di... |
-| `position-sizer` | Calculate risk-based position sizes for long stock trades. Use when user asks about position sizing, how many shares to buy, risk per trade, Kelly criterion, ATR-based sizing, f... |
-| `pre-trade-discipline-gate` | Evaluate a local pre-trade checklist before manual order entry, blocking planless, oversized, revenge-risk, market-regime-blocked, or circuit-breaker-blocked entries while journ... |
-| `residual-edge-analyzer` | Separate a strategy return series into declared baseline exposure and residual edge with returns-based OLS attribution, HAC inference, rolling stability, alternate-baseline sens... |
+| `algo-trading-crypto` | HFT crypto algorithmic trading, exchange APIs (Binance, Bybit, OKX), Solana DEX, orderbook microstructure,... |
+| `backtest-expert` | Expert guidance for systematic backtesting of trading strategies. Use when developing, testing, stress-test... |
+| `breadth-chart-analyst` | This skill should be used when analyzing market breadth charts, specifically the S&P 500 Breadth Index (200... |
+| `breakout-trade-planner` | Generate Minervini-style breakout trade plans from VCP screener output with worst-case risk calculation, po... |
+| `canslim-screener` | Screen US stocks using William O'Neil's CANSLIM growth stock methodology. Use when user requests CANSLIM st... |
+| `contrarian-setup-gate` | Synthesize the three Jason Shapiro contrarian-pipeline verdicts (COT crowding, news-reaction failure, weekl... |
+| `cot-contrarian-detector` | Detect crowded speculative positioning in CFTC futures markets (COT report analysis) to find contrarian set... |
+| `crypto-regime-analyzer` | Quantifies crypto market regime health using free, keyless public data (CoinGecko + Binance funding). Gener... |
+| `data-quality-checker` | Validate data quality in market analysis documents and blog articles before publication. Use when checking... |
+| `dividend-growth-pullback-screener` | Use this skill to find high-quality dividend growth stocks (12%+ annual dividend growth, 1.5%+ yield) that... |
+| `downtrend-duration-analyzer` | Analyze historical downtrend durations and generate interactive HTML histograms showing typical correction... |
+| `drawdown-circuit-breaker` | Evaluate account-level drawdown circuit breaker rules from trader-memory-core state and decide whether new... |
+| `dual-axis-skill-reviewer` | Review skills in any project using a dual-axis method: (1) deterministic code-based checks (structure, scri... |
+| `earnings-calendar` | This skill retrieves upcoming earnings announcements for US stocks using the Financial Modeling Prep (FMP)... |
+| `earnings-trade-analyzer` | Analyze recent post-earnings stocks using a 5-factor scoring system (Gap Size, Pre-Earnings Trend, Volume T... |
+| `economic-calendar-fetcher` | Fetch upcoming economic events and data releases using FMP API. Retrieve scheduled central bank decisions,... |
+| `edge-candidate-agent` | Generate and prioritize US equity long-side edge research tickets from EOD observations, then export pipeli... |
+| `edge-concept-synthesizer` | Abstract detector tickets and hints into reusable edge concepts with thesis, invalidation signals, and stra... |
+| `edge-hint-extractor` | Extract edge hints from daily market observations and news reactions, with optional LLM ideation, and outpu... |
+| `edge-pipeline-orchestrator` | Orchestrate the full edge research pipeline from candidate detection through strategy design, review, revis... |
+| `edge-signal-aggregator` | Aggregate and rank signals from multiple edge-finding skills (edge-candidate-agent, theme-detector, sector-... |
+| `edge-strategy-designer` | Convert abstract edge concepts into strategy draft variants and optional exportable ticket YAMLs for edge-c... |
+| `edge-strategy-reviewer` | Critically review strategy drafts from edge-strategy-designer for edge plausibility, overfitting risk, samp... |
+| `exposure-coach` | Generate a one-page Market Posture summary with net exposure ceiling, growth-vs-value bias, participation b... |
+| `finviz-screener` | Build and open FinViz screener URLs from natural language requests. Use when user wants to screen stocks, f... |
+| `ftd-detector` | Detects Follow-Through Day (FTD) signals for market bottom confirmation using William O'Neil's methodology.... |
+| `futures-position-sizer` | Calculate contract-based futures position sizes from a direction, entry, and stop-loss, using verified per-... |
+| `fxmacrodata-calendar` | Fetch official FXMacroData macro release-calendar events for trade planning, macro regime checks, and event... |
+| `ibd-distribution-day-monitor` | Detect IBD-style Distribution Days for QQQ/SPY (close down at least 0.2% on higher volume), track 25-sessio... |
+| `institutional-flow-tracker` | Use this skill to track institutional investor ownership changes and portfolio flows using 13F filings data... |
+| `kanchi-dividend-review-monitor` | Monitor dividend portfolios with Kanchi-style forced-review triggers (T1-T5) and convert anomalies into OK/... |
+| `kanchi-dividend-sop` | Convert Kanchi-style dividend investing into a repeatable US-stock operating procedure. Use when users ask... |
+| `kanchi-dividend-us-tax-accounting` | Provide US dividend tax and account-location workflow for Kanchi-style income portfolios. Use when users as... |
+| `macro-regime-detector` | Detect structural macro regime transitions (1-2 year horizon) using cross-asset ratio analysis. Analyze RSP... |
+| `manifoldbt-backtester` | Runs a declarative strategy spec over OHLCV bars with the manifoldbt Rust engine, pairs the fill log into r... |
+| `market-breadth-analyzer` | Quantifies market breadth health using TraderMonty's public CSV data. Generates a 0-100 composite score acr... |
+| `market-environment-analysis` | Comprehensive market environment analysis and reporting tool. Analyzes global markets including US, Europea... |
+| `market-news-analyst` | This skill should be used when analyzing recent market-moving news events and their impact on equity market... |
+| `market-top-detector` | Assesses heuristic market top risk using O'Neil Distribution Days, Minervini Leading Stock Deterioration, a... |
+| `mt5-robot-tester` | Select the best MetaTrader 5 trading robots (Expert Advisors) that have not been backtested yet, by running... |
+| `news-reaction-failure-analyzer` | Judge whether a market FAILED to react to news favorable to a crowded speculative position — step 2 of Jaso... |
+| `options-strategy-advisor` | Options trading strategy analysis and simulation tool. Provides theoretical pricing using Black-Scholes mod... |
+| `pair-trade-screener` | Statistical arbitrage tool for identifying and analyzing pair trading opportunities. Detects cointegrated s... |
+| `parabolic-short-trade-planner` | Screen US equities for parabolic exhaustion patterns and generate conditional pre-market short plans, then... |
+| `pead-screener` | Screen post-earnings gap-up stocks for PEAD (Post-Earnings Announcement Drift) patterns. Analyzes weekly ca... |
+| `portfolio-manager` | Comprehensive portfolio analysis using Alpaca MCP Server integration to fetch holdings and positions, then... |
+| `position-sizer` | Calculate risk-based position sizes for long stock trades. Use when user asks about position sizing, how ma... |
+| `pre-trade-discipline-gate` | Evaluate a local pre-trade checklist before manual order entry, blocking planless, oversized, revenge-risk,... |
+| `residual-edge-analyzer` | Separate a strategy return series into declared baseline exposure and residual edge with returns-based OLS... |
 | `scenario-analyzer` | / |
-| `sector-analyst` | This skill should be used when analyzing sector rotation patterns and market cycle positioning. It fetches sector uptrend data from CSV (no API key required) and optionally acce... |
-| `signal-postmortem` | Record and analyze post-trade outcomes for signals generated by edge pipeline and other skills. Track false positives, missed opportunities, and regime mismatches. Feed results... |
-| `skill-designer` | Design new Claude skills from structured idea specifications. Use when the skill auto-generation pipeline needs to produce a Claude CLI prompt that creates a complete skill dire... |
-| `skill-idea-miner` | Mine Claude Code session logs for skill idea candidates. Use when running the weekly skill generation pipeline to extract, score, and backlog new skill ideas from recent coding... |
-| `skill-integration-tester` | Validate multi-skill workflows defined in CLAUDE.md by checking skill existence, inter-skill data contracts (JSON schema compatibility), file naming conventions, and handoff int... |
-| `stanley-druckenmiller-investment` | Druckenmiller Strategy Synthesizer - Integrates 8 upstream skill outputs (Market Breadth, Uptrend Analysis, Market Top, Macro Regime, FTD Detector, VCP Screener, Theme Detector,... |
-| `stockbee-20pct-study` | Build and maintain a Stockbee-style daily 20% mover study for US equities by scanning +20%/-20% movers, classifying catalysts and setup context, updating forward outcomes, and s... |
-| `stockbee-episodic-pivot-analyzer` | Analyze Stockbee-style Day 1 Episodic Pivot candidates from earnings, guidance raises, M&A, FDA/regulatory approvals, analyst actions, major contracts, product launches, short-s... |
-| `stockbee-exhaustion-hammer-screener` | Screen US stocks for Stockbee-style selling-exhaustion hammer setups using prior momentum, pullback depth, undercut/reclaim, long lower-wick geometry, close-location, volume con... |
-| `stockbee-momentum-burst-screener` | Screen US stocks for Stockbee-style short-term Momentum Burst setups using 4% breakout, dollar breakout, range expansion, volume expansion, prior range contraction, close-locati... |
-| `stockbee-setup-fluency-trainer` | Build a Stockbee-style setup model book from momentum-burst screener candidates, then update 3-day and 5-day forward outcomes with MFE/MAE, stop-hit status, outcome tags, and co... |
-| `strategy-pivot-designer` | Detect backtest iteration stagnation and generate structurally different strategy pivot proposals when parameter tuning reaches a local optimum. |
+| `sector-analyst` | This skill should be used when analyzing sector rotation patterns and market cycle positioning. It fetches... |
+| `signal-postmortem` | Record and analyze post-trade outcomes for signals generated by edge pipeline and other skills. Track false... |
+| `skill-designer` | Design new Claude skills from structured idea specifications. Use when the skill auto-generation pipeline n... |
+| `skill-idea-miner` | Mine Claude Code session logs for skill idea candidates. Use when running the weekly skill generation pipel... |
+| `skill-integration-tester` | Validate multi-skill workflows defined in CLAUDE.md by checking skill existence, inter-skill data contracts... |
+| `stanley-druckenmiller-investment` | Druckenmiller Strategy Synthesizer - Integrates 8 upstream skill outputs (Market Breadth, Uptrend Analysis,... |
+| `stockbee-20pct-study` | Build and maintain a Stockbee-style daily 20% mover study for US equities by scanning +20%/-20% movers, cla... |
+| `stockbee-episodic-pivot-analyzer` | Analyze Stockbee-style Day 1 Episodic Pivot candidates from earnings, guidance raises, M&A, FDA/regulatory... |
+| `stockbee-exhaustion-hammer-screener` | Screen US stocks for Stockbee-style selling-exhaustion hammer setups using prior momentum, pullback depth,... |
+| `stockbee-momentum-burst-screener` | Screen US stocks for Stockbee-style short-term Momentum Burst setups using 4% breakout, dollar breakout, ra... |
+| `stockbee-setup-fluency-trainer` | Build a Stockbee-style setup model book from momentum-burst screener candidates, then update 3-day and 5-da... |
+| `strategy-pivot-designer` | Detect backtest iteration stagnation and generate structurally different strategy pivot proposals when para... |
 | `swing-trading-stocks` | Algorithmic swing trading systems, equity market data integration, technical analysis, and risk management. |
-| `technical-analyst` | This skill should be used when analyzing weekly price charts for stocks, stock indices, cryptocurrencies, or forex pairs. Use this skill when the user provides chart images and... |
-| `theme-detector` | Detect and analyze trending market themes across sectors. Use when user asks about current market themes, trending sectors, sector rotation, thematic investing, what themes are... |
-| `trade-hypothesis-ideator` | Generate falsifiable trade strategy hypotheses from market data, trade logs, and journal snippets. Use when you have a structured input bundle and want ranked hypothesis cards w... |
-| `trade-performance-coach` | Review closed trades, partial exits, and monthly trade aggregates for process adherence, risk discipline, execution quality, and evidence-based trading behavior patterns. Use af... |
-| `trader-alerts` | Price Alerts. Rings when a price, a stop or the opening bell hits. Turns the trade plan into three alerts in one go (the stop, the target and "flat by close" at your flat-by tim... |
-| `trader-analyst` | The Earnings Analyst. Reads a company's reported numbers straight from SEC EDGAR (XBRL company facts from its 10-Qs and 10-Ks, plus the latest earnings 8-K and its press release... |
-| `trader-autopaper` | Fully automatic ORB day trading on an Alpaca PAPER account: scans, checks entry, plans exit, replays in the Time Machine, sizes, risk-checks, approves the ticket and places brac... |
-| `trader-broker` | Order Executor. Sends approved orders to your broker, paper trading by default, never without your yes. Shows each order as a plain ticket (a bracket shows its stop-loss, take-p... |
-| `trader-budget` | Budget Manager. Sizes every position to your budget and your max loss per trade. Reads the trade plan from trader-exit (entry, stop, target), finds the whole shares that fit ins... |
-| `trader-entry` | Entry Timer. Watches a setup bar by bar and tells you the moment to get in. Reads free Yahoo 1-minute or 5-minute bars, builds the opening range (the first 15 minutes by default... |
-| `trader-exit` | Exit Planner. Sets your stop and your target before you enter, so you know when to get out. Reads the entry from trader-entry (or a price you give), puts the stop at the opening... |
-| `trader-memory-core` | Track investment theses across their lifecycle — from screening idea to closed position with postmortem. Register theses from screener outputs, manage state transitions, attach... |
-| `trader-news` | News Monitor. Tracks breaking news on every stock you watch and flags what moves it: Yahoo Finance headlines per ticker, each company's 8-K filings on SEC EDGAR (earnings, CEO c... |
-| `trader-pelosi` | The Pelosi Tracker. Watches the stock trades members of Congress must disclose under the STOCK Act: reads the House Clerk's public Periodic Transaction Reports (PTRs) as soon as... |
-| `trader-risk` | Risk Manager. Checks every trade against your limits and stops anything over them, before it can reach the broker. For a day trade: a stop is required, the loss at the stop must... |
-| `trader-scanner` | Chart Scanner. Scans thousands of charts for setups: opening-range breakouts, flags, oversold bounces. Builds the list of US-listed common stocks, ordinary shares and ADRs from... |
-| `trader-timemachine` | Time Machine. Replays every possible outcome of a trade before you risk a dollar: 10,000 simulated sessions plus every past time the setup fired. Takes the plan from trader-exit... |
+| `technical-analyst` | This skill should be used when analyzing weekly price charts for stocks, stock indices, cryptocurrencies, o... |
+| `theme-detector` | Detect and analyze trending market themes across sectors. Use when user asks about current market themes, t... |
+| `trade-hypothesis-ideator` | Generate falsifiable trade strategy hypotheses from market data, trade logs, and journal snippets. Use when... |
+| `trade-performance-coach` | Review closed trades, partial exits, and monthly trade aggregates for process adherence, risk discipline, e... |
+| `trader-alerts` | Price Alerts. Rings when a price, a stop or the opening bell hits. Turns the trade plan into three alerts i... |
+| `trader-analyst` | The Earnings Analyst. Reads a company's reported numbers straight from SEC EDGAR (XBRL company facts from i... |
+| `trader-autopaper` | Fully automatic ORB day trading on an Alpaca PAPER account: scans, checks entry, plans exit, replays in the... |
+| `trader-broker` | Order Executor. Sends approved orders to your broker, paper trading by default, never without your yes. Sho... |
+| `trader-budget` | Budget Manager. Sizes every position to your budget and your max loss per trade. Reads the trade plan from... |
+| `trader-entry` | Entry Timer. Watches a setup bar by bar and tells you the moment to get in. Reads free Yahoo 1-minute or 5-... |
+| `trader-exit` | Exit Planner. Sets your stop and your target before you enter, so you know when to get out. Reads the entry... |
+| `trader-memory-core` | Track investment theses across their lifecycle — from screening idea to closed position with postmortem. Re... |
+| `trader-news` | News Monitor. Tracks breaking news on every stock you watch and flags what moves it: Yahoo Finance headline... |
+| `trader-pelosi` | The Pelosi Tracker. Watches the stock trades members of Congress must disclose under the STOCK Act: reads t... |
+| `trader-risk` | Risk Manager. Checks every trade against your limits and stops anything over them, before it can reach the... |
+| `trader-scanner` | Chart Scanner. Scans thousands of charts for setups: opening-range breakouts, flags, oversold bounces. Buil... |
+| `trader-timemachine` | Time Machine. Replays every possible outcome of a trade before you risk a dollar: 10,000 simulated sessions... |
 | `tradingagents-astock` | Multi-agent equity research engine for China A-shares with fundamental, sentiment, and dragon-tiger analysis. |
-| `trading-skills-navigator` | Recommend the right trading workflow, skillset, API profile, and setup path from a natural-language goal. Use this as the on-ramp when a user expresses a trading or investing go... |
-| `uptrend-analyzer` | Analyzes market breadth using Monty's Uptrend Ratio Dashboard data to diagnose the current market environment. Generates a 0-100 composite score from 5 components (breadth, sect... |
-| `us-market-bubble-detector` | Evaluates market bubble risk through quantitative data-driven analysis using the revised Minsky/Kindleberger framework v2.1. Prioritizes objective metrics (Put/Call, VIX, margin... |
-| `us-stock-analysis` | Comprehensive US stock analysis including fundamental analysis (financial metrics, business quality, valuation), technical analysis (indicators, chart patterns, support/resistan... |
-| `us-undervalued-growth-screener` | Autonomously screen NYSE, Nasdaq, and NYSE American operating-company stocks for undervalued-growth/GARP opportunities using forward same-basis valuation, driver-derived EPS/FCF... |
-| `value-dividend-screener` | Screen US stocks for high-quality dividend opportunities combining value characteristics (P/E ratio under 20, P/B ratio under 2), attractive yields (3% or higher), and consisten... |
-| `vcp-screener` | Screen S&P 500 stocks for Mark Minervini's Volatility Contraction Pattern (VCP) and detect historical VCPs in a single ticker's price path. Identifies Stage 2 uptrend stocks for... |
-| `weekly-performance-digest` | Generate a weekly performance summary from closed trader-memory-core theses — win rate, expectancy, profit factor, R-multiple, MAE/MFE, and win/loss pattern analysis by source s... |
+| `trading-skills-navigator` | Recommend the right trading workflow, skillset, API profile, and setup path from a natural-language goal. U... |
+| `uptrend-analyzer` | Analyzes market breadth using Monty's Uptrend Ratio Dashboard data to diagnose the current market environme... |
+| `us-market-bubble-detector` | Evaluates market bubble risk through quantitative data-driven analysis using the revised Minsky/Kindleberge... |
+| `us-stock-analysis` | Comprehensive US stock analysis including fundamental analysis (financial metrics, business quality, valuat... |
+| `us-undervalued-growth-screener` | Autonomously screen NYSE, Nasdaq, and NYSE American operating-company stocks for undervalued-growth/GARP op... |
+| `value-dividend-screener` | Screen US stocks for high-quality dividend opportunities combining value characteristics (P/E ratio under 2... |
+| `vcp-screener` | Screen S&P 500 stocks for Mark Minervini's Volatility Contraction Pattern (VCP) and detect historical VCPs... |
+| `weekly-performance-digest` | Generate a weekly performance summary from closed trader-memory-core theses — win rate, expectancy, profit... |
 
 ## `uv`
 
@@ -641,189 +641,189 @@ Use for copy and video production hub: copywriting, humanizer/anti-slop, marketi
 
 | Module (`writing-video/modules/<m>/SKILL.md`) | Use for |
 |---|---|
-| `3d-asset-generation` | Generate, reconstruct, inspect, and route production 3D assets for OpenMontage worlds using Atlas Cloud, fal.ai, licensed catalogs, and Blender. |
-| `ab-testing` | When the user wants to plan, design, or implement an A/B test or experiment, or build a growth experimentation program. Also use when the user mentions "A/B test," "split test,"... |
-| `acestep` | AI music generation with ACE-Step 1.5 — background music, vocal tracks, covers, stem extraction for video production. Use when generating music, soundtracks, jingles, or working... |
-| `ad-creative` | When the user wants to generate, iterate, or scale ad creative — headlines, descriptions, primary text, or full ad variations — for any paid advertising platform. Also use when... |
-| `ads` | When the user wants help with paid advertising campaigns on Google Ads, Meta (Facebook/Instagram), LinkedIn, Twitter/X, or other ad platforms. Also use when the user mentions 'P... |
-| `ads-amazon` | Audit Amazon Ads profiles, regions, Sponsored Products, Sponsored Brands, Sponsored Display, DSP, portfolios, targeting, search terms, retail readiness, creative, budgets, ACOS,... |
-| `ads-apple` | Audit Apple Ads measurement, AdServices and AdAttributionKit, campaign and keyword structure, Search Match, App Store placements, custom product pages, bidding, budgets, MMP rec... |
-| `ads-attribution` | Audit cross-platform attribution, conversion definitions, reporting windows, GA4, AdServices and AdAttributionKit, MMPs, browser and server events, offline conversions, and plat... |
-| `ads-audit` | Run a source-grounded paid-advertising audit for one or more of Google, Meta, YouTube, LinkedIn, TikTok, Microsoft, Apple, Amazon, Reddit, Pinterest, Snapchat, and X. Use for fu... |
-| `ads-budget` | Plan and review paid-media budgets, bidding, pacing, marginal return, targets, constraints, and allocation across supported platforms. Use for ad budget allocation, media budget... |
-| `ads-competitor` | Research competitor paid-ad presence, messaging, creative, formats, landing pages, keyword and auction signals, transparent ad libraries, and strategic gaps across supported pla... |
-| `ads-create` | Create source-grounded paid-ad campaign concepts, messaging, copy, creative briefs, and production plans from a validated brand profile, campaign objective, platform requirement... |
-| `ads-creative` | Audit paid-ad copy, images, video, hooks, concepts, format coverage, platform-native fit, message match, creative fatigue, accessibility, and policy across supported platforms.... |
-| `ads-dna` | Extract a public-safe brand and offer profile for paid advertising from an authorized website and operator input. Triggers on: brand DNA, brand profile, brand identity, brand st... |
-| `ads-generate` | Generate paid-ad image assets from a validated creative brief and brand profile using an explicitly configured image provider. Triggers on: generate ads, generate ad images, cre... |
-| `ads-google` | Audit Google Ads measurement, Search, Shopping, Performance Max, Demand Gen, YouTube-linked inventory, keywords and search terms, negative-keyword generation or review, creative... |
-| `ads-landing` | Audit paid-ad landing pages for message match, mobile experience, performance, accessibility, trust, forms, consent, tracking, security, and conversion friction. Use for landing... |
-| `ads-launch` | Draft or explicitly apply a paid-ad campaign launch through Claude Ads capability-gated adapters. Use for campaign creation, launch plans, publishing ads, activating campaigns,... |
-| `ads-linkedin` | Audit LinkedIn Ads measurement, Insight Tag and conversions, professional audiences, lead generation, ABM, creative, bidding, budgets, pacing, automation, and policy. Use for Li... |
-| `ads-math` | Calculate and model paid-media CPA, CPL, CPC, CPM, ROAS, MER, break-even targets, contribution margin, LTV:CAC, impression-share opportunity, budgets, forecasts, and experiment... |
-| `ads-meta` | Audit Meta Ads measurement, Pixel and Events Manager, attribution, Facebook and Instagram creative, audiences, placements, automation, budgets, account structure, and policy. Us... |
-| `ads-microsoft` | Audit Microsoft Advertising measurement, UET, search and audience campaigns, Google imports, syndication, keywords, creative, bidding, budgets, Copilot inventory, and policy. Us... |
-| `ads-monitor` | Monitor paid-ad account pacing, delivery, performance, creative fatigue, tracking, policy, and data quality across supported platforms. Use for daily or weekly checks, anomaly r... |
-| `ads-optimize` | Diagnose and draft or explicitly apply paid-ad optimizations using evidence, financial constraints, experiments, and capability-gated adapters. Use for campaign optimization, bu... |
-| `ads-photoshoot` | Generate rights-cleared paid-ad product photography variants from an authorized source image and validated brand profile. Triggers on: product photo, product photography, virtua... |
-| `ads-pinterest` | Audit Pinterest Ads measurement, Pinterest Tag and Conversions API, catalog and shopping readiness, visual creative, audiences, Performance+ intent, budgets, brand safety, and r... |
-| `ads-plan` | Create a professional paid-advertising strategy covering objectives, economics, platform selection, campaign architecture, audiences, budget, creative, measurement, experiments,... |
-| `ads-reddit` | Audit Reddit Ads measurement, campaign structure, community and interest targeting, creative-native fit, catalog advertising, budgets, brand safety, and reporting. Use for Reddi... |
-| `ads-report` | Render Markdown, HTML, or PDF paid-advertising reports from a validated Claude Ads JSON run bundle. Use for ads report, client report, audit PDF, executive audience reporting, o... |
-| `ads-research` | Refresh Claude Ads platform, API, policy, regulation, benchmark, issue, pull-request, fork, and repository evidence. Use for ads research refresh, expired refresh_due dates, sta... |
-| `ads-server-side-tracking` | Audit server-side paid-media measurement including server-side tag management, platform conversion APIs, event taxonomy, browser/server deduplication, consent, hashing, data qua... |
-| `ads-setup` | Set up a paid-media client, account, data-source, privacy, and mutation-guardrail profile for Claude Ads. Use for onboarding, initial configuration, API tokens or credential pro... |
-| `ads-snapchat` | Audit Snapchat Ads measurement, Snap Pixel and Conversions API, mobile and app campaigns, creative, AR and catalog formats, audiences, budgets, brand safety, and reporting. Use... |
-| `ads-test` | Design and evaluate paid-ad experiments with hypotheses, randomization units, sample-size and duration assumptions, guardrails, platform experiment tools, analysis, and decision... |
-| `ads-tiktok` | Audit TikTok Ads measurement, Pixel, mobile-first creative, audiences, Smart+, Shop and commerce campaigns, bidding, budgets, pacing, attribution, and policy. Use for TikTok Ads... |
-| `ads-validate` | Validate Claude Ads contracts, scoring inputs, run bundles, capabilities, source freshness, safety, installation, uninstall, or release readiness. Use for ads validate, ads stat... |
-| `ads-x` | Audit X Ads measurement, X Pixel and Conversions API, campaign objectives, keyword and conversation targeting, creative, budgets, brand safety, app measurement, and reporting. U... |
-| `ads-youtube` | Audit YouTube Ads campaign setup, video inventory, Shorts, in-stream, CTV, creative, audiences, brand safety, bidding, and measurement. Use for YouTube Ads, video ads, pre-roll,... |
-| `agents` | Build voice AI agents with ElevenLabs. Use when creating voice assistants, customer service bots, interactive voice characters, or any real-time voice conversation experience. |
-| `ai-seo` | When the user wants to optimize content for AI search engines, get cited by LLMs, or appear in AI-generated answers. Also use when the user mentions 'AI SEO,' 'AEO,' 'GEO,' 'LLM... |
+| `3d-asset-generation` | Generate, reconstruct, inspect, and route production 3D assets for OpenMontage worlds using Atlas Cloud, fa... |
+| `ab-testing` | When the user wants to plan, design, or implement an A/B test or experiment, or build a growth experimentat... |
+| `acestep` | AI music generation with ACE-Step 1.5 — background music, vocal tracks, covers, stem extraction for video p... |
+| `ad-creative` | When the user wants to generate, iterate, or scale ad creative — headlines, descriptions, primary text, or... |
+| `ads` | When the user wants help with paid advertising campaigns on Google Ads, Meta (Facebook/Instagram), LinkedIn... |
+| `ads-amazon` | Audit Amazon Ads profiles, regions, Sponsored Products, Sponsored Brands, Sponsored Display, DSP, portfolio... |
+| `ads-apple` | Audit Apple Ads measurement, AdServices and AdAttributionKit, campaign and keyword structure, Search Match,... |
+| `ads-attribution` | Audit cross-platform attribution, conversion definitions, reporting windows, GA4, AdServices and AdAttribut... |
+| `ads-audit` | Run a source-grounded paid-advertising audit for one or more of Google, Meta, YouTube, LinkedIn, TikTok, Mi... |
+| `ads-budget` | Plan and review paid-media budgets, bidding, pacing, marginal return, targets, constraints, and allocation... |
+| `ads-competitor` | Research competitor paid-ad presence, messaging, creative, formats, landing pages, keyword and auction sign... |
+| `ads-create` | Create source-grounded paid-ad campaign concepts, messaging, copy, creative briefs, and production plans fr... |
+| `ads-creative` | Audit paid-ad copy, images, video, hooks, concepts, format coverage, platform-native fit, message match, cr... |
+| `ads-dna` | Extract a public-safe brand and offer profile for paid advertising from an authorized website and operator... |
+| `ads-generate` | Generate paid-ad image assets from a validated creative brief and brand profile using an explicitly configu... |
+| `ads-google` | Audit Google Ads measurement, Search, Shopping, Performance Max, Demand Gen, YouTube-linked inventory, keyw... |
+| `ads-landing` | Audit paid-ad landing pages for message match, mobile experience, performance, accessibility, trust, forms,... |
+| `ads-launch` | Draft or explicitly apply a paid-ad campaign launch through Claude Ads capability-gated adapters. Use for c... |
+| `ads-linkedin` | Audit LinkedIn Ads measurement, Insight Tag and conversions, professional audiences, lead generation, ABM,... |
+| `ads-math` | Calculate and model paid-media CPA, CPL, CPC, CPM, ROAS, MER, break-even targets, contribution margin, LTV:... |
+| `ads-meta` | Audit Meta Ads measurement, Pixel and Events Manager, attribution, Facebook and Instagram creative, audienc... |
+| `ads-microsoft` | Audit Microsoft Advertising measurement, UET, search and audience campaigns, Google imports, syndication, k... |
+| `ads-monitor` | Monitor paid-ad account pacing, delivery, performance, creative fatigue, tracking, policy, and data quality... |
+| `ads-optimize` | Diagnose and draft or explicitly apply paid-ad optimizations using evidence, financial constraints, experim... |
+| `ads-photoshoot` | Generate rights-cleared paid-ad product photography variants from an authorized source image and validated... |
+| `ads-pinterest` | Audit Pinterest Ads measurement, Pinterest Tag and Conversions API, catalog and shopping readiness, visual... |
+| `ads-plan` | Create a professional paid-advertising strategy covering objectives, economics, platform selection, campaig... |
+| `ads-reddit` | Audit Reddit Ads measurement, campaign structure, community and interest targeting, creative-native fit, ca... |
+| `ads-report` | Render Markdown, HTML, or PDF paid-advertising reports from a validated Claude Ads JSON run bundle. Use for... |
+| `ads-research` | Refresh Claude Ads platform, API, policy, regulation, benchmark, issue, pull-request, fork, and repository... |
+| `ads-server-side-tracking` | Audit server-side paid-media measurement including server-side tag management, platform conversion APIs, ev... |
+| `ads-setup` | Set up a paid-media client, account, data-source, privacy, and mutation-guardrail profile for Claude Ads. U... |
+| `ads-snapchat` | Audit Snapchat Ads measurement, Snap Pixel and Conversions API, mobile and app campaigns, creative, AR and... |
+| `ads-test` | Design and evaluate paid-ad experiments with hypotheses, randomization units, sample-size and duration assu... |
+| `ads-tiktok` | Audit TikTok Ads measurement, Pixel, mobile-first creative, audiences, Smart+, Shop and commerce campaigns,... |
+| `ads-validate` | Validate Claude Ads contracts, scoring inputs, run bundles, capabilities, source freshness, safety, install... |
+| `ads-x` | Audit X Ads measurement, X Pixel and Conversions API, campaign objectives, keyword and conversation targeti... |
+| `ads-youtube` | Audit YouTube Ads campaign setup, video inventory, Shorts, in-stream, CTV, creative, audiences, brand safet... |
+| `agents` | Build voice AI agents with ElevenLabs. Use when creating voice assistants, customer service bots, interacti... |
+| `ai-seo` | When the user wants to optimize content for AI search engines, get cited by LLMs, or appear in AI-generated... |
 | `ai-video-gen` | / |
-| `analytics` | When the user wants to set up, improve, or audit analytics tracking and measurement. Also use when the user mentions "set up tracking," "GA4," "Google Analytics," "event trackin... |
-| `aso` | When the user wants to audit or optimize an App Store or Google Play listing. Also use when the user mentions 'ASO audit,' 'app store optimization,' 'optimize my app listing,' '... |
-| `atlas-cloud` | Generate or edit images and videos through the Atlas Cloud gateway. Use for Atlas-hosted Seedance 2.5/2.0, Gemini Omni Flash, MiniMax H3, Seedream 5.0, GPT Image 2, Nano Banana... |
-| `attribution` | When the user wants to figure out which marketing actually drives conversions and revenue, choose or interpret an attribution model, or reconcile conflicting numbers across tool... |
+| `analytics` | When the user wants to set up, improve, or audit analytics tracking and measurement. Also use when the user... |
+| `aso` | When the user wants to audit or optimize an App Store or Google Play listing. Also use when the user mentio... |
+| `atlas-cloud` | Generate or edit images and videos through the Atlas Cloud gateway. Use for Atlas-hosted Seedance 2.5/2.0,... |
+| `attribution` | When the user wants to figure out which marketing actually drives conversions and revenue, choose or interp... |
 | `avatar-video` | / |
-| `azure-speech-to-text` | Transcribe audio to text using Azure AI Speech (Fast Transcription REST API). Use when converting audio/video to text, generating subtitles, or processing spoken content in Open... |
-| `azure-text-to-speech` | Generate neural narration audio using Azure AI Speech (REST text-to-speech). Use when synthesizing voiceovers or narration in OpenMontage. Optional cloud TTS provider — preferre... |
-| `beautiful-mermaid` | Render Mermaid diagrams as SVG and PNG using the Beautiful Mermaid library. Use when the user asks to render a Mermaid diagram. |
-| `bfl-api` | BFL FLUX API integration guide covering endpoints, async polling patterns, rate limiting, error handling, webhooks, and regional endpoints with Python and TypeScript code examples. |
-| `blog` | Full-lifecycle blog engine with 31 sub-skills, 12 templates, 100-point scoring, and 5 agents. Routes requests to the right sub-skill: writing, rewriting, analysis, outlines, aud... |
-| `blog-analyze` | Score one blog post (or a folder of posts) on a 5-category 100-point scale covering content quality, SEO, E-E-A-T, technical elements, and AI citation readiness. Runs the determ... |
-| `blog-audio` | Paid Gemini TTS audio for a finished blog post: summary, full read-aloud, or two-speaker dialogue, with an MP3 and an HTML5 embed. Asks for explicit consent before the first pai... |
-| `blog-audit` | Full-site blog health assessment scanning all blog files for quality scores, orphan pages, topic cannibalization, stale content, and AI citation readiness. Runs canonical batch... |
-| `blog-brand` | Establish durable brand and voice context for cross-skill consumption. Generates BRAND.md (audience, positioning, do/don't editorial rules, taboo phrases, competitor differentia... |
-| `blog-brief` | Create a content brief for ONE planned post: target and secondary keywords, search intent, template choice, competitor gaps from the live SERP, sourced statistics to include, se... |
-| `blog-calendar` | Build a dated monthly or quarterly editorial calendar: which posts to publish or review when, content mix, templates, distribution timing, and a material-change review queue. Us... |
-| `blog-cannibalization` | Detect keyword cannibalization across blog posts by extracting primary keywords from titles and headings, clustering semantically similar targets, and flagging posts competing f... |
-| `blog-chart` | Internal capability, not user-invocable: the orchestrator calls it while running blog-write or blog-rewrite to turn research data into dark-mode compatible inline SVG charts (ho... |
-| `blog-cluster` | Semantic topic cluster planning and automated execution engine for claude-blog. Performs SERP-based keyword research, groups keywords by search intent and SERP overlap, builds a... |
-| `blog-decay` | Compare two Google Search Console page exports (current vs previous period) to flag pages whose clicks or impressions fell by a chosen threshold, with a triage hint (refresh, qu... |
-| `blog-discourse` | Research what people are actually saying about a topic in the last 30 days across Reddit, X / Twitter, YouTube, Hacker News, dev.to, Medium, and other public discourse platforms... |
-| `blog-factcheck` | Verify statistics and claims in blog posts by fetching cited source URLs and checking if the claimed data actually appears on the page. Extracts all load-bearing claims (statist... |
-| `blog-flow` | FLOW framework integration for bloggers. Evidence-led content workflow using the Find, Optimize, Win loop with stage-specific AI prompts from the FLOW knowledge base (30 blog-ap... |
-| `blog-geo` | Audit one blog post file for AI-citation readiness (self-contained, sourced passages, entity clarity, structure, crawler access) and score it with an internal 0-100 heuristic pl... |
-| `blog-google` | Credentialed Google API calls for a blog: PageSpeed Insights, CrUX history, Search Console performance and URL Inspection, GA4 organic traffic, Cloud NLP entities, YouTube video... |
-| `blog-image` | Paid Gemini image generation for blog heroes, inline illustrations, and OG cards (direct API by default, optional MCP for edits). Asks for explicit consent before the first paid... |
-| `blog-locale-audit` | Read-only audit of a folder of existing multilingual blog posts: translation coverage, parity, hreflang and canonical consistency, meta-tag parity, and stale translations, with... |
-| `blog-localize` | Deep cultural adaptation of an already translated blog post for one target market: local examples, CTAs, legal references, statistic sources, and formality (Sie/du, tu/vous). Bu... |
-| `blog-multilingual` | One-command multilingual blog creation. Writes a blog post, translates it into user-specified languages, applies cultural adaptation, and emits hreflang tags, sitemap entries, a... |
-| `blog-notebooklm` | Query a user's Gemini Notebook (formerly NotebookLM) for source-grounded answers through a logged-in browser session on their Google account. Uses the account's usage limits and... |
-| `blog-outline` | SERP-informed outline generation with H2/H3 heading hierarchy, competitive content gap analysis, section-by-section word count targets, chart and image placement markers, option... |
-| `blog-persona` | Create and manage writing personas with NNGroup 4-dimension tone framework (Funny-Serious, Formal-Casual, Respectful-Irreverent, Enthusiastic-Matter-of-fact). Personas define re... |
-| `blog-repurpose` | Turn an existing blog post into draft text for other channels: X threads, LinkedIn posts, Threads/Bluesky, short-video scripts, YouTube scripts, Reddit posts, newsletter excerpt... |
-| `blog-rewrite` | Rewrite and optimize existing blog posts for Google SEO (May 2026 Core Update, E-E-A-T) and AI citation visibility as one SEO discipline. For AI-citation-only audit (no Google w... |
-| `blog-schema` | Generate JSON-LD for ONE blog post (BlogPosting with Person, Organization, BreadcrumbList, ImageObject, VideoObject; FAQPage only as optional entity markup) in a single @graph,... |
-| `blog-seo-check` | Post-writing SEO validation with pass/fail checklist covering title tag length and keyword placement, meta description quality, heading hierarchy and keyword density, internal/e... |
-| `blog-strategy` | Build a blog-level strategy for a niche or business: audience segments, 3-5 content pillars with hub-and-spoke clusters, competitive gaps, measurement plan, and a 90-day roadmap... |
-| `blog-style` | Measure writing-style statistics (sentence length, vocabulary, transitions, phrasing) from 5 to 10 posts you or your client wrote, and produce a voice profile for VOICE.md, blog... |
-| `blog-taxonomy` | Suggest tags and categories for a blog post from its content, audit a site's tag and category health, and, only after the user approves a shown plan, sync tags and categories to... |
-| `blog-translate` | Translate existing blog posts into one or more target languages with SEO-optimized localization. Produces native-quality translations that preserve markdown structure, frontmatt... |
-| `blog-write` | Write a new blog article from scratch for Google rankings and AI citations, then take it through the delivery gates. Generates the full article with template selection, answer-f... |
-| `canvas-procedural-animation` | Use p5.js/canvas for local procedural character effects: particles, weather, squash/stretch, walk cycles, and environmental motion. |
-| `captions-overlay` | Overlay doctrine for captions in HyperFrames videos — the caption MODEL (drop / rail / embed) and the rule that captions are an OVERLAY composited on top of the film, never a re... |
-| `changelog-video` | Turn a weekly changelog .md into a finished branded changelog video (square 1080, ~45-60s, Annie VO, animated brand background, mock-UI visualizations, lowkey captions). Use whe... |
-| `character-animation-qa` | Review local character animation with schema checks, Playwright browser previews, frame sampling, and FFmpeg/ffprobe final output checks. |
-| `character-rigging` | Build data-driven 2D character rigs for local animation: parts, pivots, layers, constraints, views, and reusable rig packages. |
-| `churn-prevention` | When the user wants to reduce churn, build cancellation flows, set up save offers, recover failed payments, or implement retention strategies. Also use when the user mentions 'c... |
-| `claude-ads` | Operate professional paid advertising across Google, Meta, YouTube, LinkedIn, TikTok, Microsoft, Apple, Amazon, Reddit, Pinterest, Snapchat, and X. Use for account intake, sourc... |
-| `code-video-series` | One-line idea to a finished episodic series of short vertical videos drawn entirely by code (Remotion/React or HyperFrames HTML), with script, per-character TTS voices, music be... |
-| `cold-email` | Write and run B2B cold outbound that gets replies, from cold emails and follow-ups to sending setup, LinkedIn, multichannel cadences, and reply handling. Use when the user menti... |
-| `co-marketing` | When the user wants to find co-marketing partners, plan joint campaigns, or brainstorm partnership opportunities. Use when the user says 'co-marketing,' 'partner marketing,' 'jo... |
-| `comfyui` | Use when working with ComfyUI workflows in OpenMontage, including comfyui_image/comfyui_video/comfyui_music, custom workflow_json/workflow_path inputs, output_node selection, mi... |
-| `community-marketing` | Build and leverage online communities to drive product growth and brand loyalty. Use when the user wants to create a community strategy, grow a Discord or Slack community, manag... |
-| `competitor-profiling` | When the user wants to research, profile, or analyze competitors from their URLs. Also use when the user mentions 'competitor profile,' 'competitor research,' 'competitor analys... |
-| `competitors` | When the user wants to create competitor comparison or alternative pages for SEO and buyer-facing use. Also use when the user mentions 'alternative page,' 'vs page,' 'competitor... |
-| `content-strategy` | When the user wants to plan a content strategy, decide what content to create, or figure out what topics to cover. Also use when the user mentions "content strategy," "what shou... |
-| `conversion-tracking` | Set up, audit, verify, or fix website conversion tracking. Use when the conversion is a form submission, booked meeting, chat, phone call, signup, or purchase; when conversions... |
-| `copy-editing` | When the user wants to edit, review, or improve existing marketing copy, or refresh outdated content. Also use when the user mentions 'edit this copy,' 'review my copy,' 'copy f... |
-| `copywriting` | When the user wants to write, rewrite, or improve marketing copy for any page, including homepage, landing pages, pricing pages, feature pages, about pages, or product pages. Al... |
+| `azure-speech-to-text` | Transcribe audio to text using Azure AI Speech (Fast Transcription REST API). Use when converting audio/vid... |
+| `azure-text-to-speech` | Generate neural narration audio using Azure AI Speech (REST text-to-speech). Use when synthesizing voiceove... |
+| `beautiful-mermaid` | Render Mermaid diagrams as SVG and PNG using the Beautiful Mermaid library. Use when the user asks to rende... |
+| `bfl-api` | BFL FLUX API integration guide covering endpoints, async polling patterns, rate limiting, error handling, w... |
+| `blog` | Full-lifecycle blog engine with 31 sub-skills, 12 templates, 100-point scoring, and 5 agents. Routes reques... |
+| `blog-analyze` | Score one blog post (or a folder of posts) on a 5-category 100-point scale covering content quality, SEO, E... |
+| `blog-audio` | Paid Gemini TTS audio for a finished blog post: summary, full read-aloud, or two-speaker dialogue, with an... |
+| `blog-audit` | Full-site blog health assessment scanning all blog files for quality scores, orphan pages, topic cannibaliz... |
+| `blog-brand` | Establish durable brand and voice context for cross-skill consumption. Generates BRAND.md (audience, positi... |
+| `blog-brief` | Create a content brief for ONE planned post: target and secondary keywords, search intent, template choice,... |
+| `blog-calendar` | Build a dated monthly or quarterly editorial calendar: which posts to publish or review when, content mix,... |
+| `blog-cannibalization` | Detect keyword cannibalization across blog posts by extracting primary keywords from titles and headings, c... |
+| `blog-chart` | Internal capability, not user-invocable: the orchestrator calls it while running blog-write or blog-rewrite... |
+| `blog-cluster` | Semantic topic cluster planning and automated execution engine for claude-blog. Performs SERP-based keyword... |
+| `blog-decay` | Compare two Google Search Console page exports (current vs previous period) to flag pages whose clicks or i... |
+| `blog-discourse` | Research what people are actually saying about a topic in the last 30 days across Reddit, X / Twitter, YouT... |
+| `blog-factcheck` | Verify statistics and claims in blog posts by fetching cited source URLs and checking if the claimed data a... |
+| `blog-flow` | FLOW framework integration for bloggers. Evidence-led content workflow using the Find, Optimize, Win loop w... |
+| `blog-geo` | Audit one blog post file for AI-citation readiness (self-contained, sourced passages, entity clarity, struc... |
+| `blog-google` | Credentialed Google API calls for a blog: PageSpeed Insights, CrUX history, Search Console performance and... |
+| `blog-image` | Paid Gemini image generation for blog heroes, inline illustrations, and OG cards (direct API by default, op... |
+| `blog-locale-audit` | Read-only audit of a folder of existing multilingual blog posts: translation coverage, parity, hreflang and... |
+| `blog-localize` | Deep cultural adaptation of an already translated blog post for one target market: local examples, CTAs, le... |
+| `blog-multilingual` | One-command multilingual blog creation. Writes a blog post, translates it into user-specified languages, ap... |
+| `blog-notebooklm` | Query a user's Gemini Notebook (formerly NotebookLM) for source-grounded answers through a logged-in browse... |
+| `blog-outline` | SERP-informed outline generation with H2/H3 heading hierarchy, competitive content gap analysis, section-by... |
+| `blog-persona` | Create and manage writing personas with NNGroup 4-dimension tone framework (Funny-Serious, Formal-Casual, R... |
+| `blog-repurpose` | Turn an existing blog post into draft text for other channels: X threads, LinkedIn posts, Threads/Bluesky,... |
+| `blog-rewrite` | Rewrite and optimize existing blog posts for Google SEO (May 2026 Core Update, E-E-A-T) and AI citation vis... |
+| `blog-schema` | Generate JSON-LD for ONE blog post (BlogPosting with Person, Organization, BreadcrumbList, ImageObject, Vid... |
+| `blog-seo-check` | Post-writing SEO validation with pass/fail checklist covering title tag length and keyword placement, meta... |
+| `blog-strategy` | Build a blog-level strategy for a niche or business: audience segments, 3-5 content pillars with hub-and-sp... |
+| `blog-style` | Measure writing-style statistics (sentence length, vocabulary, transitions, phrasing) from 5 to 10 posts yo... |
+| `blog-taxonomy` | Suggest tags and categories for a blog post from its content, audit a site's tag and category health, and,... |
+| `blog-translate` | Translate existing blog posts into one or more target languages with SEO-optimized localization. Produces n... |
+| `blog-write` | Write a new blog article from scratch for Google rankings and AI citations, then take it through the delive... |
+| `canvas-procedural-animation` | Use p5.js/canvas for local procedural character effects: particles, weather, squash/stretch, walk cycles, a... |
+| `captions-overlay` | Overlay doctrine for captions in HyperFrames videos — the caption MODEL (drop / rail / embed) and the rule... |
+| `changelog-video` | Turn a weekly changelog .md into a finished branded changelog video (square 1080, ~45-60s, Annie VO, animat... |
+| `character-animation-qa` | Review local character animation with schema checks, Playwright browser previews, frame sampling, and FFmpe... |
+| `character-rigging` | Build data-driven 2D character rigs for local animation: parts, pivots, layers, constraints, views, and reu... |
+| `churn-prevention` | When the user wants to reduce churn, build cancellation flows, set up save offers, recover failed payments,... |
+| `claude-ads` | Operate professional paid advertising across Google, Meta, YouTube, LinkedIn, TikTok, Microsoft, Apple, Ama... |
+| `code-video-series` | One-line idea to a finished episodic series of short vertical videos drawn entirely by code (Remotion/React... |
+| `cold-email` | Write and run B2B cold outbound that gets replies, from cold emails and follow-ups to sending setup, Linked... |
+| `co-marketing` | When the user wants to find co-marketing partners, plan joint campaigns, or brainstorm partnership opportun... |
+| `comfyui` | Use when working with ComfyUI workflows in OpenMontage, including comfyui_image/comfyui_video/comfyui_music... |
+| `community-marketing` | Build and leverage online communities to drive product growth and brand loyalty. Use when the user wants to... |
+| `competitor-profiling` | When the user wants to research, profile, or analyze competitors from their URLs. Also use when the user me... |
+| `competitors` | When the user wants to create competitor comparison or alternative pages for SEO and buyer-facing use. Also... |
+| `content-strategy` | When the user wants to plan a content strategy, decide what content to create, or figure out what topics to... |
+| `conversion-tracking` | Set up, audit, verify, or fix website conversion tracking. Use when the conversion is a form submission, bo... |
+| `copy-editing` | When the user wants to edit, review, or improve existing marketing copy, or refresh outdated content. Also... |
+| `copywriting` | When the user wants to write, rewrite, or improve marketing copy for any page, including homepage, landing... |
 | `create-video` | / |
-| `cro` | When the user wants to optimize, improve, or increase conversions on any marketing page or form — including homepage, landing pages, pricing pages, feature pages, lead capture f... |
-| `customer-research` | When the user wants to conduct, analyze, or synthesize customer research. Use when the user mentions "customer research," "ICP research," "talk to customers," "analyze transcrip... |
-| `cut-the-curve` | The technique catalog: five velocity-matched SEAMS (zoom-through, INVERSE zoom-through, cut-the-curve, waterfall cut, rack-focus blur-cut) plus the two in-scene techniques — wat... |
-| `d3-viz` | Creating interactive data visualisations using d3.js. This skill should be used when creating custom charts, graphs, network diagrams, geographic visualisations, or any complex... |
-| `dashscope` | DashScope (Alibaba Cloud Bailian / 阿里云百炼) integration — image generation (qwen-image-2.0-pro), text-to-speech (qwen3-tts-flash), and ASR with word-level timestamps (qwen3-asr-fl... |
-| `directory-submissions` | When the user wants to submit their product to startup, SaaS, AI, agent, MCP, no-code, or review directories for backlinks, domain rating, and discovery. Also use when the user... |
-| `doubao-tts` | Generate Mandarin and multilingual narration with Volcengine Doubao Speech 2.0. Use when creating Chinese voiceovers, when the user prefers Doubao/Volcengine/火山引擎/豆包 TTS, or whe... |
-| `elevenlabs` | Generate AI voiceovers, sound effects, and music using ElevenLabs APIs. Use when creating audio content for videos, podcasts, or games. Triggers include generating voiceovers, n... |
-| `emails` | When the user wants to create or optimize an email sequence, drip campaign, automated email flow, or lifecycle email program. Also use when the user mentions "email sequence," "... |
-| `events` | When the user wants to plan, run, sponsor, speak at, or get pipeline from events — webinars, conferences, trade shows, meetups, dinners, workshops, virtual summits, or user conf... |
+| `cro` | When the user wants to optimize, improve, or increase conversions on any marketing page or form — including... |
+| `customer-research` | When the user wants to conduct, analyze, or synthesize customer research. Use when the user mentions "custo... |
+| `cut-the-curve` | The technique catalog: five velocity-matched SEAMS (zoom-through, INVERSE zoom-through, cut-the-curve, wate... |
+| `d3-viz` | Creating interactive data visualisations using d3.js. This skill should be used when creating custom charts... |
+| `dashscope` | DashScope (Alibaba Cloud Bailian / 阿里云百炼) integration — image generation (qwen-image-2.0-pro), text-to-spee... |
+| `directory-submissions` | When the user wants to submit their product to startup, SaaS, AI, agent, MCP, no-code, or review directorie... |
+| `doubao-tts` | Generate Mandarin and multilingual narration with Volcengine Doubao Speech 2.0. Use when creating Chinese v... |
+| `elevenlabs` | Generate AI voiceovers, sound effects, and music using ElevenLabs APIs. Use when creating audio content for... |
+| `emails` | When the user wants to create or optimize an email sequence, drip campaign, automated email flow, or lifecy... |
+| `events` | When the user wants to plan, run, sponsor, speak at, or get pipeline from events — webinars, conferences, t... |
 | `faceswap` | / |
-| `ffmpeg` | Video and audio processing with FFmpeg. Use for format conversion, resizing, compression, audio extraction, and preparing assets for Remotion. Triggers include converting GIF to... |
-| `fish-audio-tts` | Generate expressive, multilingual narration with fish.audio (S1 / S2-generation models) and reuse cloned voices via reference_id. Use when the user prefers fish.audio/Fish Audio... |
-| `flux-best-practices` | Comprehensive guide for BFL FLUX image generation models. Covers prompting, T2I, I2I, structured JSON, hex colors, typography, multi-reference editing, and model-specific best p... |
+| `ffmpeg` | Video and audio processing with FFmpeg. Use for format conversion, resizing, compression, audio extraction,... |
+| `fish-audio-tts` | Generate expressive, multilingual narration with fish.audio (S1 / S2-generation models) and reuse cloned vo... |
+| `flux-best-practices` | Comprehensive guide for BFL FLUX image generation models. Covers prompting, T2I, I2I, structured JSON, hex... |
 | `framer-motion` | Use when implementing Disney's 12 animation principles with Framer Motion in React applications |
-| `free-tools` | When the user wants to plan, evaluate, or build a free tool for marketing purposes — lead generation, SEO value, or brand awareness. Also use when the user mentions "engineering... |
+| `free-tools` | When the user wants to plan, evaluate, or build a free tool for marketing purposes — lead generation, SEO v... |
 | `gemini-omni` | / |
-| `grok-media` | xAI Grok image and video generation guide covering authentication, endpoints, prompt structure, image editing, reference-image video, and async polling. |
-| `gsap-core` | Official GSAP skill for the core API — gsap.to(), from(), fromTo(), easing, duration, stagger, defaults, gsap.matchMedia() (responsive, prefers-reduced-motion). Use when the use... |
-| `gsap-frameworks` | Official GSAP skill for Vue, Svelte, and other non-React frameworks — lifecycle, scoping selectors, cleanup on unmount. Use when the user wants animation in Vue, Nuxt, Svelte, S... |
-| `gsap-performance` | Official GSAP skill for performance — prefer transforms, avoid layout thrashing, will-change, batching. Use when optimizing GSAP animations, reducing jank, or when the user asks... |
-| `gsap-plugins` | Official GSAP skill for GSAP plugins — registration, ScrollToPlugin, ScrollSmoother, Flip, Draggable, Inertia, Observer, SplitText, ScrambleText, SVG and physics plugins, Custom... |
-| `gsap-react` | Official GSAP skill for React — useGSAP hook, refs, gsap.context(), cleanup. Use when the user wants animation in React or Next.js, or asks about GSAP with React, useGSAP, or cl... |
-| `gsap-scrolltrigger` | Official GSAP skill for ScrollTrigger — scroll-linked animations, pinning, scrub, triggers. Use when building or recommending scroll-based animation, parallax, pinned sections,... |
-| `gsap-timeline` | Official GSAP skill for timelines — gsap.timeline(), position parameter, nesting, playback. Use when sequencing animations, choreographing keyframes, or when the user asks about... |
-| `gsap-utils` | Official GSAP skill for gsap.utils — clamp, mapRange, normalize, interpolate, random, snap, toArray, wrap, pipe. Use when the user asks about gsap.utils, clamp, mapRange, random... |
+| `grok-media` | xAI Grok image and video generation guide covering authentication, endpoints, prompt structure, image editi... |
+| `gsap-core` | Official GSAP skill for the core API — gsap.to(), from(), fromTo(), easing, duration, stagger, defaults, gs... |
+| `gsap-frameworks` | Official GSAP skill for Vue, Svelte, and other non-React frameworks — lifecycle, scoping selectors, cleanup... |
+| `gsap-performance` | Official GSAP skill for performance — prefer transforms, avoid layout thrashing, will-change, batching. Use... |
+| `gsap-plugins` | Official GSAP skill for GSAP plugins — registration, ScrollToPlugin, ScrollSmoother, Flip, Draggable, Inert... |
+| `gsap-react` | Official GSAP skill for React — useGSAP hook, refs, gsap.context(), cleanup. Use when the user wants animat... |
+| `gsap-scrolltrigger` | Official GSAP skill for ScrollTrigger — scroll-linked animations, pinning, scrub, triggers. Use when buildi... |
+| `gsap-timeline` | Official GSAP skill for timelines — gsap.timeline(), position parameter, nesting, playback. Use when sequen... |
+| `gsap-utils` | Official GSAP skill for gsap.utils — clamp, mapRange, normalize, interpolate, random, snap, toArray, wrap,... |
 | `heygen` | / |
 | `humanizer` | / |
-| `hyperframes` | READ THIS FIRST for any request to make, create, edit, animate, or render a video, animation, or motion graphic — a promo, explainer, captioned clip, title card, overlay, or any... |
-| `hyperframes-animation` | All animation knowledge for HyperFrames — atomic motion rules, multi-phase scene blueprints, scene transitions, broader motion-design techniques, AND the seven runtime adapters... |
-| `hyperframes-cli` | HyperFrames CLI dev loop. Use when running npx hyperframes init, add, catalog, capture, lint, validate, inspect, layout, snapshot, preview, play, render, publish, lambda, doctor... |
-| `hyperframes-core` | The HyperFrames composition contract — build one renderable project. Use for composition structure, the `data-*` timing attributes, `class="clip"`, tracks, sub-compositions, var... |
-| `hyperframes-creative` | Non-animation creative direction for HyperFrames videos. Use for design spec (frame.md / design.md) handling, palettes, typography, narration, beat planning, audio-reactive visu... |
-| `hyperframes-media` | Audio and media assets for HyperFrames compositions, produced by one shared audio engine (`scripts/audio.mjs`) — multi-provider TTS (HeyGen / ElevenLabs / Kokoro local), backgro... |
-| `hyperframes-registry` | Install and wire registry blocks and components into HyperFrames compositions. Use when running hyperframes add, installing a block or component, wiring an installed item into i... |
-| `i-have-adhd` | Shape output for a reader with ADHD. Use this skill whenever responding to ANY user message including coding tasks, debugging, explanations, planning, and casual conversation. O... |
-| `image` | When the user wants to create, generate, edit, or optimize images for marketing — blog heroes, social graphics, product mockups, profile banners, listing visuals, or brand asset... |
-| `influencer-marketing` | When the user wants to run influencer, creator, or ambassador partnerships to promote their product — finding and vetting partners, structuring deals, briefing creators, disclos... |
-| `kling-official` | Official Kling direct API guidance for OpenMontage providers. Use before calling `kling_official_video`, `kling_official_image`, `kling_tts`, `kling_avatar`, or `kling_lip_sync`. |
-| `launch` | When the user wants to plan a product launch, feature announcement, or release strategy. Also use when the user mentions 'launch,' 'Product Hunt,' 'feature release,' 'announceme... |
-| `lead-magnets` | When the user wants to create, plan, or optimize a lead magnet for email capture or lead generation. Also use when the user mentions "lead magnet," "gated content," "content upg... |
-| `link-building` | When the user wants to earn backlinks or third-party mentions that lift rankings and AI citations. Also use when the user mentions 'link building,' 'linkbuilding,' 'backlinks,'... |
+| `hyperframes` | READ THIS FIRST for any request to make, create, edit, animate, or render a video, animation, or motion gra... |
+| `hyperframes-animation` | All animation knowledge for HyperFrames — atomic motion rules, multi-phase scene blueprints, scene transiti... |
+| `hyperframes-cli` | HyperFrames CLI dev loop. Use when running npx hyperframes init, add, catalog, capture, lint, validate, ins... |
+| `hyperframes-core` | The HyperFrames composition contract — build one renderable project. Use for composition structure, the `da... |
+| `hyperframes-creative` | Non-animation creative direction for HyperFrames videos. Use for design spec (frame.md / design.md) handlin... |
+| `hyperframes-media` | Audio and media assets for HyperFrames compositions, produced by one shared audio engine (`scripts/audio.mj... |
+| `hyperframes-registry` | Install and wire registry blocks and components into HyperFrames compositions. Use when running hyperframes... |
+| `i-have-adhd` | Shape output for a reader with ADHD. Use this skill whenever responding to ANY user message including codin... |
+| `image` | When the user wants to create, generate, edit, or optimize images for marketing — blog heroes, social graph... |
+| `influencer-marketing` | When the user wants to run influencer, creator, or ambassador partnerships to promote their product — findi... |
+| `kling-official` | Official Kling direct API guidance for OpenMontage providers. Use before calling `kling_official_video`, `k... |
+| `launch` | When the user wants to plan a product launch, feature announcement, or release strategy. Also use when the... |
+| `lead-magnets` | When the user wants to create, plan, or optimize a lead magnet for email capture or lead generation. Also u... |
+| `link-building` | When the user wants to earn backlinks or third-party mentions that lift rankings and AI citations. Also use... |
 | `lottie-bodymovin` | Use when implementing Disney's 12 animation principles with Lottie animations exported from After Effects |
-| `ltx2` | AI video generation with LTX-2.3 22B — text-to-video, image-to-video clips for video production. Use when generating video clips, animating images, creating b-roll, animated bac... |
-| `lyria` | Generate and validate music with Google Lyria 3 through the Gemini Interactions API. Use before calling OpenMontage `google_music`, designing Lyria 3 Clip or Pro prompts, using... |
+| `ltx2` | AI video generation with LTX-2.3 22B — text-to-video, image-to-video clips for video production. Use when g... |
+| `lyria` | Generate and validate music with Google Lyria 3 through the Gemini Interactions API. Use before calling Ope... |
 | `manimce-best-practices` | / |
 | `manim-composer` | / |
 | `manimgl-best-practices` | / |
-| `marketing-council` | When the user wants multiple expert perspectives on a marketing question — a simulated board of advisors staffed by legendary marketers (Seth Godin, David Ogilvy, Eugene Schwart... |
-| `marketing-ideas` | When the user needs marketing ideas, inspiration, or strategies for their SaaS or software product. Also use when the user asks for 'marketing ideas,' 'growth ideas,' 'how to ma... |
-| `marketing-loops` | When the user wants to set up a recurring, self-running marketing workflow — a repeatable loop an AI agent runs on a cadence (weekly, daily, on a trigger) rather than a one-off... |
-| `marketing-plan` | When the user needs a comprehensive marketing plan for a client, a company they advise, or their own product. Also use when the user mentions "marketing plan," "growth plan," "G... |
-| `marketing-psychology` | When the user wants to apply psychological principles, mental models, or behavioral science to marketing. Also use when the user mentions 'psychology,' 'mental models,' 'cogniti... |
-| `media-use` | Agent Media OS — resolve any media need (BGM, SFX, image, icon) into a frozen local file + ledger record. One verb (`resolve`) handles the full cascade — project cache, global c... |
+| `marketing-council` | When the user wants multiple expert perspectives on a marketing question — a simulated board of advisors st... |
+| `marketing-ideas` | When the user needs marketing ideas, inspiration, or strategies for their SaaS or software product. Also us... |
+| `marketing-loops` | When the user wants to set up a recurring, self-running marketing workflow — a repeatable loop an AI agent... |
+| `marketing-plan` | When the user needs a comprehensive marketing plan for a client, a company they advise, or their own produc... |
+| `marketing-psychology` | When the user wants to apply psychological principles, mental models, or behavioral science to marketing. A... |
+| `media-use` | Agent Media OS — resolve any media need (BGM, SFX, image, icon) into a frozen local file + ledger record. O... |
 | `minimax-h3` | / |
-| `motion-doctrine` | GATEWAY — load FIRST before composing any HyperFrames animation or video. The high-level motion law that makes a multi-scene video feel like ONE continuous camera move instead o... |
-| `motion-graphics` | Use when the user wants a short, design-led motion graphic where motion is the message: kinetic typography, stat or number count-up, chart/data-viz hit, logo sting, brand lockup... |
-| `music-to-video` | Use when the user has a music track (an audio file, or a video to pull audio from) and wants a beat-synced HyperFrames video, calm to hard-hitting. The music drives everything:... |
-| `offers` | When the user wants to design, construct, or improve an offer — the thing they actually sell — including value framing, bonus stacking, guarantee design, scarcity/urgency, namin... |
-| `onboarding` | When the user wants to optimize post-signup onboarding, user activation, first-run experience, or time-to-value. Also use when the user mentions "onboarding flow," "activation r... |
-| `oversized-cursor` | House-style oversized macOS cursor technique for HyperFrames launch videos. Load whenever a scene involves cursors or a pointer-led action, when kicking off a UI scene, when ign... |
-| `paywalls` | When the user wants to create or optimize in-app paywalls, upgrade screens, upsell modals, or feature gates. Also use when the user mentions "paywall," "upgrade screen," "upgrad... |
-| `popups` | When the user wants to create or optimize popups, modals, overlays, slide-ins, or banners for conversion purposes. Also use when the user mentions "exit intent," "popup conversi... |
-| `pricing` | When the user wants help with pricing decisions, packaging, or monetization strategy. Also use when the user mentions 'pricing,' 'pricing tiers,' 'freemium,' 'free trial,' 'pack... |
-| `product-marketing` | When the user wants to create or update their product marketing context document. Also use when the user mentions 'product context,' 'marketing context,' 'set up context,' 'posi... |
-| `programmatic-seo` | When the user wants to create SEO-driven pages at scale using templates and data. Also use when the user mentions "programmatic SEO," "template pages," "pages at scale," "direct... |
-| `prospecting` | When the user wants to find, qualify, and build a list of prospects to reach out to, across B2B SaaS, general B2B, or local small businesses. Also use when the user mentions "pr... |
-| `public-relations` | When the user wants help with public relations, earned media, press coverage, journalist outreach, or media strategy (not pull requests). Also use when the user mentions 'PR,' '... |
-| `referrals` | When the user wants to create, optimize, or analyze a referral program, affiliate program, or word-of-mouth strategy. Also use when the user mentions 'referral,' 'affiliate,' 'a... |
+| `motion-doctrine` | GATEWAY — load FIRST before composing any HyperFrames animation or video. The high-level motion law that ma... |
+| `motion-graphics` | Use when the user wants a short, design-led motion graphic where motion is the message: kinetic typography,... |
+| `music-to-video` | Use when the user has a music track (an audio file, or a video to pull audio from) and wants a beat-synced... |
+| `offers` | When the user wants to design, construct, or improve an offer — the thing they actually sell — including va... |
+| `onboarding` | When the user wants to optimize post-signup onboarding, user activation, first-run experience, or time-to-v... |
+| `oversized-cursor` | House-style oversized macOS cursor technique for HyperFrames launch videos. Load whenever a scene involves... |
+| `paywalls` | When the user wants to create or optimize in-app paywalls, upgrade screens, upsell modals, or feature gates... |
+| `popups` | When the user wants to create or optimize popups, modals, overlays, slide-ins, or banners for conversion pu... |
+| `pricing` | When the user wants help with pricing decisions, packaging, or monetization strategy. Also use when the use... |
+| `product-marketing` | When the user wants to create or update their product marketing context document. Also use when the user me... |
+| `programmatic-seo` | When the user wants to create SEO-driven pages at scale using templates and data. Also use when the user me... |
+| `prospecting` | When the user wants to find, qualify, and build a list of prospects to reach out to, across B2B SaaS, gener... |
+| `public-relations` | When the user wants help with public relations, earned media, press coverage, journalist outreach, or media... |
+| `referrals` | When the user wants to create, optimize, or analyze a referral program, affiliate program, or word-of-mouth... |
 | `remotion` | Router for all Remotion skills |
-| `revops` | When the user wants help with revenue operations, lead lifecycle management, or marketing-to-sales handoff processes. Also use when the user mentions 'RevOps,' 'revenue operatio... |
-| `sales-enablement` | When the user wants to create sales collateral, pitch decks, one-pagers, objection handling docs, or demo scripts. Also use when the user mentions 'sales deck,' 'pitch deck,' 'o... |
-| `schema` | When the user wants to add, fix, or optimize schema markup and structured data on their site. Also use when the user mentions "schema markup," "structured data," "JSON-LD," "ric... |
-| `seam-craft` | Render-correctness doctrine for scene-to-scene seams in HyperFrames launch videos — the prerequisites that make transitions composite correctly on the master timeline. Load when... |
-| `seo-audit` | When the user wants to audit, review, or diagnose SEO issues on their site. Also use when the user mentions "SEO audit," "technical SEO," "why am I not ranking," "SEO issues," "... |
-| `shorts` | Interactive longform-to-shortform video creator. Extracts viral-ready short clips from long videos using Claude as the orchestrator. Transcribes with faster-whisper (GPU), Claud... |
-| `signup` | When the user wants to optimize signup, registration, account creation, or trial activation flows. Also use when the user mentions "signup conversions," "registration friction,"... |
-| `site-architecture` | When the user wants to plan, map, or restructure their website's page hierarchy, navigation, URL structure, or internal linking. Also use when the user mentions "sitemap," "site... |
-| `sms` | When the user wants to plan, build, or optimize SMS, MMS, or WhatsApp marketing — including welcome flows, abandoned cart texts, post-purchase, win-back, promotional sends, or t... |
-| `social` | When the user wants help creating, scheduling, or optimizing social media content for LinkedIn, Twitter/X, Instagram, TikTok, or Facebook, or wants to do social listening and en... |
-| `video` | When the user wants to create, generate, or produce video content using AI tools or programmatic frameworks. Also use when the user mentions 'video production,' 'AI video,' 'Rem... |
-| `youtube-strategy` | YouTube content strategy hub: competitor/niche research, video ideation, brief, title+thumbnail packaging, filmable outline, full pipeline with human checkpoints. Auto-use for a... |
+| `revops` | When the user wants help with revenue operations, lead lifecycle management, or marketing-to-sales handoff... |
+| `sales-enablement` | When the user wants to create sales collateral, pitch decks, one-pagers, objection handling docs, or demo s... |
+| `schema` | When the user wants to add, fix, or optimize schema markup and structured data on their site. Also use when... |
+| `seam-craft` | Render-correctness doctrine for scene-to-scene seams in HyperFrames launch videos — the prerequisites that... |
+| `seo-audit` | When the user wants to audit, review, or diagnose SEO issues on their site. Also use when the user mentions... |
+| `shorts` | Interactive longform-to-shortform video creator. Extracts viral-ready short clips from long videos using Cl... |
+| `signup` | When the user wants to optimize signup, registration, account creation, or trial activation flows. Also use... |
+| `site-architecture` | When the user wants to plan, map, or restructure their website's page hierarchy, navigation, URL structure,... |
+| `sms` | When the user wants to plan, build, or optimize SMS, MMS, or WhatsApp marketing — including welcome flows,... |
+| `social` | When the user wants help creating, scheduling, or optimizing social media content for LinkedIn, Twitter/X,... |
+| `video` | When the user wants to create, generate, or produce video content using AI tools or programmatic frameworks... |
+| `youtube-strategy` | YouTube content strategy hub: competitor/niche research, video ideation, brief, title+thumbnail packaging,... |
 
 ## `yt-audit`
 

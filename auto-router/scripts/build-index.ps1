@@ -85,7 +85,7 @@ foreach ($dir in $skillDirs) {
             $mfm = Test-Skill -Path $modMd -ExpectedName $mod.Name -Label "$($dir.Name)/$($mod.Name)" -Strict $false
             if ($null -eq $mfm) { continue }
             $short = $mfm.Description -replace '\s+', ' '
-            if ($short.Length -gt 180) { $short = $short.Substring(0, 177).TrimEnd() + '...' }
+            if ($short.Length -gt 110) { $short = $short.Substring(0, 107).TrimEnd() + '...' }
             $modRows.Add("| ``$($mod.Name)`` | $($short.Replace('|', '/')) |")
             $moduleCount++
         }
