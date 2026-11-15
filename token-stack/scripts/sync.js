@@ -9,6 +9,7 @@ const latest = versions.sort(cmp).pop();
 const servers = {
   "token-savior": { command: bin(".local/bin/token-savior.exe"), args: [], env: { TOKEN_SAVIOR_PROFILE: "core" } },
   "code-review-graph": { command: bin(".local/bin/code-review-graph.exe"), args: ["serve"] },
+  serena: { command: bin(".local/bin/serena.exe"), args: ["start-mcp-server", "--context", "ide", "--project-from-cwd", "--open-web-dashboard", "false"] },
   headroom: { command: bin(".local/bin/headroom.EXE"), args: ["mcp", "serve"] },
   "token-optimizer": { command: "token-optimizer-mcp", args: [] },
 };

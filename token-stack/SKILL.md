@@ -11,7 +11,8 @@ Keep the same speed: pick the owner below, don't chain two tools on the same out
 |---|---|---|
 | Shell output | RTK hook (auto) | Run commands normally, batch related ones. `rtk bypass <cmd>` only if output is empty/garbled. `rtk gain` = savings. |
 | Logs, test/build output, big JSON/CSV, web pages (>20 lines to scan) | context-mode `ctx_execute` / `ctx_batch` | Code prints only the answer. Large file: `file` param. Rest later via `ctx_search`. |
-| Find a symbol, its source, callers | token-savior `find_symbol` / `get_function_source`, serena for edits | Never Read a whole file to get one function. |
+| Read/edit code by symbol | serena (`mcp__serena__*`: `get_symbols_overview`, `find_symbol`, `find_referencing_symbols`, `replace_symbol_body`, `insert_after_symbol`) | Default for code. `serena-hooks` (auto) activate project and deny >2 plain reads in a row. |
+| Cross-file call chains, dead code, hotspots | token-savior | Only where serena has no tool. |
 | Blast radius, tests for X, what a diff touches, architecture | code-review-graph (`get_impact_radius_tool`, `query_graph_tool`, `detect_changes_tool`) | Graph auto-builds at session start in git repos. |
 | Re-reading same file/diff across turns | token-optimizer `smart_*` tools | Cache hits instead of fresh reads. Its hooks are NOT installed on purpose. |
 | Big MCP/tool result already in hand | headroom `headroom_compress` / `headroom_retrieve` | |
