@@ -21,6 +21,15 @@ Keep the same speed: pick the owner below, don't chain two tools on the same out
 | Bulk reading/drafting >300 lines | `delegate` skill (cheap-llm / FreeLLMAPI) | No secrets to workers. |
 | Answer wording | caveman + ponytail (auto) | Answer first, no fluff, exact code/paths/errors. |
 
+## Quality floor (savings never cost correctness)
+Compression saves on *transport*, never on *thinking*. Reasoning depth stays at `effort: high`; caveman/ponytail change wording only.
+- Code you will edit, debug or review: read the exact current source (serena symbol body or plain Read with offset/limit). Never edit from a summary, digest, `smart_read` excerpt or graph output.
+- Errors and failing tests: keep the full decisive error text and stack frame. If RTK/context-mode/headroom dropped it, rerun with `rtk bypass <cmd>` or `ctx_search` / `headroom_retrieve` before concluding.
+- Truncated output (MCP 15k / Bash 20k caps) is a partial view, not an answer: narrow the query instead of guessing.
+- Security, money, data migrations, concurrency: verify in source and run the test, even if it costs tokens.
+- A compressed result looks contradictory, empty or too clean → treat it as unverified and fetch the raw data once.
+- Brevity never drops: negations, numbers, units, exact commands/paths, risks the user must know, or what was not verified.
+
 ## Hard rules
 - Don't re-read unchanged files. Skip files >100KB unless needed; use offset/limit.
 - Caps: MAX_MCP_OUTPUT_TOKENS=15000, BASH_MAX_OUTPUT_LENGTH=20000.
