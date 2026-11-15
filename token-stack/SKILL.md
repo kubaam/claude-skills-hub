@@ -29,3 +29,10 @@ Keep the same speed: pick the owner below, don't chain two tools on the same out
 
 ## Maintenance
 `scripts/sync.js` runs at Claude Code SessionStart: repoints Antigravity's `~/.gemini/config/mcp_config.json` to the newest context-mode version and warns if a stack binary is missing.
+
+## Known pitfalls (audit 2026-11-15)
+- claude-mem observer uses local Ollama (`openai-compatible`, `http://127.0.0.1:11434/v1`, `qwen3:8b`) in `~/.claude-mem/settings.json`. Gemini had an empty key, so nothing was saved. If memory stops: Ollama server down → `ollama serve`.
+- cco prompt-coach muted via `~/.claude-context-optimizer/config.json` `quiet: true` (it injected noise into every prompt).
+- code-review-graph: only `crg-autobuild.sh` builds at SessionStart; its own `status` hook removed (printed noise). PostToolUse `hook-update` keeps graph fresh. First build of a big repo takes ~1-3 min in background.
+- serena: user-scope MCP with `--project-from-cwd`; plugin version disabled (started without a project, never used).
+- gitlab plugin disabled (no auth, never used).
