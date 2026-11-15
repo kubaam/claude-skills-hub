@@ -5,7 +5,7 @@ description: One entry point for every video/animation job made in code - animat
 
 # /video-studio
 
-One router over 11 vendored repos. Read this file, pick ONE module from the table, then open that module's own SKILL.md and follow it. Never load several modules up front.
+One router over 13 vendored repos. Read this file, pick ONE module from the table, then open that module's own SKILL.md and follow it. Never load several modules up front.
 
 `M` = this skill's folder + `/modules` (junctions into `~/.claude/vendor/<repo>`; edit the vendor repo, not a copy).
 
@@ -35,6 +35,12 @@ One router over 11 vendored repos. Read this file, pick ONE module from the tabl
 | Comedy short about a group's own life | `M/claude-code-video-toolkit/.claude/skills/parody-short` | Remotion |
 | Short film in a painted/ukiyo-e/satellite/etc. style | `M/lemo-opuscar/plugin/skills/lemo-opuscar` | code-only |
 | 3-5 min black MG explainer with VO, chapters, progress bar | `M/anything2explainer` | Remotion |
+| Narrated diagram explainer 60-90 s, same project as 16:9 + 9:16 Short, free local Kokoro (EN/ES/FR/IT/PT/HI/JA/ZH, no CS) | `M/explainroo/skills/explainroo` (read `M/explainroo/AGENTS.md` first; CLI `node M/explainroo/bin/explainroo.js`). Autonomous in noter: `python explainer_auto.py "<topic>"` | explainroo (Chrome + ffmpeg) |
+| Script → storyboard → scene build method for any short explainer | `M/explainer-video-skills/skills/explainer-video` | method, any engine |
+| Wrapped-style per-row recap videos from a CSV | `M/explainer-video-skills/skills/wrapped-video` | Remotion |
+| Node/edge reveal, growing bars, count-ups | `M/explainer-video-skills/skills/diagram-animation` | method |
+| Hand-drawn whiteboard draw-on explainer | `M/explainer-video-skills/skills/whiteboard-animation` | method |
+| Isometric / 2.5D exploded scenes | `M/explainer-video-skills/skills/isometric-animation` | method |
 | Custom Three.js scene (path tracing, bloom, particles, physics, live sliders) | `references/3d-stack.md` | `M/video-3d-kit` |
 | Beat sync, captions, export, cut without re-encode | `references/audio-export.md` | librosa, ffmpeg |
 | UI looks AI-generated, needs character | `M/unslop/skills/unslop` | - |
