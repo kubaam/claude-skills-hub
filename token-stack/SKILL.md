@@ -1,0 +1,30 @@
+---
+name: token-stack
+description: Use when output, files or searches could be large, or when choosing how to read code, run commands or answer tersely. Decides which token-saving tool owns each job (RTK, context-mode, headroom, token-savior, code-review-graph, serena, token-optimizer, caveman) in Claude Code and Antigravity.
+---
+
+# Token stack: one owner per job
+
+Keep the same speed: pick the owner below, don't chain two tools on the same output.
+
+| Job | Owner | Rule |
+|---|---|---|
+| Shell output | RTK hook (auto) | Run commands normally, batch related ones. `rtk bypass <cmd>` only if output is empty/garbled. `rtk gain` = savings. |
+| Logs, test/build output, big JSON/CSV, web pages (>20 lines to scan) | context-mode `ctx_execute` / `ctx_batch` | Code prints only the answer. Large file: `file` param. Rest later via `ctx_search`. |
+| Find a symbol, its source, callers | token-savior `find_symbol` / `get_function_source`, serena for edits | Never Read a whole file to get one function. |
+| Blast radius, tests for X, what a diff touches, architecture | code-review-graph (`get_impact_radius_tool`, `query_graph_tool`, `detect_changes_tool`) | Graph auto-builds at session start in git repos. |
+| Re-reading same file/diff across turns | token-optimizer `smart_*` tools | Cache hits instead of fresh reads. Its hooks are NOT installed on purpose. |
+| Big MCP/tool result already in hand | headroom `headroom_compress` / `headroom_retrieve` | |
+| Wide multi-file search | `context-optimizer:scout` or `caveman:cavecrew-investigator` agent | Only the answer returns to main context. |
+| Long command runs (tests, builds) | `context-optimizer:runner` agent | Returns pass/fail + failing excerpt. |
+| Bulk reading/drafting >300 lines | `delegate` skill (cheap-llm / Pinokio Ollama) | No secrets to workers. |
+| Answer wording | caveman + ponytail (auto) | Answer first, no fluff, exact code/paths/errors. |
+
+## Hard rules
+- Don't re-read unchanged files. Skip files >100KB unless needed; use offset/limit.
+- Caps: MAX_MCP_OUTPUT_TOKENS=15000, BASH_MAX_OUTPUT_LENGTH=20000.
+- Text search (strings, env names, config keys) → Grep, not the graph.
+- Reports: `ccusage daily`, `rtk gain`, `/cco`, `ctx_stats`.
+
+## Maintenance
+`scripts/sync.js` runs at Claude Code SessionStart: repoints Antigravity's `~/.gemini/config/mcp_config.json` to the newest context-mode version and warns if a stack binary is missing.
