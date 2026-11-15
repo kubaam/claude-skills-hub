@@ -16,8 +16,8 @@ Keep the same speed: pick the owner below, don't chain two tools on the same out
 | Blast radius, tests for X, what a diff touches, architecture | code-review-graph (`get_impact_radius_tool`, `query_graph_tool`, `detect_changes_tool`) | Graph auto-builds at session start in git repos. |
 | Re-reading same file/diff across turns | token-optimizer `smart_*` tools | Cache hits instead of fresh reads. Its hooks are NOT installed on purpose. |
 | Big MCP/tool result already in hand | headroom `headroom_compress` / `headroom_retrieve` | |
-| Wide multi-file search | `context-optimizer:scout` or `caveman:cavecrew-investigator` agent | Only the answer returns to main context. |
-| Long command runs (tests, builds) | `context-optimizer:runner` agent | Returns pass/fail + failing excerpt. |
+| Wide multi-file search | code-review-graph / serena `find_symbol` / Grep with tight globs | No subagents unless the user asks. |
+| Long command runs (tests, builds) | context-mode `ctx_execute` printing only failures | |
 | Bulk reading/drafting >300 lines | `delegate` skill (cheap-llm / FreeLLMAPI) | No secrets to workers. |
 | Answer wording | caveman + ponytail (auto) | Answer first, no fluff, exact code/paths/errors. |
 

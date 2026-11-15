@@ -36,7 +36,7 @@ function main() {
   fs.writeFileSync(counter, String(n + 1));
   process.stdout.write(JSON.stringify({
     decision: "block",
-    reason: `block-pipeline: next pending block in ${blocks}: "${next.slice(6)}". Run it per the block-pipeline skill (fresh task-runner agent, test, commit, mark [x]). Continuation ${n + 1}/${MAX_CONTINUATIONS}.`,
+    reason: `block-pipeline: next pending block in ${blocks}: "${next.slice(6)}". Run it per the block-pipeline skill (in this thread: test, commit, mark [x]). Continuation ${n + 1}/${MAX_CONTINUATIONS}.`,
   }));
 }
 
