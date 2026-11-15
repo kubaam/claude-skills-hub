@@ -21,7 +21,7 @@ Prefer these over hand-written Python/Node one-offs. All on PATH, upgraded daily
 | JSON / YAML / TOML | `jq`, `yq` | `yq '.key' f.yaml` |
 | SQL over CSV/Parquet/JSON | `duckdb` | `duckdb -c "select count(*) from 'f.csv'"` |
 | SQLite DBs | `sqlite3` | `sqlite3 db.sqlite ".tables"` |
-| HTTP API calls | `xh` | `xh GET localhost:3001/health` |
+| HTTP API calls | `curl` | `curl -s localhost:3001/health` |
 | Benchmark commands | `hyperfine` | `hyperfine 'cmd a' 'cmd b'` |
 | Code size by language | `tokei` | `tokei -o json` |
 | Shell lint | `shellcheck` | `shellcheck x.sh` |
