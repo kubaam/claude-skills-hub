@@ -18,7 +18,7 @@ Keep the same speed: pick the owner below, don't chain two tools on the same out
 | Big MCP/tool result already in hand | headroom `headroom_compress` / `headroom_retrieve` | |
 | Wide multi-file search | `context-optimizer:scout` or `caveman:cavecrew-investigator` agent | Only the answer returns to main context. |
 | Long command runs (tests, builds) | `context-optimizer:runner` agent | Returns pass/fail + failing excerpt. |
-| Bulk reading/drafting >300 lines | `delegate` skill (cheap-llm / Pinokio Ollama) | No secrets to workers. |
+| Bulk reading/drafting >300 lines | `delegate` skill (cheap-llm / FreeLLMAPI) | No secrets to workers. |
 | Answer wording | caveman + ponytail (auto) | Answer first, no fluff, exact code/paths/errors. |
 
 ## Hard rules
@@ -31,7 +31,7 @@ Keep the same speed: pick the owner below, don't chain two tools on the same out
 `scripts/sync.js` runs at Claude Code SessionStart: repoints Antigravity's `~/.gemini/config/mcp_config.json` to the newest context-mode version and warns if a stack binary is missing.
 
 ## Known pitfalls (audit 2026-11-15)
-- claude-mem observer uses local Ollama (`openai-compatible`, `http://127.0.0.1:11434/v1`, `qwen3:8b`) in `~/.claude-mem/settings.json`. Gemini had an empty key, so nothing was saved. If memory stops: Ollama server down → `ollama serve`.
+- claude-mem observer uses FreeLLMAPI (`openai-compatible`, `http://127.0.0.1:3001/v1`, model `auto`, key = `unified_api_key` from `~/freellmapi/server/data/freeapi.db`). No local models. Gemini had an empty key, so nothing was saved before.
 - cco prompt-coach muted via `~/.claude-context-optimizer/config.json` `quiet: true` (it injected noise into every prompt).
 - code-review-graph: only `crg-autobuild.sh` builds at SessionStart; its own `status` hook removed (printed noise). PostToolUse `hook-update` keeps graph fresh. First build of a big repo takes ~1-3 min in background.
 - serena: user-scope MCP with `--project-from-cwd`; plugin version disabled (started without a project, never used).
