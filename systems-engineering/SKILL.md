@@ -87,3 +87,5 @@ Pick the module matching your task, read `modules/<module>/SKILL.md`:
 **Domain Rules:**
 - `rules/06-performance-and-automation.md`
 - `rules/13-high-performance-computing-and-simd.md`
+
+All modules (full list): `MODULES.md`.

@@ -1,6 +1,6 @@
 ---
 name: noter-youtube
-description: Full live YouTube channel control for all 6 noter channels: list uploaded videos, update titles/descriptions/tags live with snapshot backups, run batch SEO/retitle/captions/playlist/branding tools, and fetch or reply to comments while enforcing channel doctrines.
+description: "Use for live noter YouTube channel control: full live YouTube channel control for all 6 noter channels: list uploaded videos, update titles/descriptions/tags live with snapshot backups, run batch SEO/retitle/captions/playlist/branding tools, and fetch or reply to comments while enforcing channel doctrines."
 ---
 
 # Noter Live YouTube & Channel Control Skill

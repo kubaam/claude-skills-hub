@@ -1,6 +1,6 @@
 ---
 name: ralph-wiggum
-description: Autonomous AI coding with spec-driven development. Implements Geoffrey Huntley's iterative bash loop methodology where agents work through specs one at a time, outputting a completion signal only when acceptance criteria are 100% met.
+description: "Use for autonomous spec-driven iterative coding loops (Ralph method)."
 license: MIT
 metadata:
   author: fstandhartinger

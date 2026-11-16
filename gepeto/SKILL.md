@@ -1,6 +1,6 @@
 ---
 name: gepeto
-description: Guide for building 1-click launchers and building apps with launchers built-in using Pinokio
+description: "Use for building Pinokio 1-click launchers or apps with a built-in launcher."
 ---
 
 # Development Guide for Pinokio Projects

@@ -60,3 +60,5 @@ Do not use, even if a module tells you to: `elevenlabs`, `runpod`, `ltx2`, `ideo
 
 ## Gotcha
 Never chain `cd <dir> && git ...` for vendor repos: if `cd` fails, git runs in the current repo. Use `git -C <abs path>`.
+
+All modules (full list): `MODULES.md`.

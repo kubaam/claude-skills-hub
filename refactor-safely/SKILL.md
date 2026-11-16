@@ -1,6 +1,6 @@
 ---
 name: refactor-safely
-description: Plan and execute safe refactoring using dependency analysis
+description: "Use for planning and executing a safe refactor with dependency analysis."
 ---
 
 ## Refactor Safely

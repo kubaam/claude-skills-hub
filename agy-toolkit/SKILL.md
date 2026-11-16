@@ -23,3 +23,5 @@ Pick the module that matches the task and read `modules/<module>/SKILL.md` (rela
 | `ui-extension` | Build, package, run, and debug UI extensions for Antigravity: interactive web panels that render in the side pane, served by a Node.js sidecar using t… |
 | `ui-plugin-navigation` | Discover UI plugin panels relevant to the current task and surface a one-click pill in chat to open (toggle) them in the side pane. Use when a running… |
 | `workflow_skill_creator` | Distills a completed user workflow or interaction into a reusable agent skill. Use when the user asks to turn their workflow, interaction, or multi-st… |
+
+All modules (full list): `MODULES.md`.

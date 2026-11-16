@@ -18,3 +18,5 @@ Read `modules/<module>/SKILL.md` for the matching task.
 | `webapp-testing` | Test local web apps with Playwright: screenshots, console logs, UI flows (`scripts/with_server.py`) |
 | `visual-verdict` | Structured visual QA verdict for screenshot-to-reference comparisons |
 | `wire` | Connect any two services — webhooks, MCP tools, API adapters, data pipelines |
+
+All modules (full list): `MODULES.md`.

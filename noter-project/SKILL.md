@@ -1,6 +1,6 @@
 ---
 name: noter-project
-description: Full-access engineering, code editing, verification, log debugging, and fleet architecture skill for the noter multi-channel YouTube production factory via noter_toolkit.py (CLI, MCP, and OpenAPI HTTP plugin).
+description: "Use for noter factory engineering: full-access engineering, code editing, verification, log debugging, and fleet architecture skill for the noter multi-channel YouTube production factory via noter_toolkit.py (CLI, MCP, and OpenAPI HTTP plugin)."
 ---
 
 # Noter Project & Development Skill

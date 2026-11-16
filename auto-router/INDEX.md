@@ -170,7 +170,7 @@ YouTube/Instagram content playbook: niche research, script, packaging, SEO, chap
 
 ## `debug-issue`
 
-Systematically debug issues using graph-powered code navigation
+Use for debugging a bug with graph-powered code navigation (callers, flows, impact).
 
 ## `deep-recon-intel`
 
@@ -648,7 +648,7 @@ Senior coding process: minimal diffs, plan, TDD, debugging, verification, review
 
 ## `explore-codebase`
 
-Navigate and understand codebase structure using the knowledge graph
+Use for navigating and understanding an unfamiliar codebase via the knowledge graph.
 
 ## `find-skills`
 
@@ -710,7 +710,7 @@ Google Gemini API code: generateContent, Interactions, Live API, Omni Flash vide
 
 ## `gepeto`
 
-Guide for building 1-click launchers and building apps with launchers built-in using Pinokio
+Use for building Pinokio 1-click launchers or apps with a built-in launcher.
 
 ## `graphify`
 
@@ -742,23 +742,23 @@ Use for vehicle powertrain thermodynamics (EA211, turbo, torque curves) and Beam
 
 ## `noter-audio`
 
-GPU Whisper word-level timing, SRT subtitle generation, and UVR audio vocal/instrumental stem separation through Pinokio whisper-webui and pinokio_bridge without image generation or upscaling.
+Use for noter audio jobs: GPU Whisper word-level timing, SRT subtitle generation, and UVR audio vocal/instrumental stem separation through Pinokio whisper-webui and pinokio_bridge without image generation or upscaling.
 
 ## `noter-project`
 
-Full-access engineering, code editing, verification, log debugging, and fleet architecture skill for the noter multi-channel YouTube production factory via noter_toolkit.py (CLI, MCP, and OpenAPI HTTP plugin).
+Use for noter factory engineering: full-access engineering, code editing, verification, log debugging, and fleet architecture skill for the noter multi-channel YouTube production factory via noter_toolkit.py (CLI, MCP, and OpenAPI HTTP plugin).
 
 ## `noter-research`
 
-Exhaustive multi-source web, YouTube outlier transcript, RSS trend, codebase, and unlimited-thinking synthesis skill for dev, virality, and channel growth.
+Use for noter research: exhaustive multi-source web, YouTube outlier transcript, RSS trend, codebase, and unlimited-thinking synthesis skill for dev, virality, and channel growth.
 
 ## `noter-virality`
 
-Audit hook and packaging scores across noter channels, research web trends, rewrite weak Shorts hooks with Open WebUI/Ollama, refill faceless packs, and enqueue viral Markdown series while preserving anti-slop doctrine.
+Use for noter virality work: audit hook and packaging scores across noter channels, research web trends, rewrite weak Shorts hooks with Open WebUI/Ollama, refill faceless packs, and enqueue viral Markdown series while preserving anti-slop doctrine.
 
 ## `noter-youtube`
 
-Full live YouTube channel control for all 6 noter channels: list uploaded videos, update titles/descriptions/tags live with snapshot backups, run batch SEO/retitle/captions/playlist/branding tools, and fetch or reply to comments while enforcing channel doctrines.
+Use for live noter YouTube channel control: full live YouTube channel control for all 6 noter channels: list uploaded videos, update titles/descriptions/tags live with snapshot backups, run batch SEO/retitle/captions/playlist/branding tools, and fetch or reply to comments while enforcing channel doctrines.
 
 ## `omni-auto`
 
@@ -766,15 +766,15 @@ End-to-end autonomous delivery playbook: research, design, TDD, fuzzing, securit
 
 ## `pinokio`
 
-Discover, launch, and use apps and tools for the current task.
+Use for discovering, launching and using Pinokio apps and tools for the current task.
 
 ## `ralph-wiggum`
 
-Autonomous AI coding with spec-driven development. Implements Geoffrey Huntley's iterative bash loop methodology where agents work through specs one at a time, outputting a completion signal only when acceptance criteria are 100% met.
+Use for autonomous spec-driven iterative coding loops (Ralph method).
 
 ## `refactor-safely`
 
-Plan and execute safe refactoring using dependency analysis
+Use for planning and executing a safe refactor with dependency analysis.
 
 ## `research-understanding`
 
@@ -797,7 +797,7 @@ Use for understand code and documents: codebase/diff explanation, onboarding, Ma
 
 ## `review-changes`
 
-Perform a structured code review using change detection and impact
+Use for a structured code review of a diff using change detection and impact.
 
 ## `secure-release`
 

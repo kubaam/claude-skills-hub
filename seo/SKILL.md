@@ -48,3 +48,5 @@ On-demand: `references/{cwv-thresholds, schema-types, eeat-*, quality-gates, loc
 
 ## Merged variants
 - `references/from-tech-leads-club-seo.md`: tech-leads-club's `seo` variant. Read it when this module lacks a detail you need.
+
+All modules (full list): `MODULES.md`.

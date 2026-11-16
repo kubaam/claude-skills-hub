@@ -1,6 +1,6 @@
 ---
 name: debug-issue
-description: Systematically debug issues using graph-powered code navigation
+description: "Use for debugging a bug with graph-powered code navigation (callers, flows, impact)."
 ---
 
 ## Debug Issue

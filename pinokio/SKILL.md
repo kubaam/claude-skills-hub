@@ -1,6 +1,6 @@
 ---
 name: pinokio
-description: Discover, launch, and use apps and tools for the current task.
+description: "Use for discovering, launching and using Pinokio apps and tools for the current task."
 ---
 
 # Pinokio Runtime Skill (pterm-first)

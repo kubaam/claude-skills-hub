@@ -1,6 +1,6 @@
 ---
 name: explore-codebase
-description: Navigate and understand codebase structure using the knowledge graph
+description: "Use for navigating and understanding an unfamiliar codebase via the knowledge graph."
 ---
 
 ## Explore Codebase

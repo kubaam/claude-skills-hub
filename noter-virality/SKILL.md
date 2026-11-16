@@ -1,6 +1,6 @@
 ---
 name: noter-virality
-description: Audit hook and packaging scores across noter channels, research web trends, rewrite weak Shorts hooks with Open WebUI/Ollama, refill faceless packs, and enqueue viral Markdown series while preserving anti-slop doctrine.
+description: "Use for noter virality work: audit hook and packaging scores across noter channels, research web trends, rewrite weak Shorts hooks with Open WebUI/Ollama, refill faceless packs, and enqueue viral Markdown series while preserving anti-slop doctrine."
 ---
 
 # Noter Virality & Growth Optimization Skill

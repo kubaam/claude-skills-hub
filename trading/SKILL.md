@@ -48,3 +48,5 @@ $f^* = \frac{p \cdot b - q}{b}$ where $p$ = win prob, $q$ = loss prob, $b$ = pay
 ## 3. Environment
 
 Python: `~/.claude/skills/trading/.venv/Scripts/python.exe` (`PYTHONUTF8=1`). Exception: `tradingagents-astock` uses own .venv. Root: uv (`pyproject.toml`), `skills/` junction to `modules/`. Trader state: `./trader/`. SEC: `SEC_USER_AGENT="Name email"`. FMP degrades to Yahoo on 402/403. Domain rules: `rules/09-algo-trading-and-crypto-execution.md`.
+
+All modules (full list): `MODULES.md`.

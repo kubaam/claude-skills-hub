@@ -65,3 +65,5 @@ Read `modules/<module>/SKILL.md` and run:
 - Auto-route to sub-module on intent—never ask for `/ig-reel`.
 - **Mandatory `ig-human` filter** on every caption, script, copy.
 - Concrete metrics, tangible stakes, specific names—no vague claims.
+
+All modules (full list): `MODULES.md`.

@@ -1,6 +1,6 @@
 ---
 name: review-changes
-description: Perform a structured code review using change detection and impact
+description: "Use for a structured code review of a diff using change detection and impact."
 ---
 
 ## Review Changes

@@ -76,3 +76,5 @@ Pick the module matching your task, read `modules/<module>/SKILL.md`:
 - `rules/11-network-packet-and-protocol-analysis.md`
 - `rules/14-runtime-integrity-and-platform-security.md`
 - `rules/15-vulnerability-research-and-memory-safety.md`
+
+All modules (full list): `MODULES.md`.

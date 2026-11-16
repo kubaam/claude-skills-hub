@@ -66,5 +66,5 @@ Add a standard step: outgoing engineer fires a test alert and confirms incoming 
 
 ## Related Skills
 
-- [incident-runbook-templates](../incident-runbook-templates/SKILL.md) — Runbooks for the incidents that are handed over mid-response
+- [incident-runbook-templates](../../../dev-workflows/modules/incident-runbook-templates/SKILL.md) — Runbooks for the incidents that are handed over mid-response
 - [postmortem-writing](../postmortem-writing/SKILL.md) — Turn resolved incidents from the shift into structured postmortems

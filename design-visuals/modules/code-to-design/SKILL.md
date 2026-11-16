@@ -60,7 +60,7 @@ structure.
 
 Delegate to the `manage-design-system` skill to upload the `DESIGN.md` and
 create the design system in Stitch. Read
-[skills/manage-design-system/SKILL.md](../manage-design-system/SKILL.md) for
+[skills/manage-design-system/SKILL.md](../design-system/SKILL.md) for
 the full workflow (upload script usage, `create_design_system_from_design_md`
 call, and required schemas). Pass
 `--generated-by 'stitch::code-to-design'` when uploading.

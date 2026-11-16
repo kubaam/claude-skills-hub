@@ -1,6 +1,6 @@
 ---
 name: noter-audio
-description: GPU Whisper word-level timing, SRT subtitle generation, and UVR audio vocal/instrumental stem separation through Pinokio whisper-webui and pinokio_bridge without image generation or upscaling.
+description: "Use for noter audio jobs: GPU Whisper word-level timing, SRT subtitle generation, and UVR audio vocal/instrumental stem separation through Pinokio whisper-webui and pinokio_bridge without image generation or upscaling."
 ---
 
 # Noter Audio & Whisper Acceleration Skill
