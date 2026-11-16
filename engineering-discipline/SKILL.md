@@ -12,7 +12,11 @@ One best module per job. Read `modules/<module>/SKILL.md`. Use alternates only w
 | Every coding task (baseline rules) | `karpathy-guidelines` | ponytail |
 | Write less code / cut bloat | `ponytail` | code-simplification |
 | Clarify vague idea | `brainstorming` | grill-me, idea-refine, interview-me |
-| Spec / plan | `writing-plans` | to-spec, spec-driven-development, planning-and-task-breakdown |
+| Spec / plan | `writing-plans` | to-spec, spec-driven-development, planning-and-task-breakdown, tlc-spec-driven, kiro-spec-quick (cc-sdd: requirements→design→tasks) |
+| Architecture decision record / RFC | `architecture-decision-records` | create-adr, create-rfc |
+| Monolith → modules / DDD | `modular-decomposition` | tactical-ddd, coupling-analysis, domain-analysis |
+| RAG / embeddings / LLM eval | `rag-implementation` | hybrid-search-implementation, embedding-strategies, llm-evaluation |
+| Payments (Stripe/PayPal/PCI) | `stripe-integration` | paypal-integration, pci-compliance, billing-automation |
 | Execute a plan | `subagent-driven-development` | executing-plans, implement, incremental-implementation |
 | TDD | `test-driven-development` | tdd, tdd-workflow |
 | Debug a bug | `diagnosing-bugs` | debugging-and-error-recovery; deep: dev-workflows/modules/trace/systematic-debugging |

@@ -18,4 +18,6 @@ One best module per job. Read `modules/<module>/SKILL.md`. Use alternates only w
 | AI image generation (Gemini) / logos / social assets | `banana` |  |
 
 
+Google Stitch (design → code): `stitch-loop`, `enhance-prompt`, `generate-design`, `extract-design-md`, `code-to-design`, `react-components`, `shadcn-ui`. Web quality: `web-quality-audit`, `core-web-vitals`, `accessibility-compliance`.
+
 All other modules (full list with sources): `MODULES.md`. Auto-applies; never wait for a slash command — module docs that mention `/command` mean: run that module's workflow directly.
