@@ -324,3 +324,6 @@ test('trade execution', async ({ page }) => {
   await expect(page.locator('[data-testid="trade-success"]')).toBeVisible()
 })
 ```
+
+## Merged variants
+- `references/from-wshobson-agents-e2e-testing-patterns.md`: wshobson-agents's `e2e-testing-patterns` variant. Read it when this module lacks a detail you need.

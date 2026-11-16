@@ -723,3 +723,6 @@ The power of subagents lies in:
 - Parallel execution of workstreams
 - Deep specialization in specific domains
 - Independent verification of work
+
+## Merged variants
+- `references/from-tech-leads-club-subagent-creator.md`: tech-leads-club's `subagent-creator` variant. Read it when this module lacks a detail you need.

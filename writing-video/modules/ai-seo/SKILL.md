@@ -498,3 +498,6 @@ For implementation, see the [tools registry](https://github.com/coreyhaines31/ma
 - **programmatic-seo**: For building SEO pages at scale
 - **copywriting**: For writing content that's both human-readable and AI-extractable
 - **lead-magnets**: For packaging an owned course or content library as an installable agent skill (different from public-site AI visibility)
+
+## Merged variants
+- `references/from-tech-leads-club-ai-seo.md`: tech-leads-club's `ai-seo` variant. Read it when this module lacks a detail you need.

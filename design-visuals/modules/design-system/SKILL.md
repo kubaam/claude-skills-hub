@@ -246,3 +246,8 @@ assets/designs/slides/claudekit-pitch-251223.html
 4. Use HSL format for opacity control
 5. Document every token's purpose
 6. **Slides must import design-tokens.css and use var() exclusively**
+
+## Merged variants
+- `references/from-stitch-skills-manage-design-system.md`: stitch-skills's `manage-design-system` variant. Read it when this module lacks a detail you need.
+- `references/from-wshobson-agents-tailwind-design-system.md`: wshobson-agents's `tailwind-design-system` variant. Read it when this module lacks a detail you need.
+- `references/from-wshobson-agents-design-system-patterns.md`: wshobson-agents's `design-system-patterns` variant. Read it when this module lacks a detail you need.

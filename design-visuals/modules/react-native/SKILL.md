@@ -170,3 +170,8 @@ const styles = StyleSheet.create({
 * **Text outside Text component**: React Native crashes if raw strings appear outside `<Text>`. Verify all text nodes are wrapped.
 * **Image sizing**: Unlike web `<img>`, React Native `Image` has no intrinsic size. Always specify `width` and `height` in styles or use `aspectRatio`.
 * **FlatList vs ScrollView**: If you see a "VirtualizedList inside ScrollView" warning, replace the outer `ScrollView` with a plain `View` or use `FlatList` `ListHeaderComponent`/`ListFooterComponent`.
+
+## Merged variants
+- `references/from-tech-leads-club-react-native-expert.md`: tech-leads-club's `react-native-expert` variant. Read it when this module lacks a detail you need.
+- `references/from-wshobson-agents-react-native-architecture.md`: wshobson-agents's `react-native-architecture` variant. Read it when this module lacks a detail you need.
+- `references/from-wshobson-agents-react-native-design.md`: wshobson-agents's `react-native-design` variant. Read it when this module lacks a detail you need.

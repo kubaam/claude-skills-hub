@@ -258,3 +258,6 @@ For tasks that add or change behavior, enforce RED → GREEN with a feature flag
 **Session Interrupted**:
 - Safe to re-run `/kiro-impl $1` — completed tasks are already `[x]` in tasks.md and committed to git
 - The controller re-reads tasks.md on each iteration, so it will pick up where it left off automatically
+
+## Merged variants
+- `references/from-cc-sdd-kiro-validate-impl.md`: cc-sdd's `kiro-validate-impl` variant. Read it when this module lacks a detail you need.

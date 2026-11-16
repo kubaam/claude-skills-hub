@@ -119,3 +119,6 @@ def process_order(order_id: str) -> Order:
 - **Poor Error Messages**: "Error occurred" is not helpful
 - **Returning Error Codes**: Use exceptions or Result types
 - **Ignoring Async Errors**: Unhandled promise rejections
+
+## Merged variants
+- `references/from-wshobson-agents-python-error-handling.md`: wshobson-agents's `python-error-handling` variant. Read it when this module lacks a detail you need.

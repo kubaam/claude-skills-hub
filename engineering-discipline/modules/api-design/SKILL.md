@@ -521,3 +521,6 @@ Before shipping a new endpoint:
 - [ ] Response does not leak internal details (stack traces, SQL errors)
 - [ ] Consistent naming with existing endpoints (camelCase vs snake_case)
 - [ ] Documented (OpenAPI/Swagger spec updated)
+
+## Merged variants
+- `references/from-wshobson-agents-api-design-principles.md`: wshobson-agents's `api-design-principles` variant. Read it when this module lacks a detail you need.

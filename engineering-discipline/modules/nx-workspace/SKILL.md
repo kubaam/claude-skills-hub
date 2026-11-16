@@ -138,3 +138,6 @@ nx show projects --affected --base=main
 - **Cache issues**: Run `nx reset`
 
 For detailed troubleshooting, see [reference/best-practices.md](reference/best-practices.md).
+
+## Merged variants
+- `references/from-wshobson-agents-nx-workspace-patterns.md`: wshobson-agents's `nx-workspace-patterns` variant. Read it when this module lacks a detail you need.

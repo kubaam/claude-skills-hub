@@ -111,3 +111,6 @@ For Remotion license information, FAQs, terms, or buying a license, load [Remoti
 ## Upgrading
 
 To upgrade Remotion, related packages, compatible Mediabunny packages, and installed Remotion Agent Skills, load [Remotion Upgrade](./remotion-upgrade/REFERENCE.md).
+
+## Merged variants
+- `references/from-stitch-skills-remotion.md`: stitch-skills's `remotion` variant. Read it when this module lacks a detail you need.

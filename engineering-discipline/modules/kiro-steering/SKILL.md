@@ -154,3 +154,5 @@ Review and approve as Source of Truth.
 - `{{KIRO_DIR}}/settings/` content should NOT be documented in steering files (settings are metadata, not project knowledge)
 - Light references to `{{KIRO_DIR}}/specs/` and `{{KIRO_DIR}}/steering/` are acceptable; avoid other `.kiro/` directories
 
+## Merged variants
+- `references/from-cc-sdd-kiro-steering-custom.md`: cc-sdd's `kiro-steering-custom` variant. Read it when this module lacks a detail you need.

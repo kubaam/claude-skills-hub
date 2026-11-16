@@ -234,3 +234,7 @@ Capability: 5/5 passed (pass@3: 100%)
 Regression: 3/3 passed (pass^3: 100%)
 Status: SHIP IT
 ```
+
+## Merged variants
+- `references/from-tech-leads-club-harness-eval.md`: tech-leads-club's `harness-eval` variant. Read it when this module lacks a detail you need.
+- `references/from-wshobson-agents-eval-harness-first.md`: wshobson-agents's `eval-harness-first` variant. Read it when this module lacks a detail you need.

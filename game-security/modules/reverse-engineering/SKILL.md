@@ -15,3 +15,6 @@ Record the artifact hash, format, architecture, tool version, environment, and o
 - [Repository resources](references/repository-resources.md) and [repository map](references/repository-map.md) for source selection.
 
 Use `windows-kernel-security` for kernel contracts, `game-engine-resources` for engine models, and `game-security-research-rigor` for consequential conclusions.
+
+## Merged variants
+- `references/from-wshobson-agents-protocol-reverse-engineering.md`: wshobson-agents's `protocol-reverse-engineering` variant. Read it when this module lacks a detail you need.

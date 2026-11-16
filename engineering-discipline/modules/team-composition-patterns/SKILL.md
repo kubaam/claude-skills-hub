@@ -139,3 +139,6 @@ Verify that the lead is using the `Agent` tool to spawn teammates and passing co
 
 - [parallel-feature-development](../parallel-feature-development/SKILL.md) — Decompose work streams and assign file ownership once the team is composed
 - [team-communication-protocols](../team-communication-protocols/SKILL.md) — Establish messaging norms and shutdown procedures for the assembled team
+
+## Merged variants
+- `references/from-wshobson-agents-team-composition-analysis.md`: wshobson-agents's `team-composition-analysis` variant. Read it when this module lacks a detail you need.

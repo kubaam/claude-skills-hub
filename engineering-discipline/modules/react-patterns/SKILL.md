@@ -341,3 +341,6 @@ const NotificationsContext = createContext<Notification[]>([]);
 
 // A component that only consumes ThemeContext does NOT re-render when notifications change
 ```
+
+## Merged variants
+- `references/from-tech-leads-club-react-best-practices.md`: tech-leads-club's `react-best-practices` variant. Read it when this module lacks a detail you need.

@@ -363,3 +363,6 @@ Before delivering the DESIGN.md, verify:
   then spot-check components for overrides.
 - **CSS custom properties are intentional.** If a developer defined
   `--brand-primary`, they're telling you this is a design token. Respect that.
+
+## Merged variants
+- `references/from-stitch-skills-design-md.md`: stitch-skills's `design-md` variant. Read it when this module lacks a detail you need.

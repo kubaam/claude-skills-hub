@@ -495,3 +495,7 @@ pytest --ff
 - Debugging flaky tests
 - Implementing integration tests
 - Testing async Python code
+
+## Merged variants
+- `references/from-wshobson-agents-temporal-python-testing.md`: wshobson-agents's `temporal-python-testing` variant. Read it when this module lacks a detail you need.
+- `references/from-wshobson-agents-python-testing-patterns.md`: wshobson-agents's `python-testing-patterns` variant. Read it when this module lacks a detail you need.
