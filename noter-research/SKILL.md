@@ -8,20 +8,21 @@ description: "Use for noter research: exhaustive multi-source web, YouTube outli
 Always gather primary evidence across web docs, live YouTube outlier transcripts, RSS feeds, and workspace code before designing changes, hooks, titles, or fixes.
 
 ## Hard Boundaries
-- Zero paid APIs. Use only free DuckDuckGo search (`ddgs` / HTML), public `https://` pages via `trafilatura`, `yt-dlp`, `youtube-transcript-api`, RSS feeds (`feedparser`), `agentsview`, and local LLMs (`open-webui` / Ollama).
+- Zero paid APIs. Use only free DuckDuckGo search (`ddgs` / HTML), public `https://` pages via `trafilatura`, `yt-dlp`, `youtube-transcript-api`, RSS feeds (`feedparser`), and free Gemini Web Proxy (`:8771`).
+- Zero local AI models (no Ollama, no Pinokio, no ComfyUI).
 - SSRF guard: never fetch internal/private/loopback URLs through web fetchers.
-- Never generate or upscale images. Never inspect or expose secrets (`client_secret*`, `token*`, `*.key*`, `creds_pool/`).
+- Never inspect or expose secrets (`client_secret*`, `token*`, `*.key*`, `creds_pool/`).
 
-## Research & Thinking Stack (`noter_toolkit.py` & `pinokio_bridge.py`)
-1. **Multi-Domain Deep Research (`deep_research`)**
-   - `topic="all"|"virality"|"youtube"|"dev"|"debug"|<channel_id>` + custom `query` + `limit_per_query`:
-   - Queries DuckDuckGo across channel niches, YouTube CTR/retention formulas, Python/Whisper/FFmpeg optimization, and error diagnostics.
-   - Extracts clean article text from public URLs (`research_fetch_article`), inspects public YouTube outlier videos & opening transcripts (`research_youtube_outliers`) without burning YouTube Data API quota, and stores structured briefs in `_pinokio_research.json` (`apply=true`).
+## Research & Thinking Stack (`noter_toolkit.py` & `omni_evolution.py`)
+1. **Multi-Domain Deep Research & Radar (`omni_scout_projects`, `omni_competitor_intel`, `evolution_scout`)**
+   - Queries open-source repositories (GitHub, HuggingFace, arXiv), channel niches, and YouTube CTR/retention patterns.
+   - Extracts clean technical blueprints into `runtime/project_blueprints.json`.
+   - Inspects public YouTube outlier videos & opening transcripts without burning YouTube Data API quota, storing structured briefs in `runtime/competitor_intelligence.json`.
 
 2. **Public Web & YouTube Outlier Tools (`noter_toolkit.py`)**
    - `research_web_article` (`url`): extracts clean readable Markdown/text from a public `https://` documentation page, paper, or article via `trafilatura`.
-   - `research_youtube_outliers` (`query`, `limit`): uses `yt-dlp` + `youtube-transcript-api` to find top-performing public videos for a query, read their view counts/titles, and inspect the first ~30 seconds of real transcripts so you can model winning hook structures (never plagiarize, never target real individuals on `main`).
+   - `research_youtube_outliers` (`query`, `limit`): uses `yt-dlp` + `youtube-transcript-api` to find top-performing public videos for a query, read view counts/titles, and inspect the first ~30 seconds of real transcripts to model winning hook structures (never plagiarize, never target real individuals on `main`).
 
-3. **Unlimited Time & Token Reasoning (`deep_think_chat`)**
-   - Uses unlimited generation tokens (`num_predict: -1`, `num_ctx: 32768`, `timeout: None`) and two-pass self-audit (Initial Deep Synthesis -> Critical Audit against edge cases, repo rules, and channel doctrines -> Verified Final Output).
+3. **High-Signal Reasoning**
+   - Two-pass self-audit: Initial Deep Synthesis -> Critical Audit against edge cases, repo rules, and channel doctrines -> Verified Final Output.
    - Never truncate thinking or guess unverified APIs when you can research and double-check first.
