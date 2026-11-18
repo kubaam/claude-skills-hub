@@ -37,11 +37,20 @@ Compression saves on *transport*, never on *thinking*. Reasoning depth stays at 
 - Reports: `ccusage daily`, `rtk gain`, `/cco`, `ctx_stats`.
 
 ## Maintenance
-`scripts/sync.js` runs at Claude Code SessionStart: repoints Antigravity's `~/.gemini/config/mcp_config.json` to the newest context-mode version and warns if a stack binary is missing.
+`scripts/sync.js` runs via `maintenance.sh` (at most daily, on `SessionStart` in Claude Code & Antigravity): repoints Antigravity's `~/.gemini/config/mcp_config.json` to the newest `context-mode`, `claude-mem` (`mcp-search`), and `@ooples/token-optimizer-mcp` JS entrypoint, and verifies `uv` tool venvs (not just `.exe` trampolines). `maintenance.sh` upgrades `uv` tools individually and skips any tool whose MCP process is running on Windows so locked binaries never wipe venvs.
 
-## Known pitfalls (audit 2026-11-15)
+## Shared Hooks (Claude Code + Antigravity)
+- Antigravity plugin `~/.gemini/config/plugins/token-stack/` wraps `scripts/agy-hook.mjs` + `block-pipeline/scripts/stop-continue.js`:
+  - `SessionStart`: `freellmapi-watchdog.js`, `maintenance.sh`, `project_sync.py`, `code-review-graph build`, `caveman` + ponytail ruleset, `context-mode` resume hint, `serena-hooks activate`.
+  - `PreInvocation`: per-turn deduped `/caveman` toggles + `social_reach.py` URL prefetch.
+  - `PreToolUse`: `cco` `read-cache.js` (skip duplicate reads + structural digest), `context-mode` `BeforeTool` (block >16KB unbounded reads & raw curl/wget), `serena-hooks remind`.
+  - `PostToolUse`: `read-cache.js` invalidation, `code-review-graph hook-update`, `serena-hooks reset`, `context-mode` `AfterTool` journaling.
+  - `Stop`: `block-pipeline` (`stop-continue.js --antigravity`) + `project_sync.py`.
+
+## Known pitfalls (audit 2026-11-17)
 - claude-mem observer uses FreeLLMAPI (`openai-compatible`, `http://127.0.0.1:3001/v1`, model `auto`, key = `unified_api_key` from `~/freellmapi/server/data/freeapi.db`). No local models. Gemini had an empty key, so nothing was saved before.
-- cco prompt-coach muted via `~/.claude-context-optimizer/config.json` `quiet: true` (it injected noise into every prompt).
-- code-review-graph: only `crg-autobuild.sh` builds at SessionStart; its own `status` hook removed (printed noise). PostToolUse `hook-update` keeps graph fresh. First build of a big repo takes ~1-3 min in background.
+- cco prompt-coach muted via `~/.claude-context-optimizer/config.json` `quiet: true` and subagent policy disabled via `orchestrate: false` (matched `CLAUDE.md` no-subagents rule).
+- code-review-graph: only `crg-autobuild.sh` / `agy-hook.mjs` builds at SessionStart; its own `status` hook removed (printed noise). PostToolUse `hook-update` keeps graph fresh.
 - serena: user-scope MCP with `--project-from-cwd`; plugin version disabled (started without a project, never used).
 - gitlab plugin disabled (no auth, never used).
+- Windows `uv tool upgrade --all` fails & leaves half-uninstalled venvs if running MCPs lock `.exe`/`.pyd` files; always upgrade idle tools one by one with `UV_LINK_MODE=copy`.
