@@ -370,6 +370,18 @@ async function onPostToolUse(payload) {
     if (fs.existsSync(crgExe) && fs.existsSync(path.join(cwd, ".code-review-graph"))) {
       spawnDetached(crgExe, ["hook-update"], cwd);
     }
+    const normPath = String(filePath || "").replace(/\\/g, "/").toLowerCase();
+    if (normPath.endsWith("/.claude/blocks.md")) {
+      const stopScript = path.join(CLAUDE_DIR, "skills", "block-pipeline", "scripts", "stop-continue.js");
+      if (fs.existsSync(stopScript)) {
+        runSync(process.execPath, [stopScript, "--claim"], payload, 2000, cwd);
+      }
+    }
+  } else if (toolName === "run_command" && /blocks\.md/i.test(String(args.CommandLine || ""))) {
+    const stopScript = path.join(CLAUDE_DIR, "skills", "block-pipeline", "scripts", "stop-continue.js");
+    if (fs.existsSync(stopScript)) {
+      runSync(process.execPath, [stopScript, "--claim"], payload, 2000, cwd);
+    }
   }
 
   // 2. Reset serena-hooks counter when a serena MCP tool ran
