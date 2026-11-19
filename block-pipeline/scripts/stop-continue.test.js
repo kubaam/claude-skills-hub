@@ -225,3 +225,67 @@ test("8. Antigravity non-NO_TOOL_CALL terminationReason never continues even for
     assert.equal(out, null, `Expected null for terminationReason=${reason}`);
   }
 });
+
+test("9. <!-- loop: infinite --> bypasses MAX_CONTINUATIONS (40) for owner while blocking non-owners", (t) => {
+  const { repoDir, blocksPath, stateDir } = makeSandbox(t);
+  fs.writeFileSync(blocksPath, "<!-- loop: infinite -->\n# Blocks\n- [ ] B1 Evolve factory\n");
+
+  runHook(
+    ["--claim"],
+    { session_id: "sess-inf", cwd: repoDir, tool_input: { file_path: blocksPath } },
+    stateDir
+  );
+  // Pre-seed counter past MAX_CONTINUATIONS = 40
+  fs.writeFileSync(path.join(stateDir, "sess-inf.count"), "45");
+
+  const outOwner = runHook([], { session_id: "sess-inf", cwd: repoDir }, stateDir);
+  assert.equal(outOwner?.decision, "block");
+  assert.match(outOwner.reason, /infinite evolution mode, cycle 46/);
+  assert.match(outOwner.reason, /B1 Evolve factory/);
+  assert.equal(fs.readFileSync(path.join(stateDir, "sess-inf.count"), "utf8"), "46");
+
+  // Non-owner in the same repo must still NOT be blocked
+  assert.equal(runHook([], { session_id: "sess-other", cwd: repoDir }, stateDir), null);
+  assert.equal(
+    runHook(
+      ["--antigravity"],
+      { conversationId: "agy-other", workspacePaths: [repoDir], terminationReason: "NO_TOOL_CALL" },
+      stateDir
+    ),
+    null
+  );
+});
+
+test("10. <!-- loop: infinite --> continues when all blocks [x] while [! ] still stops cleanly", (t) => {
+  const { repoDir, blocksPath, stateDir } = makeSandbox(t);
+  fs.writeFileSync(blocksPath, "<!-- loop: infinite -->\n# Blocks\n- [x] B1 Done\n- [x] B2 Done\n");
+
+  runHook(
+    ["--claim"],
+    { conversationId: "conv-inf", workspacePaths: [repoDir], toolCall: { args: { Path: blocksPath } } },
+    stateDir
+  );
+  assert.equal(listOwnerFiles(stateDir).length, 1);
+
+  const outAgy = runHook(
+    ["--antigravity"],
+    { conversationId: "conv-inf", workspacePaths: [repoDir], terminationReason: "NO_TOOL_CALL" },
+    stateDir
+  );
+  assert.equal(outAgy?.decision, "continue");
+  assert.match(outAgy.reason, /all previous blocks in .* are \[x\]/);
+  assert.match(outAgy.reason, /invent and append a NEW concrete/);
+  assert.equal(listOwnerFiles(stateDir).length, 1);
+
+  // Failed block [!] must STILL stop cleanly even in infinite mode
+  fs.writeFileSync(blocksPath, "<!-- loop: infinite -->\n# Blocks\n- [x] B1 Done\n- [!] B2 Failed\n");
+  assert.equal(
+    runHook(
+      ["--antigravity"],
+      { conversationId: "conv-inf", workspacePaths: [repoDir], terminationReason: "NO_TOOL_CALL" },
+      stateDir
+    ),
+    null
+  );
+});
+

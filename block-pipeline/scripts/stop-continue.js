@@ -89,6 +89,10 @@ function parseExplicitOwner(text) {
   return val.replace(/[^\w-]/g, "");
 }
 
+function isInfiniteLoop(text) {
+  return /<!--\s*loop\s*:\s*infinite\s*-->/i.test(String(text || ""));
+}
+
 function looksLikeWriteCommand(cmd) {
   const s = String(cmd || "");
   if (!/blocks\.md/i.test(s)) return false;
@@ -182,8 +186,9 @@ function handleStop(input) {
   }
 
   if (/^- \[!\]/m.test(text)) return;
+  const infinite = isInfiniteLoop(text);
   const next = text.split(/\r?\n/).find((l) => l.startsWith("- [ ]"));
-  if (!next) {
+  if (!next && !infinite) {
     try {
       fs.unlinkSync(ownerFilePath(blocks));
     } catch {
@@ -207,10 +212,17 @@ function handleStop(input) {
   fs.mkdirSync(stateDir, { recursive: true });
   const counter = path.join(stateDir, `${sid}.count`);
   const n = fs.existsSync(counter) ? Number(fs.readFileSync(counter, "utf8")) || 0 : 0;
-  if (n >= MAX_CONTINUATIONS) return;
+  if (!infinite && n >= MAX_CONTINUATIONS) return;
 
   fs.writeFileSync(counter, String(n + 1));
-  const reason = `block-pipeline: next pending block in ${blocks}: "${next.slice(6)}". Run it per the block-pipeline skill (in this thread: test, commit, mark [x]). Continuation ${n + 1}/${MAX_CONTINUATIONS}.`;
+  let reason;
+  if (next) {
+    reason = infinite
+      ? `block-pipeline (infinite evolution mode, cycle ${n + 1}): next pending block in ${blocks}: "${next.slice(6)}". Execute it with REAL code/content/feature git diff changes (not read-only audit theater), run scoped tests + full-cycle verification, commit, safe_push, mark [x], and append the next concrete block (- [ ] ...).`
+      : `block-pipeline: next pending block in ${blocks}: "${next.slice(6)}". Run it per the block-pipeline skill (in this thread: test, commit, mark [x]). Continuation ${n + 1}/${MAX_CONTINUATIONS}.`;
+  } else {
+    reason = `block-pipeline (infinite evolution mode, cycle ${n + 1}): all previous blocks in ${blocks} are [x]. Do NOT stop with a status table — invent and append a NEW concrete feature/fix/content/PC-tool improvement block (- [ ] ...) into ${blocks}, ship real git diff changes, verify, commit, and safe_push.`;
+  }
   process.stdout.write(
     JSON.stringify({
       decision: isAntigravity ? "continue" : "block",
