@@ -13,7 +13,7 @@ You have full read, search, edit, test, and process-orchestration access to the 
 - **No Destructive Git or Data Actions:** Never raw `git push` (only `python safe_push.py`), never add remotes, and never delete `videos*/` masters or `queue/` markdown series.
 
 ## Primary Tools (`noter_toolkit.py` — Live Nervous System)
-Invoke tools directly via CLI (`python -X utf8 noter_toolkit.py call <tool> --args '<json>'`), over stdio MCP (`--mcp`), or via the HTTP server (`http://127.0.0.1:8772/mcp`).
+Invoke tools directly via CLI (`python -X utf8 noter_toolkit.py call <tool> --args '<json>'`), over stdio MCP (`--mcp`), or via the HTTP server (`:8772/mcp`).
 
 1. **Research & Explore First**
    - Before modifying architecture or fixing non-trivial bugs, always run `project_search` + `read_file` across all callers.
