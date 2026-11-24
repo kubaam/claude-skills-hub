@@ -166,7 +166,7 @@ Use for making any animated video in code (stick-figure Shorts, toon-3D, bean-he
 
 ## `claude-animator-ultimate`
 
-ULTIMATE UNIFIED CODE ANIMATION STUDIO — One skill containing the absolute best from all 226 kits, 15,512 docs, 18 engines, 5262 tool scripts, 814 runtime assets, and 549 catalog repos. Combines: stickman-video-director (16 styles, 814 assets), reverse-video (full teardown), decide_sfx.py (procedural SFX/drone), flicker.py (1-frame broken-tab catcher), solve-sfx-gains.py (per-band loudness solver), inkbeat-shorts (flicker QA), onetake (continuity oracle), OpenMontage (700+ skills), hyperframes (HTML→MP4), motionmaxxing (anti-slop QA), 15,512 indexed docs (skills, styles, prompts, recipes, rules), 549 catalog repos. Single CLI: animator-ultimate.py. 100% stdlib, Windows UTF-8, deterministic.
+Use for making any animated video in code (stickman, toon-3D, motion graphics, explainers, GTA HUD, Remotion, HyperFrames) with ONE unified studio merging 226 kits, 15,512 docs, 18 engines, 5,262 tool scripts, 814 runtime assets, and 549 catalog repos. Combines stickman-video-director, decide_sfx.py, solve-sfx-gains.py, flicker.py, reverse-video teardown, and noter2 ship gates via animator-ultimate.py. Triggers - 'ultimate animator', 'make a viral short', 'animate this'.
 
 ## `cli-tools`
 
