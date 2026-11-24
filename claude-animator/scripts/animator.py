@@ -107,7 +107,26 @@ def cmd_voice(args: argparse.Namespace) -> None:
     )
     timings = voice.get("word_timings")
     if not isinstance(timings, list) or not timings:
-        raise SystemExit(f"bot TTS returned no word timings (engine {voice.get('engine_used')})")
+        # Engines without alignment (Gemini, Edge): the bot's caption aligner spreads the
+        # words over the detected speech, the same way its own Shorts get captions.
+        captions = bot(
+            "audio.compile_captions",
+            {
+                "text": str(voice.get("normalized_text") or text),
+                "audio_path": str(voice["audio_path"]),
+                "stem": f"anim-{reel.name}",
+                "channel_key": args.channel_key,
+            },
+        )
+        cues = captions.get("cues")
+        timings = [
+            {"word": w["word"], "start_s": w["start_ms"] / 1000, "end_s": w["end_ms"] / 1000}
+            for cue in (cues if isinstance(cues, list) else [])
+            for w in cue["words"]
+        ]
+        if not timings:
+            raise SystemExit(f"no word timings from TTS ({voice.get('engine_used')}) or captions")
+        voice["timing_source"] = "audio.compile_captions (interpolated)"
     audio = reel / "audio"
     run(
         ["ffmpeg", "-y", "-v", "error", "-i", str(voice["audio_path"]), "-ac", "1", "-ar", "44100",
