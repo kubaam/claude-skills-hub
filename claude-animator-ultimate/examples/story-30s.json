@@ -1,0 +1,161 @@
+{
+  "$schema": "../schema/film.schema.json",
+  "title": "The Marathon Car",
+  "style": "story",
+  "format": {"width": 1080, "height": 1920, "fps": 30},
+  "quality": "preview",
+  "voice": {"enabled": true, "voice": "en-US-AndrewMultilingualNeural", "rate": "+15%"},
+  "music": {"enabled": true, "mood": "march", "seed": 4},
+  "captions": {"enabled": true, "keywords": ["11"]},
+  "cast": {
+    "lorz": {
+      "look": {
+        "style": "cartoon",
+        "shirt": "#f4f1e8",
+        "pants": "#24365e",
+        "accent": "#d9482f",
+        "accessories": ["headband"],
+        "seed": 5
+      }
+    },
+    "manager": {
+      "look": {
+        "style": "cartoon",
+        "shirt": "#6b4f3a",
+        "pants": "#3a3a3a",
+        "accent": "#2b2b2b",
+        "accessories": ["tophat", "mustache"],
+        "seed": 8
+      }
+    },
+    "alice": {
+      "look": {
+        "style": "cartoon",
+        "shirt": "#e9a3c9",
+        "accent": "#7a3b8f",
+        "accessories": ["hair_long", "skirt"],
+        "seed": 11
+      },
+      "height": 1.7
+    },
+    "spectator": {
+      "look": {"style": "cartoon", "shirt": "#3f7f5f", "accent": "#c9a227", "accessories": ["cap"], "seed": 13}
+    },
+    "hicks": {
+      "look": {
+        "style": "cartoon",
+        "shirt": "#f4f1e8",
+        "pants": "#7a2e2e",
+        "accent": "#2d6cdf",
+        "accessories": ["mustache"],
+        "seed": 17
+      }
+    },
+    "trainer": {
+      "look": {"style": "cartoon", "shirt": "#c9a227", "accent": "#5a3d2b", "accessories": ["cap"], "seed": 19}
+    }
+  },
+  "sets": {
+    "course": {
+      "world": {"preset": "day"},
+      "items": [
+        {"type": "ground", "kind": "grass", "blade_area": [-30, -6, 40, 8], "density": 30},
+        {"type": "road", "start": [-80, 0.8], "end": [80, 0.8], "width": 5.0},
+        {"type": "fence", "start": [-80, 4.6], "end": [80, 4.6]},
+        {"type": "sign", "at": [1.5, 3.4], "text": "MILE\n9", "size": [1.6, 1.0]},
+        {"type": "car", "id": "ride", "at": [7.0, 2.0], "color": "#2f2a26"},
+        {"type": "sign", "at": [16.5, 3.4], "text": "MILE\n20", "size": [1.6, 1.0]},
+        {"type": "car", "id": "broken", "at": [12.5, 2.0], "color": "#2f2a26", "lights": 0},
+        {"type": "sign", "at": [31.5, 3.4], "text": "BOSTON", "size": [2.2, 0.9]},
+        {"type": "tree", "at": [-6, 9], "seed": 2},
+        {"type": "tree", "at": [9, 10], "seed": 3},
+        {"type": "tree", "at": [24, 9], "seed": 4},
+        {"type": "tree", "at": [-22, 10], "seed": 5},
+        {"type": "hills", "count": 7},
+        {"type": "clouds", "count": 5}
+      ]
+    },
+    "stadium": {
+      "world": {"preset": "day"},
+      "items": [
+        {"type": "ground", "kind": "dirt", "blade_area": [-1, -1, 1, 1], "density": 1},
+        {"type": "building", "at": [0, 16], "size": [34, 6, 8], "color": "#c9b28f", "roof": "flat"},
+        {"type": "fence", "start": [-20, 4.0], "end": [20, 4.0]},
+        {"type": "sign", "at": [3.2, 3.2], "text": "FINISH", "size": [3.2, 0.9], "post": 2.0},
+        {"type": "clouds", "count": 4}
+      ]
+    }
+  },
+  "shots": [
+    {
+      "text": "A marathon runner hops into a car for 11 miles, but still crosses the finish line first.",
+      "set": "course",
+      "camera": {"type": "mcu", "look_at": "lorz"},
+      "actors": [{"id": "lorz", "at": [4.2, 0], "to": [5.6, 0.1], "action": "run", "expr": "determined"}]
+    },
+    {
+      "text": "Nine miles into the scorching Olympic race, his legs quit, so his manager drives him instead.",
+      "set": "course",
+      "camera": {"type": "wide", "look_at": "lorz"},
+      "actors": [
+        {"id": "lorz", "at": [3.2, 0], "pose": "dejected", "expr": "tired"},
+        {
+          "id": "manager",
+          "at": [5.4, 0.4],
+          "pose": "wave",
+          "expr": "happy",
+          "facing": "left",
+          "keys": [{"at": "word:drives", "pose": "point"}]
+        }
+      ]
+    },
+    {
+      "text": "Then the car breaks down at mile 20, so Lorz jogs the last few miles.",
+      "set": "course",
+      "camera": {"type": "low", "look_at": "lorz"},
+      "actors": [{"id": "lorz", "at": [13.8, 0], "to": [16.6, 0.2], "action": "run", "expr": "smirk"}],
+      "sfx": [{"name": "metal_clang", "at": "word:breaks", "gain_db": -8}]
+    },
+    {
+      "text": "He breaks the tape first, and the president's daughter steps up with his gold medal.",
+      "set": "stadium",
+      "camera": {"type": "wide", "look_at": "lorz"},
+      "actors": [
+        {"id": "lorz", "at": [-0.8, 0], "pose": "cheer", "expr": "joy"},
+        {"id": "alice", "at": [1.3, 0.3], "pose": "present", "expr": "happy", "facing": "left"}
+      ],
+      "fx": [{"type": "confetti", "at": "word:medal"}]
+    },
+    {
+      "text": "Then a spectator in the crowd yells, \"He rode in a car!\"",
+      "set": "stadium",
+      "camera": {"type": "ots", "look_at": "spectator"},
+      "actors": [
+        {"id": "spectator", "at": [2.4, -1.2], "pose": "point", "expr": "angry", "facing": "left"},
+        {"id": "lorz", "at": [-0.6, 0.2], "pose": "surprised", "expr": "shocked", "facing": "right"}
+      ]
+    },
+    {
+      "text": "Lorz grins, \"Just a joke!\"",
+      "set": "stadium",
+      "camera": {"type": "mcu", "look_at": "lorz"},
+      "actors": [{"id": "lorz", "at": [-0.6, 0.2], "pose": "shrug", "expr": "smirk", "facing": "camera"}]
+    },
+    {
+      "text": "You see, the real winner, Thomas Hicks, survived the heat on brandy and rat poison.",
+      "set": "course",
+      "light": "golden",
+      "camera": {"type": "two_shot", "look_at": "hicks"},
+      "actors": [
+        {"id": "hicks", "at": [-20, 0], "pose": "dejected", "expr": "dizzy"},
+        {"id": "trainer", "at": [-18.6, 0.2], "pose": "reach", "expr": "nervous", "facing": "left"}
+      ]
+    },
+    {
+      "text": "Lorz gets banned, but next spring he wins the Boston Marathon on foot, no car needed.",
+      "set": "course",
+      "camera": {"type": "low", "look_at": "lorz"},
+      "actors": [{"id": "lorz", "at": [29.0, 0], "to": [32.4, 0.2], "action": "run", "expr": "confident"}]
+    }
+  ]
+}

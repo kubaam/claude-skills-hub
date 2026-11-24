@@ -1,0 +1,184 @@
+{
+  "$schema": "../schema/film.schema.json",
+  "title": "Why Plane Windows Are Round",
+  "style": "explainer",
+  "format": {"width": 1080, "height": 1920, "fps": 30},
+  "quality": "preview",
+  "voice": {"enabled": true, "voice": "en-US-AndrewMultilingualNeural", "rate": "+30%"},
+  "music": {"enabled": true, "mood": "mystery", "seed": 7},
+  "captions": {"enabled": true, "keywords": ["3,057"]},
+  "cast": {
+    "engineer": {
+      "look": {
+        "style": "cartoon",
+        "shirt": "#2d6cdf",
+        "pants": "#2b2f3a",
+        "accent": "#f2b134",
+        "accessories": ["glasses", "helmet"],
+        "seed": 21
+      }
+    },
+    "inspector": {
+      "look": {
+        "style": "cartoon",
+        "shirt": "#7a8794",
+        "pants": "#3a3f47",
+        "accent": "#b8262d",
+        "accessories": ["tie", "mustache"],
+        "seed": 23
+      }
+    },
+    "maker": {
+      "look": {
+        "style": "cartoon",
+        "shirt": "#3b5d3a",
+        "pants": "#2b2b2b",
+        "accent": "#d9a441",
+        "accessories": ["tie", "glasses"],
+        "seed": 25
+      }
+    },
+    "kid": {
+      "look": {
+        "style": "cartoon",
+        "shirt": "#f28c28",
+        "accent": "#2d6cdf",
+        "accessories": ["cap", "backpack"],
+        "proportions": "kid",
+        "seed": 27
+      },
+      "height": 1.2
+    }
+  },
+  "sets": {
+    "tankyard": {
+      "world": {"preset": "overcast"},
+      "items": [
+        {"type": "ground", "kind": "stone", "blade_area": [-1, -1, 1, 1], "density": 1},
+        {"type": "tank", "at": [0, 9], "size": [36, 10, 3]},
+        {"type": "airliner", "id": "testjet", "at": [0, 9], "z": 1.0, "windows": "square", "crack": 3},
+        {"type": "building", "at": [-14, 24], "size": [18, 8, 14], "color": "#b9b2a4", "roof": "flat"},
+        {"type": "building", "at": [12, 26], "size": [14, 8, 11], "color": "#a7b0b8", "roof": "flat"},
+        {"type": "lamp_post", "at": [-4.5, 2.2]},
+        {"type": "clouds", "count": 6}
+      ]
+    },
+    "sky": {
+      "world": {"preset": "day"},
+      "items": [
+        {"type": "airliner", "id": "comet", "at": [0, 12], "z": 10, "windows": "square", "crack": 3},
+        {"type": "clouds", "count": 10}
+      ]
+    },
+    "sea": {
+      "world": {"preset": "day", "fog": [40, 300]},
+      "items": [
+        {"type": "water", "waves": 0.8},
+        {
+          "type": "airliner",
+          "id": "wreck",
+          "at": [0, 12],
+          "z": -0.8,
+          "yaw": 18,
+          "windows": "square",
+          "crack": 3
+        },
+        {"type": "rocks", "center": [-9, 20], "count": 5, "radius": 4},
+        {"type": "mountains", "distance": 320, "count": 7, "snow": false},
+        {"type": "clouds", "count": 6}
+      ]
+    },
+    "office": {
+      "world": {"preset": "studio"},
+      "items": [
+        {"type": "room", "size": [8, 8, 3.2], "wall": "#dfe6ea", "wall2": "#e9eef1"},
+        {"type": "box", "id": "desk", "at": [0.2, 1.6], "size": [2.2, 1.0, 0.8], "material": "wood"},
+        {"type": "sign", "at": [-2.2, 3.7], "text": "CASE\nG-ALYP", "size": [1.6, 0.9], "post": 0.6}
+      ]
+    },
+    "gate": {
+      "world": {"preset": "day"},
+      "items": [
+        {"type": "ground", "kind": "asphalt", "blade_area": [-1, -1, 1, 1], "density": 1},
+        {"type": "airliner", "id": "newjet", "at": [0, 9], "z": 0.6, "windows": "round"},
+        {"type": "building", "at": [0, 30], "size": [60, 10, 9], "color": "#d9d4c7", "roof": "flat"},
+        {"type": "lamp_post", "at": [6, 3]},
+        {"type": "clouds", "count": 5}
+      ]
+    }
+  },
+  "shots": [
+    {
+      "text": "An engineer sinks a whole plane in a water tank, then inflates it 3,057 times.",
+      "set": "tankyard",
+      "camera": {"type": "mcu", "look_at": "engineer", "lens": 28},
+      "actors": [
+        {
+          "id": "engineer",
+          "at": [0, 0],
+          "pose": "explain",
+          "expr": "determined",
+          "action": "talk",
+          "keys": [{"at": "word:3,057", "pose": "point_up", "expr": "confident"}]
+        }
+      ]
+    },
+    {
+      "text": "Months earlier, a Comet jet airliner broke apart above the sea, and nobody knows why.",
+      "set": "sky",
+      "camera": {"type": "env_move", "look_at": [0, 12, 11.7], "from": [-34, -24, 15], "lens": 30}
+    },
+    {
+      "text": "Inspectors blame a fire, fix dozens of parts, and put the planes back in the sky.",
+      "set": "office",
+      "camera": {"type": "two_shot", "look_at": "inspector"},
+      "actors": [
+        {"id": "inspector", "at": [-0.9, 0], "pose": "explain", "expr": "thinking", "action": "talk"},
+        {"id": "engineer", "at": [1.2, 0.3], "pose": "think", "expr": "nervous", "facing": "left"}
+      ]
+    },
+    {
+      "text": "Then just 16 days later another Comet falls into the sea near Naples.",
+      "set": "sea",
+      "camera": {"type": "birdseye", "look_at": [0, 12, 0.5], "from": [6, -14, 34], "lens": 30}
+    },
+    {
+      "text": "The maker shrugs, \"Our test cabin survived sixteen thousand squeezes.\"",
+      "set": "office",
+      "camera": {"type": "reaction", "look_at": "maker"},
+      "actors": [{"id": "maker", "at": [0.4, 0], "pose": "shrug", "expr": "smirk", "facing": "camera"}]
+    },
+    {
+      "text": "Pickford trucks haul the whole jet across England to a giant tank at Farnborough.",
+      "set": "tankyard",
+      "camera": {"type": "env_move", "look_at": [0, 2.0, 2.5], "from": [-26, -18, 9], "lens": 28}
+    },
+    {
+      "text": "So the engineers squeeze a real Comet cabin once per pretend flight, again and again.",
+      "set": "tankyard",
+      "camera": {"type": "two_shot", "look_at": "engineer"},
+      "actors": [
+        {"id": "engineer", "at": [-1.0, 0], "pose": "explain", "expr": "determined", "action": "talk"},
+        {"id": "inspector", "at": [1.1, 0.3], "pose": "arms_crossed", "expr": "thinking", "facing": "left"}
+      ]
+    },
+    {
+      "text": "On that squeeze the plane rips open with a muffled \"bang\" under water.",
+      "set": "tankyard",
+      "camera": {"type": "insert", "look_at": [-4.05, 7.3, 3.1], "from": [-3.0, 2.0, 3.6], "lens": 50}
+    },
+    {
+      "text": "You see, stress piles up at sharp corners, and the crack began at a square window.",
+      "set": "office",
+      "light": "night",
+      "camera": {"type": "mcu", "look_at": "engineer"},
+      "actors": [{"id": "engineer", "at": [0, 0], "pose": "present", "expr": "confident", "facing": "camera"}]
+    },
+    {
+      "text": "That is why every plane window you look through today has round corners.",
+      "set": "gate",
+      "camera": {"type": "low", "look_at": "kid"},
+      "actors": [{"id": "kid", "at": [0, 0], "pose": "point_up", "expr": "joy", "facing": "camera"}]
+    }
+  ]
+}

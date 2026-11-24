@@ -1,0 +1,168 @@
+{
+  "$schema": "../schema/film.schema.json",
+  "title": "Falling Through the Earth",
+  "style": "explainer",
+  "format": {"width": 1080, "height": 1920, "fps": 30},
+  "quality": "preview",
+  "voice": {"enabled": true, "voice": "en-US-AndrewMultilingualNeural", "rate": "+25%"},
+  "music": {"enabled": true, "mood": "epic", "seed": 3},
+  "captions": {"enabled": true, "keywords": ["38"]},
+  "cast": {
+    "diver": {
+      "look": {
+        "style": "cartoon",
+        "shirt": "#1f8a9e",
+        "pants": "#1b2a3a",
+        "accent": "#f2b134",
+        "accessories": ["glasses", "helmet"],
+        "seed": 31
+      }
+    },
+    "neighbor": {
+      "look": {
+        "style": "cartoon",
+        "shirt": "#d24a3a",
+        "pants": "#4a4a52",
+        "accent": "#2b2b2b",
+        "accessories": ["beard", "cap"],
+        "seed": 33
+      }
+    },
+    "engineer": {
+      "look": {
+        "style": "cartoon",
+        "shirt": "#f2b134",
+        "pants": "#2b2f3a",
+        "accent": "#2d6cdf",
+        "accessories": ["helmet"],
+        "seed": 35
+      }
+    }
+  },
+  "sets": {
+    "spain": {
+      "world": {"preset": "day"},
+      "items": [
+        {"type": "ground", "kind": "sand", "blade_area": [-1, -1, 1, 1], "density": 1},
+        {"type": "water", "y": 200, "waves": 0.5},
+        {
+          "type": "rocks",
+          "center": [0, 1.6],
+          "count": 8,
+          "radius": 1.6,
+          "size_range": [0.3, 0.7],
+          "seed": 4
+        },
+        {"type": "sign", "at": [3.2, 2.6], "text": "NEW ZEALAND\n12,742 KM", "size": [2.4, 1.1]},
+        {"type": "hills", "count": 6, "color": "#c9a46a"},
+        {"type": "clouds", "count": 6}
+      ]
+    },
+    "tunnel": {
+      "world": {"preset": "studio"},
+      "items": [
+        {"type": "room", "size": [6, 6, 5], "wall": "#ff8a3d", "wall2": "#ffb347"},
+        {"type": "sign", "at": [-1.8, 2.6], "text": "CORE\n5,000 C", "size": [1.6, 0.9], "post": 1.2}
+      ]
+    },
+    "nz": {
+      "world": {"preset": "golden"},
+      "items": [
+        {"type": "ground", "kind": "grass", "blade_area": [-10, -4, 10, 6], "density": 30},
+        {
+          "type": "rocks",
+          "center": [0, 1.6],
+          "count": 8,
+          "radius": 1.6,
+          "size_range": [0.3, 0.7],
+          "seed": 9
+        },
+        {"type": "sign", "at": [-2.8, 2.8], "text": "WELCOME TO\nNEW ZEALAND", "size": [2.6, 1.1]},
+        {"type": "hills", "count": 8},
+        {"type": "clouds", "count": 5}
+      ]
+    }
+  },
+  "shots": [
+    {
+      "text": "A diver jumps into a tunnel through the Earth, but pops out 38 minutes later.",
+      "set": "spain",
+      "camera": {"type": "mcu", "look_at": "diver"},
+      "actors": [
+        {
+          "id": "diver",
+          "at": [0, 0],
+          "action": "jump",
+          "expr": "joy",
+          "keys": [{"at": "word:38", "pose": "point_viewer", "expr": "confident"}]
+        }
+      ]
+    },
+    {
+      "text": "Picture a straight tunnel from Spain to New Zealand, with all the air pumped out.",
+      "set": "spain",
+      "camera": {"type": "wide", "look_at": "diver"},
+      "actors": [{"id": "diver", "at": [-0.8, 0], "pose": "point", "expr": "happy", "facing": "right"}]
+    },
+    {
+      "text": "His neighbor laughs, \"You will melt at the core!\"",
+      "set": "spain",
+      "camera": {"type": "reaction", "look_at": "neighbor"},
+      "actors": [{"id": "neighbor", "at": [2.2, -0.4], "pose": "point", "expr": "laugh", "facing": "left"}]
+    },
+    {
+      "text": "So engineers add a \"magic\" heat shield, and he jumps.",
+      "set": "spain",
+      "camera": {"type": "two_shot", "look_at": "engineer"},
+      "actors": [
+        {"id": "engineer", "at": [-1.0, 0], "pose": "present", "expr": "confident"},
+        {
+          "id": "diver",
+          "at": [1.1, 0.3],
+          "pose": "crouch",
+          "expr": "determined",
+          "facing": "left",
+          "keys": [{"at": "word:jumps", "pose": "jump_air", "expr": "joy"}]
+        }
+      ]
+    },
+    {
+      "text": "Gravity pulls him faster and faster, past 7 kilometres every second.",
+      "set": "tunnel",
+      "light": "golden",
+      "transition": "fade",
+      "camera": {"type": "low", "look_at": "diver"},
+      "actors": [{"id": "diver", "at": [0, 0.5], "pose": "star_jump", "expr": "shocked", "facing": "camera"}],
+      "fx": [{"type": "speed_lines", "at": "word:faster"}]
+    },
+    {
+      "text": "At the center he weighs nothing, but 5,000 degree iron glows all around him.",
+      "set": "tunnel",
+      "light": "golden",
+      "camera": {"type": "env_move", "look_at": "diver"},
+      "actors": [{"id": "diver", "at": [0, 0.5], "pose": "think", "expr": "dizzy", "facing": "camera"}]
+    },
+    {
+      "text": "You see, past the center gravity flips and brakes him, like a ball thrown upward.",
+      "set": "tunnel",
+      "light": "night",
+      "camera": {"type": "mcu", "look_at": "diver"},
+      "actors": [{"id": "diver", "at": [0, 0.5], "pose": "point_up", "expr": "thinking", "facing": "camera"}]
+    },
+    {
+      "text": "He grabs the edge in New Zealand, or rides the tunnel forever, 76 minutes per lap.",
+      "set": "nz",
+      "camera": {"type": "low", "look_at": "diver"},
+      "actors": [
+        {
+          "id": "diver",
+          "at": [0, 0],
+          "pose": "reach",
+          "expr": "laugh",
+          "facing": "camera",
+          "keys": [{"at": "word:forever", "pose": "cheer"}]
+        }
+      ]
+    }
+  ]
+}

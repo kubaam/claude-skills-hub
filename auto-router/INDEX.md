@@ -166,7 +166,7 @@ Use for making any animated video in code (stick-figure Shorts, toon-3D, bean-he
 
 ## `claude-animator-ultimate`
 
-Use for making any animated video in code (stickman, toon-3D, motion graphics, explainers, GTA HUD, Remotion, HyperFrames) with ONE unified studio merging 226 kits, 15,512 docs, 18 engines, 5,262 tool scripts, 814 runtime assets, and 549 catalog repos. Combines stickman-video-director, decide_sfx.py, solve-sfx-gains.py, flicker.py, reverse-video teardown, and noter2 ship gates via animator-ultimate.py. Triggers - 'ultimate animator', 'make a viral short', 'animate this'.
+Use for making narrated cartoon / stickman Shorts entirely from code (RicksClips-style story, explainer or what-if video, 'make a video', 'animate this', 'stickman short', 'cartoon short'). One CLI (scripts/studio.py) turns a JSON spec into a vertical MP4: Python-drawn 2D characters in a Blender toon world, edge-tts narration, synthesized music and SFX, burned captions, script/retention lint, QA and pacing gates. Works from any coding agent.
 
 ## `cli-tools`
 

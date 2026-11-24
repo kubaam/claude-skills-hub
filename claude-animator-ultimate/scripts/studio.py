@@ -1,0 +1,622 @@
+#!/usr/bin/env python3
+"""stickstudio CLI: one entry point for narrated cartoon Shorts made entirely from code.
+
+    python -X utf8 scripts/studio.py <command> [args]
+
+Commands
+  doctor                       check Python deps, ffmpeg/ffprobe, Blender, GPU, fonts, write access
+  schema [--json]              print the film schema path (or its JSON)
+  new OUT.json [--template T]  write a complete, gate-passing starter spec (story | explainer | whatif)
+  validate SPEC [--voice]      schema + references + script/shot lint + hook/script retention scores
+  direct SPEC [-o OUT]         write the retention director pass of SPEC and list its changes
+  storyboard SPEC OUT.png      middle frame of every shot in one labelled sheet (Blender, preview size)
+  make SPEC [--out DIR] [--final] [--force] [--shots 0,2]
+                               full render: voice, Blender, captions, mix, H.264, QA + pacing gates
+  qa MP4 [--spec SPEC]         technical QA gates + pacing gate + contact sheet on a rendered video
+  poses | expressions | accessories | sets | sfx | moods
+                               list the vocabularies a spec may use
+  search | read | ship         delegate to scripts/animator-ultimate.py (knowledge base and noter2 ship)
+
+Exit codes: 0 pass, 1 error or failed gate, 2 rendered but QA/pacing failed.
+"""
+
+from __future__ import annotations
+
+import argparse
+import ast
+import importlib
+import importlib.metadata
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+from pathlib import Path
+
+SCRIPTS = Path(__file__).resolve().parent
+ROOT = SCRIPTS.parent
+EXAMPLES = ROOT / "examples"
+OUT_ROOT = EXAMPLES / "_out"
+BUILD_PY = SCRIPTS / "blender" / "build.py"
+LEGACY_CLI = SCRIPTS / "animator-ultimate.py"
+TEMPLATES: dict[str, str] = {"story": "story-30s.json", "explainer": "explainer-45s.json", "whatif": "whatif-30s.json"}
+DELEGATED: tuple[str, ...] = ("search", "read", "ship")
+TOOL_TIMEOUT_S = 30.0
+BLENDER_VERSION_TIMEOUT_S = 180.0
+DELEGATE_TIMEOUT_S = 3600.0
+MIN_PYTHON = (3, 10)
+SPEC_LINE_WIDTH = 116
+
+sys.path.insert(0, str(SCRIPTS))
+
+
+class CliError(RuntimeError):
+    """A command failed; the message says what and why."""
+
+
+# ---------------------------------------------------------------- helpers
+def _rel(p: Path) -> str:
+    try:
+        return str(p.resolve().relative_to(Path.cwd().resolve()))
+    except ValueError:
+        return str(p)
+
+
+def _run_tool(cmd: Sequence[str], timeout: float) -> tuple[int, str]:
+    """(exit code, stdout+stderr) of a short external probe; raises CliError on timeout or a missing binary."""
+    try:
+        r = subprocess.run(list(cmd), capture_output=True, timeout=timeout, check=False)
+    except subprocess.TimeoutExpired as exc:
+        raise CliError(f"{cmd[0]} did not answer within {timeout:.0f} s") from exc
+    except OSError as exc:
+        raise CliError(f"cannot run {cmd[0]}: {exc}") from exc
+    return r.returncode, (r.stdout + r.stderr).decode("utf-8", errors="replace")
+
+
+def _first_line(text: str) -> str:
+    return next((ln.strip() for ln in text.splitlines() if ln.strip()), "")
+
+
+def _spec_error_text(exc: Exception) -> str:
+    from stickstudio.spec import SpecError
+
+    if isinstance(exc, SpecError):
+        return "\n".join(f"  {p or '<root>'}: {m}" for p, m in exc.errors)
+    return f"  {exc}"
+
+
+def dump_spec(data: object, indent: int = 0) -> str:
+    """Spec JSON, 2-space indent; any value that fits on one line of SPEC_LINE_WIDTH stays on one line."""
+    pad = " " * indent
+    flat = json.dumps(data, ensure_ascii=False)
+    if not isinstance(data, (dict, list)) or len(pad) + len(flat) <= SPEC_LINE_WIDTH - 8:
+        return flat if indent else flat + "\n"
+    inner = " " * (indent + 2)
+    if isinstance(data, dict):
+        rows = [f"{inner}{json.dumps(k, ensure_ascii=False)}: {dump_spec(v, indent + 2)}" for k, v in data.items()]
+        open_, close = "{", "}"
+    else:
+        rows = [inner + dump_spec(v, indent + 2) for v in data]
+        open_, close = "[", "]"
+    body = open_ + "\n" + ",\n".join(rows) + "\n" + pad + close
+    return body if indent else body + "\n"
+
+
+def _parse_shots(text: str) -> list[int]:
+    try:
+        return [int(x) for x in text.split(",") if x.strip()]
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(f"--shots wants comma-separated integers like 0,2; got {text!r}") from exc
+
+
+# ---------------------------------------------------------------- doctor
+@dataclass(frozen=True)
+class Check:
+    name: str
+    status: str  # PASS | WARN | FAIL
+    detail: str
+
+
+def _module_check(module: str, dist: str, required: bool, why: str) -> Check:
+    try:
+        importlib.import_module(module)
+    except ImportError as exc:
+        return Check(dist, "FAIL" if required else "WARN", f"not importable ({exc.msg}); pip install {dist} - {why}")
+    try:
+        ver = importlib.metadata.version(dist)
+    except importlib.metadata.PackageNotFoundError:
+        ver = "version unknown"
+    return Check(dist, "PASS", ver)
+
+
+def _binary_check(name: str) -> Check:
+    exe = shutil.which(name)
+    if exe is None:
+        return Check(name, "FAIL", "not on PATH (winget install Gyan.FFmpeg)")
+    try:
+        code, out = _run_tool([exe, "-hide_banner", "-version"] if name == "ffprobe" else [exe, "-version"],
+                              TOOL_TIMEOUT_S)
+    except CliError as exc:
+        return Check(name, "FAIL", str(exc))
+    line = _first_line(out).split(" Copyright")[0]
+    return Check(name, "PASS" if code == 0 else "FAIL", f"{line} ({exe})" if code == 0 else f"exit {code}: {line}")
+
+
+def _blender_check() -> Check:
+    if not BUILD_PY.is_file():
+        return Check("blender", "FAIL", f"scene builder missing: {BUILD_PY}")
+    try:
+        from stickstudio.blender import BlenderError, find_blender
+    except ImportError as exc:
+        return Check("blender", "FAIL", f"cannot import stickstudio.blender ({exc}); fix the Python deps first")
+    try:
+        exe = find_blender()
+    except BlenderError as exc:
+        return Check("blender", "FAIL", str(exc))
+    try:
+        code, out = _run_tool([str(exe), "--background", "--factory-startup", "--version"], BLENDER_VERSION_TIMEOUT_S)
+    except CliError as exc:
+        return Check("blender", "FAIL", f"{exe}: {exc}")
+    line = next((ln.strip() for ln in out.splitlines() if ln.strip().startswith("Blender")), _first_line(out))
+    return Check("blender", "PASS" if code == 0 else "FAIL", f"{line} ({exe})" if code == 0 else f"exit {code}: {line}")
+
+
+def _gpu_check() -> Check:
+    exe = shutil.which("nvidia-smi")
+    if exe is None:
+        return Check("gpu", "WARN", "nvidia-smi not found; no NVIDIA GPU detected (renders still work, slower)")
+    try:
+        code, out = _run_tool([exe, "--query-gpu=name,memory.total", "--format=csv,noheader"], TOOL_TIMEOUT_S)
+    except CliError as exc:
+        return Check("gpu", "WARN", str(exc))
+    names = [ln.strip() for ln in out.splitlines() if ln.strip()]
+    return Check("gpu", "PASS" if code == 0 and names else "WARN", "; ".join(names) if code == 0 else f"exit {code}")
+
+
+def _font_checks() -> list[Check]:
+    try:
+        from stickstudio.captions import CaptionStyle
+        from stickstudio.draw import FONT_DIRS, FONT_FAMILIES
+    except ImportError as exc:
+        return [Check("fonts", "FAIL", f"cannot import stickstudio.draw/captions ({exc})")]
+
+    def find(names: Sequence[str]) -> Path | None:
+        for n in names:
+            for d in FONT_DIRS:
+                if (d / n).is_file():
+                    return d / n
+        return None
+
+    out: list[Check] = []
+    cap = find(CaptionStyle().font_files)
+    out.append(Check("font:captions", "PASS" if cap else "FAIL",
+                     str(cap) if cap else f"none of {CaptionStyle().font_files} in {[str(d) for d in FONT_DIRS]}"))
+    for family in ("bold", "impact", "hand"):
+        f = find(FONT_FAMILIES[family])
+        out.append(Check(f"font:{family}", "PASS" if f else "WARN",
+                         str(f) if f else f"none of {FONT_FAMILIES[family]}; Pillow's default font is used"))
+    return out
+
+
+def _write_check(where: Path) -> Check:
+    try:
+        where.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile("w", dir=where, prefix=".doctor_", suffix=".tmp", delete=True,
+                                         encoding="utf-8") as fh:
+            fh.write("ok")
+    except OSError as exc:
+        return Check("write", "FAIL", f"cannot write to {where}: {exc}")
+    return Check("write", "PASS", str(where))
+
+
+def _schema_check() -> Check:
+    from stickstudio.spec import SCHEMA_PATH
+
+    try:
+        json.loads(SCHEMA_PATH.read_text("utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return Check("schema", "FAIL", f"{SCHEMA_PATH}: {exc}")
+    return Check("schema", "PASS", str(SCHEMA_PATH))
+
+
+def cmd_doctor(_: argparse.Namespace) -> int:
+    py_ok = sys.version_info[:2] >= MIN_PYTHON
+    checks = [Check("python", "PASS" if py_ok else "FAIL",
+                    f"{sys.version.split()[0]} ({sys.executable})" + ("" if py_ok else f"; need >= 3.{MIN_PYTHON[1]}"))]
+    checks += [
+        _module_check("PIL", "Pillow", True, "drawing, cards, captions"),
+        _module_check("numpy", "numpy", True, "audio, pacing gate"),
+        _module_check("jsonschema", "jsonschema", False, "optional; a built-in validator applies the same rules"),
+        _module_check("edge_tts", "edge-tts", False, "needed for narration (voice.enabled = true)"),
+        _binary_check("ffmpeg"),
+        _binary_check("ffprobe"),
+        _blender_check(),
+        _gpu_check(),
+        *_font_checks(),
+        _write_check(OUT_ROOT),
+        _schema_check(),
+    ]
+    w = max(len(c.name) for c in checks)
+    print(f"{'CHECK':<{w}}  STATUS  DETAIL")
+    for c in checks:
+        print(f"{c.name:<{w}}  {c.status:<6}  {c.detail}")
+    fails = sum(c.status == "FAIL" for c in checks)
+    warns = sum(c.status == "WARN" for c in checks)
+    print(f"=> {'FAIL' if fails else 'PASS'} ({fails} fail, {warns} warn)")
+    return 1 if fails else 0
+
+
+# ---------------------------------------------------------------- schema / new
+def cmd_schema(a: argparse.Namespace) -> int:
+    from stickstudio.spec import SCHEMA_PATH
+
+    print(SCHEMA_PATH.read_text("utf-8") if a.json else SCHEMA_PATH)
+    return 0
+
+
+def cmd_new(a: argparse.Namespace) -> int:
+    src = EXAMPLES / TEMPLATES[a.template]
+    out = Path(a.out)
+    if out.suffix.lower() != ".json":
+        raise CliError(f"output must be a .json file, got {out}")
+    if out.exists() and not a.overwrite:
+        raise CliError(f"{out} exists; pass --overwrite to replace it")
+    try:
+        data = json.loads(src.read_text("utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise CliError(f"template {src} is unreadable: {exc}") from exc
+    from stickstudio.spec import SCHEMA_PATH
+
+    out.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        data["$schema"] = Path(os.path.relpath(SCHEMA_PATH, out.resolve().parent)).as_posix()
+    except ValueError:  # different drive on Windows
+        data["$schema"] = SCHEMA_PATH.as_uri()
+    out.write_text(dump_spec(data), "utf-8")
+    print(f"wrote {out} (template {a.template}: {data['title']!r}, {len(data['shots'])} shots)")
+    print(f"next: python -X utf8 {_rel(Path(__file__))} validate {out}")
+    return 0
+
+
+# ---------------------------------------------------------------- validate / direct
+@dataclass
+class Validation:
+    ok: bool
+    lines: list[str]
+
+
+def validate_spec(spec_path: Path, voice: bool = False) -> Validation:
+    """Every pre-render gate make() applies, on the directed spec, with estimated (or real TTS) timing."""
+    from stickstudio import retention
+    from stickstudio.lint import LintReport
+    from stickstudio.plan import WORDS_PER_S, shot_timings
+    from stickstudio.render import directed, lint_film, prepare
+    from stickstudio.spec import SpecError
+
+    lines: list[str] = []
+    try:
+        film, _, changes = directed(spec_path)
+    except SpecError as exc:
+        return Validation(False, [f"SPEC   FAIL {spec_path}", _spec_error_text(exc)])
+    if voice:
+        work = Path(tempfile.mkdtemp(prefix="studio_voice_"))
+        try:
+            timings, _, _ = prepare(film, work)
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+        how = f"timed by TTS voice {film.voice.voice} {film.voice.rate}"
+    else:
+        timings = shot_timings(film, None)
+        how = f"estimated at {WORDS_PER_S:g} words/s; real TTS timing is checked again by make (or use --voice)"
+    total = sum(t.duration for t in timings)
+    words = len(film.narration.split())
+    lines.append(f"SPEC   PASS {spec_path} ({len(film.shots)} shots, {words} words, {total:.1f} s {how})")
+    script_rep, shot_rep = lint_film(film, timings)
+
+    def lint_lines(name: str, rep: LintReport) -> list[str]:
+        head = f"LINT   {'PASS' if rep.ok else 'FAIL'} {name}: {len(rep.errors)} error(s), {len(rep.warnings)} warning(s)"
+        body = [f"  {f.level.upper():5} {f.rule_id}" + (f" #{f.sentence_index}" if f.sentence_index is not None else "")
+                + f": {f.message}" for f in rep.findings]
+        return [head, *body]
+
+    lines += lint_lines("script", script_rep) + lint_lines("shots (after director pass)", shot_rep)
+    score = retention.score_script(film.narration, total)
+    hook_parts = " ".join(f"{k}={v}" for k, v in score.hook.parts.items())
+    parts = " ".join(f"{k}={v}" for k, v in score.parts.items())
+    lines.append(f"HOOK   {'PASS' if score.hook.passed else 'FAIL'} {score.hook.total}/100 (gate {retention.HOOK_GATE}) "
+                 f"{hook_parts}")
+    lines.append(f"SCRIPT {'PASS' if score.total >= retention.SCRIPT_GATE else 'FAIL'} {score.total}/100 "
+                 f"(gate {retention.SCRIPT_GATE}) {parts}; {score.words_per_s:.2f} words/s; verdict: {score.verdict}")
+    if score.fixes:
+        lines.append("FIXES  (ranked by points lost)")
+        lines += [f"  {i}. {f}" for i, f in enumerate(score.fixes, 1)]
+    edits = [c for c in changes if not c.startswith(("warn:", "hint:"))]
+    advice = [c for c in changes if c.startswith(("warn:", "hint:"))]
+    lines.append(f"DIRECT {len(edits)} automatic change(s) at render time (see: studio.py direct {spec_path})")
+    lines += [f"  {c}" for c in advice]
+    ok = script_rep.ok and shot_rep.ok and score.passed
+    lines.append(f"=> {'PASS' if ok else 'FAIL'}")
+    return Validation(ok, lines)
+
+
+def cmd_validate(a: argparse.Namespace) -> int:
+    res = validate_spec(Path(a.spec), voice=a.voice)
+    print("\n".join(res.lines))
+    return 0 if res.ok else 1
+
+
+def cmd_direct(a: argparse.Namespace) -> int:
+    from stickstudio import retention
+    from stickstudio.spec import SpecError, parse, read
+
+    src = Path(a.spec)
+    try:
+        raw = read(src)
+        parse(raw)
+        out_spec, changes = retention.direct_with_changes(raw)
+        parse(out_spec)
+    except SpecError as exc:
+        raise CliError(f"{src} is not a valid spec:\n{_spec_error_text(exc)}") from exc
+    out = Path(a.output) if a.output else src.with_name(f"{src.stem}.directed.json")
+    out.write_text(dump_spec(out_spec), "utf-8")
+    print(f"wrote {out} ({len(changes)} change(s))")
+    for c in changes:
+        print(f"  {c}")
+    return 0
+
+
+# ---------------------------------------------------------------- storyboard / make / qa
+def _render_errors() -> tuple[type[BaseException], ...]:
+    from stickstudio.blender import BlenderError
+    from stickstudio.qa import QAError
+    from stickstudio.render import EncodeError
+    from stickstudio.voice import VoiceUnavailableError
+
+    return BlenderError, EncodeError, QAError, VoiceUnavailableError, subprocess.TimeoutExpired
+
+
+def cmd_storyboard(a: argparse.Namespace) -> int:
+    from stickstudio.render import storyboard
+    from stickstudio.spec import SpecError
+
+    try:
+        out = storyboard(Path(a.spec), Path(a.out))
+    except SpecError as exc:
+        raise CliError(f"{a.spec} is not a valid spec:\n{_spec_error_text(exc)}") from exc
+    except _render_errors() as exc:
+        raise CliError(f"storyboard failed: {exc}") from exc
+    print(f"storyboard: {out}")
+    print("review: hook frame readable? one idea per shot? characters framed, not cut by props? no repeated angle?")
+    return 0
+
+
+def _gate_lines(title: str, block: object) -> list[str]:
+    if not isinstance(block, dict):
+        return [f"{title}: not run"]
+    gates = block.get("gates", [])
+    out = [f"{title}: {'PASS' if block.get('passed') else 'FAIL'}"]
+    for g in gates if isinstance(gates, list) else []:
+        if isinstance(g, dict):
+            out.append(f"  {'PASS' if g.get('passed') else 'FAIL'} {g.get('name')}: {g.get('detail')}")
+    return out
+
+
+def cmd_make(a: argparse.Namespace) -> int:
+    from stickstudio.render import FilmLintError, make
+    from stickstudio.spec import SpecError, read
+
+    src = Path(a.spec)
+    out_dir = Path(a.out) if a.out else OUT_ROOT / src.stem
+    spec_path = src
+    if a.final:
+        try:
+            raw = read(src)
+        except SpecError as exc:
+            raise CliError(_spec_error_text(exc)) from exc
+        raw["quality"] = "final"
+        out_dir.mkdir(parents=True, exist_ok=True)
+        spec_path = out_dir / f"{src.stem}.final.json"
+        spec_path.write_text(dump_spec(raw), "utf-8")
+    try:
+        res = make(spec_path, out_dir, shots=a.shots, force=a.force)
+    except SpecError as exc:
+        raise CliError(f"{src} is not a valid spec:\n{_spec_error_text(exc)}") from exc
+    except FilmLintError as exc:
+        raise CliError(f"gates failed before rendering (report: {out_dir / 'report.json'}):\n{exc}\n"
+                       "fix the script (studio.py validate) or pass --force") from exc
+    except _render_errors() as exc:
+        raise CliError(f"render failed: {exc}") from exc
+    report = json.loads(res.report.read_text("utf-8"))
+    print(f"report: {res.report}")
+    ret = report.get("retention", {}).get("script", {})
+    print(f"script: {ret.get('verdict')} (script {ret.get('total')}, hook {ret.get('hook')}, "
+          f"{ret.get('words_per_s')} words/s); lint {'PASS' if report.get('lint', {}).get('ok') else 'FAIL'}")
+    print("\n".join(_gate_lines("QA", report.get("qa"))))
+    print("\n".join(_gate_lines("PACING", report.get("pacing"))))
+    if "qa_error" in report:
+        print(f"QA error: {report['qa_error']}")
+    if res.contact:
+        print(f"contact sheet: {res.contact}")
+    print(f"video: {res.video}")
+    print(f"=> {'PASS' if res.qa_passed else 'FAIL'}")
+    return 0 if res.qa_passed else 2
+
+
+def cmd_qa(a: argparse.Namespace) -> int:
+    from stickstudio import retention
+    from stickstudio.qa import QAError, contact_sheet, run_gates
+    from stickstudio.render import directed
+    from stickstudio.spec import SpecError
+
+    mp4 = Path(a.mp4)
+    expect: dict[str, object] = {}
+    timing = None
+    if a.spec:
+        try:
+            film, spec_dict, _ = directed(Path(a.spec))
+        except SpecError as exc:
+            raise CliError(f"{a.spec} is not a valid spec:\n{_spec_error_text(exc)}") from exc
+        expect = {"width": film.format.width, "height": film.format.height, "fps": float(film.format.fps)}
+        timing = retention.spec_timing(spec_dict)
+    try:
+        qa = run_gates(mp4, expect)
+        pace = retention.pacing(mp4, timing)
+        sheet = contact_sheet(mp4, mp4.with_suffix(".contact.png"))
+    except (QAError, FileNotFoundError) as exc:
+        raise CliError(f"qa failed: {exc}") from exc
+    print(qa.format())
+    print(pace.format())
+    print(f"contact sheet: {sheet}")
+    ok = qa.passed and pace.passed
+    print(f"=> {'PASS' if ok else 'FAIL'}")
+    return 0 if ok else 1
+
+
+# ---------------------------------------------------------------- vocabularies
+def set_builders() -> dict[str, list[str]]:
+    """Set item types from build.py BUILDERS with the item fields each builder reads (field=default, field! = required).
+
+    shortcut: reads `item.get("k", default)` / `item["k"]` calls in build.py's builder functions; a builder that reads
+    fields another way will list fewer fields (upgrade: an explicit field table in build.py)."""
+    tree = ast.parse(BUILD_PY.read_text("utf-8"), filename=str(BUILD_PY))
+    names: tuple[str, ...] = ()
+    funcs: dict[str, ast.FunctionDef] = {}
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "BUILDERS" for t in node.targets):
+            value = ast.literal_eval(node.value)
+            if not isinstance(value, tuple):
+                raise CliError(f"{BUILD_PY}: BUILDERS is not a tuple")
+            names = tuple(str(v) for v in value)
+        elif isinstance(node, ast.FunctionDef):
+            funcs[node.name] = node
+    if not names:
+        raise CliError(f"{BUILD_PY}: BUILDERS not found")
+    out: dict[str, list[str]] = {}
+    for name in names:
+        fields: dict[str, str] = {}
+        fn = funcs.get(name)
+        for n in ast.walk(fn) if fn else []:
+            if (isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "get"
+                    and isinstance(n.func.value, ast.Name) and n.func.value.id == "item"
+                    and n.args and isinstance(n.args[0], ast.Constant)):
+                key = str(n.args[0].value)
+                fields.setdefault(key, f"{key}={ast.unparse(n.args[1])}" if len(n.args) > 1 else key)
+            elif (isinstance(n, ast.Subscript) and isinstance(n.value, ast.Name) and n.value.id == "item"
+                  and isinstance(n.slice, ast.Constant)):
+                key = str(n.slice.value)
+                fields[key] = f"{key}!"
+        out[name] = list(fields.values())
+    return out
+
+
+def cmd_vocab(a: argparse.Namespace) -> int:
+    kind: str = a.cmd
+    if kind == "poses":
+        from stickstudio.poses import POSES
+
+        print("\n".join(POSES))
+    elif kind == "expressions":
+        from stickstudio.figure import EXPRESSIONS
+
+        print("\n".join(EXPRESSIONS))
+    elif kind == "accessories":
+        from stickstudio.figure import ACCESSORIES
+
+        print("\n".join(ACCESSORIES))
+    elif kind == "sets":
+        print("# set item types (scripts/blender/build.py); field! = required, field=default; metres, Z up")
+        for name, fields in set_builders().items():
+            print(f"{name}: {', '.join(fields) or '(no fields)'}")
+    elif kind == "sfx":
+        from stickstudio.sfx import REGISTRY
+
+        for name in sorted(REGISTRY):
+            doc = _first_line(REGISTRY[name].__doc__ or "")
+            print(f"{name}: {doc}" if doc else name)
+    else:
+        from stickstudio.music import MOODS
+
+        for name, m in MOODS.items():
+            print(f"{name}: {m.tempo} bpm, {'minor' if 3 in m.scale else 'major'} pentatonic")
+    return 0
+
+
+# ---------------------------------------------------------------- delegation
+def delegate(cmd: str, args: Sequence[str]) -> int:
+    """Run scripts/animator-ultimate.py <cmd> <args> (same argv) and pass its exit code through."""
+    if not LEGACY_CLI.is_file():
+        raise CliError(f"{LEGACY_CLI} not found")
+    try:
+        r = subprocess.run([sys.executable, "-X", "utf8", str(LEGACY_CLI), cmd, *args], timeout=DELEGATE_TIMEOUT_S,
+                           check=False)
+    except subprocess.TimeoutExpired as exc:
+        raise CliError(f"animator-ultimate.py {cmd} exceeded {DELEGATE_TIMEOUT_S:.0f} s") from exc
+    return r.returncode
+
+
+# ---------------------------------------------------------------- argparse
+def build_parser() -> argparse.ArgumentParser:
+    ap = argparse.ArgumentParser(prog="studio.py", description=__doc__.split("\n\n")[0],
+                                 epilog="Workflow: doctor -> new -> validate -> storyboard -> make -> deliver.")
+    sub = ap.add_subparsers(dest="cmd", required=True, metavar="command")
+
+    def add(name: str, fn: Callable[[argparse.Namespace], int], help_: str) -> argparse.ArgumentParser:
+        p = sub.add_parser(name, help=help_, description=help_)
+        p.set_defaults(func=fn)
+        return p
+
+    add("doctor", cmd_doctor, "check deps, ffmpeg, Blender, GPU, fonts, write access (exit 1 on FAIL)")
+    p = add("schema", cmd_schema, "print the film schema path (or --json for its content)")
+    p.add_argument("--json", action="store_true")
+    p = add("new", cmd_new, "write a complete starter spec that passes every pre-render gate")
+    p.add_argument("out", help="output .json path")
+    p.add_argument("--template", choices=sorted(TEMPLATES), default="story")
+    p.add_argument("--overwrite", action="store_true")
+    p = add("validate", cmd_validate, "schema + lint + hook/script retention scores (exit 1 on any error)")
+    p.add_argument("spec")
+    p.add_argument("--voice", action="store_true", help="time shots with the real TTS voice (needs edge-tts + network)")
+    p = add("direct", cmd_direct, "write the director-pass spec and list its changes")
+    p.add_argument("spec")
+    p.add_argument("-o", "--output", help="default: <spec>.directed.json next to the spec")
+    p = add("storyboard", cmd_storyboard, "render the middle frame of every shot into one sheet")
+    p.add_argument("spec")
+    p.add_argument("out", help="output .png")
+    p = add("make", cmd_make, "render the film: voice, Blender, captions, mix, encode, QA + pacing")
+    p.add_argument("spec")
+    p.add_argument("--out", help=f"output dir (default {_rel(OUT_ROOT)}/<spec name>)")
+    p.add_argument("--final", action="store_true", help="quality final (full Blender samples) instead of the spec's")
+    p.add_argument("--force", action="store_true", help="render even when lint or the retention gate fails")
+    p.add_argument("--shots", type=_parse_shots, help="re-render only these shot indices (others reuse the cache)")
+    p = add("qa", cmd_qa, "QA gates + pacing gate + contact sheet on a rendered MP4")
+    p.add_argument("mp4")
+    p.add_argument("--spec", help="the spec it was rendered from (format targets + narration-aware pacing)")
+    for name, what in (("poses", "pose names"), ("expressions", "face expressions"),
+                       ("sets", "set item types and their fields"), ("sfx", "synthesized SFX names"),
+                       ("moods", "music moods"), ("accessories", "cast look accessories")):
+        add(name, cmd_vocab, f"list {what}")
+    for name in DELEGATED:
+        sub.add_parser(name, help=f"delegate to animator-ultimate.py {name} (same arguments)", add_help=False)
+    return ap
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = list(sys.argv[1:] if argv is None else argv)
+    if args and args[0] in DELEGATED:
+        try:
+            return delegate(args[0], args[1:])
+        except CliError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 1
+    a = build_parser().parse_args(args)
+    try:
+        return int(a.func(a))
+    except CliError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
