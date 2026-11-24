@@ -71,11 +71,14 @@ class Camera:
 
 
 class Canvas:
-    def __init__(self, w: int, h: int, ss: int = 2, bg: Color = (255, 255, 255)) -> None:
+    def __init__(self, w: int, h: int, ss: int = 2, bg: Color = (255, 255, 255), transparent: bool = False) -> None:
+        """transparent=True gives an RGBA canvas whose clear pixels carry bg's RGB at alpha 0, so the
+        box-filter downsample fringes toward bg (use the ink colour) instead of toward black."""
         if w <= 0 or h <= 0 or ss < 1:
             raise ValueError(f"bad canvas size {w}x{h} ss={ss}")
         self.w, self.h, self.ss = w, h, ss
-        self.img = Image.new("RGB", (w * ss, h * ss), bg[:3])
+        self.img = Image.new("RGBA", (w * ss, h * ss), (*bg[:3], 0)) if transparent \
+            else Image.new("RGB", (w * ss, h * ss), bg[:3])
         self.d = ImageDraw.Draw(self.img, "RGBA")
         self.cam = Camera(w / 2, h / 2)
         self._parallax = 1.0
