@@ -500,10 +500,11 @@ def leaf_card() -> bpy.types.Object:
     if "leaf_src" in bpy.data.objects:
         return bpy.data.objects["leaf_src"]
     bm = bmesh.new()
-    s = 0.18
-    vs = [bm.verts.new(p) for p in ((0, -s * 0.5, 0), (s * 0.38, 0, 0.02), (0, s * 0.6, 0), (-s * 0.38, 0, 0.02))]
+    s = 0.26  # rounded leaf: 8-point ellipse, slightly cupped
+    vs = [bm.verts.new((math.cos(a) * s * 0.36, math.sin(a) * s * 0.5, 0.03 * (1 - abs(math.sin(a)))))
+          for a in (i * math.tau / 8 for i in range(8))]
     bm.faces.new(vs)
-    ob = mesh_obj("leaf_src", bm, gradient_z("leaf", "#4f8a2c", "#a6d65a", random_tint=0.07), collection="noink",
+    ob = mesh_obj("leaf_src", bm, gradient_z("leaf", "#5a9a34", "#b4e06a", random_tint=0.06), collection="noink",
                   smooth=False)
     return hidden_source(ob)
 
@@ -516,7 +517,7 @@ def tree(item: dict, quality: float, idx: int) -> None:
     bark = painted(f"bark{idx}", "#6b4a30", "#7d5a3c", 2.0)
     trunk = mesh_obj(f"trunk{idx}", bm_cylinder(h * 0.06, h * 0.035, h * 0.62, 14), bark)
     trunk.location = (x, y, float(item.get("z", 0.0)))
-    canopy = mat(f"canopy{idx}", "#3f7426")
+    canopy = mat(f"canopy{idx}", "#4f8a30")
     leaf = leaf_card()
     for i in range(int(item.get("clusters", 7))):
         r = h * rnd.uniform(0.17, 0.26)
@@ -525,7 +526,7 @@ def tree(item: dict, quality: float, idx: int) -> None:
         for v in bm.verts:
             n = v.co.normalized()
             v.co += n * r * 0.16 * math.sin(n.x * 7 + seed + i) * math.cos(n.y * 5 + i)
-        blob = mesh_obj(f"canopy{idx}_{i}", bm, canopy, collection="set")
+        blob = mesh_obj(f"canopy{idx}_{i}", bm, canopy, collection="noink")  # ink on leaves reads as shards
         a = rnd.uniform(0, math.tau)
         rr = h * rnd.uniform(0.0, 0.2) if i else 0.0
         blob.location = (x + math.cos(a) * rr, y + math.sin(a) * rr, trunk.location.z + h * rnd.uniform(0.62, 0.82))
