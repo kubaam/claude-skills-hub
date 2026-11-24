@@ -1,0 +1,38 @@
+{
+  "$schema": "../schema/film.schema.json",
+  "title": "Test two shot",
+  "format": {"width": 360, "height": 640, "fps": 12},
+  "quality": "preview",
+  "voice": {"enabled": false},
+  "music": {"enabled": true, "mood": "curious", "seed": 2},
+  "captions": {"enabled": true, "keywords": ["39"]},
+  "cast": {
+    "hero": {"look": {"style": "cartoon", "shirt": "#d9482f", "accent": "#2d6cdf", "accessories": ["cap"], "seed": 3},
+             "height": 1.8}
+  },
+  "sets": {
+    "roadside": {
+      "world": {"preset": "day"},
+      "items": [
+        {"type": "ground", "kind": "grass", "blade_area": [-8, -4, 8, 6], "density": 30},
+        {"type": "road", "start": [-60, 3.2], "end": [60, 3.2], "width": 6.5},
+        {"type": "sign", "at": [1.8, 1.4], "text": "EVERY\n39 FT", "size": [1.8, 1.0]},
+        {"type": "tree", "at": [-3.5, 6.5], "height": 6.0, "seed": 4},
+        {"type": "clouds", "count": 4}
+      ]
+    }
+  },
+  "shots": [
+    {"text": "A farmer paints 39 signs.", "set": "roadside",
+     "camera": {"type": "mcu", "look_at": "hero"},
+     "actors": [{"id": "hero", "at": [0, 0], "pose": "explain", "expr": "happy", "action": "talk",
+                 "keys": [{"at": "word:signs", "pose": "point_viewer", "expr": "joy"}]}],
+     "duration": 1.5},
+    {"text": "Then he walks away.", "set": "roadside", "transition": "fade",
+     "camera": {"type": "wide", "look_at": "hero", "shake_at": "word:walks"},
+     "actors": [{"id": "hero", "at": [-1, 0], "to": [1.5, 0.4], "action": "walk", "expr": "confident"}],
+     "sfx": [{"name": "whoosh", "at": "word:walks", "gain_db": -3}],
+     "fx": [{"type": "impact", "at": "word:away"}],
+     "duration": 1.5}
+  ]
+}

@@ -1,0 +1,239 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stickstudio.local/schema/film.schema.json",
+  "title": "stickstudio film spec",
+  "description": "A narrated cartoon Short: cast + sets + one shot per narration sentence. World units are metres, Z up; the default camera looks toward +Y. Times ('at') are seconds from the shot start or 'word:<text>' (the first spoken word of the shot that matches). Rendered by stickstudio.render.make().",
+  "type": "object",
+  "required": ["title", "cast", "sets", "shots"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {"type": "string"},
+    "title": {"type": "string", "minLength": 1},
+    "style": {"enum": ["story", "explainer"], "default": "story", "description": "Script lint rules (lint.lint_script)."},
+    "format": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "width": {"type": "integer", "minimum": 64, "maximum": 4096, "default": 1080},
+        "height": {"type": "integer", "minimum": 64, "maximum": 4096, "default": 1920},
+        "fps": {"type": "integer", "minimum": 6, "maximum": 60, "default": 30}
+      }
+    },
+    "quality": {"enum": ["preview", "final"], "default": "preview"},
+    "voice": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {"type": "boolean", "default": true},
+        "voice": {"type": "string", "minLength": 1, "default": "en-US-AndrewMultilingualNeural"},
+        "rate": {"type": "string", "pattern": "^[+-][0-9]{1,3}%$", "default": "+8%"}
+      }
+    },
+    "music": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {"type": "boolean", "default": true},
+        "mood": {"enum": ["curious", "march", "mystery", "upbeat", "epic"], "default": "curious"},
+        "stop_at_shot": {"type": "integer", "minimum": 0, "description": "Music cuts at this shot's start (twist line)."},
+        "seed": {"type": "integer", "default": 0}
+      }
+    },
+    "captions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {"type": "boolean", "default": true},
+        "keywords": {"type": "array", "items": {"type": "string", "minLength": 1}, "default": []}
+      }
+    },
+    "cast": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"$ref": "#/$defs/id"},
+      "additionalProperties": {"$ref": "#/$defs/castMember"}
+    },
+    "sets": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"$ref": "#/$defs/id"},
+      "additionalProperties": {"$ref": "#/$defs/set"}
+    },
+    "shots": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/shot"}}
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,39}$"},
+    "vec2": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+    "vec3": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+    "color": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"},
+    "time": {
+      "anyOf": [
+        {"type": "number", "minimum": 0},
+        {"type": "string", "pattern": "^word:.+$"}
+      ]
+    },
+    "lightPreset": {"enum": ["day", "golden", "overcast", "night", "studio"]},
+    "pose": {
+      "description": "A pose name from poses.POSES, or {\"base\": name, <rig angle>: degrees, ...}.",
+      "anyOf": [
+        {"type": "string", "minLength": 1},
+        {"type": "object", "properties": {"base": {"type": "string"}}, "additionalProperties": {"type": "number"}}
+      ]
+    },
+    "expr": {"type": "string", "minLength": 1, "description": "An expression name from figure.EXPRESSIONS."},
+    "castMember": {
+      "type": "object",
+      "required": ["look"],
+      "additionalProperties": false,
+      "properties": {
+        "look": {
+          "type": "object",
+          "description": "figure.Look.from_spec fields.",
+          "additionalProperties": false,
+          "properties": {
+            "style": {"enum": ["stick", "cartoon"], "default": "cartoon"},
+            "shirt": {"$ref": "#/$defs/color"},
+            "pants": {"$ref": "#/$defs/color"},
+            "accent": {"$ref": "#/$defs/color"},
+            "color": {"$ref": "#/$defs/color"},
+            "head_fill": {"$ref": "#/$defs/color"},
+            "rim": {"$ref": "#/$defs/color"},
+            "head": {"enum": ["outline", "solid"]},
+            "thickness": {"type": "number", "exclusiveMinimum": 0, "maximum": 0.2},
+            "hands": {"type": "boolean"},
+            "feet": {"type": "boolean"},
+            "proportions": {"enum": ["classic", "chibi", "tall", "kid", "cartoon"]},
+            "label": {"type": "string"},
+            "accessories": {"type": "array", "items": {"type": "string"}},
+            "seed": {"type": "integer"}
+          }
+        },
+        "height": {"type": "number", "minimum": 0.3, "maximum": 6, "default": 1.8}
+      }
+    },
+    "set": {
+      "type": "object",
+      "required": ["items"],
+      "additionalProperties": false,
+      "properties": {
+        "world": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "preset": {"$ref": "#/$defs/lightPreset"},
+            "sun_azimuth": {"type": "number"},
+            "sun_elevation": {"type": "number", "minimum": -10, "maximum": 90},
+            "sun_strength": {"type": "number", "minimum": 0},
+            "fog": {"$ref": "#/$defs/vec2"},
+            "exposure": {"type": "number", "minimum": -5, "maximum": 5}
+          }
+        },
+        "items": {"type": "array", "items": {"$ref": "#/$defs/setItem"}}
+      }
+    },
+    "setItem": {
+      "type": "object",
+      "description": "A scripts/blender/build.py set item; extra fields are passed through to the builder.",
+      "required": ["type"],
+      "properties": {
+        "type": {"enum": ["ground", "road", "tree", "forest", "building", "city", "water", "mountains", "hills",
+                          "fence", "sign", "box", "car", "rail", "room", "lamp_post", "rocks", "clouds"]},
+        "at": {"$ref": "#/$defs/vec2"},
+        "start": {"$ref": "#/$defs/vec2"},
+        "end": {"$ref": "#/$defs/vec2"},
+        "center": {"$ref": "#/$defs/vec2"},
+        "size": {"type": "array", "items": {"type": "number", "exclusiveMinimum": 0}, "minItems": 1, "maxItems": 3},
+        "yaw": {"type": "number"},
+        "z": {"type": "number"},
+        "seed": {"type": "integer"},
+        "text": {"type": "string"},
+        "color": {"$ref": "#/$defs/color"},
+        "id": {"$ref": "#/$defs/id"}
+      }
+    },
+    "camera": {
+      "type": "object",
+      "required": ["type"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {"enum": ["mcu", "wide", "two_shot", "insert", "reaction", "env_move", "birdseye", "low", "ots", "pov"]},
+        "look_at": {
+          "description": "Actor id in this shot, or a world point [x, y, z]. Default: the first actor.",
+          "anyOf": [{"$ref": "#/$defs/id"}, {"$ref": "#/$defs/vec3"}]
+        },
+        "from": {"$ref": "#/$defs/vec3", "description": "Absolute camera position; overrides the preset offset."},
+        "move": {"enum": ["push_in", "pull_out", "glide_left", "glide_right", "crane_up", "crane_down", "orbit", "static"]},
+        "lens": {"type": "number", "minimum": 8, "maximum": 300},
+        "roll": {"type": "number", "minimum": -30, "maximum": 30},
+        "dof": {"type": "boolean"},
+        "shake_at": {"$ref": "#/$defs/time"},
+        "punch_at": {"$ref": "#/$defs/time", "description": "Subtle zoom punch (+4 % over ~6 frames) on this beat."},
+        "continue": {"type": "boolean", "default": false,
+                     "description": "Continue the previous shot's camera path without a cut (same set required)."}
+      }
+    },
+    "key": {
+      "type": "object",
+      "required": ["at"],
+      "additionalProperties": false,
+      "properties": {
+        "at": {"$ref": "#/$defs/time"},
+        "pose": {"$ref": "#/$defs/pose"},
+        "expr": {"$ref": "#/$defs/expr"}
+      }
+    },
+    "actor": {
+      "type": "object",
+      "required": ["id", "at"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "at": {"$ref": "#/$defs/vec2"},
+        "facing": {"enum": ["auto", "left", "right", "camera"], "default": "auto"},
+        "pose": {"$ref": "#/$defs/pose"},
+        "expr": {"$ref": "#/$defs/expr"},
+        "action": {"enum": ["none", "walk", "run", "sneak", "jump", "wave", "talk", "fall", "nod"], "default": "none"},
+        "to": {"$ref": "#/$defs/vec2", "description": "Destination for walk/run/sneak."},
+        "keys": {"type": "array", "items": {"$ref": "#/$defs/key"}}
+      }
+    },
+    "sfxCue": {
+      "type": "object",
+      "required": ["name", "at"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string", "minLength": 1, "description": "A stickstudio.sfx.REGISTRY name."},
+        "at": {"$ref": "#/$defs/time"},
+        "gain_db": {"type": "number", "minimum": -40, "maximum": 12, "default": 0}
+      }
+    },
+    "fxCue": {
+      "type": "object",
+      "required": ["type", "at"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {"enum": ["flash", "impact", "confetti", "speed_lines"]},
+        "at": {"$ref": "#/$defs/time"}
+      }
+    },
+    "shot": {
+      "type": "object",
+      "required": ["text", "set", "camera"],
+      "additionalProperties": false,
+      "properties": {
+        "text": {"type": "string", "minLength": 1, "description": "One narration sentence."},
+        "set": {"$ref": "#/$defs/id"},
+        "light": {"$ref": "#/$defs/lightPreset"},
+        "camera": {"$ref": "#/$defs/camera"},
+        "actors": {"type": "array", "items": {"$ref": "#/$defs/actor"}},
+        "sfx": {"type": "array", "items": {"$ref": "#/$defs/sfxCue"}},
+        "fx": {"type": "array", "items": {"$ref": "#/$defs/fxCue"}},
+        "transition": {"enum": ["cut", "fade", "flash", "wipe_left", "iris"], "default": "cut",
+                       "description": "How this shot is entered from the previous one."},
+        "duration": {"type": "number", "exclusiveMinimum": 0, "maximum": 30, "description": "Seconds; overrides voice timing."},
+        "split_at_word": {"type": "string", "minLength": 1,
+                          "description": "Director hint (retention.direct): a long sentence could split here; the planner ignores it."}
+      }
+    }
+  }
+}
