@@ -5,6 +5,8 @@ description: One entry point for every video/animation job made in code - animat
 
 # /video-studio
 
+> **Noter2 channel videos & code-animation mega-library (`~/.claude/animator-lib`, 115+ kits):** Route to [`claude-animator`](../claude-animator/SKILL.md) (`python ~/.claude/skills/claude-animator/scripts/animator.py engines | search | new | voice | stills | render | qa | ship`) for unified multi-engine scaffolding, deterministic linters, bot TTS timings, gated-RMS mix, and `production.ingest_external`.
+
 One router over 13 vendored repos. Read this file, pick ONE module from the table, then open that module's own SKILL.md and follow it. Never load several modules up front.
 
 `M` = this skill's folder + `/modules` (junctions into `~/.claude/vendor/<repo>`; edit the vendor repo, not a copy).

@@ -224,6 +224,8 @@ def clone_one(spec: RepoSpec, *, force_repair: bool = False) -> dict[str, object
             "--depth",
             "1",
             "--single-branch",
+            "--filter=blob:none",
+            "--no-checkout",
             url,
             str(staging),
         ]
@@ -239,17 +241,38 @@ def clone_one(spec: RepoSpec, *, force_repair: bool = False) -> dict[str, object
                 check=False,
             )
             if proc.returncode == 0 and staging.exists():
-                removed, saved = prune_repo(staging)
-                if target.exists():
-                    safe_rmtree(target)
-                staging.rename(target)
-                return {
-                    "folder": spec.folder,
-                    "repo": spec.repo,
-                    "status": "repaired" if spec.repair else "cloned",
-                    "pruned_media": removed,
-                    "saved_mb": round(saved / (1024 * 1024), 1),
-                }
+                sp = subprocess.run(
+                    [
+                        "git", "-C", str(staging), "sparse-checkout", "set", "--no-cone",
+                        "/*",
+                        "!*.mp4", "!*.mov", "!*.webm", "!*.mkv", "!*.avi",
+                        "!*.gif", "!*.png", "!*.jpg", "!*.jpeg", "!*.webp",
+                        "!*.wav", "!*.mp3", "!*.flac", "!*.ogg",
+                        "!*.ttf", "!*.otf", "!*.woff", "!*.woff2",
+                        "!*.zip", "!*.tar", "!*.gz", "!*.pdf", "!*.blend",
+                        "!/vendor/",
+                    ],
+                    env=env, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                    timeout=30, check=False,
+                )
+                co = subprocess.run(
+                    ["git", "-C", str(staging), "-c", "core.longpaths=true", "checkout"],
+                    env=env, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                    timeout=180, check=False,
+                )
+                if sp.returncode == 0 and co.returncode == 0:
+                    removed, saved = prune_repo(staging)
+                    if target.exists():
+                        safe_rmtree(target)
+                    staging.rename(target)
+                    return {
+                        "folder": spec.folder,
+                        "repo": spec.repo,
+                        "status": "repaired" if spec.repair else "cloned",
+                        "pruned_media": removed,
+                        "saved_mb": round(saved / (1024 * 1024), 1),
+                    }
+                proc = co if co.returncode != 0 else sp
             last_err = (proc.stderr or proc.stdout).strip().splitlines()[-1] if (proc.stderr or proc.stdout) else f"rc={proc.returncode}"
             if "Repository not found" in last_err or "not found" in last_err.lower():
                 break
@@ -277,7 +300,7 @@ def parse_markdown_summary(path: Path) -> tuple[str | None, str]:
         nm = re.search(r'(?m)^name:\s*"?([^"\r\n]+?)"?\s*$', fm)
         if nm:
             name = nm.group(1).strip()
-        folded = re.search(r"(?ms)^description:\s*>-?\s*\r?\n((?:[ \t]+.*?(?:\r?\n|\z))+)", fm)
+        folded = re.search(r"(?ms)^description:\s*>-?\s*\r?\n((?:[ \t]+.*?(?:\r?\n|\Z))+)", fm)
         if folded:
             desc = " ".join(line.strip() for line in folded.group(1).splitlines() if line.strip())
         else:

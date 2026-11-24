@@ -162,7 +162,7 @@ Use for any multi-step change (rename + migration, audit + UI fix, refactors, fe
 
 ## `claude-animator`
 
-Use for making an animated video yourself in code (stick-figure Shorts, toon-3D shorts, 2D long-form, explainers, what-if stories) and handing the finished MP4 to the noter2 bot, which masters, QC-checks, pre-clears, queues, schedules and uploads it like its own. One merged playbook over 50 animation kits in ~/.claude/animator-lib. Triggers - "make a video/short/animation for <channel>", "animate this yourself", "stickman video", "ship it to the bot".
+Use for making any animated video in code (stick-figure Shorts, toon-3D, bean-head cards, p5.brush watercolour, pixel, stop-motion, 2D long-form, GTA HUD motion graphics, Manim, Remotion, HyperFrames) over 115+ animation kits in ~/.claude/animator-lib and shipping finished MP4s to the noter2 bot with automated script/determinism lint, stills QA, gated-RMS mix, and F-D7/LUFS checks. Triggers - 'make a video/short/animation for <channel>', 'animate this yourself', 'stickman video', 'ship it to the bot'.
 
 ## `cli-tools`
 

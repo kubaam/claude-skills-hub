@@ -1,127 +1,137 @@
 ---
 name: claude-animator
-description: Use for making an animated video yourself in code (stick-figure Shorts, toon-3D shorts, 2D long-form, explainers, what-if stories) and handing the finished MP4 to the noter2 bot, which masters, QC-checks, pre-clears, queues, schedules and uploads it like its own. One merged playbook over 50 animation kits in ~/.claude/animator-lib. Triggers - "make a video/short/animation for <channel>", "animate this yourself", "stickman video", "ship it to the bot".
+description: "Use for making any animated video in code (stick-figure Shorts, toon-3D, bean-head cards, p5.brush watercolour, pixel, stop-motion, 2D long-form, GTA HUD motion graphics, Manim, Remotion, HyperFrames) over 115+ animation kits in ~/.claude/animator-lib and shipping finished MP4s to the noter2 bot with automated script/determinism lint, stills QA, gated-RMS mix, and F-D7/LUFS checks. Triggers - 'make a video/short/animation for <channel>', 'animate this yourself', 'stickman video', 'ship it to the bot'."
 ---
 
-# claude-animator: Claude animates, the bot publishes
+# claude-animator: Mega Code-Animation Studio -> noter2 Factory
 
-Pipeline: **idea -> script -> bot voice + word timings -> shots in code -> stills QA -> render -> ship to bot**.
-Every frame is code (canvas, SVG, three.js, Remotion). No image or video model is needed.
+End-to-end pipeline: **discover/pick style -> script -> `lint-script` -> `voice` (bot TTS + timings) -> code shots -> `lint-code` -> `stills --auto` contact sheet QA -> `mix` -> `render` -> `qa` -> `ship`**.
+Every frame is deterministic code (HTML Canvas, SVG, Three.js, p5.brush, Remotion, HyperFrames, Manim, Python 2D). No generative video model is needed.
 
-- Glue script: `python ~/.claude/skills/claude-animator/scripts/animator.py` (below: `A`).
-- Kit library: `~/.claude/animator-lib/` (1.4 GB, every source kit unpacked). Catalog: `references/engines.md`
-  (which engine for which job) and `references/sources.md` (every SKILL.md in the library).
-- Bot: `production.ingest_external` (MCP tool `mcp__noter2__production_ingest_external`, or `A ship`).
+- **Master CLI & Module:** `python ~/.claude/skills/claude-animator/scripts/animator.py` (aliased `A` below).
+- **Harvester & Indexer:** `python ~/.claude/skills/claude-animator/scripts/harvest.py`.
+- **Kit Library:** `~/.claude/animator-lib/` (115+ unpacked kits) + `~/.claude/vendor/` (15+ core repos).
+- **References:**
+  - `references/engines.md`: all 18 registered runnable engines + 125+ kit categories.
+  - `references/styles-atlas.md`: 12 visual master families, channel playbooks, cinematography/acting/audio laws.
+  - `references/sources.md` & `references/index.json`: searchable full-text index of every `SKILL.md`, `STYLE.md`, and `_prompts/*.md`.
+- **Agents:** `~/.claude/agents/claude-animator.md` (standalone director) and `~/.claude/agents/noter-sys-animator.md` (`noter` subsystem worker).
+- **Bot Ingestion:** `production.ingest_external` (`A ship`).
 
-## 1. Pick channel, format, engine
+---
 
-| Channel | Language | Slots/day (long/short) | Default engine |
-|---|---|---|---|
-| `main` (GTA 6) | en | 2 / 8 | stick2d Short; long-2d for longs |
-| `redline` (cars) | en | 0 / 2 | stick2d Short |
-| `infamous` (anime craft) | en | 0 / 3 | stick2d Short |
-| `social_cz` (psychology) | cs | 0 / 3 | stick2d Short |
-| `nightferry` (deep sea) | en | 1 / 1 | long-2d, stick2d Short |
-| `learning_cz` (exams) | cs | 10 / 1 | NotebookLM series stays with the bot; Shorts stick2d |
+## 1. Pick Channel, Format, Engine & Style
 
-Bot gates the video must pass (same as the bot's own):
-- Short: <= 60 s (aim 25-45 s), 1080x1920, spoken words 55-110 (en) or 45-90 (cs).
-- Long: >= 480 s, 1920x1080.
-- Master -14 LUFS, true peak <= -1 dBTP (ingest re-masters; do not pre-limit hard).
-- No frozen picture, no black frames, no forbidden niche terms, script not a near-duplicate of a past one.
-- A channel with 0 slots of a format rejects it (RULE-001).
-
-Engine `stick2d` (canvas stick figures, 9:16, wired into `A`) is the default. Any other engine from
-`references/engines.md` works too: follow that kit's own SKILL.md, then ship its MP4 with `A ship --media`.
-
-## 2. Script
-
-Formula (30-40 s): hook in line 1 (a paradox or "what if", stated as fact, key object on screen in 2 s) ->
-the common belief -> turn on "But" -> 2-3 escalating beats -> one beat that shows the mechanism -> payoff that
-answers the hook, last words = the twist.
-- One idea per sentence, 3-12 words, contractions, numbers as words. Every line must be a picture.
-- Every fact is checked against a primary source before it is written; hedge theories.
-- Original cast and story. Never a real living person, a brand mascot, or another channel's characters,
-  title or layout.
-- Read the channel playbook first: `A bot strategy.get_active_playbook '{"channel_key":"<key>"}'`.
-
-`script.json` in the reel folder = JSON list, one sentence per entry.
-
-## 3. Voice and timing (bot voice, no Whisper)
-
+```bash
+A engines                  # list all 18 runnable engines & readiness
+A catalog                  # summary counts across kits, SKILL.md, STYLE.md, _prompts
+A search "stickman"        # search 125+ kits, skills, and styles for exact recipes
 ```
-A new <slug>                  # reel folder in ~/.claude/animator-work/<slug> from the stick2d template
-# write script.json
-A voice <slug> <channel_key>  # bot tts.synthesize: channel voice -> audio/vo.wav, web/words.js, cue table
+
+| Channel | Lang | Slots/day (L/S) | Recommended Short Engines | Recommended Long Engines | Forbidden Niche Terms (`RULE-001` / Doctrine) |
+|---|---|---|---|---|---|
+| `main` (GTA 6) | `en` | `2 / 8` | `stick2d`, `gta-hud`, `riks3d` | `gta-hud`, `anything2explainer`, `long2d` | `leak`, `spoiler`, `story ending`, `strip club`, `adult club`, `unverified` |
+| `redline` (Cars) | `en` | `0 / 2` | `stick2d`, `zach3d`, `cartoon3d`, `onetake` | *None (0 slots)* | `street racing`, `illegal mod`, `crash gore`, `takeover`, `delete kit` |
+| `infamous` (Anime) | `en` | `0 / 3` | `p5brush`, `stickman-director`, `riks3d` | *None (0 slots)* | `nsfw`, `hentai`, `ecchi`, `lewd`, `sexual`, `chapter leak`, `raw scans` |
+| `social_cz` (Psych) | `cs` | `0 / 3` | `stick2d`, `whatif`, `stickman-director` | *None (0 slots)* | `manipulac`, `gaslight`, `pickup`, `diagnoz`, `zdravotni rad`, `temna psycholog` |
+| `nightferry` (Sea) | `en` | `1 / 1` | `cartoon3d`, `zach3d`, `stick2d` | `long2d`, `robbi2d`, `anything2explainer` | `conspiracy`, `hoax`, `graphic remains`, `partisan`, `fake footage` |
+| `learning_cz` (Edu) | `cs` | `10 / 1` | `stick2d`, `onetake` | `explainer-board`, `robbi2d`, `anything2explainer` | `hotove odpovedi`, `tahak`, `podvadeni`, `cheat`, `clickbait`, `ambis` |
+
+Hard bot gates:
+- **Short:** `<= 60.0 s` (aim `25-45 s`), `1080x1920`, spoken words `55-110` (`en`) or `45-90` (`cs`).
+- **Long:** `>= 480.0 s`, `1920x1080`.
+- **Master audio:** `-14.0 LUFS` (`[-18, -11]`), true peak `<= -1.0 dBTP`.
+- **Clean frames:** zero black intervals (`>= 0.1 s`), zero frozen spans (`>= 0.4 s`), zero forbidden terms, non-duplicate script.
+
+---
+
+## 2. Script & Doctrine Gate (`lint-script`)
+
+Formula (30-40 s Short):
+1. **Hook (Sentence 1, 0-3 s):** Paradox or "what if" stated as concrete fact; key object appears on screen within 2 s. Never use "In today's video", "Let's delve", or "Have you ever wondered".
+2. **Setup (1-2 lines):** Common belief or concrete scene.
+3. **Pivot:** Turn on `"But..."` / `"Except..."`.
+4. **Escalation & Mechanism:** 2-3 escalating physical beats + 1 longer beat showing *how* it works visually.
+5. **Twist / Payoff:** Answers the hook; the twist lands on the final words.
+
+Rules:
+- One visual idea per sentence, 3-15 words (warn >18), contractions, **write multi-digit numbers as spoken words** (`"thirty four"`, not `"34"`).
+- Verify historical/scientific claims against primary sources before writing; hedge hypotheses.
+- Original cast and story only; no real living people, brand mascots, or copied creator shot-for-shot clones.
+- Read live channel playbook first: `A bot strategy.get_active_playbook '{"channel_key":"<key>"}'`.
+
+```bash
+A new <slug> [--engine stick2d]             # scaffold reel in ~/.claude/animator-work/<slug>
+# write script.json (JSON list of spoken sentences)
+A lint-script <slug> <channel_key> [--format short|long]
 ```
-The cue table prints each sentence with start/end seconds and start frame (30 fps). Never type a time by
-hand: every shot and action is anchored to a word time from `audio/words_new.json`. Never re-time,
-stretch or trim the voice afterwards. Local Whisper is forbidden here; kits that ask for Whisper or
-ElevenLabs alignment take these bot timings instead.
 
-## 4. Shots (stick2d: rewrite `web/shots.js`)
+---
 
-`SHOTS.push({start, end, tr, draw(ctx, lt, t)})` in voice seconds; `tr` is `'whip'` or `'cut'`.
-Rig, hats, faces, arm IK: `web/chars.js`. Sets and props: `web/env.js` (add new ones in `env2.js`, list it
-in `web/index.html`). Helpers (`kf`, easing, shapes): `web/lib.js`. Captions come from `words.js`.
+## 3. Voice & Exact Word Timings (`voice`)
 
-Direction rules (merged from every kit; each came from a rejected render):
-- **Sound-off test.** Characters, props, light and camera act out every sentence literally. No fact
-  cards, title cards, chips, meters or floating labels. In-scene text only on a prop, one short piece.
-- **Shot rhythm (Short).** 10-14 setups, most 2-4 s, none under 1 s or over 6 s; the mechanism shot is
-  the longest. Vary size every cut: hook medium close-up -> wide -> two-shot -> insert on the key object ->
-  reaction close-up -> payoff wide. Fastest in the first 40 %, calmer for the payoff.
-- **Camera never still.** Every shot has one slow eased push (1.00 -> 1.04-1.14) or drift; pushes
-  outnumber pulls 2:1. Moves start 2-6 frames before their word. Shake only on a real impact, decays
-  in 0.5 s. Long-form is the opposite: holds of 3-6 s, classic coverage, no whips.
-- **Acting.** Anticipation -> overshoot -> settle. Blinks, breathing and one secondary motion always on.
-  Walk phase = distance travelled (no foot sliding). Feet on a surface with a contact shadow. Props are
-  held in the hand, carried in or revealed, never popped in. Nothing passes through solid things.
-- **Look.** Same ink weight on every character, one costume colour per character, one motivated light
-  per shot, warm against cool, something always moving in the air. 12+ purposeful props per set.
-- **Captions.** 1-2 lowercase words, white with dark outline, swapped on word onsets, at ~70 % height.
-  Faces at 30-45 % height, key props out of the caption band (y 1250-1420 of 1920) and inside x 100-980.
-- **Determinism.** A frame is a pure function of its number: no `Math.random`, `Date.now`.
-- **No repeats.** Adjacent shots never share layout, camera move, transition and action.
-
-## 5. Stills before render
-
+```bash
+A voice <slug> <channel_key>
 ```
-A stills <slug> 1.5,4.2,9.0,...   # one per shot middle + each transition and key action
+Calls `noter2` `tts.synthesize` (with `audio.compile_captions` fallback) -> `audio/vo.wav`, `audio/words_new.json`, `web/words.js`, and prints the sentence cue table with start/end seconds and frame numbers (`30 fps`).
+- Anchor EVERY shot, camera move, action, and SFX to `audio/words_new.json` timestamps.
+- Never re-time, stretch, or trim `vo.wav` afterwards. Local Whisper is forbidden.
+
+---
+
+## 4. Direct & Code Shots (`lint-code`)
+
+Consult `references/styles-atlas.md` for safe zones and cinematography rules:
+- **Sound-Off Test:** Characters, props, light, and camera act out every sentence literally. No floating label cards, title cards, meters, or HUD chips in narrative Shorts (only diegetic text on in-scene props, never mirrored).
+- **Shot Rhythm (Short):** 10-14 setups, `2-4 s` typical (`0.8-6.5 s` bounds); longest shot = mechanism beat. Vary shot size every cut (`MCU -> Wide -> Two-Shot -> Insert -> Reaction CU -> Payoff Wide`).
+- **Camera Always Alive:** Slow eased push (`1.00 -> 1.04..1.14`) or drift on every shot; pushes outnumber pulls `2:1`; camera moves start `2-6` frames *before* their word. Impact shake decays in `0.5 s`. Long-form uses calmer `3-6 s` holds without whips.
+- **Acting & Physics:** Anticipation -> `backOut` overshoot -> damped settle; continuous breathing, deterministic blinks, and 1 ambient secondary motion; walk phase strictly matched to ground distance; contact shadows under feet/props; zero limb-through-solid collisions.
+- **9:16 Safe Zones (`1080x1920`):** Faces at `y 576..864` (`30-45%`), key props in `x 100..980` and outside the caption band (`y 1250..1420`), captions at `y ~ 1345` (`1-2` lowercase words swapped on word onset).
+- **Determinism:** Pure function of frame number (`renderFrame(f)`). Never use `Math.random()`, `Date.now()`, `new Date()`, `performance.now()`, or `crypto.getRandomValues()`.
+
+```bash
+A lint-code <slug>         # checks determinism bans, shot timings, voiceover sync & transitions
 ```
-Read every JPG. Fix before rendering: face under a caption, prop floating, limb through a table, empty
-frame, mirrored text, a shot that does not read without sound. Rendering is slow, looking is fast.
 
-## 6. Sound and render
+---
 
-Edit the cue table in the reel's `audio.py` (synthesised music + SFX, placed in voice seconds):
-music is a quiet underscore ~14 dB under the voice that stops at the twist; SFX only on visible events
-(under 8 per 20 s), in the pause after the word, never on it; the voice always dominates.
+## 5. Stills Contact Sheet QA (`stills --auto`)
+
+```bash
+A stills <slug> --auto     # renders shot starts/midpoints/end + builds stills/contact_sheet.jpg
 ```
-A render <slug>               # mix -> picture -> <reel>/<slug>.mp4 (about 13 s of render per video second)
+Inspect `stills/contact_sheet.jpg` (and individual `stills/s_*.jpg` if needed) via `read_file` BEFORE full render. Fix any:
+- face obscured by captions (`y 1250..1420`),
+- floating prop or foot sliding,
+- limb clipping through furniture/vehicle,
+- empty frame, mirrored diegetic text, or shot unreadable with sound muted.
+
+---
+
+## 6. Audio Mix, Render & Automated Technical QA (`mix`, `render`, `qa`)
+
+- Music underscore sits at `-14 dB` (or `-6 dB` for `cartoon3d`) under voice gated RMS and cuts/drops to low drone at the twist.
+- Max ~8 SFX per `20 s`, placed in micro-pauses *after* the anchor word, peaks capped at `<= 0.7x` voice peak.
+
+```bash
+A mix <slug> [--music-db -14] [--sfx-db -6]    # run audio.py or gated-RMS FFmpeg stem mix
+A render <slug> [--format short|long]          # lint-code -> mix -> render -> mux -14 LUFS -> qa
+A qa <slug> [--format short|long]              # ffprobe + blackdetect + freezedetect + ebur128 + qa_sheet.jpg
 ```
-Run it in the background for anything over a few seconds. Then check duration and a 1 fps contact sheet.
+Open `<slug>/qa_sheet.jpg` (`1 fps` contact sheet) and confirm `qa` returned `"status": "PASS"`.
 
-## 7. Ship to the bot
+---
 
+## 7. Ship to noter2 (`ship`)
+
+```bash
+A ship <slug> <channel_key> --title "..." --description "..." [--format short|long] [--channel-id UC...]
 ```
-A ship <slug> <channel_key> --title "..." --description "..."      # add --format long --media <mp4> for longs
-```
-The bot copies the file into its own job folder, re-masters to -14 LUFS, runs F-D7 media QC and F-I7
-pre-clearance, builds SEO (with `--channel-id UC...`) and enqueues the episode. Result statuses:
-`READY_FOR_REVIEW` (queued), `BLOCKED_BY_MEDIA_QC`, `BLOCKED_BY_PRECLEARANCE`, `BLOCKED_TOO_LONG`,
-`BLOCKED_TOO_SHORT`. On a block: read `media_qc_failures` / `preclearance_detail` in the job's
-`manifest.json`, fix the reel, ship again. A rejected script (word count, niche term) fails before any work.
+Runs `qa`, then invokes `production.ingest_external` (`-14 LUFS` master, `F-D7` media QC, `F-I7` pre-clearance, SEO packaging, `queue.enqueue_episode`).
+- `READY_FOR_REVIEW`: queued cleanly for normal bot scheduling/approval/upload (`queue.list`, `schedule.claim_slot`, `approval.request`, `queue.publish_next`).
+- Never self-approve, never skip pre-clearance, never invoke uploaders directly.
+- If `BLOCKED_*`, inspect `media_qc_failures` or `preclearance_detail` in the job's `manifest.json`, fix the reel, re-render, and re-ship.
 
-After `READY_FOR_REVIEW` the episode is an ordinary queue item: slot, approval, publishAt and upload follow
-the bot's own path (`queue.list`, `schedule.claim_slot`, `approval.request`, `queue.publish_next`).
-Never approve your own episode, never call the uploader directly, never skip pre-clearance.
-Title: <= 100 chars, no clickbait the video does not pay off. The video is synthetic media; the bot sets
-the disclosure.
-
-## Limits to state honestly
-- Claude cannot hear audio: levels are set by rule and measured by the bot; the user's ears are final.
-- `stick2d` render is single-process (~2.4 frames/s at 1080x1920).
-- Kits that call paid generators (Atlas Cloud, Seedream, Flow image steps) or need Blender are reference
-  material unless the user asks for them; the bot's own `fleet.*`, `flow.*`, `tts.*` actions replace their
-  API calls.
+## Limits & Hard Bans
+- Blocked: heavy local AI servers (Ollama, Pinokio, ComfyUI, `llama-server`, `whisper-server`) and paid generator APIs (`elevenlabs`, `seedream`, `atlascloud`, `higgsfield`). Voice/captions ALWAYS use `A voice` (or local Kokoro TTS already wired in `noter2`); image generation if ever needed ALWAYS uses `noter2` `flow.*` / `gemini_app.*`.
+- Agent cannot listen to audio directly: levels are enforced mathematically via gated-RMS + `ebur128`; user ears are final.
