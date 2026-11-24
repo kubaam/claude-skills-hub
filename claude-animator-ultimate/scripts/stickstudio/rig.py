@@ -63,6 +63,9 @@ class Proportions:
                                 forearm=0.17, thigh=0.23, shin=0.23),
             "kid": Proportions(head_r=0.14, neck=0.025, torso=0.25, upper_arm=0.14,
                                forearm=0.13, thigh=0.17, shin=0.17),
+            # narrated-cartoon look: ~3.5 head-heights tall, legs 1.4 head-heights
+            "cartoon": Proportions(head_r=0.143, neck=0.015, torso=0.27, upper_arm=0.15,
+                                   forearm=0.14, thigh=0.2, shin=0.2),
         }
         try:
             return presets[name]

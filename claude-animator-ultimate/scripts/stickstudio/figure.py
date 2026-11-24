@@ -5,11 +5,15 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 import math
 
+from PIL import Image
+
 from .draw import Canvas, Color, Vec, hex_color, mix
-from .rig import Pose, Proportions, Solved, solve
+from .rig import NEUTRAL, Pose, Proportions, Solved, solve
 
 INK: Color = (20, 20, 24)
 WHITE: Color = (255, 255, 255)
+PLUM: Color = (36, 23, 38)  # cartoon-style character ink
+STYLES: tuple[str, ...] = ("stick", "cartoon")
 
 # eyes, brows (deg, + = angry inner-down), mouth, extras
 EXPRESSIONS: dict[str, dict[str, object]] = {
@@ -62,6 +66,8 @@ class Look:
     accessories: tuple[str, ...] = ()
     proportions: str = "classic"
     label: str | None = None         # name tag under the figure
+    style: str = "stick"             # stick | cartoon (bean head + outfit blob, plum ink, dot hands, no feet)
+    seed: int = 0                    # per-character wobble of the hand-drawn head outline
 
     @staticmethod
     def from_spec(d: dict[str, object]) -> "Look":
@@ -76,10 +82,15 @@ class Look:
         head = str(d.get("head", "outline"))
         if head not in ("outline", "solid"):
             raise ValueError(f"head must be outline|solid, got {head!r}")
-        Proportions.preset(str(d.get("proportions", "classic")))
+        style = str(d.get("style", "stick"))
+        if style not in STYLES:
+            raise ValueError(f"style must be one of {STYLES}, got {style!r}")
+        cartoon = style == "cartoon"
+        props = str(d.get("proportions", "cartoon" if cartoon else "classic"))
+        Proportions.preset(props)
         return Look(
-            color=col("color", INK) or INK,
-            thickness=float(d.get("thickness", 0.03)),  # type: ignore[arg-type]
+            color=col("color", PLUM if cartoon else INK) or INK,
+            thickness=float(d.get("thickness", 0.0157 if cartoon else 0.03)),  # type: ignore[arg-type]
             head=head,
             head_fill=col("head_fill", WHITE) or WHITE,
             shirt=col("shirt", None),
@@ -87,10 +98,12 @@ class Look:
             accent=col("accent", (230, 57, 70)) or (230, 57, 70),
             rim=col("rim", None),
             hands=bool(d.get("hands", True)),
-            feet=bool(d.get("feet", True)),
+            feet=bool(d.get("feet", not cartoon)),
             accessories=acc,
-            proportions=str(d.get("proportions", "classic")),
+            proportions=props,
             label=str(d["label"]) if d.get("label") else None,
+            style=style,
+            seed=int(d.get("seed", 0)),  # type: ignore[arg-type]
         )
 
 
@@ -113,6 +126,8 @@ class FigureState:
     face: FaceState = field(default_factory=FaceState)
     ik: dict[str, Vec] | None = None
     alpha: float = 1.0
+    light: Vec | None = None   # screen-space unit vector toward the key light; shades head/outfit (cartoon style)
+    shade: float = 0.3         # 0 flat .. 1 strong form shadow
 
 
 def _w(pt: Vec, st: FigureState) -> Vec:
@@ -138,6 +153,17 @@ def _alpha(c: Color, a: float) -> Color:
 def _draw_body(cv: Canvas, look: Look, st: FigureState, sol: Solved,
                color_override: Color | None = None, offset: Vec = (0.0, 0.0)) -> None:
     P = {k: (_w(v, st)[0] + offset[0], _w(v, st)[1] + offset[1]) for k, v in sol.pts.items()}
+    if look.style == "cartoon":
+        # in front view limbs hang from the shoulders/hips of the outfit blob, not from the spine
+        fv = max(0.0, min(1.0, st.pose.get("front", 0.0)))
+        for side, sgn in (("f", 1.0), ("b", -1.0)):
+            for joints, half in (((f"elbow_{side}", f"hand_{side}"), sol.head_r * st.height * 0.62),
+                                 ((f"knee_{side}", f"foot_{side}"), sol.head_r * st.height * 0.3)):
+                dx = sgn * st.facing * fv * half
+                for j in joints:
+                    P[j] = (P[j][0] + dx, P[j][1])
+            P[f"shoulder_{side}"] = (P["chest"][0] + sgn * st.facing * fv * sol.head_r * st.height * 0.62, P["chest"][1])
+            P[f"hipj_{side}"] = (P["hip"][0] + sgn * st.facing * fv * sol.head_r * st.height * 0.3, P["hip"][1])
     ink = _alpha(color_override or look.color, st.alpha)
     w = look.thickness * st.height
     legc = _alpha(color_override or look.pants or look.color, st.alpha)
@@ -145,6 +171,8 @@ def _draw_body(cv: Canvas, look: Look, st: FigureState, sol: Solved,
     front = st.pose.get("front", 0.0)
 
     def limb(a: str, b: str, c: str, col: Color) -> None:
+        if look.style == "cartoon":
+            a = {"chest": f"shoulder_{b[-1]}", "hip": f"hipj_{b[-1]}"}.get(a, a)
         cv.line([P[a], P[b], P[c]], col, w)
 
     # back limbs slightly darker when there is no shirt colour, for depth in side view
@@ -158,8 +186,11 @@ def _draw_body(cv: Canvas, look: Look, st: FigureState, sol: Solved,
     if look.feet:
         _foot(cv, P["knee_b"], P["foot_b"], st, w, back if look.pants is None else legc)
     # torso
-    cv.line([P["hip"], P["chest"], P["neck"]], ink, w)
-    if look.shirt is not None and color_override is None:
+    if look.style == "cartoon":
+        _outfit_blob(cv, look, st, P, hr, color_override)
+    else:
+        cv.line([P["hip"], P["chest"], P["neck"]], ink, w)
+    if look.shirt is not None and color_override is None and look.style != "cartoon":
         _shirt(cv, look, st, P, w)
     if "skirt" in look.accessories and color_override is None:
         _skirt(cv, look, st, P, w)
@@ -172,7 +203,9 @@ def _draw_body(cv: Canvas, look: Look, st: FigureState, sol: Solved,
         _scarf(cv, look, st, P, w)
     # head
     hc = P["head"]
-    if look.head == "solid" or color_override is not None:
+    if look.style == "cartoon":
+        _bean_head(cv, look, st, hc, hr, ink, color_override is not None)
+    elif look.head == "solid" or color_override is not None:
         cv.circle(hc, hr + w * 0.5, fill=ink)
     else:
         cv.circle(hc, hr, fill=_alpha(look.head_fill, st.alpha), outline=ink, width=w)
@@ -184,8 +217,82 @@ def _draw_body(cv: Canvas, look: Look, st: FigureState, sol: Solved,
                 fn(cv, look, st, hc, hr, w, front)
     limb("chest", "elbow_f", "hand_f", ink)
     if look.hands:
-        cv.circle(P["hand_f"], w * 0.85, fill=ink)
-        cv.circle(P["hand_b"], w * 0.85, fill=back)
+        hand_r = w * (1.7 if look.style == "cartoon" else 0.85)
+        cv.circle(P["hand_f"], hand_r, fill=ink)
+        cv.circle(P["hand_b"], hand_r, fill=back)
+
+
+def _bean(c: Vec, rx: float, ry: float, seed: int, wobble: float = 0.015) -> list[Vec]:
+    """Hand-drawn bean: pointier crown, narrower chin, slight deterministic wobble."""
+    pts: list[Vec] = []
+    for i in range(48):
+        a = 2 * math.pi * i / 48
+        sa, ca = math.sin(a), math.cos(a)
+        r = 1 + wobble * math.sin(5 * a + seed * 1.7) + wobble * 0.6 * math.sin(3 * a + seed)
+        x = ca * rx * r * (1 - 0.09 * max(0.0, sa))
+        y = sa * ry * r * (1.05 if sa < 0 else 0.97)
+        pts.append((c[0] + x, c[1] + y))
+    return pts
+
+
+def _bean_head(cv: Canvas, look: Look, st: FigureState, hc: Vec, hr: float, ink: Color, silhouette: bool) -> None:
+    w = look.thickness * st.height
+    rx, ry = hr, hr * 0.94
+    # ink ring thicker on the bottom/shadow side: dark bean shifted down, white bean on top
+    cv.poly(_bean((hc[0], hc[1] + w * 0.55), rx + w * 1.05, ry + w * 1.25, look.seed), fill=ink)
+    if silhouette:
+        return
+    fill = _alpha(look.head_fill, st.alpha)
+    if st.light is None or st.shade <= 0:
+        cv.poly(_bean(hc, rx, ry, look.seed), fill=fill)
+        return
+    # form shadow: shaded bean, then lit beans shrunk toward the light (they stay inside -> crescent)
+    shade_c = mix(look.head_fill, (128, 124, 170), 0.42 * st.shade)
+    cv.poly(_bean(hc, rx, ry, look.seed), fill=_alpha(shade_c, st.alpha))
+    lx, ly = st.light
+    for d, k in ((0.2, 0.5), (0.24, 1.0)):
+        dd = d * min(1.0, st.shade * 2)
+        c2 = (hc[0] + lx * rx * dd, hc[1] + ly * ry * dd)
+        cv.poly(_bean(c2, rx * (1 - dd), ry * (1 - dd), look.seed), fill=_alpha(mix(shade_c, look.head_fill, k), st.alpha))
+
+
+def _outfit_blob(cv: Canvas, look: Look, st: FigureState, P: dict[str, Vec], hr: float,
+                 color_override: Color | None) -> None:
+    """Outfit IS the body: a bean from hips to shoulders with plum ink."""
+    c, h = P["chest"], P["hip"]
+    w = look.thickness * st.height
+    dx, dy = c[0] - h[0], c[1] - h[1]
+    ln = math.hypot(dx, dy) or 1.0
+    ux, uy = dx / ln, dy / ln
+    nx, ny = -uy, ux
+    front = st.pose.get("front", 0.0)
+    half = hr * (0.55 + 0.2 * front)
+    top_ext, bot_ext = hr * 0.18, hr * 0.12
+    pts: list[Vec] = []
+    for i in range(40):
+        a = 2 * math.pi * i / 40
+        t = 0.5 + 0.5 * math.sin(a)          # 0 at shoulders .. 1 at hem
+        along = -top_ext + (ln + top_ext + bot_ext) * t
+        width = half * (0.86 + 0.24 * t) * math.cos(a)  # widens toward the hem like a tunic
+        bx = c[0] - ux * along + nx * width
+        by = c[1] - uy * along + ny * width
+        pts.append((bx, by))
+    base = look.shirt or (79, 127, 191)
+    if color_override is not None:
+        cv.poly(pts, fill=color_override)
+        return
+    if st.light is not None and st.shade > 0:
+        cv.poly(pts, fill=_alpha(mix(base, (40, 36, 80), 0.38 * st.shade), st.alpha))
+        cx = sum(p[0] for p in pts) / len(pts)
+        cy = sum(p[1] for p in pts) / len(pts)
+        d = 0.2 * min(1.0, st.shade * 2)
+        lx, ly = st.light
+        lit = [(cx + (x - cx) * (1 - d) + lx * hr * 1.2 * d, cy + (y - cy) * (1 - d) + ly * hr * 1.2 * d)
+               for x, y in pts]
+        cv.poly(lit, fill=_alpha(base, st.alpha))
+        cv.poly(pts, outline=_alpha(look.color, st.alpha), width=w * 1.1)
+    else:
+        cv.poly(pts, fill=_alpha(base, st.alpha), outline=_alpha(look.color, st.alpha), width=w * 1.1)
 
 
 def _foot(cv: Canvas, knee: Vec, foot: Vec, st: FigureState, w: float, col: Color) -> None:
@@ -384,12 +491,21 @@ def _extra(cv: Canvas, kind: str, hc: Vec, hr: float, f: int, look: Look) -> Non
 
 
 # ---------------------------------------------------------- head accessories
+def _dome(hc: Vec, hr: float, k: float = 1.04, a0: int = 198, a1: int = 342) -> list[Vec]:
+    """Top cap of the head above a chord (stays above the eyes)."""
+    return [(hc[0] + math.cos(math.radians(a)) * hr * k, hc[1] + math.sin(math.radians(a)) * hr * k)
+            for a in range(a0, a1 + 1, 8)]
+
+
 def _cap(cv: Canvas, look: Look, st: FigureState, hc: Vec, hr: float, w: float, front: float) -> None:
-    cv.poly([(hc[0] - hr * 1.02, hc[1] - hr * 0.2)] +
-            [(hc[0] + math.cos(math.radians(a)) * hr * 1.02, hc[1] + math.sin(math.radians(a)) * hr * 1.02) for a in range(180, 361, 15)],
-            fill=look.accent)
-    bx = hc[0] + st.facing * hr * (0.9 - 0.5 * front)
-    cv.line([(hc[0], hc[1] - hr * 0.2), (bx + st.facing * hr * 0.6, hc[1] - hr * 0.15)], look.accent, w * 1.3)
+    dome = _dome(hc, hr)
+    cv.poly(dome, fill=look.accent, outline=look.color, width=w * 0.45)
+    y = dome[0][1]
+    side = 1 - front
+    tip = hc[0] + st.facing * hr * (0.55 + 0.75 * side)
+    root = hc[0] + st.facing * hr * 0.2
+    cv.poly([(root, y - hr * 0.04), (tip, y + hr * 0.06 * side), (tip, y + hr * (0.06 * side + 0.12)),
+             (root, y + hr * 0.08)], fill=look.accent, outline=look.color, width=w * 0.45)
 
 
 def _tophat(cv: Canvas, look: Look, st: FigureState, hc: Vec, hr: float, w: float, front: float) -> None:
@@ -468,9 +584,11 @@ def _headband(cv: Canvas, look: Look, st: FigureState, hc: Vec, hr: float, w: fl
 
 
 def _helmet(cv: Canvas, look: Look, st: FigureState, hc: Vec, hr: float, w: float, front: float) -> None:
-    pts = [(hc[0] + math.cos(math.radians(a)) * hr * 1.12, hc[1] + math.sin(math.radians(a)) * hr * 1.12) for a in range(180, 361, 12)]
-    cv.poly(pts + [(hc[0] + hr * 1.12, hc[1] - hr * 0.05), (hc[0] - hr * 1.12, hc[1] - hr * 0.05)], fill=look.accent,
-            outline=look.color, width=w * 0.4)
+    dome = _dome(hc, hr, 1.1, 196, 344)
+    cv.poly(dome, fill=look.accent, outline=look.color, width=w * 0.45)
+    y = dome[0][1]
+    cv.rect(hc[0] - hr * 1.25, y - hr * 0.02, hc[0] + hr * 1.25, y + hr * 0.1, fill=look.accent, outline=look.color,
+            width=w * 0.45, radius=hr * 0.05)
 
 
 def _hood(cv: Canvas, look: Look, st: FigureState, hc: Vec, hr: float, w: float, front: float) -> None:
@@ -482,3 +600,13 @@ _HEAD_ACC = {
     "bow": _bow, "glasses": _glasses, "sunglasses": _sunglasses, "beard": _beard, "mustache": _mustache,
     "headband": _headband, "helmet": _helmet, "hood": _hood,
 }
+
+
+def face_texture(face: FaceState, size: int = 256, ink: Color = INK, skin: Color = WHITE,
+                 facing: int = 1) -> Image.Image:
+    """Front-view face decal for the 3D head: the image disc maps onto the head's front hemisphere."""
+    cv = Canvas(size, size, ss=2, bg=skin)
+    hr = size * 0.5
+    st = FigureState(size / 2, size / 2, size, NEUTRAL, facing=facing, face=face)
+    _face(cv, Look(color=ink), st, (size / 2, size / 2), hr * 0.92, 1.0, hr * 0.27)
+    return cv.finish()
