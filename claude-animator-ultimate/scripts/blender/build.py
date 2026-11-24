@@ -868,6 +868,108 @@ def clouds(item: dict) -> None:
             o.scale = (1.4, 1.0, 0.6)
 
 
+def airliner(item: dict, idx: int) -> bpy.types.Object:
+    """Procedural jet airliner: fuselage tube, nose and tail cones, swept wings, fin, window row.
+
+    windows: "square" (sharp corners) or "round"; crack: index of a window that shows a corner crack."""
+    L = float(item.get("length", 28.0))
+    r = L * 0.06
+    body_m = mat(f"jetbody{idx}", str(item.get("color", "#f1f1ec")), sparkle=0.5)
+    stripe_m = mat(f"jetstripe{idx}", str(item.get("stripe", "#2f5fb3")))
+    glass = unlit(f"jetglass{idx}", "#24313f", 1.0)
+    root = bpy.data.objects.new(str(item.get("id", f"jet{idx}")), None)
+    coll("set").objects.link(root)
+
+    def along_x(o: bpy.types.Object, x: float) -> None:
+        o.parent = root
+        o.rotation_euler = (0, math.radians(90), 0)
+        o.location = (x, 0, r)
+
+    body = mesh_obj(f"fuselage{idx}", bm_cylinder(r, r, L * 0.72, 32, base_at_origin=False), body_m)
+    along_x(body, 0.0)
+    nose = mesh_obj(f"nose{idx}", bm_cylinder(r, r * 0.12, L * 0.12, 32), body_m)
+    along_x(nose, L * 0.36)
+    tail = mesh_obj(f"tailcone{idx}", bm_cylinder(r, r * 0.25, L * 0.16, 32), body_m)
+    tail.parent = root
+    tail.rotation_euler = (0, math.radians(-90), 0)
+    tail.location = (-L * 0.36, 0, r)
+    stripe = mesh_obj(f"jetstripe{idx}", bm_cylinder(r * 1.01, r * 1.01, L * 0.7, 32, base_at_origin=False), stripe_m)
+    along_x(stripe, 0.0)
+    stripe.scale = (0.18, 1.0, 1.0)  # thin band (local X of the rotated tube is world Z)
+    for side in (-1, 1):
+        bm = bmesh.new()
+        v = [bm.verts.new(q) for q in ((L * 0.08, 0, 0), (-L * 0.1, 0, 0), (-L * 0.2, side * L * 0.42, 0),
+                                       (-L * 0.12, side * L * 0.42, 0))]
+        bm.faces.new(v if side > 0 else list(reversed(v)))
+        bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=r * 0.12)
+        w = mesh_obj(f"wing{idx}_{side}", bm, body_m, smooth=False)
+        w.parent = root
+        w.location = (0, 0, r * 0.55)
+    bm = bmesh.new()
+    v = [bm.verts.new(q) for q in ((-L * 0.32, 0, 0), (-L * 0.44, 0, 0), (-L * 0.47, 0, L * 0.17), (-L * 0.41, 0, L * 0.17))]
+    bm.faces.new(v)
+    bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=r * 0.1)
+    fin = mesh_obj(f"fin{idx}", bm, stripe_m, smooth=False)
+    fin.parent = root
+    fin.location = (0, 0, r * 1.7)
+    shape = str(item.get("windows", "round"))
+    if shape not in ("round", "square"):
+        die(f"airliner windows must be round|square, got {shape!r}")
+    n = int(item.get("window_count", 14))
+    crack = item.get("crack")
+    ws = r * 0.32
+    for side in (-1, 1):
+        for k in range(n):
+            x = -L * 0.26 + k * (L * 0.5) / max(1, n - 1)
+            if shape == "round":
+                bm = bmesh.new()
+                bmesh.ops.create_circle(bm, cap_ends=True, segments=16, radius=ws / 2)
+                bmesh.ops.scale(bm, vec=(0.8, 1.0, 1.0), verts=bm.verts)
+            else:
+                bm = bm_box(ws, ws, 0.004, base_at_origin=False)
+            wob = mesh_obj(f"window{idx}_{side}_{k}", bm, glass, collection="noink", smooth=False)
+            wob.parent = root
+            wob.location = (x, side * (r * 1.005), r * 1.25)
+            wob.rotation_euler = (math.radians(90), 0, 0)
+            if crack is not None and int(crack) == k and side == -1:
+                ink = unlit(f"crack{idx}", "#0b0a0c", 1.0)
+                pts = [(x + ws / 2, r * 1.25 + ws / 2)]
+                rnd = random.Random(idx * 31 + k)
+                for _ in range(6):
+                    px, pz = pts[-1]
+                    pts.append((px + rnd.uniform(0.05, 0.16) * r, pz + rnd.uniform(0.02, 0.12) * r))
+                for (ax, az), (bx, bz) in zip(pts, pts[1:]):
+                    seg = mesh_obj(f"crackseg{idx}", bm_box(math.hypot(bx - ax, bz - az), 0.004, r * 0.025,
+                                                            base_at_origin=False), ink, collection="noink", smooth=False)
+                    seg.parent = root
+                    seg.location = ((ax + bx) / 2, -(r * 1.012), (az + bz) / 2)
+                    seg.rotation_euler = (0, -math.atan2(bz - az, bx - ax), 0)
+    x, y = (float(v) for v in item["at"])
+    root.location = (x, y, float(item.get("z", 0.0)))
+    root.rotation_euler = (0, 0, math.radians(float(item.get("yaw", 0))))
+    return root
+
+
+def tank(item: dict, idx: int) -> None:
+    """Open concrete test tank with water inside (size = inner width, depth, wall height)."""
+    w, d, hgt = (float(v) for v in item.get("size", [36, 10, 5]))
+    x, y = (float(v) for v in item["at"])
+    wall = painted(f"tankwall{idx}", "#a9a49a", "#bab5aa", 1.5, seams="#6a665e", seam_scale=(3.0, 0.5))
+    t = 0.5
+    for name, size, loc in (("n", (w + 2 * t, t, hgt), (0, d / 2 + t / 2, 0)), ("s", (w + 2 * t, t, hgt), (0, -d / 2 - t / 2, 0)),
+                            ("e", (t, d, hgt), (w / 2 + t / 2, 0, 0)), ("w", (t, d, hgt), (-w / 2 - t / 2, 0, 0))):
+        o = mesh_obj(f"tank{idx}_{name}", bm_box(*size), wall, smooth=False)
+        o.location = (x + loc[0], y + loc[1], 0)
+    level = float(item.get("level", hgt * 0.8))
+    m, nt = _new_mat(f"tankwater{idx}")
+    lw = nt.nodes.new("ShaderNodeLayerWeight")
+    lw.inputs["Blend"].default_value = 0.4
+    albedo = _mix_rgb(nt, lw.outputs["Facing"], lin(str(item.get("color", "#3f9fc4"))), lin("#a8e0ee"))
+    toon_finish(m, nt, albedo, None, True, sparkle=1.0)
+    wat = mesh_obj(f"tankwater{idx}", bm_box(w, d, 0.05), m, collection="noink", smooth=False)
+    wat.location = (x, y, level)
+
+
 # ------------------------------------------------------------------ character cards
 def card(ch: dict, idx: int) -> tuple[bpy.types.Object, bpy.types.Object]:
     H = float(ch.get("height", 1.8))
@@ -1107,7 +1209,7 @@ def setup_camera(plan: dict) -> bpy.types.Object:
 
 # ------------------------------------------------------------------ main
 BUILDERS = ("ground", "road", "tree", "forest", "building", "city", "water", "mountains", "hills", "fence", "sign",
-            "box", "car", "rail", "room", "lamp_post", "rocks", "clouds")
+            "box", "car", "rail", "room", "lamp_post", "rocks", "clouds", "airliner", "tank")
 
 
 def build(plan: dict, out_dir: Path) -> Animator:
@@ -1162,6 +1264,10 @@ def build(plan: dict, out_dir: Path) -> Animator:
             rocks(item, i)
         elif kind == "clouds":
             clouds(item)
+        elif kind == "airliner":
+            named[str(item.get("id", f"jet{i}"))] = airliner(item, i)
+        elif kind == "tank":
+            tank(item, i)
         else:
             die(f"unknown set type {kind!r} (item {i}); known: {', '.join(BUILDERS)}")
     for mv in plan.get("movers", []):
