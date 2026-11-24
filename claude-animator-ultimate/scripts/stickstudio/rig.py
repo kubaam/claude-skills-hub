@@ -197,8 +197,8 @@ def solve(
             is_leg = limb.startswith("leg")
             l1 = prop.thigh if is_leg else prop.upper_arm
             l2 = prop.shin if is_leg else prop.forearm
-            # Knees bulge forward (+x), elbows bulge backward/down.
-            bend = -1.0 if is_leg else 1.0
+            # Screen y points down, so bend=+1 bulges a downward limb toward +x: knees forward, elbows back/down.
+            bend = 1.0 if is_leg else -1.0
             mid, end = ik2(pts[root_j], target, l1, l2, bend)
             pts[mid_j], pts[end_j] = mid, end
 

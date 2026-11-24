@@ -35,6 +35,9 @@ def test_ik_reaches_and_clamps() -> None:
     m1, _ = ik2((0, 0), (0.3, 0), 0.2, 0.2, 1)
     m2, _ = ik2((0, 0), (0.3, 0), 0.2, 0.2, -1)
     assert m1[1] * m2[1] < 0  # bend flips side
+    s = solve(get_pose("stand"), 1, ik={"leg_f": (0.05, 0.0), "arm_f": (0.15, -0.55)})
+    assert s.pts["knee_f"][0] > s.pts["hip"][0]  # knee bulges forward
+    assert s.pts["elbow_f"][0] < s.pts["hand_f"][0]  # elbow trails behind the hand
 
 
 def test_grounding_and_bone_lengths() -> None:
