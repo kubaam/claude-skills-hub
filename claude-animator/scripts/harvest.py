@@ -1,9 +1,9 @@
-"""Harvest, repair, prune, and index animation/video skill kits for claude-animator.
+"""Harvest, repair, prune, and deep-index animation/video skill kits for claude-animator.
 
 Usage:
-    python harvest.py                     # repair broken kits, clone missing repos, rebuild indexes
+    python harvest.py                     # repair/update runtime kits, clone missing repos, rebuild indexes
     python harvest.py --index-only        # only rebuild sources.md, index.json, and CATALOG.md
-    python harvest.py --workers 8         # concurrent git clone workers (default: 8)
+    python harvest.py --workers 6         # concurrent git clone workers (default: 6)
     python harvest.py --dry-run           # show pending repairs and clones without modifying disk
 
 Standard library only. Safe for Windows UTF-8 paths and longpaths.
@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from datetime import datetime, timezone
 import json
 import os
@@ -35,7 +35,16 @@ FIND_MORE_DIR = Path(r"c:\Users\jakub\Desktop\FIND MORE")
 
 MAX_MEDIA_BYTES = 30 * 1024 * 1024
 MEDIA_SUFFIXES = {".mp4", ".mov", ".avi", ".mkv", ".webm", ".wav", ".flv"}
-SKIP_DIR_NAMES = {".git", "node_modules", ".venv", "venv", "__pycache__", "dist", "build", ".next"}
+SKIP_DIR_NAMES = {
+    ".git", "node_modules", ".venv", "venv", "__pycache__", "dist", "build", ".next",
+    ".github", "ISSUE_TEMPLATE",
+}
+BOILERPLATE_MD_NAMES = {
+    "changelog.md", "changelog.zh-cn.md", "contributing.md", "code_of_conduct.md",
+    "security.md", "third_party_notices.md", "license.md", "notice.md",
+    "pull_request_template.md", "readme.zh-cn.md", "readme.ja.md", "readme.ko.md",
+    "readme.fr.md", "readme.pt-br.md", "readme.tr.md", "readme.id.md",
+}
 
 
 @dataclass(frozen=True)
@@ -45,9 +54,9 @@ class RepoSpec:
     category: str
     summary: str
     repair: bool = False
+    keep_runtime_assets: bool = False
 
 
-# Truncated or partial downloads from FIND MORE to replace cleanly from GitHub
 REPAIR_REPOS: tuple[RepoSpec, ...] = (
     RepoSpec(
         "stickman-video-director",
@@ -55,20 +64,21 @@ REPAIR_REPOS: tuple[RepoSpec, ...] = (
         "stickman",
         "20+ stickman video styles (A1-A8 & B1-B8) with voiceover, captions & SFX",
         repair=True,
+        keep_runtime_assets=True,
     ),
     RepoSpec(
         "claude-video-2",
         "ItsssssJack/claude-video-2",
         "motion-graphics",
         "Claude Video 2.0: 21 studio motion-graphics looks, gallery, and HyperFrames rules",
-        repair=True,
+        repair=False,
     ),
     RepoSpec(
         "anything2explainer",
         "Vincentwei1021/anything2explainer",
         "explainer",
         "Black-canvas Remotion explainer with TTS voiceover, subtitles, and chapter progress bar",
-        repair=True,
+        repair=False,
     ),
 )
 
@@ -165,6 +175,95 @@ HARVEST_REPOS: tuple[RepoSpec, ...] = (
     RepoSpec("hugh-motion-kit", "hughminhphan/motion-kit", "qa-direction", "Curves per move, timing from distance, reactions not staggers"),
     RepoSpec("rajaska-motion-craft", "RajaskaJanuardani/motion-craft", "styles-catalog", "43 styles, C1 spline camera, seamless transitions, 48kHz procedural audio"),
     RepoSpec("reverse-video", "kelano86/reverse-video", "qa-direction", "Local video deconstruction: script, pacing, cuts, captions, animation, colour, sound"),
+
+    # 5. Extended Catalog Harvest (awesome-claude-video-skills + awesome-video-skills)
+    RepoSpec("hyperframes-official", "heygen-com/hyperframes", "motion-graphics", "Official HyperFrames HTML-to-MP4 engine and 20 agent skills"),
+    RepoSpec("openmontage", "OpenMontageInc/OpenMontage", "motion-graphics", "12 agentic production pipelines, 100+ tools, 700+ skill and production-knowledge files"),
+    RepoSpec("hypit", "hypit-ai/hypit", "editing", "Clone viral video structure, swap B-roll, words & ship variants"),
+    RepoSpec("openmotion", "nexu-io/openmotion", "motion-graphics", "Turn reference videos into editable motion graphics with brand kits"),
+    RepoSpec("lottie-skill", "diffusionstudio/lottie", "motion-graphics", "Generate production-ready Lottie animations with coding agents"),
+    RepoSpec("firered-openstoryline", "FireRedTeam/FireRed-OpenStoryline", "editing", "Intention-driven AI video editing agent"),
+    RepoSpec("narrator-ai-skill", "NarratorAI-Studio/narrator-ai-cli-skill", "explainer", "Narrator AI explainer skill wrapping narrator-ai-cli"),
+    RepoSpec("chengfeng-videocut", "Agentchengfeng/chengfeng-videocut-skills", "editing", "Claude Code Skills video editing agent"),
+    RepoSpec("lanshu-presenter", "cclank/lanshu-create-ai-presenter-video", "avatar", "Verified AI presenter videos from script + authorized image"),
+    RepoSpec("pixel2motion", "nolangz/pixel2motion", "motion-graphics", "Turn raster logos into smooth SVG animation & MP4 previews"),
+    RepoSpec("screenwriting-skills", "jtydhr88/screenwriting-skills", "qa-direction", "Screenwriting, dramaturgy and episodic script skills"),
+    RepoSpec("gif-factory", "WoYun520/gif-factory", "pixel-stopmotion", "Pixel, mascot, clay and lenticular animated GIF skill"),
+    RepoSpec("anidoodle", "alexgreensh/anidoodle", "2d-cartoon", "Code-drawn illustrations, loops, launch videos & scored films"),
+    RepoSpec("gbro-collage-broll", "pyang5166/gbro-collage-broll", "explainer", "Editorial halftone paper-collage B-roll with 3-gate QA"),
+    RepoSpec("baocut", "JimLiu/baocut", "editing", "AI video agent with editable timeline, subtitles & cuts"),
+    RepoSpec("pireel", "pireel/pireel", "editing", "Open-source video editor MCP with captions, cuts, B-roll & NLE export"),
+    RepoSpec("reelbench-skills", "eternityspring/reelbench-skills", "qa-direction", "AI video benchmarks, learning notes & tooling skills"),
+    RepoSpec("claude-video-effects-51", "Vibha-Ramprakash/claude-video-effects", "editing", "51 talking-head video effects, face tracking & behind-head layers"),
+    RepoSpec("adu-motion-video", "adunext/adu-motion-video", "motion-graphics", "Code-level motion templates in .motion format for explainers"),
+    RepoSpec("guizang-product-video", "op7418/guizang-product-video-skill", "motion-graphics", "Product update promos reusing real UI components + SFX"),
+    RepoSpec("cartcut", "cartesiancs/cartcut", "editing", "Open-source AI agent video editor"),
+    RepoSpec("mortiflix-oss", "GTKottman/mortiflix-oss", "motion-graphics", "Step-by-step local motion design studio"),
+    RepoSpec("ghost-editor", "kurbaitaev/ghost-editor", "editing", "Raw talking-head clip to finished reel across 19 styles"),
+    RepoSpec("video-recap-skills", "zenstory-ai/video-recap-skills", "editing", "Narrated video recap cutting, commentary & mix"),
+    RepoSpec("vvv-templates", "actionow-ai/vvv", "motion-graphics", "Reusable editable video templates for 25+ coding agents"),
+    RepoSpec("heygen-skills", "heygen-com/skills", "avatar", "HeyGen avatar & video production skills"),
+    RepoSpec("chaojifeng-video-design", "mileson/chaojifeng-video-design", "qa-direction", "Storyline, storyboard, audio-visual pacing & delivery QA skill"),
+    RepoSpec("viralforge", "fendouai/ViralForge", "qa-direction", "Deconstruct viral scripts, replicate structures & export variants"),
+    RepoSpec("ai-video-marker", "Lanqiao-Luca/ai-video-marker", "2d-cartoon", "Pixel animation, comic shorts, storyboards & Python examples"),
+    RepoSpec("hyperframes-motion-director", "geekjourneyx/hyperframes-motion-director", "motion-graphics", "HyperFrames motion-video director from articles, products & sites"),
+    RepoSpec("seecut", "YeJe-cpu/SeeCut", "editing", "Self-watching talking-head/avatar auto-editor"),
+    RepoSpec("wshuyi-remotion-skill", "wshuyi/remotion-video-skill", "motion-graphics", "Tested 4/4 Remotion programmatic video skill"),
+    RepoSpec("take-one", "talsiach/take-one", "motion-graphics", "One-line launch videos, ads & music videos"),
+    RepoSpec("mixamo-llm-mocap", "squall01337/mixamo-llm-mocap", "3d-toon", "Video to Mixamo-rig 3D character animation in Blender"),
+    RepoSpec("motlab", "staryone/motlab", "motion-graphics", "Canvas scenes rendered with WebCodecs in headless Chrome + review viewer"),
+    RepoSpec("xilo-opus-video", "Kianzzz/xilo-opus-video", "styles-catalog", "3-concept preview + frame-by-frame Canvas/WebGL/Three.js/Remotion render"),
+    RepoSpec("paper-collage-ad", "Jane-xiaoer/paper-collage-ad-codex", "explainer", "Paper-cut collage ad production workflow"),
+    RepoSpec("aaitor-video-studio", "aaitor/skill-video-studio", "motion-graphics", "Real browser capture, branded composition & local render"),
+    RepoSpec("agent-storyboard", "Yuuhann1999/agent-storyboard", "qa-direction", "Local-first MCP storyboard workbench for agents"),
+    RepoSpec("claude-youtube-editor", "hassancs91/claude-youtube-editor", "editing", "Talking-head cuts, visuals, voice, SFX & thumbnails"),
+    RepoSpec("claude-faceless-shorts-creator", "hassancs91/claude-faceless-shorts-creator", "stickman", "Faceless YouTube Shorts factory with TSX Remotion visuals & SFX"),
+    RepoSpec("archscribe", "lazypay/Archscribe", "explainer", "Hand-drawn dark-background animated architecture & process diagrams"),
+    RepoSpec("eian-riso-broll", "YIAN6557/eian-riso-broll", "explainer", "Two-tone risograph 1080x1920 info-animation B-roll"),
+    RepoSpec("vox-ai-motion-graphics", "Anil-matcha/vox-ai-motion-graphics-generator", "explainer", "Vox-style paper-collage explainer / motion graphics workflow"),
+    RepoSpec("mathlens-manim", "shuyicc/MathLens", "explainer", "Math problem analysis to Manim narrated explainer"),
+    RepoSpec("creator-generalist", "codepawl/creator-generalist", "3d-toon", "2D and 3D creative production skills for AI agents"),
+    RepoSpec("showtime-studio", "FavioVazquez/showtime", "motion-graphics", "Local video studio directed from one-sentence briefs"),
+    RepoSpec("capsule-cinema", "JuneYaooo/capsule-cinema", "motion-graphics", "Turn video recipes into reusable templates"),
+    RepoSpec("vox-collage-broll", "MegaTroll222/VOX-COLLAGE-BROLL", "explainer", "English paper-collage explainer B-roll workflow"),
+    RepoSpec("editor-pro-max", "Hainrixz/editor-pro-max", "editing", "Remotion natural-language editor with 25 components"),
+    RepoSpec("director-skills", "kangarooking/director-skills", "qa-direction", "AI video director skills suite"),
+    RepoSpec("vocaloid-mv-pipeline", "EGSECDA/vocaloid-style-mv-pipeline", "2d-cartoon", "Deterministic Canvas2D/WebGL2 hand-drawn lyric music videos"),
+    RepoSpec("hyperframes-community-skills", "heygen-com/hyperframes-community-skills", "motion-graphics", "Community skills for specialized HyperFrames workflows"),
+    RepoSpec("xianxia-director", "liyue-aigc/xianxia-cinematic-video-director", "qa-direction", "Xianxia storyboard, camera movement & continuity rules"),
+    RepoSpec("claude-mv-skill", "Joker-chichi/claude-mv-skill", "2d-cartoon", "Hand-painted animation & lyric music videos"),
+    RepoSpec("erduo-broll-loop", "erduo1998-cell/erduo-broll-loop-engineering", "explainer", "SRT-driven dual HyperFrames/Remotion B-roll router + 152 Shotcraft cards"),
+    RepoSpec("remotion-cuongit", "Cuongyd196/remotion-cuongit-template", "explainer", "9:16 Remotion templates for explainers, GitHub promos & A/B comparisons"),
+    RepoSpec("ruic-motion-reel", "HRuiCcc/RuiC-motion-reel", "motion-graphics", "BPM-synced 1080p promos with 3D point clouds & screen-print shaders"),
+    RepoSpec("liam-remotion-mg", "Liamrjohnston/remotion-motion-graphics-skill", "motion-graphics", "Production Remotion motion graphics skills"),
+    RepoSpec("music-mv-code", "Win-Hao/music-mv", "2d-cartoon", "Code-drawn music videos: song analysis -> character -> storyboard -> render"),
+    RepoSpec("hype-claude-motion-47", "Hype-yolo/claude-motion-skill", "motion-graphics", "47 open-source motion cases, editable scenes & MP4 export"),
+    RepoSpec("unclejobs-motion-video", "unclejobs-ai/motion-video-skill", "motion-graphics", "7 stage gates for 15-90s Remotion/HyperFrames promo & character videos"),
+    RepoSpec("derek-motion-96", "derek-zhuolin/motion-skill", "motion-graphics", "Script/voice-driven motion graphics with 96 motion studies"),
+    RepoSpec("subtle-captions-26", "0xpratzyy/subtle", "editing", "26 local animated caption and beat-synced lyric video styles"),
+    RepoSpec("runesleo-video-kit", "runesleo/claude-video-kit", "explainer", "Brief/script -> review receipt -> narrated 9:16 Remotion explainer"),
+    RepoSpec("remotion-kickstart", "jhartquist/claude-remotion-kickstart", "motion-graphics", "Programmatic Remotion video kickstart"),
+    RepoSpec("map-motion-12", "SpaceZephyr/map-motion", "explainer", "12 animated map & route flight video styles"),
+    RepoSpec("kalem-multi-engine", "leodavincs/kalem", "motion-graphics", "Multi-engine router per scene (Paper.js, PixiJS, HyperFrames, Three.js)"),
+    RepoSpec("heditor", "pycodebr/heditor", "editing", "Creative vertical 9:16 editing with named HyperFrames styles"),
+    RepoSpec("mattypark-mg", "mattypark/Motion-graphics-skill", "motion-graphics", "Plan, animate, edit, caption & sound-design locally"),
+    RepoSpec("iart-web-animation", "iart-ai/web-animation-skills", "motion-graphics", "GSAP, SVG, Lottie, micro-interactions & 60fps web motion"),
+    RepoSpec("opus-parity-motion", "8533502-dev/deepseek-opus-motion-skill", "motion-graphics", "Opus-parity Remotion motion design prompt rules"),
+    RepoSpec("viprasol-95-editing-skills", "Viprasol-Tech/claude-video-editing-skills", "editing", "95 local video editing skills for Reels, Shorts & YouTube"),
+    RepoSpec("clipskills-12", "appergb/ClipSkills", "editing", "Professional editing router + 12 tool-agnostic craft modules"),
+    RepoSpec("montaj", "theSamPadilla/montaj", "editing", "CLI-first agent-native editor with planning & timeline contracts"),
+    RepoSpec("faceless-channel-factory", "TomGranot/faceless-channel-factory", "qa-direction", "Source-led faceless channels, rights evidence, QA & repair"),
+    RepoSpec("ffmpeg-video-editor", "bryanwhl/ffmpeg-video-editor", "editing", "Trimming, transcoding, subtitles, overlays, grading & loudnorm in FFmpeg"),
+    RepoSpec("drama-skills-10", "zenstory-ai/drama-skills", "qa-direction", "10-skill suite for scripts, assets, storyboards & independent review"),
+    RepoSpec("super-video-maker", "Bomx/super-video-maker-skill", "editing", "Full pipeline covering Remotion, captions, music & technical QC"),
+    RepoSpec("remotion-video-director", "BayramAnnakov/remotion-video-director", "qa-direction", "Strategy, scenario design, production, audio & review for Remotion"),
+    RepoSpec("notebook-video", "hyt315/notebook-video", "explainer", "Warm notebook-style educational code-drawn scenes + automated QA"),
+    RepoSpec("design-motion-principles", "kylezantos/design-motion-principles", "qa-direction", "Purposeful UI motion design & over-animation audit rules"),
+    RepoSpec("mengto-gsap-skills", "MengTo/Skills", "motion-graphics", "GSAP timelines, ScrollTrigger, easing & stagger patterns"),
+    RepoSpec("scroll-craft", "nateherkai/scroll-craft", "motion-graphics", "Scroll-driven 3D/web captures for product demos"),
+    RepoSpec("minimal-zine-poster", "LiamGvchi/gc-minimal-zine-poster", "styles-catalog", "Quiet editorial poster language for keyframes & titles"),
+    RepoSpec("paint-mv-p5brush", "lintsinghua/paint-mv-skills", "2d-cartoon", "Hand-painted watercolour music videos (p5.brush + Chrome + ffmpeg)"),
+    RepoSpec("functional-emotions-gpu-brush", "ledbetterljoshua/functional-emotions-video", "2d-cartoon", "Custom GPU brushstroke renderer, storyboard & parallel chapter pipeline"),
 )
 
 
@@ -211,6 +310,21 @@ def clone_one(spec: RepoSpec, *, force_repair: bool = False) -> dict[str, object
         "GIT_TERMINAL_PROMPT": "0",
         "GCM_INTERACTIVE": "never",
     }
+    if spec.keep_runtime_assets:
+        sparse_patterns = [
+            "/*", "!*.mp4", "!*.mov", "!*.webm", "!*.mkv", "!*.avi", "!*.gif",
+            "!*.zip", "!*.tar", "!*.gz", "!*.blend", "!/vendor/", "!/assets/readme/",
+        ]
+    else:
+        sparse_patterns = [
+            "/*", "!*.mp4", "!*.mov", "!*.webm", "!*.mkv", "!*.avi",
+            "!*.gif", "!*.png", "!*.jpg", "!*.jpeg", "!*.webp",
+            "!*.wav", "!*.mp3", "!*.flac", "!*.ogg",
+            "!*.ttf", "!*.otf", "!*.woff", "!*.woff2",
+            "!*.zip", "!*.tar", "!*.gz", "!*.pdf", "!*.blend",
+            "!/vendor/",
+        ]
+
     last_err = ""
     for attempt in range(3):
         if attempt > 0:
@@ -242,23 +356,14 @@ def clone_one(spec: RepoSpec, *, force_repair: bool = False) -> dict[str, object
             )
             if proc.returncode == 0 and staging.exists():
                 sp = subprocess.run(
-                    [
-                        "git", "-C", str(staging), "sparse-checkout", "set", "--no-cone",
-                        "/*",
-                        "!*.mp4", "!*.mov", "!*.webm", "!*.mkv", "!*.avi",
-                        "!*.gif", "!*.png", "!*.jpg", "!*.jpeg", "!*.webp",
-                        "!*.wav", "!*.mp3", "!*.flac", "!*.ogg",
-                        "!*.ttf", "!*.otf", "!*.woff", "!*.woff2",
-                        "!*.zip", "!*.tar", "!*.gz", "!*.pdf", "!*.blend",
-                        "!/vendor/",
-                    ],
+                    ["git", "-C", str(staging), "sparse-checkout", "set", "--no-cone", *sparse_patterns],
                     env=env, capture_output=True, text=True, encoding="utf-8", errors="replace",
                     timeout=30, check=False,
                 )
                 co = subprocess.run(
                     ["git", "-C", str(staging), "-c", "core.longpaths=true", "checkout"],
                     env=env, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                    timeout=180, check=False,
+                    timeout=240, check=False,
                 )
                 if sp.returncode == 0 and co.returncode == 0:
                     removed, saved = prune_repo(staging)
@@ -277,7 +382,7 @@ def clone_one(spec: RepoSpec, *, force_repair: bool = False) -> dict[str, object
             if "Repository not found" in last_err or "not found" in last_err.lower():
                 break
         except subprocess.TimeoutExpired:
-            last_err = "timeout after 180s"
+            last_err = "timeout"
         except OSError as exc:
             last_err = str(exc)
 
@@ -310,26 +415,91 @@ def parse_markdown_summary(path: Path) -> tuple[str | None, str]:
 
     if not desc:
         body = text[fm_match.end() :] if fm_match else text
+        heading = ""
         for line in body.splitlines():
             clean = line.strip()
-            if not clean or clean.startswith("#") or clean.startswith("<") or clean.startswith("---") or clean.startswith("!["):
+            if not clean or clean.startswith("<") or clean.startswith("---") or clean.startswith("!["):
+                continue
+            if clean.startswith("#"):
+                if not heading:
+                    heading = clean.lstrip("#").strip()
                 continue
             desc = re.sub(r"\s+", " ", clean)
             break
+        if not desc and heading:
+            desc = heading
 
     return name, desc[:260]
 
 
+def classify_doc(path: Path, rel_parts: tuple[str, ...]) -> str:
+    """Classify markdown file into skill, style, prompt, recipe, or rule."""
+    fname = path.name.lower()
+    dirs_lower = {p.lower() for p in rel_parts[:-1]}
+
+    if fname == "skill.md":
+        return "skill"
+    if fname == "style.md" or dirs_lower & {"styles", "style-library", "style-templates", "looks", "style"}:
+        return "style"
+    if dirs_lower & {"_prompts", "prompts", "prompt"} or "prompt" in fname:
+        return "prompt"
+    if dirs_lower & {"cards", "recipes", "components", "shot-cards", "motion-cards", "shotbook", "templates"}:
+        return "recipe"
+    return "rule"
+
+
 def iter_kit_docs(root: Path) -> list[Path]:
-    """Walk kit directory while skipping node_modules, .git, and venvs."""
+    """Walk kit directory returning all knowledge .md files while skipping boilerplate & vendor deps."""
     hits: list[Path] = []
     for cur_root, dirs, files in os.walk(root):
         dirs[:] = sorted(d for d in dirs if d not in SKIP_DIR_NAMES and not d.startswith("._"))
         for fname in sorted(files):
             lower = fname.lower()
-            if lower in {"skill.md", "style.md", "claude.md", "agents.md", "master-prompt.md"}:
-                hits.append(Path(cur_root) / fname)
+            if not lower.endswith(".md") or lower in BOILERPLATE_MD_NAMES:
+                continue
+            hits.append(Path(cur_root) / fname)
     return hits
+
+
+def parse_awesome_catalogs() -> list[dict[str, object]]:
+    """Parse external awesome-claude-video-skills & awesome-video-skills repo tables."""
+    entries: dict[str, dict[str, object]] = {}
+    acvs = LIB / "awesome-claude-video-skills" / "awesome-claude-video-skills-main" / "README.md"
+    if acvs.is_file():
+        text = acvs.read_text(encoding="utf-8", errors="replace")
+        pat = re.compile(
+            r"\|\s*\[([^\]]+)\]\(https://github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)\)\s*\|\s*([0-9.,k]+)\s*\|\s*([^|]+)\|\s*\[?(SAFE|CAUTION)",
+        )
+        for m in pat.finditer(text):
+            label, repo, stars_str, desc, sec = m.groups()
+            s = float(stars_str.replace(",", "").replace("k", "")) * (1000 if "k" in stars_str else 1)
+            entries[repo.lower()] = {
+                "name": label.strip(),
+                "repo": repo,
+                "stars": int(s),
+                "security": sec,
+                "description": re.sub(r"\s+", " ", desc).strip()[:240],
+                "catalog": "awesome-claude-video-skills",
+            }
+    avs = LIB / "awesome-video-skills" / "awesome-video-skills-main" / "README.md"
+    if avs.is_file():
+        text = avs.read_text(encoding="utf-8", errors="replace")
+        pat2 = re.compile(
+            r"\[\*\*([^\*]+?)\s*↗?\*\*\]\(https://github\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)\)\s*\|\s*`?([^`|]+)`?\s*\|[^|]+\|\s*([^|]+)\|",
+        )
+        for m in pat2.finditer(text):
+            label, repo, focus, desc = m.groups()
+            key = repo.lower()
+            if key not in entries:
+                entries[key] = {
+                    "name": label.strip(),
+                    "repo": repo,
+                    "stars": 0,
+                    "security": "CURATED",
+                    "description": f"[{focus.strip()}] {re.sub(r'\\s+', ' ', desc).strip()[:220]}",
+                    "catalog": "awesome-video-skills",
+                }
+    return sorted(entries.values(), key=lambda x: (-int(x["stars"]), str(x["repo"])))
 
 
 def build_indexes() -> dict[str, object]:
@@ -341,11 +511,13 @@ def build_indexes() -> dict[str, object]:
     skills: list[dict[str, object]] = []
     styles: list[dict[str, object]] = []
     prompts: list[dict[str, object]] = []
+    recipes: list[dict[str, object]] = []
+    rules: list[dict[str, object]] = []
 
     sources_lines: list[str] = [
         "# Complete `animator-lib` & `vendor` Knowledge Index (generated)",
         "",
-        "Run `python ~/.claude/skills/claude-animator/scripts/animator.py search <query>` to query this catalog.",
+        "Run `python ~/.claude/skills/claude-animator/scripts/animator.py search <query>` to query every skill, style, prompt, recipe, and rule.",
         "",
     ]
 
@@ -361,7 +533,15 @@ def build_indexes() -> dict[str, object]:
                 for pf in sorted(entry.glob("*.md")):
                     _, summary = parse_markdown_summary(pf)
                     rel = f"_prompts/{pf.name}"
-                    prompts.append({"name": pf.stem, "path": str(pf), "rel": rel, "summary": summary})
+                    prompts.append({
+                        "kit": "_prompts",
+                        "source": source_kind,
+                        "name": pf.stem,
+                        "description": summary,
+                        "path": str(pf),
+                        "rel": rel,
+                        "bytes": pf.stat().st_size,
+                    })
                     sources_lines.append(f"- `{rel}` [{pf.stat().st_size}B] {summary}")
                 sources_lines.append("")
                 continue
@@ -369,15 +549,17 @@ def build_indexes() -> dict[str, object]:
                 continue
 
             docs = iter_kit_docs(entry)
-            skill_docs = [d for d in docs if d.name.lower() == "skill.md"]
-            style_docs = [d for d in docs if d.name.lower() == "style.md"]
-            meta_docs = [d for d in docs if d.name.lower() in {"claude.md", "agents.md", "master-prompt.md"}]
+            kit_skills = 0
+            kit_styles = 0
+            kit_prompts = 0
+            kit_recipes = 0
+            kit_rules = 0
 
             readme_path = next((p for p in (entry / "README.md", entry / "README.en.md") if p.is_file()), None)
             if not readme_path:
-                for p in entry.rglob("README.md"):
-                    if not any(part in SKIP_DIR_NAMES for part in p.parts):
-                        readme_path = p
+                for d in docs:
+                    if d.name.lower() == "readme.md":
+                        readme_path = d
                         break
 
             spec = spec_by_folder.get(entry.name)
@@ -385,66 +567,73 @@ def build_indexes() -> dict[str, object]:
             if not kit_summary and readme_path:
                 _, kit_summary = parse_markdown_summary(readme_path)
 
-            kit_rec: dict[str, object] = {
+            kit_lines: list[str] = []
+            for d in docs:
+                rel_path = d.relative_to(base_dir)
+                doc_kind = classify_doc(d, d.relative_to(entry).parts)
+                dname, ddesc = parse_markdown_summary(d)
+                rec: dict[str, object] = {
+                    "kit": entry.name,
+                    "source": source_kind,
+                    "name": dname or (d.parent.name if d.name.lower() in {"skill.md", "style.md"} else d.stem),
+                    "description": ddesc,
+                    "path": str(d),
+                    "rel": rel_path.as_posix(),
+                    "bytes": d.stat().st_size,
+                }
+                if doc_kind == "skill":
+                    skills.append(rec)
+                    kit_skills += 1
+                    kit_lines.append(f"- `{rec['rel']}` [SKILL] {ddesc}")
+                elif doc_kind == "style":
+                    styles.append(rec)
+                    kit_styles += 1
+                    kit_lines.append(f"- `{rec['rel']}` [STYLE] {ddesc}")
+                elif doc_kind == "prompt":
+                    prompts.append(rec)
+                    kit_prompts += 1
+                    if kit_prompts <= 25:
+                        kit_lines.append(f"- `{rec['rel']}` [PROMPT] {ddesc}")
+                elif doc_kind == "recipe":
+                    recipes.append(rec)
+                    kit_recipes += 1
+                    if kit_recipes <= 25:
+                        kit_lines.append(f"- `{rec['rel']}` [RECIPE] {ddesc}")
+                else:
+                    rules.append(rec)
+                    kit_rules += 1
+                    if d.name.lower() in {"claude.md", "agents.md", "master-prompt.md", "readme.md", "readme.en.md"} or kit_rules <= 15:
+                        kit_lines.append(f"- `{rec['rel']}` [RULE] {ddesc}")
+
+            kits.append({
                 "name": entry.name,
                 "source": source_kind,
                 "category": spec.category if spec else ("vendor" if source_kind == "vendor" else "core-kit"),
                 "repo": spec.repo if spec else "",
                 "path": str(entry),
                 "summary": kit_summary,
-                "skill_count": len(skill_docs),
-                "style_count": len(style_docs),
-            }
-            kits.append(kit_rec)
+                "skill_count": kit_skills,
+                "style_count": kit_styles,
+                "prompt_count": kit_prompts,
+                "recipe_count": kit_recipes,
+                "rule_count": kit_rules,
+                "doc_count": len(docs),
+            })
 
-            sources_lines.append(f"## {entry.name} ({source_kind}, {len(skill_docs)} SKILL / {len(style_docs)} STYLE)")
+            sources_lines.append(
+                f"## {entry.name} ({source_kind}: {kit_skills} skills, {kit_styles} styles, {kit_prompts} prompts, {kit_recipes} recipes, {kit_rules} rules)"
+            )
             if kit_summary:
                 sources_lines.append(f"_{kit_summary}_")
-
-            for sd in skill_docs:
-                sname, sdesc = parse_markdown_summary(sd)
-                rel = sd.relative_to(base_dir).as_posix()
-                skills.append({
-                    "kit": entry.name,
-                    "source": source_kind,
-                    "name": sname or sd.parent.name,
-                    "description": sdesc,
-                    "path": str(sd),
-                    "rel": rel,
-                    "bytes": sd.stat().st_size,
-                })
-                sources_lines.append(f"- `{rel}` [{sd.stat().st_size}B] {sdesc}")
-
-            for st in style_docs:
-                stname, stdesc = parse_markdown_summary(st)
-                rel = st.relative_to(base_dir).as_posix()
-                styles.append({
-                    "kit": entry.name,
-                    "source": source_kind,
-                    "name": stname or st.parent.name,
-                    "description": stdesc,
-                    "path": str(st),
-                    "rel": rel,
-                })
-                sources_lines.append(f"- `{rel}` [STYLE] {stdesc}")
-
-            if not skill_docs:
-                for md in meta_docs:
-                    _, mdesc = parse_markdown_summary(md)
-                    rel = md.relative_to(base_dir).as_posix()
-                    sources_lines.append(f"- `{rel}` [{md.stat().st_size}B] {mdesc}")
-                if not meta_docs and readme_path:
-                    rel = readme_path.relative_to(base_dir).as_posix()
-                    sources_lines.append(f"- `{rel}` [README] {kit_summary}")
-
+            sources_lines.extend(kit_lines)
+            if kit_prompts > 25 or kit_recipes > 25 or kit_rules > 15:
+                sources_lines.append(
+                    f"- _...plus {max(0, kit_prompts - 25)} more prompts, {max(0, kit_recipes - 25)} more recipes, {max(0, kit_rules - 15)} more rules indexed in `index.json`._"
+                )
             sources_lines.append("")
 
-    # Also detect prompt collections or named style JSON catalogs inside code-animation-prompts / opus-86-styles / animation-styles
-    style_files = 0
-    for special in ("animation-styles", "code-animation-prompts", "opus-86-styles", "mg-styles-15", "stickman-video-director", "claude-video-2"):
-        sp = LIB / special
-        if sp.is_dir():
-            style_files += sum(1 for _ in sp.rglob("*.md"))
+    catalog_repos = parse_awesome_catalogs()
+    total_docs = len(skills) + len(styles) + len(prompts) + len(recipes) + len(rules)
 
     index_payload: dict[str, object] = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -455,35 +644,39 @@ def build_indexes() -> dict[str, object]:
             "skills": len(skills),
             "styles": len(styles),
             "prompts": len(prompts),
-            "style_reference_docs": style_files,
+            "recipes": len(recipes),
+            "rules": len(rules),
+            "total_docs": total_docs,
+            "catalog_repos": len(catalog_repos),
         },
         "kits": kits,
         "skills": skills,
         "styles": styles,
         "prompts": prompts,
+        "recipes": recipes,
+        "rules": rules,
+        "catalog_repos": catalog_repos,
     }
 
     (REFS_DIR / "sources.md").write_text("\n".join(sources_lines), encoding="utf-8")
     (REFS_DIR / "index.json").write_text(json.dumps(index_payload, indent=2, ensure_ascii=False), encoding="utf-8")
 
-    # Write human-readable workspace catalog
     if FIND_MORE_DIR.is_dir():
         cat_lines = [
             "# Animation & Video Skills Mega-Catalog",
             "",
             f"- **Total Kits (`animator-lib` + `vendor`)**: {len(kits)} ({index_payload['counts']['lib_kits']} in `~/.claude/animator-lib`, {index_payload['counts']['vendor_kits']} in `~/.claude/vendor`)",
-            f"- **Total `SKILL.md` Files**: {len(skills)}",
-            f"- **Total `STYLE.md` Files**: {len(styles)}",
-            f"- **Total Prompt Packs (`_prompts/`)**: {len(prompts)}",
+            f"- **Total Indexed Markdown Knowledge Docs**: {total_docs} (`{len(skills)}` skills, `{len(styles)}` styles, `{len(prompts)}` prompts, `{len(recipes)}` recipes/cards, `{len(rules)}` rules/docs)",
+            f"- **Indexed External Awesome-Catalog Entries**: {len(catalog_repos)}",
             "",
-            "| Kit | Source | Category | Repo | SKILLs | Summary |",
+            "| Kit | Source | Category | Repo | Docs | Summary |",
             "|---|---|---|---|---:|---|",
         ]
         for k in kits:
             repo_col = f"[{k['repo']}](https://github.com/{k['repo']})" if k["repo"] else "-"
             summary_col = str(k["summary"]).replace("|", "/").replace("\n", " ")[:120]
             cat_lines.append(
-                f"| `{k['name']}` | {k['source']} | {k['category']} | {repo_col} | {k['skill_count']} | {summary_col} |"
+                f"| `{k['name']}` | {k['source']} | {k['category']} | {repo_col} | {k['doc_count']} | {summary_col} |"
             )
         (FIND_MORE_DIR / "CATALOG.md").write_text("\n".join(cat_lines) + "\n", encoding="utf-8")
 
@@ -493,7 +686,7 @@ def build_indexes() -> dict[str, object]:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Harvest animation skill kits and build claude-animator indexes.")
     parser.add_argument("--index-only", action="store_true", help="Skip cloning; rebuild sources.md, index.json, and CATALOG.md")
-    parser.add_argument("--workers", type=int, default=8, help="Concurrent git clone workers (default: 8)")
+    parser.add_argument("--workers", type=int, default=6, help="Concurrent git clone workers (default: 6)")
     parser.add_argument("--no-repair", action="store_true", help="Do not replace existing repair target directories")
     parser.add_argument("--dry-run", action="store_true", help="List pending repairs and clones without touching disk")
     args = parser.parse_args()
@@ -505,7 +698,7 @@ def main() -> None:
         for s in all_specs:
             exists = (LIB / s.folder).exists()
             action = "REPAIR" if (s.repair and not args.no_repair) else ("SKIP" if exists else "CLONE")
-            print(f"{action:6s} {s.folder:32s} <- {s.repo}")
+            print(f"{action:6s} {s.folder:34s} <- {s.repo}")
         return
 
     if not args.index_only:

@@ -2,8 +2,9 @@
 
 Commands:
     animator.py engines                                 list all registered code-animation engines
-    animator.py catalog                                 show kit/skill/style counts from index.json
-    animator.py search <query> [--limit 20]             search 115+ kits, SKILL.md, STYLE.md, prompts
+    animator.py catalog                                 show kit/skill/style/prompt/recipe/rule counts
+    animator.py search <query> [--type T] [--limit 20]  search 215+ kits & 7,500+ docs + external catalog
+    animator.py read <query_or_rel> [--max-lines 120]   print any matched skill, style, prompt, recipe or rule
     animator.py new <slug> [--engine stick2d]           scaffold reel workspace from chosen engine
     animator.py lint-script <reel> <channel_key>        validate word count, cadence & doctrine gates
     animator.py voice <reel> <channel_key>              bot TTS -> audio/vo.wav + word timings
@@ -475,10 +476,10 @@ def cmd_catalog(_args: argparse.Namespace) -> None:
     print("\nKits by category:")
     for cat, n in sorted(by_cat.items(), key=lambda kv: (-kv[1], kv[0])):
         print(f"  {cat:20s}: {n}")
-    prompts = idx.get("prompts", [])
-    if prompts:
-        print("\nPrompt packs (_prompts/):")
-        for p in prompts:
+    packs = [p for p in idx.get("prompts", []) if str(p.get("kit", "")) == "_prompts" or str(p.get("rel", "")).startswith("_prompts/")]
+    if packs:
+        print(f"\nPrompt packs (_prompts/, total prompts across all kits={len(idx.get('prompts', []))}):")
+        for p in packs:
             print(f"  - {p['name']}: {p.get('rel')}")
 
 
@@ -488,39 +489,84 @@ def cmd_search(args: argparse.Namespace) -> None:
     if not terms:
         raise SystemExit("provide a non-empty search query")
 
+    want = args.type
     matches: list[tuple[int, str, str, str]] = []
 
-    for eid, spec in ENGINES.items():
-        blob = f"{eid} {spec.tech} {spec.best_for} {spec.aspect} {' '.join(spec.formats)}".lower()
-        if all(t in blob for t in terms):
-            matches.append((100, "ENGINE", eid, f"{spec.tech} | {spec.best_for} ({spec.kit_dir})"))
+    if want in {"all", "engine"}:
+        for eid, spec in ENGINES.items():
+            blob = f"{eid} {spec.tech} {spec.best_for} {spec.aspect} {' '.join(spec.formats)}".lower()
+            if all(t in blob for t in terms):
+                matches.append((100, "ENGINE", eid, f"{spec.tech} | {spec.best_for} ({spec.kit_dir})"))
 
-    for k in idx.get("kits", []):
-        blob = f"{k.get('name', '')} {k.get('category', '')} {k.get('repo', '')} {k.get('summary', '')}".lower()
-        if all(t in blob for t in terms):
-            score = 80 + (10 if str(k.get("name", "")).lower() in terms else 0)
-            matches.append((score, "KIT", str(k["name"]), f"[{k.get('category')}] {k.get('summary')} -> {k.get('path')}"))
+    if want in {"all", "kit"}:
+        for k in idx.get("kits", []):
+            blob = f"{k.get('name', '')} {k.get('category', '')} {k.get('repo', '')} {k.get('summary', '')}".lower()
+            if all(t in blob for t in terms):
+                score = 85 + (10 if str(k.get("name", "")).lower() in terms else 0)
+                matches.append((score, "KIT", str(k["name"]), f"[{k.get('category')}] {k.get('summary')} -> {k.get('path')}"))
 
-    for s in idx.get("skills", []):
-        blob = f"{s.get('kit', '')} {s.get('name', '')} {s.get('description', '')} {s.get('rel', '')}".lower()
-        if all(t in blob for t in terms):
-            matches.append((70, "SKILL", f"{s.get('kit')}/{s.get('name')}", f"{s.get('description')} -> {s.get('path')}"))
+    doc_buckets: tuple[tuple[str, str, str, int], ...] = (
+        ("skill", "skills", "SKILL", 75),
+        ("style", "styles", "STYLE", 70),
+        ("prompt", "prompts", "PROMPT", 65),
+        ("recipe", "recipes", "RECIPE", 62),
+        ("rule", "rules", "RULE", 55),
+    )
+    for filter_name, key, label, base_score in doc_buckets:
+        if want not in {"all", filter_name}:
+            continue
+        for item in idx.get(key, []):
+            desc = str(item.get("description") or item.get("summary") or "")
+            blob = f"{item.get('kit', '')} {item.get('name', '')} {desc} {item.get('rel', '')}".lower()
+            if all(t in blob for t in terms):
+                sc = base_score + (8 if str(item.get("name", "")).lower() in terms else 0)
+                matches.append((sc, label, f"{item.get('kit', '')}/{item.get('name', '')}", f"{desc} -> {item.get('path')}"))
 
-    for st in idx.get("styles", []):
-        blob = f"{st.get('kit', '')} {st.get('name', '')} {st.get('description', '')} {st.get('rel', '')}".lower()
-        if all(t in blob for t in terms):
-            matches.append((65, "STYLE", f"{st.get('kit')}/{st.get('name')}", f"{st.get('description')} -> {st.get('path')}"))
-
-    for p in idx.get("prompts", []):
-        blob = f"{p.get('name', '')} {p.get('summary', '')}".lower()
-        if all(t in blob for t in terms):
-            matches.append((60, "PROMPT", str(p["name"]), f"{p.get('summary')} -> {p.get('path')}"))
+    if want in {"all", "catalog"}:
+        for c in idx.get("catalog_repos", []):
+            blob = f"{c.get('name', '')} {c.get('repo', '')} {c.get('description', '')}".lower()
+            if all(t in blob for t in terms):
+                matches.append((40, "CATLOG", f"{c.get('repo')} ({c.get('stars', 0)}*)", f"[{c.get('security')}] {c.get('description')}"))
 
     matches.sort(key=lambda x: (-x[0], x[1], x[2]))
     shown = matches[: args.limit]
-    print(f"Found {len(matches)} match(es) for {args.query!r} (showing {len(shown)}):")
+    print(f"Found {len(matches)} match(es) for {args.query!r} (type={want}, showing {len(shown)}):")
     for _sc, kind, name, detail in shown:
         print(f"[{kind:6s}] {name}: {detail}")
+
+
+def cmd_read(args: argparse.Namespace) -> None:
+    target = args.target.strip()
+    vendor_dir = Path(os.environ.get("ANIMATOR_VENDOR", HOME / ".claude" / "vendor"))
+    direct_candidates = [Path(target), LIB / target, vendor_dir / target]
+    resolved: Path | None = next((p for p in direct_candidates if p.is_file()), None)
+
+    if resolved is None:
+        idx = load_index()
+        terms = [t.lower() for t in target.replace("/", " ").split() if t.strip()]
+        best_score = -1
+        for key in ("skills", "styles", "prompts", "recipes", "rules"):
+            for item in idx.get(key, []):
+                rel = str(item.get("rel", "")).lower()
+                name = str(item.get("name", "")).lower()
+                kit = str(item.get("kit", "")).lower()
+                desc = str(item.get("description", "")).lower()
+                blob = f"{kit} {name} {rel} {desc}"
+                if all(t in blob for t in terms):
+                    sc = (100 if target.lower() in rel else 0) + (50 if target.lower() == name else 0) + (10 if key == "skills" else 0)
+                    if sc > best_score:
+                        p = Path(str(item.get("path", "")))
+                        if p.is_file():
+                            best_score = sc
+                            resolved = p
+
+    if resolved is None:
+        raise SystemExit(f"no indexed file matched {target!r}")
+
+    lines = resolved.read_text("utf-8", errors="replace").splitlines()
+    shown = lines[: args.max_lines]
+    print(f"# {resolved} (lines 1-{len(shown)} of {len(lines)})")
+    print("\n".join(shown))
 
 
 def cmd_new(args: argparse.Namespace) -> None:
@@ -1141,8 +1187,18 @@ def main() -> None:
 
     p = sub.add_parser("search")
     p.add_argument("query")
+    p.add_argument(
+        "--type",
+        choices=("all", "engine", "kit", "skill", "style", "prompt", "recipe", "rule", "catalog"),
+        default="all",
+    )
     p.add_argument("--limit", type=int, default=20)
     p.set_defaults(fn=cmd_search)
+
+    p = sub.add_parser("read")
+    p.add_argument("target", help="Relative/absolute path or search query for a skill/style/prompt/recipe/rule")
+    p.add_argument("--max-lines", type=int, default=120)
+    p.set_defaults(fn=cmd_read)
 
     p = sub.add_parser("new")
     p.add_argument("slug")
