@@ -137,6 +137,8 @@ def run_blender(plan_path: Path, out_dir: Path, stills: Sequence[int] | None = N
                 timeout: float = 3600.0, log: Path | None = None) -> list[Path]:
     """Render stills (1-based frame numbers) or the full animation. Returns the written PNG paths."""
     exe = find_blender()
+    out_dir = Path(out_dir).resolve()  # Blender resolves relative paths against its own cwd
+    plan_path = Path(plan_path).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
     cmd = [str(exe), "-b", "--factory-startup", "-noaudio", "-P", str(BUILD_SCRIPT), "--", str(plan_path), str(out_dir)]
     if stills:

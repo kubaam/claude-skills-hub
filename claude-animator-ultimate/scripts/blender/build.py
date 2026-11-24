@@ -1015,8 +1015,51 @@ def setup_render(plan: dict, out_dir: Path) -> None:
     sc.render.image_settings.color_mode = "RGB"
     sc.render.filepath = str(out_dir / "frame_")
     sc.render.film_transparent = False
-    if plan.get("ink", True):
-        setup_ink(sc, int(plan["height"]))
+    if plan.get("ink", True) == "freestyle":
+        setup_ink(sc, int(plan["height"]))  # slow (CPU view map over all geometry); final-only option
+
+
+def hull_ink(plan: dict, px: float = 2.6) -> int:
+    """Inverted-hull ink on set geometry: a flipped, backface-culled black shell around each object.
+
+    Shell thickness is solved per object from its median distance to the camera path so lines land at ~px
+    pixels on screen (measured reference: ~3 px at 1080 wide, nearly constant with distance). GPU-cheap,
+    unlike Freestyle (~76 s/frame here)."""
+    ink, _ = _new_mat("ink_hull")
+    em = ink.node_tree.nodes.new("ShaderNodeEmission")
+    em.inputs["Color"].default_value = lin("#0b0a0c")
+    out = ink.node_tree.nodes.new("ShaderNodeOutputMaterial")
+    ink.node_tree.links.new(em.outputs[0], out.inputs["Surface"])
+    ink.use_backface_culling = True
+    if hasattr(ink, "use_backface_culling_shadow"):
+        ink.use_backface_culling_shadow = True
+    frames = plan["camera"]["frames"]
+    cams = [Vector(r[0:3]) for r in frames[:: max(1, len(frames) // 12)]]
+    lens = sorted(r[6] for r in frames)[len(frames) // 2]
+    h_px = int(plan["height"]) if int(plan["height"]) > int(plan["width"]) else int(plan["width"])
+    sensor = 24.0 if int(plan["height"]) > int(plan["width"]) else 36.0
+    n = 0
+    bpy.context.view_layer.update()
+    for ob in list(coll("set").all_objects):
+        if ob.type != "MESH" or ob.data is None:
+            continue
+        corners = [ob.matrix_world @ Vector(c) for c in ob.bound_box]
+        centre = sum(corners, Vector()) / 8
+        dists = sorted((c - centre).length for c in cams)
+        d = max(dists[len(dists) // 2], 0.5)
+        world_per_px = d * sensor / (lens * h_px)
+        scale = max(ob.matrix_world.to_scale()) or 1.0
+        thick = px * world_per_px / scale
+        ob.data.materials.append(ink)
+        mod = ob.modifiers.new("ink", "SOLIDIFY")
+        mod.thickness = thick
+        mod.offset = 1.0
+        mod.use_flip_normals = True
+        mod.use_rim = False
+        mod.material_offset = len(ob.data.materials) - 1
+        mod.use_even_offset = True
+        n += 1
+    return n
 
 
 def setup_ink(sc: bpy.types.Scene, height: int) -> None:
@@ -1129,6 +1172,8 @@ def build(plan: dict, out_dir: Path) -> Animator:
     cards = [card(ch, i) for i, ch in enumerate(plan.get("characters", []))]
     cam = setup_camera(plan)
     setup_render(plan, out_dir)
+    if plan.get("ink", True) in (True, "hull"):
+        print(f"[build] hull ink on {hull_ink(plan)} objects", flush=True)
     anim = Animator(plan, cards, cam, movers, waters)
     bpy.app.handlers.frame_change_pre.clear()
     bpy.app.handlers.frame_change_pre.append(anim)
