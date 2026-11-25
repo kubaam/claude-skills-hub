@@ -23,11 +23,11 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 from . import fx as fxmod
 from . import retention
-from .blender import run_blender
+from .blender import BlenderError, run_blender
 from .captions import Caption, CaptionStyle, Word, burn, group_words
 from .draw import Canvas, font
 from .lint import LintReport, format_report, lint_script, lint_shots
@@ -35,10 +35,17 @@ from .plan import TRANSITION_S, ShotPlan, ShotTiming, plan_film, resolve_time, s
 from .spec import Film, parse, read
 
 BLENDER_TIMEOUT_S = 3600.0
-BLENDER_WORKERS = max(1, min(4, (os.cpu_count() or 2) // 4))  # Blender renders on ~1 core here
+BLENDER_WORKERS = max(1, min(2, (os.cpu_count() or 2) // 4))  # stills: one frame each, scene build (CPU) dominates
+# full shots: EEVEE is GPU-bound and parallel Blenders thrash the GPU (measured: 2 processes = 2x slower in total)
+RENDER_WORKERS = max(1, int(os.environ.get("STICKSTUDIO_RENDER_WORKERS", "1")))
 FFMPEG_TIMEOUT_S = 900.0
 LINT_LIGHT = {"overcast": "day", "studio": "day"}  # lint knows day/golden/night only
 FX_DUR_S = {"impact": 0.28, "flash": 0.18, "confetti": 2.5, "speed_lines": 0.6}
+SPOKEN_WPS_MIN = 3.55  # narration words / spoken span; shot leads/tails bring the film to ~3.3-3.6 words/s
+SPOKEN_WPS_TARGET = 3.75
+VOICE_RATE_MAX = 15  # %: above this edge-tts sounds rushed (review 2026-11-25); fit the script length instead
+VOICE_RATE_STEPS = 2
+VOICE_WPS_BAND = (2.6, 3.9)  # film words/s of a real edge-tts read at +0..+15 % (measured 2.77-2.85 here, Andrew +15 %)
 STORYBOARD_COLS = 7
 STORYBOARD_MAX_W = 540
 
@@ -72,7 +79,9 @@ class _Clock:
 # ---------------------------------------------------------------- lint / voice
 def lint_film(film: Film, timings: Sequence[ShotTiming]) -> tuple[LintReport, LintReport]:
     total = sum(t.duration for t in timings)
-    script = lint_script(film.narration, total, film.style)
+    voiced = all(t.voice_src is not None for t in timings)
+    # real voice timing: judge the measured read against what edge-tts actually speaks, not the 3.6 w/s estimate
+    script = lint_script(film.narration, total, film.style, wps_band=VOICE_WPS_BAND if voiced else None)
     rows: list[dict[str, object]] = []
     for s, t in zip(film.shots, timings):
         light = s.light or str(film.sets[s.set].world.get("preset", "day"))
@@ -92,7 +101,24 @@ def narrate(film: Film, audio_dir: Path) -> tuple[list[Word], Path] | None:
         return None
     from .voice import synthesize
 
-    res = synthesize(film.narration, audio_dir / "narration.wav", film.voice.voice, film.voice.rate)
+    from .lint import count_words
+
+    rate = film.voice.rate
+    res = synthesize(film.narration, audio_dir / "narration.wav", film.voice.voice, rate)
+    n_words = count_words(film.narration)
+    for _ in range(VOICE_RATE_STEPS):  # edge-tts reads slower than the script pace: raise the rate, never lower it
+        span = res.words[-1].end - res.words[0].start if res.words else 0.0
+        wps = n_words / span if span > 0 else math.inf
+        cur = int(rate.rstrip("%"))
+        if wps >= SPOKEN_WPS_MIN or cur >= VOICE_RATE_MAX:
+            break
+        # edge-tts speeds up a little faster than its rate %, hence the 0.85 exponent (measured: +6% -> +42% = 1.48x)
+        nxt = min(VOICE_RATE_MAX, math.ceil((1 + cur / 100) * (SPOKEN_WPS_TARGET / wps) ** 0.85 * 100 - 100))
+        if nxt <= cur:
+            break
+        rate = f"+{nxt}%"
+        res = synthesize(film.narration, audio_dir / "narration.wav", film.voice.voice, rate)
+    (audio_dir / "voice_rate.txt").write_text(rate, "utf-8")
     return [Word(w.text, w.start, w.end) for w in res.words], res.wav_path
 
 
@@ -137,8 +163,14 @@ def render_shot(sp: ShotPlan, film: Film, shot_dir: Path, force: bool = False,
     if (shot_dir / "cards").is_dir():
         shutil.rmtree(shot_dir / "cards")
     plan_path = write_shot(sp, film, shot_dir)
-    frames = run_blender(plan_path, shot_dir, stills=range(1, sp.timing.rendered + 1), timeout=timeout,
-                         log=shot_dir / "blender.log")
+    todo = list(range(1, sp.timing.rendered + 1))
+    try:
+        run_blender(plan_path, shot_dir, stills=todo, timeout=timeout, log=shot_dir / "blender.log")
+    except BlenderError:  # EEVEE crashes now and then mid-shot (render_read_result): resume once from the gap
+        left = [k for k in todo if not (shot_dir / f"still_{k:04d}.png").is_file()]
+        run_blender(plan_path, shot_dir, stills=left, timeout=timeout, log=shot_dir / "blender_retry.log")
+    frames = [shot_dir / f"still_{k:04d}.png" for k in todo]
+    frames = [f for f in frames if f.is_file()]
     if len(frames) != sp.timing.rendered:
         raise RuntimeError(f"shot {sp.timing.index}: Blender wrote {len(frames)} frames, expected "
                            f"{sp.timing.rendered} in {shot_dir}")
@@ -301,13 +333,14 @@ def directed(spec_path: str | Path) -> tuple[Film, dict[str, object], list[str]]
 
 
 def make(spec_path: str | Path, out_dir: str | Path, stills_only: bool = False, shots: Sequence[int] | None = None,
-         force: bool = False, words: Sequence[Word] | None = None, workers: int = BLENDER_WORKERS) -> Result:
+         force: bool = False, words: Sequence[Word] | None = None, workers: int | None = None) -> Result:
     """Render a film spec to OUT_DIR/<slug>.mp4 (or per-shot stills) and write OUT_DIR/report.json.
 
     The retention director pass (retention.direct) runs before planning; its output is saved as directed.json.
     shots: full render -> indices forced to re-render (others reuse cached frames); stills -> only these shots.
     force: render even when lint or the retention script gate fails. words: narration word timings (film seconds)
-    instead of TTS. workers: Blender processes in parallel (one shot each).
+    instead of TTS. workers: Blender processes in parallel (one shot each); default BLENDER_WORKERS for stills,
+    RENDER_WORKERS for full shots.
     """
     clock = _Clock()
     out = Path(out_dir).resolve()  # Blender resolves relative paths against its own directory
@@ -334,6 +367,9 @@ def make(spec_path: str | Path, out_dir: str | Path, stills_only: bool = False, 
                                  "fixes": score.fixes},
                       "director_changes": changes},
     }
+    rate_file = out / "audio" / "voice_rate.txt"
+    if words is None and film.voice.enabled and rate_file.is_file():
+        report["voice_rate"] = rate_file.read_text("utf-8")  # may be above the spec's rate (auto-raised)
     report_path = out / "report.json"
     if (not lint_ok or not score.passed) and not force:
         report["error"] = "lint errors or retention gate failed; pass force=True to render anyway"
@@ -350,11 +386,11 @@ def make(spec_path: str | Path, out_dir: str | Path, stills_only: bool = False, 
     result = Result(report_path, lint_ok=lint_ok and score.passed)
     if stills_only:
         t0 = time.monotonic()
-        result.stills = render_stills(film, [plans[i] for i in picked], out / "stills", workers)
+        result.stills = render_stills(film, [plans[i] for i in picked], out / "stills", workers or BLENDER_WORKERS)
         clock.lap("blender", t0)
     else:
         t0 = time.monotonic()
-        with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:  # each job is a Blender subprocess
+        with ThreadPoolExecutor(max_workers=max(1, workers or RENDER_WORKERS)) as pool:  # one Blender per job
             done = list(pool.map(lambda p: render_shot(p, film, out / "shots" / f"{p.timing.index:02d}",
                                                        force=shots is not None and p.timing.index in picked), plans))
         clock.lap("blender", t0)
@@ -409,6 +445,15 @@ def _keyword(text: str) -> str:
     return (nums or sorted(toks, key=len, reverse=True) or [""])[0].upper()
 
 
+def _fit(draw: ImageDraw.ImageDraw, text: str, fnt: ImageFont.FreeTypeFont | ImageFont.ImageFont, width: int) -> str:
+    """`text` cut with an ellipsis so it fits `width` pixels."""
+    if draw.textlength(text, font=fnt) <= width:
+        return text
+    while text and draw.textlength(text + "…", font=fnt) > width:
+        text = text[:-1]
+    return text.rstrip() + "…"
+
+
 def storyboard(spec_path: str | Path, out_png: str | Path, words: Sequence[Word] | None = None,
                work_dir: str | Path | None = None) -> Path:
     """Middle frame of every shot at preview resolution in a 7-column labelled grid, for review before rendering."""
@@ -425,17 +470,20 @@ def storyboard(spec_path: str | Path, out_png: str | Path, words: Sequence[Word]
     stills = render_stills(film, plans, work / "stills")
     tw = w // 2
     th = h // 2
-    label_h = max(18, th // 9)
+    size = max(10, tw // 14)  # 2 label lines that fit the thumbnail width, never the neighbour's
+    label_h = size * 3 + 8
     cols = min(STORYBOARD_COLS, len(stills))
     rows = math.ceil(len(stills) / cols)
-    sheet = Image.new("RGB", (cols * tw, rows * (th + label_h)), (18, 18, 20))
+    sheet = Image.new("RGB", (cols * tw + (cols - 1) * 4, rows * (th + label_h)), (18, 18, 20))
     draw = ImageDraw.Draw(sheet)
-    fnt = font("bold", max(10, label_h - 6))
+    head_f, text_f = font("bold", size + 2), font("sans", size)
     for i, (sp, still) in enumerate(zip(plans, stills)):
-        x, y = (i % cols) * tw, (i // cols) * (th + label_h)
+        x, y = (i % cols) * (tw + 4), (i // cols) * (th + label_h)
         sheet.paste(Image.open(still).convert("RGB").resize((tw, th), Image.Resampling.LANCZOS), (x, y))
-        draw.text((x + 4, y + th + 2), f"{i:02d} {sp.shot.camera.type} {_keyword(sp.shot.text)}",
-                  fill=(240, 240, 240), font=fnt)
+        head = f"{i:02d} {sp.shot.camera.type} · {_keyword(sp.shot.text)}"
+        draw.text((x + 4, y + th + 3), _fit(draw, head, head_f, tw - 8), fill=(250, 214, 90), font=head_f)
+        draw.text((x + 4, y + th + 6 + size + 2), _fit(draw, sp.shot.text, text_f, tw - 8), fill=(225, 225, 225),
+                  font=text_f)
     out.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(out)
     return out

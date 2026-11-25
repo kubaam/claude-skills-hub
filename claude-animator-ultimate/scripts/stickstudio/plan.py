@@ -34,7 +34,7 @@ from .figure import FaceState
 from .lint import REVEAL_RE
 from .poses import resolve_pose
 from .retention import PUNCH_FRAMES, PUNCH_SCALE
-from .rig import Pose, Proportions
+from .rig import Pose, Proportions, blend
 from .spec import WORD_PREFIX, ActorShot, Film, Shot, Time, word_key
 
 Vec = tuple[float, float, float]
@@ -46,11 +46,15 @@ SENSOR_H_MM = 36.0
 # sun azimuth/elevation per light preset; must match PRESETS in scripts/blender/build.py
 SUN: dict[str, tuple[float, float]] = {"day": (75.0, 48.0), "golden": (6.0, 7.0), "overcast": (60.0, 60.0),
                                        "night": (220.0, 35.0), "studio": (40.0, 50.0)}
-LEAD_S = 0.15  # silence before a sentence's first word inside its shot
+LEAD_S = 0.05  # the cut lands on the first spoken word, so cut + voice onset read as one beat (pacing gate)
 TAIL_S = 0.2
 END_TAIL_S = 0.6  # the last shot holds a little longer (payoff image)
 WORDS_PER_S = 3.6  # timing estimate without a voice track
 SNAP_FRAMES = 5
+ANTIC_FRAMES = 5  # wind-up before a snap (30 fps)
+ANTIC_AMOUNT = 0.08  # fraction of the move, against it
+OVERSHOOT = 0.10  # snap passes the target pose by this fraction
+SETTLE_FRAMES = 9  # overshoot settles into the hold
 EYE = 0.87  # eye height / character height (cartoon proportions)
 CREEP_HOLD = 0.0025  # lens zoom per frame on static shots
 CREEP_MOVE = 0.0015  # on top of a camera move
@@ -58,6 +62,11 @@ ROLL_DEG = 4.5
 SHAKE_FRAMES = 7
 SHAKE_AMP = 0.015  # fraction of the frame height at the subject
 DOF_FSTOP = 2.0
+HOOK_ZOOM_FROM = 0.86  # the hook opens 14 % wider and snaps in over HOOK_ZOOM_S: the first second moves
+HOOK_ZOOM_S = 0.7
+SPLIT_ZOOM = 1.35  # split_at_word: a cut-in on the same framing (lens x1.35) gives a long sentence a second beat
+SPLIT_MIN_S = 3.5  # only shots longer than the pacing gate's max event gap get the cut-in
+SPLIT_EDGE_S = 1.2  # ... and only when the cut lands >= this far from both shot ends (pacing min event gap)
 CONTINUE_GLIDE_S = 1.0  # camera.continue: glide from the previous camera into this shot's framing
 TRANSITION_S: dict[str, float] = {"cut": 0.0, "fade": 0.4, "flash": 0.2, "wipe_left": 0.35, "iris": 0.45}
 CLOSE_TYPES: tuple[str, ...] = ("mcu", "reaction", "insert")
@@ -77,8 +86,10 @@ class Preset:
 
 
 PRESETS: dict[str, Preset] = {
-    "mcu": Preset(2.1, 0.86, 0.8, 50, 0.12, "push_in"),
-    "reaction": Preset(1.85, 0.88, 0.82, 55, -0.25, "push_in"),
+    # vertical-frame sizes at the first frame (frame height = dist * 24 mm / lens, in H): MCU ~0.74 H (head to
+    # belt), reaction CU ~0.5 H (head and shoulders); push-in + creep tighten both ~1.4x by the end of a 4 s hold
+    "mcu": Preset(1.55, 0.86, 0.8, 50, 0.12, "push_in"),
+    "reaction": Preset(1.15, 0.88, 0.85, 55, -0.25, "push_in"),
     "insert": Preset(1.0, 0.75, 0.55, 60, 0.2, "push_in"),
     "two_shot": Preset(4.0, 0.85, 0.75, 35, 0.15, "glide_left"),
     "ots": Preset(3.2, 0.95, 0.75, 40, 0.3, "glide_right"),
@@ -157,6 +168,12 @@ def smootherstep(t: float) -> float:
 
 
 # ---------------------------------------------------------------- timing
+def hook_ease(t: float) -> float:
+    """Ease-out cubic: full speed at frame 0, settling into the hold."""
+    t = min(1.0, max(0.0, t))
+    return 1 - (1 - t) ** 3
+
+
 @dataclass(frozen=True)
 class ShotTiming:
     index: int
@@ -337,6 +354,105 @@ def shot_roll(film: Film, shot: Shot) -> float:
     return ROLL_DEG if twist else 0.0
 
 
+# ---------------------------------------------------------------- obstacles
+Box = tuple[Vec, Vec]  # axis-aligned (min corner, max corner)
+CAM_CLEARANCE = 0.35  # metres kept between the lens and a solid
+TANK_WALL = 0.5  # build.py tank wall thickness
+
+
+def _yawed_box(item: dict[str, object], lo: Sequence[float], hi: Sequence[float]) -> Box:
+    """World AABB of a local box (item origin at `at`, z from `z`, rotated by `yaw` degrees)."""
+    x, y = (float(v) for v in item["at"])  # type: ignore[union-attr]
+    z = float(item.get("z", 0.0))  # type: ignore[arg-type]
+    a = math.radians(float(item.get("yaw", 0.0)))  # type: ignore[arg-type]
+    c, sn = math.cos(a), math.sin(a)
+    xs, ys = [], []
+    for px in (lo[0], hi[0]):
+        for py in (lo[1], hi[1]):
+            xs.append(x + px * c - py * sn)
+            ys.append(y + px * sn + py * c)
+    return (min(xs), min(ys), z + lo[2]), (max(xs), max(ys), z + hi[2])
+
+
+def set_obstacles(items: Sequence[dict[str, object]]) -> list[Box]:
+    """Solids a camera must not sit inside or look through, mirroring scripts/blender/build.py geometry."""
+    boxes: list[Box] = []
+    for it in items:
+        kind = it.get("type")
+        if kind in ("building", "box"):
+            w, d, h = (float(v) for v in it.get("size", [10, 10, 9] if kind == "building" else [1, 1, 1]))  # type: ignore[union-attr]
+            boxes.append(_yawed_box(it, (-w / 2, -d / 2, 0.0), (w / 2, d / 2, h)))
+        elif kind == "tank":
+            w, d, h = (float(v) for v in it.get("size", [36, 10, 5]))  # type: ignore[union-attr]
+            t = TANK_WALL
+            for lo, hi in (((-w / 2 - t, d / 2, 0), (w / 2 + t, d / 2 + t, h)),
+                           ((-w / 2 - t, -d / 2 - t, 0), (w / 2 + t, -d / 2, h)),
+                           ((w / 2, -d / 2, 0), (w / 2 + t, d / 2, h)), ((-w / 2 - t, -d / 2, 0), (-w / 2, d / 2, h))):
+                boxes.append(_yawed_box({"at": it["at"]}, lo, hi))
+        elif kind == "airliner":
+            L = float(it.get("length", 28.0))  # type: ignore[arg-type]
+            r = L * 0.06
+            boxes.append(_yawed_box(it, (-0.52 * L, -r, 0.0), (0.48 * L, r, 2 * r)))  # fuselage
+            boxes.append(_yawed_box(it, (-0.47 * L, -0.1 * r, 1.7 * r), (-0.32 * L, 0.1 * r, 1.7 * r + 0.17 * L)))  # fin
+            for side in (-1, 1):  # wings
+                boxes.append(_yawed_box(it, (-0.2 * L, min(0.0, side * 0.42 * L), 0.4 * r),
+                                        (0.08 * L, max(0.0, side * 0.42 * L), 0.8 * r)))
+    return boxes
+
+
+def _ray_span(origin: Sequence[float], d: Sequence[float], box: Box) -> tuple[float, float] | None:
+    """[enter, exit] distances (enter clipped to 0) of the ray from origin along unit d through box; None on a miss."""
+    t0, t1 = 0.0, math.inf
+    for o, v, lo, hi in zip(origin, d, box[0], box[1]):
+        if abs(v) < 1e-12:
+            if not lo <= o <= hi:
+                return None
+            continue
+        a, b = (lo - o) / v, (hi - o) / v
+        t0, t1 = max(t0, min(a, b)), min(t1, max(a, b))
+        if t0 > t1:
+            return None
+    return t0, t1
+
+
+def clear_ratio(pos: Sequence[float], target: Sequence[float], boxes: Sequence[Box]) -> float:
+    """Factor for the camera-target distance so the lens sits in open air on the view ray.
+
+    < 1 pulls the lens in front of the first solid between it and the target; > 1 pushes it out when the target
+    sits inside a solid (the lens must leave that solid, and every solid overlapping it, before it can see)."""
+    off = _sub(pos, target)
+    dist = math.sqrt(_dot(off, off))
+    if dist < 1e-6:
+        return 1.0
+    d = (off[0] / dist, off[1] / dist, off[2] / dist)
+    spans = sorted(sp for b in boxes if (sp := _ray_span(target, d, b)) is not None)
+    t_out = 0.0  # the ray leaves the solid cluster around the target here
+    first_hit = math.inf
+    for enter, exit_ in spans:
+        if enter <= t_out + 1e-9:
+            t_out = max(t_out, exit_)
+        else:
+            first_hit = enter
+            break
+    need = t_out + CAM_CLEARANCE if t_out > 0 else 0.0
+    if dist < need:
+        return need / dist
+    if first_hit < dist + CAM_CLEARANCE:
+        return max(need, 0.3, first_hit - CAM_CLEARANCE) / dist
+    return 1.0
+
+
+def split_frame(shot: Shot, timing: ShotTiming) -> int | None:
+    """Rendered frame of the split_at_word cut-in, or None when the shot is short or the word sits near an end."""
+    if not shot.split_at_word or timing.duration <= SPLIT_MIN_S:
+        return None
+    w = shot.split_at_word
+    t = resolve_time(w if w.startswith(WORD_PREFIX) else WORD_PREFIX + w, timing, shot.text)
+    if not SPLIT_EDGE_S <= t <= timing.duration - SPLIT_EDGE_S:
+        return None
+    return round(t * timing.fps)
+
+
 def camera_track(film: Film, shot: Shot, timing: ShotTiming, paths: dict[str, ActorPath],
                  start: Sequence[float] | None = None) -> CameraTrack:
     """Per rendered frame camera rows. `start`: the previous shot's next camera row, for camera.continue."""
@@ -357,10 +473,14 @@ def camera_track(film: Film, shot: Shot, timing: ShotTiming, paths: dict[str, Ac
     shake_k = round(resolve_time(cam.shake_at, timing, shot.text) * fps) if cam.shake_at is not None else None
     punch_k = round(resolve_time(cam.punch_at, timing, shot.text) * fps) if cam.punch_at is not None else None
     glide_n = max(1.0, CONTINUE_GLIDE_S * fps)
+    split_k = split_frame(shot, timing)
     width, height = film.format.width, film.format.height
-    rows: list[list[float]] = []
-    aims: list[Vec] = []
-    for k in range(n):
+    obstacles = set_obstacles(film.sets[shot.set].items)
+    # the hook moves from frame 0 (pacing: first-second energy); later shots ease in and out
+    ease = hook_ease if shot.index == 0 and start is None else smootherstep
+
+    def base(k: int) -> tuple[Vec, Vec, Vec]:
+        """Preset (or authored) camera position, target and subject aim at rendered frame k, before effects."""
         t = k / fps
         if subject:
             gx, gy = paths[subject].ground(t)
@@ -393,8 +513,21 @@ def camera_track(film: Film, shot: Shot, timing: ShotTiming, paths: dict[str, Ac
             pos = (aim[0] + base_dir[0] / dl * dist, aim[1] + base_dir[1] / dl * dist, z)
         if cam.from_ is not None:
             pos = cam.from_
-        s = smootherstep(t / dur) if dur > 0 else 1.0
+        s = ease(t / dur) if dur > 0 else 1.0
         p, tg = _apply_move(pos, aim, move, s)
+        return p, tg, aim
+
+    bases = [base(k) for k in range(n)]
+    # one shared pull-in for the whole shot keeps the glide smooth while no frame looks through a solid
+    ratios = [clear_ratio(p, tg, obstacles) for p, tg, _ in bases]
+    push = max((r for r in ratios if r > 1.0), default=1.0)  # leaving a solid wins over keeping the full distance
+    clear = push if push > 1.0 else min(ratios, default=1.0)
+    rows: list[list[float]] = []
+    aims: list[Vec] = []
+    for k, (p, tg, aim) in enumerate(bases):
+        t = k / fps
+        s = ease(t / dur) if dur > 0 else 1.0
+        p = _add(tg, _sub(p, tg), clear)
         lens = lens0 * (1 + creep) ** k
         roll = roll_to * s
         if start is not None:  # continue: begin exactly on the previous camera, glide into this framing
@@ -402,6 +535,10 @@ def camera_track(film: Film, shot: Shot, timing: ShotTiming, paths: dict[str, Ac
             p, tg = _add(p, _sub(start[0:3], p), w), _add(tg, _sub(start[3:6], tg), w)
             lens += (start[6] - lens) * w
             roll += (start[7] - roll) * w
+        if ease is hook_ease:
+            lens *= HOOK_ZOOM_FROM + (1 - HOOK_ZOOM_FROM) * hook_ease(t / HOOK_ZOOM_S)
+        if split_k is not None and k >= split_k:
+            lens *= SPLIT_ZOOM
         if punch_k is not None and 0 <= k - punch_k <= PUNCH_FRAMES:
             lens *= 1 + PUNCH_SCALE * math.sin(math.pi * (k - punch_k) / PUNCH_FRAMES)
         if shake_k is not None and 0 <= k - shake_k < SHAKE_FRAMES:
@@ -457,14 +594,20 @@ def _pose_track(a: ActorShot, timing: ShotTiming, text: str) -> tuple[list[PoseK
     base = "wave" if a.action == "wave" and a.pose == "stand" else a.pose
     keys = [pose_key(0.0, base)]  # type: ignore[arg-type]
     exprs: list[tuple[float, str]] = [(0.0, a.expr)]
-    snap = SNAP_FRAMES / timing.fps
+    snap, antic, settle = SNAP_FRAMES / timing.fps, ANTIC_FRAMES / timing.fps, SETTLE_FRAMES / timing.fps
     prev: Pose = resolve_pose(base)  # type: ignore[arg-type]
+    last = 0.0
     for k in sorted(a.keys, key=lambda key: resolve_time(key.at, timing, text)):
         tk = resolve_time(k.at, timing, text)
         if k.pose is not None:
             nxt = resolve_pose(k.pose)  # type: ignore[arg-type]
-            keys += [pose_key(tk, prev, "linear"), pose_key(tk + snap, nxt, "out_back")]
+            # anticipation (wind-up against the move) -> snap with overshoot -> settle into the hold
+            keys += [pose_key(max(last, tk - antic), prev, "linear"),
+                     pose_key(tk, blend(prev, nxt, -ANTIC_AMOUNT), "in_out_cubic"),
+                     pose_key(tk + snap, blend(prev, nxt, 1 + OVERSHOOT), "out_cubic"),
+                     pose_key(tk + snap + settle, nxt, "in_out_cubic")]
             prev = nxt
+            last = tk + snap + settle
         if k.expr is not None:
             exprs.append((tk, k.expr))
     return keys, sorted(exprs)

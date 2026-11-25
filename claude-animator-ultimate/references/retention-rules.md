@@ -35,8 +35,10 @@ and a camera type equal to the previous shot's (or a third close/medium/wide in 
   from frame 0 (renderer side: no spec field yet).
 - Reveal shot ("You see,"): `sting` at word "see", roll 4.5 deg, `music.stop_at_shot`, push_in, no punch.
 - Payoff shot: pull_out, `ding` button on the last word; a `hint:` asks to show the hook's object (loopable end).
-- Shots > 4 s get `split_at_word` (nearest comma/and/but/then to the middle).
-- Hint keys not yet in film.schema.json: `shot.split_at_word`, `camera.punch_at`, `camera.continue`.
+- Shots > 3 s (estimate) get `split_at_word` (nearest comma/and/but/then to the middle). plan.py turns it into a
+  cut-in (lens x1.35) when the real shot is > 3.5 s and the word is >= 1.2 s from both ends: a second beat, so no
+  span goes > 3.5 s without an event.
+- Hint keys: `shot.split_at_word`, `camera.punch_at`, `camera.continue`.
   `strip_hints(spec)` removes them so `spec.parse` accepts the result today.
 
 ## 4. Restraint: the interrupt budget
@@ -47,7 +49,8 @@ Viewers read clutter as cheap AI slop; the reference holds poses, glides slowly 
 - Max 1 zoom punch per shot, only on its single most important word (number > superlative > object); skipped on
   shots with a shake, fx or a big action (walk/run/sneak/jump/fall). Renderer contract: +4 % scale (3-6 %) eased
   over 6 frames (`PUNCH_SCALE`, `PUNCH_FRAMES`).
-- Max 1 accent SFX per shot, plus a whoosh only on real cuts (set change, flash, wipe), never on soft fades.
+- Max 1 accent SFX per shot, plus a whoosh only on real cuts (set change, flash, wipe), never on soft fades
+  (fade, iris; enforced in `direct`).
 - Shakes are never added; > 1 shake per 15 s is reported as `warn:`. Roll only on the reveal shot.
 - Gains: ambient bed (wind/water/crowd_murmur per set) -24 dB, whoosh -9, pop/ding -8, impact/low_hit -6, sting -4;
   music stays under the voice (mix.py).
@@ -63,7 +66,7 @@ Samples the MP4 at 12 fps, 108 px wide grey frames, 8 kHz mono audio; judges 0.5
   than 3.5 s since the last event.
 - OVERLOAD window: two events < 1.2 s apart, > 9 events per 10 s around it, energy > 0.08 for > 1.5 s (strobe,
   chaos), caption + spike + onset + flash in the same 0.3 s, or > 2 planned SFX starting within 0.3 s.
-- PASS: dead < 5 %, overload < 3 %, 4-9 events per 10 s, longest dead span <= 1.5 s, first-second energy above
+- PASS: dead < 5 %, overload < 3 % (warn-only while `OVERLOAD_BLOCKS = False`, deferred by the user 2026-11-25), 4-9 events per 10 s, longest dead span <= 1.5 s, first-second energy above
   the median window (the hook frame moves), and, when the reveal time is known, one >= 1 s event-free hold after it.
 
 ## Caveats

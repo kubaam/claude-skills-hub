@@ -136,7 +136,8 @@ def _phrase_re(phrase: str) -> re.Pattern[str]:
 _BANNED_RES: tuple[tuple[str, re.Pattern[str]], ...] = tuple((w, _phrase_re(w)) for w in BANNED_WORDS)
 
 
-def lint_script(text: str, duration_s: float, style: str = "story", channel: str | None = None) -> LintReport:
+def lint_script(text: str, duration_s: float, style: str = "story", channel: str | None = None,
+                wps_band: tuple[float, float] | None = None) -> LintReport:
     """Check a narration script against the story rules for a video of `duration_s` seconds."""
     if duration_s <= 0:
         raise ValueError(f"duration_s must be > 0, got {duration_s!r}")
@@ -151,11 +152,15 @@ def lint_script(text: str, duration_s: float, style: str = "story", channel: str
         return rep
 
     words = count_words(text)
-    lo = WORDS_PER_S_MIN * duration_s * (1 - WORD_TOLERANCE)
-    hi = WORDS_PER_S_MAX * duration_s * (1 + WORD_TOLERANCE)
+    if wps_band is None:  # estimated timing: the script must fit the 3.5-3.7 words/s target
+        lo = WORDS_PER_S_MIN * duration_s * (1 - WORD_TOLERANCE)
+        hi = WORDS_PER_S_MAX * duration_s * (1 + WORD_TOLERANCE)
+        band = f"~{WORDS_PER_S_MIN}-{WORDS_PER_S_MAX} words/s +-{WORD_TOLERANCE:.0%}"
+    else:  # duration measured from the voice track: only an implausible read is an error
+        lo, hi = wps_band[0] * duration_s, wps_band[1] * duration_s
+        band = f"{wps_band[0]}-{wps_band[1]} words/s for a real voice read"
     if not lo <= words <= hi:
-        rep.add("error", "word_count",
-                f"{words} words for {duration_s:g} s; need {lo:.0f}-{hi:.0f} (~3.5-3.7 words/s +-10%)")
+        rep.add("error", "word_count", f"{words} words for {duration_s:g} s; need {lo:.0f}-{hi:.0f} ({band})")
 
     hook = sentences[0]
     hook_words = count_words(hook)

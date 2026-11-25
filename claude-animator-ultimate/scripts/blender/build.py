@@ -74,6 +74,16 @@ def coll(name: str) -> bpy.types.Collection:
     return c
 
 
+def side_len(v: object) -> float:
+    """Square plane side from a set item's `size`: a number or, as film.schema.json allows, a 1-3 item list."""
+    if isinstance(v, (int, float)):
+        return float(v)
+    if isinstance(v, (list, tuple)) and v and all(isinstance(x, (int, float)) for x in v):
+        return float(max(v))
+    die(f"size must be a number or a list of numbers, got {v!r}")
+    raise AssertionError  # die exits
+
+
 def mesh_obj(name: str, bm: bmesh.types.BMesh, material: bpy.types.Material | None, collection: str = "set",
              smooth: bool = True) -> bpy.types.Object:
     me = bpy.data.meshes.new(name)
@@ -426,7 +436,7 @@ def ground(item: dict, quality: float) -> None:
                 "field": ("#c9ad62", "#dcc377"), "stone": ("#a49a8a", "#b8ae9c")}
     if kind not in palettes:
         die(f"unknown ground kind {kind!r}; known: {', '.join(palettes)}")
-    size = float(item.get("size", 600))
+    size = side_len(item.get("size", 600))
     bm = bmesh.new()
     bmesh.ops.create_grid(bm, x_segments=120, y_segments=120, size=size / 2)
     flat = float(item.get("flat_radius", 45))
@@ -604,7 +614,7 @@ def city(item: dict, night: bool, start_idx: int) -> int:
 
 
 def water(item: dict) -> bpy.types.Object:
-    size = float(item.get("size", 300))
+    size = side_len(item.get("size", 300))
     bm = bmesh.new()
     bmesh.ops.create_grid(bm, x_segments=2, y_segments=2, size=size / 2)
     m, nt = _new_mat("water")
@@ -868,8 +878,31 @@ def clouds(item: dict) -> None:
             o.scale = (1.4, 1.0, 0.6)
 
 
+def _fuselage(L: float, r: float, seg: int = 32) -> bmesh.types.BMesh:
+    """Closed lathe along +x (nose): raised tail tip, straight cabin tube (axis z=r), rounded nose."""
+    # (x / L, radius / r, axis z / r) stations from tail tip to nose tip
+    prof = ((-0.52, 0.10, 1.55), (-0.47, 0.42, 1.35), (-0.41, 0.80, 1.1), (-0.36, 1.0, 1.0), (0.30, 1.0, 1.0),
+            (0.37, 0.95, 0.97), (0.42, 0.80, 0.93), (0.455, 0.55, 0.88), (0.475, 0.25, 0.85))
+    bm = bmesh.new()
+    rings = []
+    for fx, fr, fz in prof:
+        ring = []
+        for i in range(seg):
+            a = 2 * math.pi * i / seg
+            ring.append(bm.verts.new((fx * L, math.cos(a) * fr * r, fz * r + math.sin(a) * fr * r)))
+        rings.append(ring)
+    for ra, rb in zip(rings, rings[1:]):
+        for i in range(seg):
+            j = (i + 1) % seg
+            bm.faces.new((ra[i], ra[j], rb[j], rb[i]))
+    bm.faces.new(list(reversed(rings[0])))
+    bm.faces.new(rings[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    return bm
+
+
 def airliner(item: dict, idx: int) -> bpy.types.Object:
-    """Procedural jet airliner: fuselage tube, nose and tail cones, swept wings, fin, window row.
+    """Procedural jet airliner: lathed fuselage with rounded nose, cockpit glass, swept wings, fin, window row.
 
     windows: "square" (sharp corners) or "round"; crack: index of a window that shows a corner crack."""
     L = float(item.get("length", 28.0))
@@ -885,42 +918,50 @@ def airliner(item: dict, idx: int) -> bpy.types.Object:
         o.rotation_euler = (0, math.radians(90), 0)
         o.location = (x, 0, r)
 
-    body = mesh_obj(f"fuselage{idx}", bm_cylinder(r, r, L * 0.72, 32, base_at_origin=False), body_m)
-    along_x(body, 0.0)
-    nose = mesh_obj(f"nose{idx}", bm_cylinder(r, r * 0.12, L * 0.12, 32), body_m)
-    along_x(nose, L * 0.36)
-    tail = mesh_obj(f"tailcone{idx}", bm_cylinder(r, r * 0.25, L * 0.16, 32), body_m)
-    tail.parent = root
-    tail.rotation_euler = (0, math.radians(-90), 0)
-    tail.location = (-L * 0.36, 0, r)
-    stripe = mesh_obj(f"jetstripe{idx}", bm_cylinder(r * 1.01, r * 1.01, L * 0.7, 32, base_at_origin=False), stripe_m)
-    along_x(stripe, 0.0)
+    body = mesh_obj(f"fuselage{idx}", _fuselage(L, r), body_m)  # one lathed mesh: no ink seams at nose/tail joins
+    body.parent = root
+    for side in (-1, 1):  # cockpit windscreen
+        cw = mesh_obj(f"cockpit{idx}_{side}", bm_box(r * 0.5, 0.01, r * 0.22, base_at_origin=False), glass,
+                      collection="noink", smooth=False)
+        cw.parent = root
+        cz = r * 1.38
+        cw.location = (L * 0.415, side * math.sqrt(max(r * r * 0.82 ** 2 - (cz - r * 0.935) ** 2, 0.01)) * 1.03, cz)
+        cw.rotation_euler = (0, math.radians(-12), side * math.radians(-28))
+    stripe = mesh_obj(f"jetstripe{idx}", bm_cylinder(r * 1.01, r * 1.01, L * 0.62, 32, base_at_origin=False), stripe_m)
+    along_x(stripe, -L * 0.03)  # inside the straight tube section
     stripe.scale = (0.18, 1.0, 1.0)  # thin band (local X of the rotated tube is world Z)
     for side in (-1, 1):
         bm = bmesh.new()
         v = [bm.verts.new(q) for q in ((L * 0.08, 0, 0), (-L * 0.1, 0, 0), (-L * 0.2, side * L * 0.42, 0),
                                        (-L * 0.12, side * L * 0.42, 0))]
         bm.faces.new(v if side > 0 else list(reversed(v)))
+        bm.normal_update()  # a new face has a zero normal: solidify would extrude by nothing
         bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=r * 0.12)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])  # inward normals would turn the hull ink shell black
         w = mesh_obj(f"wing{idx}_{side}", bm, body_m, smooth=False)
         w.parent = root
         w.location = (0, 0, r * 0.55)
     bm = bmesh.new()
     v = [bm.verts.new(q) for q in ((-L * 0.32, 0, 0), (-L * 0.44, 0, 0), (-L * 0.47, 0, L * 0.17), (-L * 0.41, 0, L * 0.17))]
     bm.faces.new(v)
+    bm.normal_update()
     bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=r * 0.1)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
     fin = mesh_obj(f"fin{idx}", bm, stripe_m, smooth=False)
     fin.parent = root
-    fin.location = (0, 0, r * 1.7)
+    fin.location = (0, r * 0.05, r * 1.7)  # centre the solidified slab on the fuselage axis
     shape = str(item.get("windows", "round"))
     if shape not in ("round", "square"):
         die(f"airliner windows must be round|square, got {shape!r}")
     n = int(item.get("window_count", 14))
     crack = item.get("crack")
     ws = r * 0.32
+    rip_x = -L * 0.26 + int(crack) * (L * 0.5) / max(1, n - 1) if crack is not None else 0.0
     for side in (-1, 1):
         for k in range(n):
             x = -L * 0.26 + k * (L * 0.5) / max(1, n - 1)
+            if item.get("rip") and side == -1 and abs(x - rip_x) < r * 0.8:
+                continue  # torn away
             if shape == "round":
                 bm = bmesh.new()
                 bmesh.ops.create_circle(bm, cap_ends=True, segments=16, radius=ws / 2)
@@ -932,22 +973,73 @@ def airliner(item: dict, idx: int) -> bpy.types.Object:
             wob.location = (x, side * (r * 1.005), r * 1.25)
             wob.rotation_euler = (math.radians(90), 0, 0)
             if crack is not None and int(crack) == k and side == -1:
-                ink = unlit(f"crack{idx}", "#0b0a0c", 1.0)
-                pts = [(x + ws / 2, r * 1.25 + ws / 2)]
-                rnd = random.Random(idx * 31 + k)
-                for _ in range(6):
-                    px, pz = pts[-1]
-                    pts.append((px + rnd.uniform(0.05, 0.16) * r, pz + rnd.uniform(0.02, 0.12) * r))
-                for (ax, az), (bx, bz) in zip(pts, pts[1:]):
-                    seg = mesh_obj(f"crackseg{idx}", bm_box(math.hypot(bx - ax, bz - az), 0.004, r * 0.025,
-                                                            base_at_origin=False), ink, collection="noink", smooth=False)
-                    seg.parent = root
-                    seg.location = ((ax + bx) / 2, -(r * 1.012), (az + bz) / 2)
-                    seg.rotation_euler = (0, -math.atan2(bz - az, bx - ax), 0)
+                _crack(root, idx, k, x, r, ws)
+    if item.get("rip"):  # torn-open cabin wall around the cracked window (or mid-cabin)
+        _rip(root, idx, rip_x, r, body_m)
     x, y = (float(v) for v in item["at"])
     root.location = (x, y, float(item.get("z", 0.0)))
     root.rotation_euler = (0, 0, math.radians(float(item.get("yaw", 0))))
     return root
+
+
+def _skin_y(r: float, z: float, out: float = 1.012) -> float:
+    """-y of the fuselage skin (tube of radius r, axis at z=r) at height z, pushed `out` times off the surface."""
+    return -math.sqrt(max(r * r - (z - r) ** 2, 0.0)) * out
+
+
+def _crack(root: bpy.types.Object, idx: int, k: int, x: float, r: float, ws: float) -> None:
+    """A thick zig-zag crack from the window's top-right corner (side -1), readable on a phone-size insert."""
+    ink = unlit(f"crack{idx}", "#0b0a0c", 1.0)
+    rnd = random.Random(idx * 31 + k)
+
+    def branch(start: tuple[float, float], steps: int, thick: float, up: float) -> None:
+        pts = [start]
+        for i in range(steps):
+            px, pz = pts[-1]
+            zig = 1 if i % 2 == 0 else -1
+            pts.append((px + rnd.uniform(0.09, 0.15) * r, pz + up * r + zig * rnd.uniform(0.02, 0.05) * r))
+        for j, ((ax, az), (bx, bz)) in enumerate(zip(pts, pts[1:])):
+            w = thick * (1 - 0.55 * j / steps)  # tapers toward the tip
+            seg = mesh_obj(f"crackseg{idx}", bm_box(math.hypot(bx - ax, bz - az) + w, 0.01, w, base_at_origin=False),
+                           ink, collection="noink", smooth=False)
+            seg.parent = root
+            seg.location = ((ax + bx) / 2, _skin_y(r, (az + bz) / 2, 1.045), (az + bz) / 2)  # in front of the window plane
+            seg.rotation_euler = (0, -math.atan2(bz - az, bx - ax), 0)
+
+    corner = (x + ws * 0.42, r * 1.25 + ws * 0.42)
+    branch(corner, 7, r * 0.05, 0.05)
+    branch((corner[0] + 0.2 * r, corner[1] + 0.06 * r), 3, r * 0.03, -0.06)
+
+
+def _rip(root: bpy.types.Object, idx: int, cx: float, r: float, body_m: bpy.types.Material) -> None:
+    """Jagged dark hole in the cabin wall (side -1) with skin flaps peeled outward."""
+    hole_m = unlit(f"riphole{idx}", "#17131d", 1.0)
+    rnd = random.Random(idx * 7 + 3)
+    cz, rx, rz = r * 1.15, r * 0.95, r * 0.5
+    rim: list[tuple[float, float, float]] = []
+    for i in range(18):
+        a = 2 * math.pi * i / 18
+        k = 1.0 if i % 2 == 0 else rnd.uniform(0.55, 0.75)
+        px, pz = cx + math.cos(a) * rx * k, cz + math.sin(a) * rz * k
+        rim.append((px, _skin_y(r, pz, 1.016), pz))
+    bm = bmesh.new()
+    centre = bm.verts.new((cx, _skin_y(r, cz, 1.016), cz))
+    vs = [bm.verts.new(q) for q in rim]
+    for a, b in zip(vs, vs[1:] + vs[:1]):
+        bm.faces.new((centre, b, a))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    hole = mesh_obj(f"riphole{idx}", bm, hole_m, collection="noink", smooth=False)
+    hole.parent = root
+    for i in range(0, 18, 3):  # a peeled flap on every third spike
+        a, b = rim[i], rim[(i + 1) % 18]
+        tip = (a[0] + (a[0] - cx) * 0.35, a[1] - 0.45 * r * rnd.uniform(0.6, 1.0), a[2] + (a[2] - cz) * 0.35)
+        bm = bmesh.new()
+        bm.faces.new([bm.verts.new(q) for q in (a, b, tip)])
+        bm.normal_update()
+        bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=r * 0.03)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+        flap = mesh_obj(f"ripflap{idx}_{i}", bm, body_m, smooth=False)
+        flap.parent = root
 
 
 def tank(item: dict, idx: int) -> None:
@@ -1046,8 +1138,10 @@ def lerp_list(arr: list[list[float]], f: float) -> list[float]:
 
 class Animator:
     def __init__(self, plan: dict, cards: list[tuple[bpy.types.Object, bpy.types.Object]], camera: bpy.types.Object,
-                 movers: list[tuple[bpy.types.Object, list[list[float]]]], waters: list[bpy.types.Object]) -> None:
+                 movers: list[tuple[bpy.types.Object, list[list[float]]]], waters: list[bpy.types.Object],
+                 shells: list[Shell] | None = None) -> None:
         self.plan, self.cards, self.camera, self.movers, self.waters = plan, cards, camera, movers, waters
+        self.shells = shells or []
         self.fps = float(plan["fps"])
 
     def __call__(self, scene: bpy.types.Scene, *_: object) -> None:
@@ -1059,6 +1153,8 @@ class Animator:
             q = q @ Quaternion((0, 0, 1), math.radians(cv[7]))
         self.camera.matrix_world = Matrix.Translation(pos) @ q.to_matrix().to_4x4()
         self.camera.data.lens = cv[6]
+        for mod, centre, scale in self.shells:  # constant on-screen ink width through push-ins and pull-outs
+            mod.thickness = ink_thickness(centre, scale, pos, cv[6], self.plan)
         if len(cv) > 8:
             self.camera.data.dof.use_dof = cv[8] > 0
             self.camera.data.dof.aperture_fstop = max(cv[8], 0.5) if cv[8] > 0 else 16
@@ -1097,7 +1193,7 @@ def setup_render(plan: dict, out_dir: Path) -> None:
     sc.frame_start = 1
     sc.frame_end = int(plan["frame_count"])
     ee = sc.eevee
-    for attr, val in (("taa_render_samples", 48 if final else 12), ("use_shadows", True),
+    for attr, val in (("taa_render_samples", 32 if final else 12), ("use_shadows", True),
                       ("shadow_ray_count", 2 if final else 1), ("shadow_step_count", 6 if final else 3),
                       ("use_raytracing", False)):
         if hasattr(ee, attr):
@@ -1121,11 +1217,23 @@ def setup_render(plan: dict, out_dir: Path) -> None:
         setup_ink(sc, int(plan["height"]))  # slow (CPU view map over all geometry); final-only option
 
 
-def hull_ink(plan: dict, px: float = 2.6) -> int:
+INK_PX = 2.6  # world ink width on screen (reference: ~3 px at 1080 wide)
+Shell = tuple[bpy.types.Modifier, Vector, float]  # solidify modifier, object centre, max world scale
+
+
+def ink_thickness(centre: Vector, scale: float, cam_pos: Vector, lens: float, plan: dict, px: float = INK_PX) -> float:
+    """Shell thickness that lands at ~px screen pixels for an object at `centre` seen from cam_pos."""
+    h_px = max(int(plan["height"]), int(plan["width"]))
+    sensor = 24.0 if int(plan["height"]) > int(plan["width"]) else 36.0
+    d = max((centre - cam_pos).length, 0.5)
+    return px * d * sensor / (lens * h_px) / scale
+
+
+def hull_ink(plan: dict, px: float = INK_PX) -> list[Shell]:
     """Inverted-hull ink on set geometry: a flipped, backface-culled black shell around each object.
 
-    Shell thickness is solved per object from its median distance to the camera path so lines land at ~px
-    pixels on screen (measured reference: ~3 px at 1080 wide, nearly constant with distance). GPU-cheap,
+    Shell thickness is re-solved every frame (Animator) from the object's distance to the lens, so lines stay at
+    ~px pixels through push-ins (measured reference: ~3 px at 1080 wide, nearly constant with distance). GPU-cheap,
     unlike Freestyle (~76 s/frame here)."""
     ink, _ = _new_mat("ink_hull")
     em = ink.node_tree.nodes.new("ShaderNodeEmission")
@@ -1135,33 +1243,25 @@ def hull_ink(plan: dict, px: float = 2.6) -> int:
     ink.use_backface_culling = True
     if hasattr(ink, "use_backface_culling_shadow"):
         ink.use_backface_culling_shadow = True
-    frames = plan["camera"]["frames"]
-    cams = [Vector(r[0:3]) for r in frames[:: max(1, len(frames) // 12)]]
-    lens = sorted(r[6] for r in frames)[len(frames) // 2]
-    h_px = int(plan["height"]) if int(plan["height"]) > int(plan["width"]) else int(plan["width"])
-    sensor = 24.0 if int(plan["height"]) > int(plan["width"]) else 36.0
-    n = 0
+    first = plan["camera"]["frames"][0]
+    shells: list[Shell] = []
     bpy.context.view_layer.update()
     for ob in list(coll("set").all_objects):
         if ob.type != "MESH" or ob.data is None:
             continue
         corners = [ob.matrix_world @ Vector(c) for c in ob.bound_box]
         centre = sum(corners, Vector()) / 8
-        dists = sorted((c - centre).length for c in cams)
-        d = max(dists[len(dists) // 2], 0.5)
-        world_per_px = d * sensor / (lens * h_px)
         scale = max(ob.matrix_world.to_scale()) or 1.0
-        thick = px * world_per_px / scale
         ob.data.materials.append(ink)
         mod = ob.modifiers.new("ink", "SOLIDIFY")
-        mod.thickness = thick
+        mod.thickness = ink_thickness(centre, scale, Vector(first[0:3]), first[6], plan, px)
         mod.offset = 1.0
         mod.use_flip_normals = True
         mod.use_rim = False
         mod.material_offset = len(ob.data.materials) - 1
         mod.use_even_offset = True
-        n += 1
-    return n
+        shells.append((mod, centre, scale))
+    return shells
 
 
 def setup_ink(sc: bpy.types.Scene, height: int) -> None:
@@ -1278,9 +1378,11 @@ def build(plan: dict, out_dir: Path) -> Animator:
     cards = [card(ch, i) for i, ch in enumerate(plan.get("characters", []))]
     cam = setup_camera(plan)
     setup_render(plan, out_dir)
+    shells: list[Shell] = []
     if plan.get("ink", True) in (True, "hull"):
-        print(f"[build] hull ink on {hull_ink(plan)} objects", flush=True)
-    anim = Animator(plan, cards, cam, movers, waters)
+        shells = hull_ink(plan)
+        print(f"[build] hull ink on {len(shells)} objects", flush=True)
+    anim = Animator(plan, cards, cam, movers, waters, shells)
     bpy.app.handlers.frame_change_pre.clear()
     bpy.app.handlers.frame_change_pre.append(anim)
     return anim

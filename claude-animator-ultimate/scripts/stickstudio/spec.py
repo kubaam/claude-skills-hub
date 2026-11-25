@@ -136,7 +136,7 @@ class Shot:
     fx: tuple[FxCue, ...] = ()
     transition: str = "cut"
     duration: float | None = None
-    split_at_word: str | None = None  # director hint; the planner ignores it
+    split_at_word: str | None = None  # director hint; plan.py cuts in (lens x1.35) on this word in long shots
 
 
 @dataclass(frozen=True)

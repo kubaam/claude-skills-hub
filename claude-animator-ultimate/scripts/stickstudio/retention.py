@@ -363,6 +363,7 @@ BIG_ACTIONS: frozenset[str] = frozenset({"walk", "run", "sneak", "jump", "fall"}
 AMBIENT_SFX: frozenset[str] = frozenset({"wind", "water", "crowd_murmur", "fire_crackle", "bird_chirps"})
 TRANSITION_SFX: frozenset[str] = frozenset({"whoosh", "swish"})
 WHIP_TRANSITIONS: frozenset[str] = frozenset({"flash", "wipe_left"})
+SOFT_TRANSITIONS: frozenset[str] = frozenset({"fade", "iris"})
 OUTDOOR_ITEMS: frozenset[str] = frozenset({"ground", "road", "tree", "forest", "mountains", "hills", "fence", "rocks",
                                            "clouds", "lamp_post", "sign"})
 TIME_JUMP_RE = re.compile(
@@ -371,7 +372,7 @@ TIME_JUMP_RE = re.compile(
 
 MIN_INTERRUPT_GAP_S = 1.5  # between any two pattern interrupts (punch, SFX hit, shake, flash, whip)
 SHAKE_WINDOW_S = 15.0  # at most one shake per window
-SPLIT_OVER_S = 4.0
+SPLIT_OVER_S = 3.0  # estimate at 3.6 w/s; real edge-tts reads ~3 w/s, and plan.py re-checks the real length
 PUNCH_SCALE = 0.04  # renderer contract: zoom punch +3-6 % scale ...
 PUNCH_FRAMES = 6  # ... eased in and out over ~6 frames
 REVEAL_ROLL_DEG = 4.5
@@ -382,7 +383,7 @@ AMBIENT_GAIN_DB = -24.0
 SHOT_HINT_KEYS: tuple[str, ...] = ("split_at_word",)
 CAMERA_HINT_KEYS: tuple[str, ...] = ("punch_at", "continue")
 # Timing estimate without a voice track; mirrors plan.py LEAD_S / TAIL_S / WORDS_PER_S.
-LEAD_S = 0.15
+LEAD_S = 0.05
 TAIL_S = 0.2
 EST_WORDS_PER_S = 3.6
 
@@ -693,7 +694,9 @@ def _place_cues(out: Json, shots: list[Json], cams: list[Json], sets: Json, reve
                 _add_sfx(s, amb, 0.0, AMBIENT_GAIN_DB)
                 changes.append(f"shot {i}: ambient {amb} bed at {AMBIENT_GAIN_DB:g} dB")
         prev_set = s.get("set")
-        real_cut = i > 0 and (s.get("set") != shots[i - 1].get("set") or s.get("transition") in WHIP_TRANSITIONS)
+        soft = s.get("transition") in SOFT_TRANSITIONS  # a fade is not a cut: never a whoosh (section 4 rule)
+        real_cut = i > 0 and not soft and (s.get("set") != shots[i - 1].get("set")
+                                           or s.get("transition") in WHIP_TRANSITIONS)
         has_whoosh = any(str(c.get("name")) in TRANSITION_SFX for c in _sfx_list(s))
         whip_counted = s.get("transition") in WHIP_TRANSITIONS  # its start is already an interrupt
         if real_cut and i != reveal and not has_whoosh and (whip_counted or free(starts[i])):
@@ -813,6 +816,7 @@ STACK_S = 0.3
 EVENTS_PER_10S = (4.0, 9.0)
 DEAD_MAX_PCT = 5.0
 OVERLOAD_MAX_PCT = 3.0
+OVERLOAD_BLOCKS = False  # user deferred overload/clutter work on 2026-11-25: measured and reported, never fails
 LONGEST_DEAD_MAX_S = 1.5
 BREATH_MIN_S = 1.0
 MAX_SIMULTANEOUS_SFX = 2
@@ -1021,7 +1025,9 @@ def pacing(video_path: str | Path, spec_timing: SpecTiming | None = None) -> Pac
 
     gates = [
         Gate("dead_time", dead_pct < DEAD_MAX_PCT, f"{dead_pct:.1f} % dead (< {DEAD_MAX_PCT:g} %)"),
-        Gate("overload", overload_pct < OVERLOAD_MAX_PCT, f"{overload_pct:.1f} % overload (< {OVERLOAD_MAX_PCT:g} %)"),
+        Gate("overload", overload_pct < OVERLOAD_MAX_PCT or not OVERLOAD_BLOCKS,
+             f"{overload_pct:.1f} % overload (< {OVERLOAD_MAX_PCT:g} %)"
+             + ("" if OVERLOAD_BLOCKS or overload_pct < OVERLOAD_MAX_PCT else "; WARN only (OVERLOAD_BLOCKS off)")),
         Gate("event_rate", EVENTS_PER_10S[0] <= epm <= EVENTS_PER_10S[1],
              f"{epm:.1f} events/10 s (need {EVENTS_PER_10S[0]:g}-{EVENTS_PER_10S[1]:g})"),
         Gate("longest_dead", longest <= LONGEST_DEAD_MAX_S, f"{longest:.1f} s (<= {LONGEST_DEAD_MAX_S:g} s)"),

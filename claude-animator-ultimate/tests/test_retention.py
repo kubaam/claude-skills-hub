@@ -12,6 +12,7 @@ import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
+from stickstudio import retention  # noqa: E402
 from stickstudio import spec as film_spec  # noqa: E402
 from stickstudio.retention import (AMBIENT_GAIN_DB, AMBIENT_SFX, MIN_INTERRUPT_GAP_S, REVEAL_ROLL_DEG,  # noqa: E402
                                    TRANSITION_SFX, SpecTiming, boredom, direct, direct_with_changes, pacing,
@@ -224,7 +225,9 @@ def test_pacing_overedited_clip_fails_as_overload() -> None:
         "-map", "[v]", "-map", "1:a", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", str(clip))
     rep = pacing(clip)
     assert not rep.passed, rep.format()
-    assert not rep.gate("overload").passed and rep.overload_pct > 50, rep.format()
+    assert rep.overload_pct > 50, rep.format()  # still measured while the gate is warn-only
+    assert rep.gate("overload").passed is (not retention.OVERLOAD_BLOCKS), rep.format()
+    assert not rep.passed, rep.format()  # the strobe still fails on its event rate
     assert rep.events_per_10s > 9 and not rep.gate("event_rate").passed, rep.format()
     reasons = {r for w in rep.windows for r in w.reasons}
     assert {"close_events", "chaos"} <= reasons, reasons

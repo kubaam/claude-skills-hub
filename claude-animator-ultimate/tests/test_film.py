@@ -132,8 +132,8 @@ def test_timing_from_fake_words() -> None:
 
 # shot type -> (parts that must be inside the frame, character height / frame height range)
 FRAMING: dict[str, tuple[tuple[str, ...], tuple[float, float]]] = {
-    "mcu": (("head", "eyes"), (0.9, 2.0)),
-    "reaction": (("head", "eyes"), (1.1, 2.4)),
+    "mcu": (("head", "eyes"), (1.25, 2.0)),
+    "reaction": (("head", "eyes"), (1.6, 3.0)),
     "insert": ((), (1.5, 4.0)),
     "two_shot": (("head", "eyes", "feet"), (0.25, 0.5)),
     "ots": (("head", "eyes", "feet"), (0.3, 0.7)),
@@ -170,7 +170,8 @@ def test_camera_presets_frame_actor() -> None:
                 u, v, depth = px[n]
                 assert depth > 0 and 0 <= u <= W and 0 <= v <= H, (typ, k, n, px[n])
             size = (px["feet"][1] - px["head"][1]) / H
-            assert lo <= size <= hi, (typ, k, round(size, 3))
+            if k / sp.timing.fps >= plan.HOOK_ZOOM_S:  # a first shot opens wider and snaps in (hook motion)
+                assert lo <= size <= hi, (typ, k, round(size, 3))
             assert (row[8] > 0) == (typ in plan.CLOSE_TYPES), (typ, row[8])
         if typ in ("mcu", "reaction"):
             row = sp.camera.rows[0]
@@ -212,11 +213,14 @@ def test_projection_matches_blender_frame() -> None:
 
 def test_hold_creep_never_static() -> None:
     for move in ("static", "push_in", "glide_left", "orbit"):
-        rows = _shot_plan({"type": "two_shot", "look_at": "hero", "move": move}).camera.rows
-        for a, b in zip(rows, rows[1:]):
+        sp0 = _shot_plan({"type": "two_shot", "look_at": "hero", "move": move})
+        rows = sp0.camera.rows
+        for k, (a, b) in enumerate(zip(rows, rows[1:])):
             assert a != b, move
             zoom = b[6] / a[6] - 1
-            assert 0.0015 - 1e-9 <= zoom <= 0.0035, (move, zoom)
+            assert zoom >= 0.0015 - 1e-9, (move, k, zoom)  # every hold creeps (hard rule)
+            if (k + 1) / sp0.timing.fps > plan.HOOK_ZOOM_S:  # a first shot snaps in faster over its opening
+                assert zoom <= 0.0035, (move, k, zoom)
     sp = _shot_plan({"type": "wide", "look_at": "hero", "shake_at": 1.0, "move": "static"})
     k0 = 30
     base = _shot_plan({"type": "wide", "look_at": "hero", "move": "static"}).camera.rows
@@ -295,11 +299,78 @@ def test_snap_timing() -> None:
     tk = plan.resolve_time("word:signs", tm, film.shots[0].text)
     snap = plan.SNAP_FRAMES / film.format.fps
     old, new = get_pose("explain"), get_pose("point_viewer")
-    assert pose_at(keys, tk - 0.01) == old  # holds until the key
-    assert pose_at(keys, tk + snap) == new
+    fps = film.format.fps
+    antic, settle = plan.ANTIC_FRAMES / fps, plan.SETTLE_FRAMES / fps
+    d_old, d_new = old["sh_f"], new["sh_f"]
+    move = d_new - d_old
+    assert pose_at(keys, tk - antic - 0.01) == old  # holds until the wind-up starts
+    wind = pose_at(keys, tk)["sh_f"]  # anticipation: moved slightly against the snap
+    assert abs((wind - d_old) / move + plan.ANTIC_AMOUNT) < 1e-6, wind
+    over = pose_at(keys, tk + snap)["sh_f"]  # overshoot past the target
+    assert abs((over - d_old) / move - (1 + plan.OVERSHOOT)) < 1e-6, over
     half = pose_at(keys, tk + snap * 0.4)["sh_f"]
-    assert abs(half - new["sh_f"]) < abs(old["sh_f"] - new["sh_f"]) * 0.5  # fast out: past halfway at 40 %
+    assert abs(half - d_new) < abs(move) * 0.5  # fast out: past halfway at 40 %
+    assert pose_at(keys, tk + snap + settle + 0.01) == new  # settled into the hold
     assert exprs == [(0.0, "happy"), (tk, "joy")]
+
+
+def test_camera_avoids_solids() -> None:
+    # a camera behind a wall/fuselage is pulled in front of it; a clear view is left alone
+    jet = plan.set_obstacles([{"type": "airliner", "at": [0, 0], "length": 30}])
+    tgt = (0.0, -6.0, 1.5)
+    k = plan.clear_ratio((0.0, 4.0, 3.0), tgt, jet)  # lens on the far side of the fuselage
+    assert 0.3 <= k < 0.5, k
+    assert plan.clear_ratio((0.0, -12.0, 1.5), tgt, jet) == 1.0
+    # look_at inside the fuselage: the lens is pushed OUT along the view ray, never left inside (white frame)
+    inside = (0.0, 0.0, 2.0)
+    k = plan.clear_ratio((0.0, -1.0, 2.0), inside, jet)
+    assert abs(k * 1.0 - (30 * 0.06 + plan.CAM_CLEARANCE)) < 1e-6, k
+    assert plan.clear_ratio((0.0, -12.0, 2.0), inside, jet) == 1.0
+    tank = plan.set_obstacles([{"type": "tank", "at": [0, 0], "size": [10, 6, 2]}])
+    assert plan.clear_ratio((0.0, 0.0, 1.0), (0.0, -9.0, 1.0), tank) < 1.0  # lens inside the tank wall line
+    assert plan.clear_ratio((0.0, -20.0, 1.0), (0.0, -9.0, 1.0), tank) == 1.0
+
+
+def test_voice_rate_auto_raise() -> None:
+    # a slow TTS read is re-synthesized faster (never slower), capped at VOICE_RATE_MAX
+    from stickstudio import voice
+
+    d = _base()
+    d["voice"] = {"enabled": True, "rate": "+6%"}
+    film = spec.parse(d)
+    n = len(film.narration.split())
+    calls: list[str] = []
+
+    def fake(text: str, out_path: Path, v: str, rate: str) -> voice.VoiceResult:
+        calls.append(rate)
+        wps = 2.6 * (1 + int(rate.rstrip("%")) / 100) ** 1.2  # roughly edge-tts: faster than linear
+        words = [voice.Word(f"w{i}", i / wps, (i + 0.8) / wps) for i in range(n)]
+        return voice.VoiceResult(Path(out_path), words, n / wps, True)
+
+    real = voice.synthesize
+    voice.synthesize = fake  # type: ignore[assignment]
+    try:
+        out = OUT / "voice_rate"
+        out.mkdir(parents=True, exist_ok=True)
+        render.narrate(film, out)
+    finally:
+        voice.synthesize = real  # type: ignore[assignment]
+    rates = [int(r.rstrip("%")) for r in calls]
+    assert rates[0] == int(film.voice.rate.rstrip("%")) and rates == sorted(rates) and len(rates) >= 2, rates
+    assert rates[-1] <= render.VOICE_RATE_MAX
+    assert (out / "voice_rate.txt").read_text("utf-8") == calls[-1]
+
+
+def test_gpu_device_rows() -> None:
+    # `blender --gpu-device help` rows parse; a discrete GPU name is preferred
+    from stickstudio import blender as bl
+
+    out = ("Blender GPU Device Listing (Vulkan):\n  Index  Device-ID    Name\n"
+           "  0      8086/4680/0  Intel(R) UHD Graphics 770\n  1      10de/2208/1  NVIDIA GeForce RTX 3080 Ti\n")
+    rows = [m.groups() for m in map(bl._GPU_ROW.match, out.splitlines()) if m]
+    assert rows == [("0", "8086/4680/0", "Intel(R) UHD Graphics 770"), ("1", "10de/2208/1", "NVIDIA GeForce RTX 3080 Ti")]
+    rows.insert(0, ("2", "1002/67ff/0", "Radeon RX 560 Series"))
+    assert next(r for pat in bl.GPU_PREFER for r in rows if pat.search(r[2]))[0] == "1"  # NVIDIA before Radeon
 
 
 def test_storyboard_grid() -> None:
@@ -331,7 +402,8 @@ def test_storyboard_grid() -> None:
         render.render_stills = real  # type: ignore[assignment]
     img = Image.open(sheet)
     assert seen == [(360, 640)]  # already preview-sized
-    assert img.width == 7 * 180 and img.height == 2 * (320 + 35), img.size  # 7 columns, 2 rows + labels
+    # 7 columns with 4 px gutters, 2 rows + a 2-line label (type/keyword, narration) under each thumbnail
+    assert img.width == 7 * 180 + 6 * 4 and img.height == 2 * (320 + 3 * 12 + 8), img.size
 
 
 def _ffprobe(path: Path) -> dict[str, object]:

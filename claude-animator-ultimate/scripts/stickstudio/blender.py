@@ -9,10 +9,12 @@ from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
+from functools import lru_cache
 import glob
 import json
 import math
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -133,6 +135,37 @@ def write_plan(plan: dict[str, object], path: Path) -> Path:
     return path
 
 
+GPU_PREFER = (re.compile(r"nvidia|geforce|rtx|quadro", re.IGNORECASE),  # best first
+              re.compile(r"radeon rx|radeon pro|arc", re.IGNORECASE))
+_GPU_ROW = re.compile(r"^\s*(\d+)\s+([0-9a-f]+/[0-9a-f]+/[0-9a-f]+)\s+(.+?)\s*$", re.IGNORECASE)
+
+
+@lru_cache(maxsize=1)
+def gpu_device() -> tuple[str | None, str] | None:
+    """(--gpu-device value or None, device name) for Blender renders; None when nothing could be listed.
+
+    $BLENDER_GPU_DEVICE (an index or vendor/device/index id) wins; else, with several Vulkan devices, the first
+    discrete-looking one, NVIDIA first (--factory-startup ignores the saved GPU preference). With a single device
+    no flag is passed: forcing Vulkan on a weak card (RX 560) measured 1.7x slower than Blender's default and crashed
+    in eevee::Instance::render_read_result; the RTX 3080 Ti renders at the default's speed (CPU-bound per frame)."""
+    want = os.environ.get("BLENDER_GPU_DEVICE")
+    try:
+        out = subprocess.run([str(find_blender()), "-b", "--factory-startup", "--gpu-device", "help"],
+                             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60).stdout
+    except (subprocess.TimeoutExpired, OSError):
+        return (want, want) if want else None
+    rows = [(m.group(1), m.group(2), m.group(3)) for m in map(_GPU_ROW.match, out.splitlines()) if m]
+    if want:
+        hit = next((r for r in rows if want in (r[0], r[1])), None)
+        return (want, hit[2] if hit else want)
+    if not rows:
+        return None
+    if len(rows) == 1:
+        return None, rows[0][2]
+    best = next((r for pat in GPU_PREFER for r in rows if pat.search(r[2])), rows[0])
+    return best[0], best[2]
+
+
 def run_blender(plan_path: Path, out_dir: Path, stills: Sequence[int] | None = None, blend: Path | None = None,
                 timeout: float = 3600.0, log: Path | None = None) -> list[Path]:
     """Render stills (1-based frame numbers) or the full animation. Returns the written PNG paths."""
@@ -140,7 +173,10 @@ def run_blender(plan_path: Path, out_dir: Path, stills: Sequence[int] | None = N
     out_dir = Path(out_dir).resolve()  # Blender resolves relative paths against its own cwd
     plan_path = Path(plan_path).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
-    cmd = [str(exe), "-b", "--factory-startup", "-noaudio", "-P", str(BUILD_SCRIPT), "--", str(plan_path), str(out_dir)]
+    dev = gpu_device()
+    gpu_args = ["--gpu-device", dev[0], "--gpu-device-no-fallback"] if dev and dev[0] else []
+    cmd = [str(exe), "-b", "--factory-startup", *gpu_args, "-noaudio", "-P", str(BUILD_SCRIPT), "--", str(plan_path),
+           str(out_dir)]
     if stills:
         cmd += ["--stills", ",".join(str(int(s)) for s in stills)]
     if blend:
@@ -149,7 +185,7 @@ def run_blender(plan_path: Path, out_dir: Path, stills: Sequence[int] | None = N
         proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
     except subprocess.TimeoutExpired as exc:
         raise BlenderError(f"Blender timed out after {timeout:.0f}s rendering {plan_path}") from exc
-    out = proc.stdout + "\n" + proc.stderr
+    out = f"[gpu] {dev[1] if dev else 'Blender default'}\n" + proc.stdout + "\n" + proc.stderr
     if log:
         log.write_text(out, "utf-8")
     if proc.returncode != 0 or "[build] done" not in proc.stdout:

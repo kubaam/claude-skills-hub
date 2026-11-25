@@ -10,7 +10,7 @@
   "voice": {
     "enabled": true,
     "voice": "en-US-AndrewMultilingualNeural",
-    "rate": "+6%"
+    "rate": "+10%"
   },
   "music": {
     "enabled": true,
@@ -71,11 +71,11 @@
             0
           ],
           "size": [
-            34,
-            9,
-            5
+            36,
+            29,
+            1.1
           ],
-          "level": 1.1
+          "level": 0.85
         },
         {
           "type": "airliner",
@@ -84,49 +84,50 @@
             0,
             0
           ],
-          "z": 0.6,
+          "z": 0.25,
           "windows": "square",
           "crack": 4,
           "length": 30
         },
         {
-          "type": "box",
-          "id": "panel",
+          "type": "sign",
           "at": [
-            -6,
-            -7.2
+            21.7,
+            -8.8
           ],
+          "yaw": 42,
+          "text": "CYCLES\n3,057",
           "size": [
-            1.4,
-            0.7,
-            1.3
+            1.5,
+            0.9
           ],
-          "material": "metal",
-          "color": "#7f8c99"
+          "post": 1.1
         },
         {
           "type": "sign",
+          "id": "pump",
           "at": [
-            5,
-            -6.4
+            -22.6,
+            -13.2
           ],
-          "text": "CYCLES\n3,057",
+          "yaw": -62,
+          "text": "PUMP",
           "size": [
-            2.2,
-            1.2
+            1.0,
+            0.55
           ],
-          "post": 1.2
+          "post": 0.85
         },
         {
           "type": "building",
           "at": [
-            0,
-            26
+            -10,
+            34
           ],
           "size": [
-            60,
+            80,
             10,
-            16
+            15
           ],
           "color": "#c9b9a2",
           "roof": "flat"
@@ -134,15 +135,15 @@
         {
           "type": "lamp_post",
           "at": [
-            -12,
-            -8
+            21,
+            -17
           ]
         },
         {
           "type": "lamp_post",
           "at": [
-            12,
-            -8
+            -21,
+            -17
           ]
         }
       ]
@@ -183,7 +184,9 @@
             0
           ],
           "windows": "square",
-          "length": 30
+          "length": 30,
+          "z": 36,
+          "yaw": -12
         },
         {
           "type": "hills",
@@ -318,55 +321,173 @@
           "roof": "flat"
         }
       ]
+    },
+    "tank_torn": {
+      "world": {
+        "preset": "overcast"
+      },
+      "items": [
+        {
+          "type": "ground",
+          "kind": "stone",
+          "blades": false
+        },
+        {
+          "type": "tank",
+          "at": [
+            0,
+            0
+          ],
+          "size": [
+            36,
+            29,
+            1.1
+          ],
+          "level": 0.85
+        },
+        {
+          "type": "airliner",
+          "id": "testjet",
+          "at": [
+            0,
+            0
+          ],
+          "z": 0.25,
+          "windows": "square",
+          "crack": 4,
+          "length": 30,
+          "rip": true
+        },
+        {
+          "type": "sign",
+          "at": [
+            21.7,
+            -8.8
+          ],
+          "yaw": 42,
+          "text": "CYCLES\n3,057",
+          "size": [
+            1.5,
+            0.9
+          ],
+          "post": 1.1
+        },
+        {
+          "type": "sign",
+          "id": "pump",
+          "at": [
+            -22.6,
+            -13.2
+          ],
+          "yaw": -62,
+          "text": "PUMP",
+          "size": [
+            1.0,
+            0.55
+          ],
+          "post": 0.85
+        },
+        {
+          "type": "building",
+          "at": [
+            -10,
+            34
+          ],
+          "size": [
+            80,
+            10,
+            15
+          ],
+          "color": "#c9b9a2",
+          "roof": "flat"
+        },
+        {
+          "type": "lamp_post",
+          "at": [
+            21,
+            -17
+          ]
+        },
+        {
+          "type": "lamp_post",
+          "at": [
+            -21,
+            -17
+          ]
+        }
+      ]
     }
   },
   "shots": [
     {
-      "text": "Engineers sink a whole jet airliner in a giant water tank, then pump its cabin up 3,057 times.",
+      "text": "An engineer sinks a whole airliner in a tank and pumps it 3,057 times.",
       "set": "tank",
       "camera": {
         "type": "mcu",
-        "look_at": "eng",
-        "move": "push_in"
+        "from": [
+          24.6,
+          -12.0,
+          3.0
+        ],
+        "look_at": [
+          20.65,
+          -8.92,
+          2.0
+        ],
+        "lens": 16,
+        "move": "glide_left",
+        "dof": false
       },
       "actors": [
         {
           "id": "eng",
           "at": [
-            -2.5,
-            -7
+            21.09,
+            -10.35
           ],
           "facing": "right",
-          "pose": "present",
+          "pose": "stand",
           "expr": "confident",
           "action": "talk",
           "keys": [
             {
-              "at": "word:pump",
+              "at": 0.1,
+              "pose": "present",
+              "expr": "confident"
+            },
+            {
+              "at": "word:pumps",
               "pose": "point",
               "expr": "determined"
             }
           ]
         }
-      ]
+      ],
+      "split_at_word": "and"
     },
     {
-      "text": "Back then, the world's first jet airliner keeps breaking apart mid-air, and nobody knows why.",
+      "text": "The first jet airliner keeps breaking apart mid-air, and nobody knows why.",
       "set": "airfield",
       "transition": "fade",
       "camera": {
         "type": "wide",
-        "look_at": [
-          0,
-          0,
-          2.5
+        "from": [
+          14.0,
+          -46.0,
+          4.0
         ],
+        "look_at": [
+          1.0,
+          0.0,
+          33.0
+        ],
+        "lens": 24,
         "move": "glide_left"
       },
       "actors": []
     },
     {
-      "text": "The boss just laughs, \"Planes fly in air, boys, not in bathwater.\"",
+      "text": "The boss just laughs. \"Planes fly in air, kid, not in bathwater.\"",
       "set": "office",
       "camera": {
         "type": "two_shot",
@@ -397,27 +518,37 @@
       ]
     },
     {
-      "text": "But every single day, the pumps fill the cabin like a real flight, until something gives.",
+      "text": "But every day the pumps fill the cabin, like a real flight.",
       "set": "tank",
       "transition": "fade",
       "camera": {
         "type": "env_move",
-        "look_at": "eng",
+        "from": [
+          -27.3,
+          -15.25,
+          3.4
+        ],
+        "look_at": [
+          -22.1,
+          -12.3,
+          1.9
+        ],
+        "lens": 16,
         "move": "glide_right"
       },
       "actors": [
         {
           "id": "eng",
           "at": [
-            -5.2,
-            -7.6
+            -23.7,
+            -12.5
           ],
           "facing": "right",
-          "pose": "pull",
+          "pose": "point",
           "expr": "neutral",
           "keys": [
             {
-              "at": "word:until",
+              "at": "word:like",
               "pose": "stand",
               "expr": "thinking"
             }
@@ -433,25 +564,49 @@
       ]
     },
     {
-      "text": "On pump number 3,057, a tiny crack opens at one sharp square window corner.",
+      "text": "On pump 3,057, a tiny crack opens at one sharp square corner.",
       "set": "tank",
       "camera": {
         "type": "insert",
-        "look_at": [
-          -3.2,
-          -1.81,
-          2.85
+        "from": [
+          -1.9,
+          -9.0,
+          2.7
         ],
-        "move": "push_in"
+        "look_at": [
+          -2.3,
+          -1.75,
+          2.95
+        ],
+        "lens": 30,
+        "move": "push_in",
+        "continue": false
       },
-      "actors": []
+      "actors": [],
+      "sfx": [
+        {
+          "name": "metal_clang",
+          "at": "word:crack",
+          "gain_db": -8
+        }
+      ]
     },
     {
-      "text": "Suddenly, the cabin wall rips open like wet paper. Nobody laughs now.",
-      "set": "tank",
+      "text": "The cabin wall rips open like wet paper, and nobody laughs now.",
+      "set": "tank_torn",
       "camera": {
         "type": "low",
-        "look_at": "eng",
+        "from": [
+          0.9,
+          -19.9,
+          0.8
+        ],
+        "look_at": [
+          -2.6,
+          -9.0,
+          2.7
+        ],
+        "lens": 22,
         "move": "crane_up",
         "shake_at": "word:rips"
       },
@@ -459,10 +614,10 @@
         {
           "id": "eng",
           "at": [
-            -1,
-            -7.3
+            -0.6,
+            -16.3
           ],
-          "facing": "right",
+          "facing": "left",
           "pose": "surprised",
           "expr": "shocked",
           "keys": [
@@ -482,21 +637,23 @@
       ]
     },
     {
-      "text": "You see, sharp corners pile all the stress into one tiny point, and metal tears there.",
-      "set": "tank",
+      "text": "You see, sharp corners pile all the stress into one tiny point.",
+      "set": "tank_torn",
       "light": "night",
       "camera": {
         "type": "mcu",
         "look_at": "eng",
         "move": "push_in",
-        "roll": 4
+        "roll": 4,
+        "continue": false,
+        "lens": 34
       },
       "actors": [
         {
           "id": "eng",
           "at": [
-            0,
-            -7
+            0.0,
+            -16.4
           ],
           "facing": "camera",
           "pose": "explain",
@@ -509,23 +666,34 @@
             }
           ]
         }
-      ]
+      ],
+      "split_at_word": "stress"
     },
     {
-      "text": "That's why every window you look out of today is round.",
+      "text": "That's why every plane window today is round.",
       "set": "today",
       "transition": "flash",
       "camera": {
         "type": "wide",
-        "look_at": "eng",
+        "from": [
+          12.0,
+          -6.5,
+          2.0
+        ],
+        "look_at": [
+          2.0,
+          -2.3,
+          2.3
+        ],
+        "lens": 18,
         "move": "pull_out"
       },
       "actors": [
         {
           "id": "eng",
           "at": [
-            -3,
-            -6
+            8.24,
+            -5.1
           ],
           "facing": "camera",
           "pose": "cheer",
