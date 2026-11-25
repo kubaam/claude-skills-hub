@@ -1,0 +1,11 @@
+Licence texts live in this folder (kept out of fonts/ so libass only scans font files there).
+Caption fonts bundled with claude-animator-ultimate (loaded by scripts/stickstudio/captions.py; passed to
+libass as fontsdir for .ass burn-in). Downloaded 2026-11-25 from https://github.com/google/fonts (main branch).
+
+Fredoka-Bold.ttf         ofl/fredoka/Fredoka[wdth,wght].ttf, static instance wght=700 wdth=100   SIL OFL 1.1 (licenses/Fredoka-OFL.txt)
+Nunito-Black.ttf         ofl/nunito/Nunito[wght].ttf, static instance wght=900                  SIL OFL 1.1 (licenses/Nunito-OFL.txt)
+LilitaOne-Regular.ttf    ofl/lilitaone/LilitaOne-Regular.ttf, unmodified                        SIL OFL 1.1, RFN "Lilita" (licenses/LilitaOne-OFL.txt)
+LuckiestGuy-Regular.ttf  apache/luckiestguy/LuckiestGuy-Regular.ttf, unmodified                 Apache 2.0 (licenses/LuckiestGuy-LICENSE.txt)
+
+Static instances were cut with fontTools (python -m fontTools.varLib.instancer <var.ttf> wght=N --update-name-table),
+the same named instances Google Fonts ships as static files; neither font declares a Reserved Font Name.

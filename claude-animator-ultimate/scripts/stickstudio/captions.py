@@ -1,9 +1,12 @@
 """One-word pop captions for narrated-cartoon Shorts (Pillow overlay + .ass export).
 
-Look (measured on RicksClips3000-style Shorts): one word at a time (sometimes two short ones), centred,
-centre ~70.6 % of frame height, white bold rounded sans ~5.5 % of frame height, thick black outline
-(~9 % of the font size) plus a soft dark drop shadow. Each word pops 0.82 -> 1.06 -> 1.0 over ~4 frames
-(out_back), then hard-swaps to the next word (no fade). Everything is a pure function of its inputs.
+Look (RicksClips3000-style Shorts, tuned on rendered toon frames): one word at a time (sometimes two short
+ones), centred, centre ~70.6 % of frame height, white heavy rounded sans (bundled Fredoka Bold) ~6.2 % of
+frame height, +0.04 em letter spacing so the thick black outline (13 % of the font size) separates the
+letters, plus a soft dark drop shadow; one key word per sentence in yellow. Each word pops
+0.8 -> 1.07 -> 1.0 over 3 frames (out_back), then hard-swaps to the next word (no fade).
+Fonts load from the repo's fonts/ directory first (BUNDLED_FONTS), then fall back to system fonts.
+Everything is a pure function of its inputs.
 """
 
 from __future__ import annotations
@@ -14,14 +17,25 @@ from dataclasses import dataclass
 from functools import lru_cache
 import math
 from pathlib import Path
+import struct
 
+import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from scipy.ndimage import binary_fill_holes
 
 from .draw import FONT_DIRS, Color, hex_color
 from .ease import clamp
 
 GAP_FILL_S = 0.25  # gaps shorter than this are bridged; longer gaps leave the screen empty
 FIT_WIDTH_FRAC = 0.9  # a word wider than this fraction of the frame is shrunk to fit
+FONTS_DIR = Path(__file__).resolve().parents[2] / "fonts"
+# name -> (file in FONTS_DIR, size scale that evens out x-height against Fredoka)
+BUNDLED_FONTS: dict[str, tuple[str, float]] = {
+    "fredoka": ("Fredoka-Bold.ttf", 1.0),  # default: rounded, heavy, open counters at phone size
+    "nunito": ("Nunito-Black.ttf", 1.0),  # rounded, a bit narrower and darker
+    "lilita": ("LilitaOne-Regular.ttf", 1.0),  # condensed display: long words stay big
+    "luckiest": ("LuckiestGuy-Regular.ttf", 0.9),  # comic all-caps (x-height = cap height, so smaller)
+}
 
 
 @dataclass(frozen=True)
@@ -43,26 +57,34 @@ class Caption:
 
 @dataclass(frozen=True)
 class CaptionStyle:
-    font_files: tuple[str, ...] = ("arlrdbd.ttf", "seguibl.ttf", "arialbd.ttf", "DejaVuSans-Bold.ttf")
-    font_path: str | None = None  # explicit .ttf/.otf; overrides font_files
-    size_frac: float = 0.055  # font size / frame height (105.6 px at 1920)
+    font: str = "fredoka"  # BUNDLED_FONTS key or a .ttf/.otf file name inside FONTS_DIR
+    font_files: tuple[str, ...] = ("arlrdbd.ttf", "seguibl.ttf", "arialbd.ttf", "DejaVuSans-Bold.ttf")  # fallback
+    font_path: str | None = None  # explicit .ttf/.otf; overrides font and font_files
+    size_frac: float = 0.062  # font size / frame height (119 px at 1920)
     y_frac: float = 0.706  # caption centre / frame height
     fill: str = "#ffffff"
-    stroke_frac: float = 0.09  # outline width / font size
+    stroke_frac: float = 0.13  # outline width / font size (0.16 starts closing the dot of the i)
     stroke: str = "#000000"
+    tracking_frac: float = 0.04  # extra letter spacing / font size
     shadow: str = "#000000"
-    shadow_offset_frac: float = 0.04  # down-right shadow offset / font size
-    shadow_blur_frac: float = 0.06  # Gaussian radius / font size
-    shadow_alpha: float = 0.55
+    shadow_offset_frac: float = 0.05  # down-right shadow offset / font size
+    shadow_blur_frac: float = 0.07  # Gaussian radius / font size
+    shadow_alpha: float = 0.6
     highlight: str = "#ffd43b"
-    pop_frames: float = 4.0
-    pop_from: float = 0.82
-    pop_peak: float = 1.06
+    pop_frames: float = 3.0
+    pop_from: float = 0.8
+    pop_peak: float = 1.07
     fps: float = 30.0
     uppercase: bool = False
     ss: int = 2  # supersampling factor
 
     def __post_init__(self) -> None:
+        if self.font not in BUNDLED_FONTS and Path(self.font).suffix.lower() not in (".ttf", ".otf"):
+            raise ValueError(f"unknown caption font {self.font!r}; use one of {sorted(BUNDLED_FONTS)} or a .ttf/.otf name")
+        if Path(self.font).name != self.font:
+            raise ValueError(f"caption font must be a bare name inside {FONTS_DIR}, got {self.font!r}")
+        if not -0.1 <= self.tracking_frac <= 0.5 or not 0 <= self.stroke_frac <= 0.3:
+            raise ValueError(f"bad tracking_frac={self.tracking_frac} / stroke_frac={self.stroke_frac}")
         if self.size_frac <= 0 or not 0 <= self.y_frac <= 1:
             raise ValueError(f"bad size_frac={self.size_frac} / y_frac={self.y_frac}")
         if self.pop_frames <= 0 or self.fps <= 0 or self.ss < 1:
@@ -156,18 +178,27 @@ def pop_scale(age: float, style: CaptionStyle) -> float:
     return style.pop_from + span * (1 + (c1 + 1) * u ** 3 + c1 * u ** 2)
 
 
-@lru_cache(maxsize=8)
-def _font_file(font_path: str | None, font_files: tuple[str, ...]) -> Path:
+@lru_cache(maxsize=16)
+def _resolve(font_path: str | None, font: str, font_files: tuple[str, ...]) -> tuple[Path, float]:
     if font_path is not None:
         p = Path(font_path)
         if not p.is_file():
             raise FileNotFoundError(f"caption font_path not found: {p}")
-        return p
-    for name in font_files:  # first name found in any font dir wins (preference order = font_files order)
+        return p, 1.0
+    name, scale = BUNDLED_FONTS.get(font, (font, 1.0))
+    if (FONTS_DIR / name).is_file():
+        return FONTS_DIR / name, scale
+    for name in font_files:  # system fallback: first name found in any font dir wins (font_files order)
         for d in FONT_DIRS:
             if (d / name).is_file():
-                return d / name
-    raise FileNotFoundError(f"no caption font found; tried {font_files} in {[str(d) for d in FONT_DIRS]}")
+                return d / name, 1.0
+    raise FileNotFoundError(f"no caption font found; tried {font!r} in {FONTS_DIR} and {font_files} in "
+                            f"{[str(d) for d in FONT_DIRS]}")
+
+
+def resolve_font(style: CaptionStyle) -> tuple[Path, float]:
+    """Font file the style renders with and its size scale: font_path, else fonts/<font>, else a system font."""
+    return _resolve(style.font_path, style.font, style.font_files)
 
 
 @lru_cache(maxsize=64)
@@ -175,40 +206,69 @@ def _font(path: Path, size_px: int) -> ImageFont.FreeTypeFont:
     return ImageFont.truetype(str(path), max(1, size_px))
 
 
+def _runs(text: str, fnt: ImageFont.FreeTypeFont, stroke: int,
+          track: float) -> tuple[list[tuple[float, str]], tuple[float, float, float, float]]:
+    """Per-character x offsets (left/baseline origin, `track` px extra spacing) and the inked bbox with stroke."""
+    probe = ImageDraw.Draw(Image.new("L", (1, 1)))
+    runs = [(fnt.getlength(text[:i]) + i * track, ch) for i, ch in enumerate(text)]
+    boxes = [probe.textbbox((x, 0), ch, font=fnt, anchor="ls", stroke_width=stroke) for x, ch in runs
+             if not ch.isspace()]
+    if not boxes:
+        return runs, (0.0, 0.0, 0.0, 0.0)
+    return runs, (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes),
+                  max(b[3] for b in boxes))
+
+
 def _tile(caption: Caption, t: float, w: int, h: int, style: CaptionStyle) -> tuple[Image.Image, int, int]:
     """Caption sprite at final resolution plus the top-left frame position where it goes."""
-    ss = style.ss
-    path = _font_file(style.font_path, style.font_files)
     text = caption.text.upper() if style.uppercase else caption.text
-    base = style.size_frac * h * ss
-    probe = ImageDraw.Draw(Image.new("L", (1, 1)))
-    full = _font(path, round(base))
-    bw = probe.textbbox((0, 0), text, font=full, anchor="mm", stroke_width=round(base * style.stroke_frac))
-    fit = min(1.0, FIT_WIDTH_FRAC * w * ss / max(1, bw[2] - bw[0]))
-    size = base * fit * pop_scale(t - caption.start, style)
+    return _sprite(text, caption.highlight, pop_scale(t - caption.start, style), w, h, style)
+
+
+@lru_cache(maxsize=64)  # a settled word (pop == 1.0) is drawn once, not once per frame
+def _sprite(text: str, highlight: bool, pop: float, w: int, h: int,
+            style: CaptionStyle) -> tuple[Image.Image, int, int]:
+    ss = style.ss
+    path, scale = resolve_font(style)
+    base = style.size_frac * h * ss * scale
+    _, (l0, _, r0, _) = _runs(text, _font(path, round(base)), round(base * style.stroke_frac),
+                              base * style.tracking_frac)
+    fit = min(1.0, FIT_WIDTH_FRAC * w * ss / max(1.0, r0 - l0))
+    size = base * fit * pop
 
     fnt = _font(path, round(size))
     stroke = max(1, round(size * style.stroke_frac))
     off = round(size * style.shadow_offset_frac)
     blur = size * style.shadow_blur_frac
-    l, tp, r, b = probe.textbbox((0, 0), text, font=fnt, anchor="mm", stroke_width=stroke)
+    runs, (l, tp, r, b) = _runs(text, fnt, stroke, size * style.tracking_frac)
     pad = off + math.ceil(blur * 3) + 2
-    ax = math.ceil((pad - l) / ss) * ss  # anchor on a multiple of ss so it maps to a whole output pixel
+    ax = math.ceil((pad - l) / ss) * ss  # origin on a multiple of ss so it maps to a whole output pixel
     ay = math.ceil((pad - tp) / ss) * ss
     tw = math.ceil((ax + r + pad) / ss) * ss
     th = math.ceil((ay + b + pad) / ss) * ss
 
-    colour = style.highlight if caption.highlight else style.fill
-    glyphs = Image.new("RGBA", (tw, th), (0, 0, 0, 0))
-    ImageDraw.Draw(glyphs).text((ax, ay), text, font=fnt, fill=hex_color(colour, 255), anchor="mm",
-                                stroke_width=stroke, stroke_fill=hex_color(style.stroke, 255))
+    colour = hex_color(style.highlight if highlight else style.fill, 255)
+    outline = Image.new("L", (tw, th), 0)
+    d = ImageDraw.Draw(outline)
+    for x, ch in runs:  # all outlines first, then all fills: a letter's outline never covers its neighbour
+        d.text((ax + x, ay), ch, font=fnt, fill=255, anchor="ls", stroke_width=stroke, stroke_fill=255)
+    # counters enclosed by the outline become solid ink (as libass draws them), never background specks
+    alpha = np.asarray(outline)
+    outline = Image.fromarray(np.where(binary_fill_holes(alpha > 127), np.uint8(255), alpha))
+    glyphs = Image.new("RGBA", (tw, th), hex_color(style.stroke, 0))
+    glyphs.putalpha(outline)
+    d = ImageDraw.Draw(glyphs)
+    for x, ch in runs:
+        d.text((ax + x, ay), ch, font=fnt, fill=colour, anchor="ls")
     mask = Image.new("L", (tw, th), 0)
     mask.paste(glyphs.getchannel("A"), (off, off))
     mask = mask.filter(ImageFilter.GaussianBlur(blur)).point(lambda v: round(v * style.shadow_alpha))
     out = Image.new("RGBA", (tw, th), hex_color(style.shadow, 0))
     out.putalpha(mask)
     out = Image.alpha_composite(out, glyphs).resize((tw // ss, th // ss), Image.Resampling.BOX)
-    return out, round(w / 2) - ax // ss, round(style.y_frac * h) - ay // ss
+    asc, desc = fnt.getmetrics()  # centre the ascender..descender box (stable height across words)
+    return (out, round(w / 2 - (ax + (l + r) / 2) / ss),
+            round(style.y_frac * h - (ay - (asc - desc) / 2) / ss))
 
 
 def render_caption_layer(caption: Caption | None, t: float, w: int, h: int,
@@ -233,6 +293,30 @@ def burn(frame: Image.Image, captions: Sequence[Caption], t: float,
     return Image.alpha_composite(frame.convert("RGBA"), layer).convert(frame.mode)
 
 
+@lru_cache(maxsize=16)
+def _line_height_em(path: Path) -> float:
+    """(OS/2 usWinAscent + usWinDescent) / unitsPerEm, the height libass scales Fontsize to (VSFilter rule).
+
+    Falls back to FreeType's ascender + descender for a font without a readable OS/2 table.
+    """
+    data = path.read_bytes()
+    tables: dict[bytes, int] = {}
+    if len(data) >= 12:
+        n = struct.unpack_from(">H", data, 4)[0]
+        for i in range(n):
+            rec = 12 + 16 * i
+            if rec + 16 <= len(data):
+                tag, _, off, _ = struct.unpack_from(">4sIII", data, rec)
+                tables[tag] = off
+    os2, head = tables.get(b"OS/2"), tables.get(b"head")
+    if os2 is not None and head is not None and os2 + 78 <= len(data) and head + 20 <= len(data):
+        win_ascent, win_descent = struct.unpack_from(">HH", data, os2 + 74)
+        units = struct.unpack_from(">H", data, head + 18)[0]
+        if units and win_ascent + win_descent:
+            return (win_ascent + win_descent) / units
+    return sum(_font(path, 1000).getmetrics()) / 1000
+
+
 def _ass_time(s: float) -> str:
     cs = max(0, round(s * 100))
     return f"{cs // 360000}:{cs // 6000 % 60:02d}:{cs // 100 % 60:02d}.{cs % 100:02d}"
@@ -246,16 +330,21 @@ def _ass_colour(c: Color | str, alpha: float = 1.0) -> str:
 def to_ass(captions: Sequence[Caption], w: int, h: int, style: CaptionStyle, out_path: str | Path) -> Path:
     """Write an .ass subtitle file with the same look, for `ffmpeg -vf ass=file.ass` burn-in.
 
-    shortcut: no shadow blur and font size is libass points (close to, not exactly, Pillow px);
-    render with burn() when pixel-exact matching matters.
+    Burn it with `ffmpeg -vf <ass_filter(path)>` so libass loads the same bundled font from FONTS_DIR.
+    shortcut: no shadow blur (libass \\blur would soften the outline too) and the font size is converted from
+    Pillow em px to libass units by the font's ascender+descender; render with burn() when pixel-exact
+    matching matters.
     """
     if w <= 0 or h <= 0:
         raise ValueError(f"bad video size {w}x{h}")
     out = Path(out_path)
-    family, sub = _font(_font_file(style.font_path, style.font_files), 32).getname()
+    path, scale = resolve_font(style)
+    probe = _font(path, 1000)
+    family, sub = probe.getname()
     name = family if sub in ("Regular", "Bold") or not sub else f"{family} {sub}"
     bold = -1 if sub and "Bold" in sub and "Bold" not in family else 0
-    size = style.size_frac * h
+    em = style.size_frac * h * scale
+    size = em * _line_height_em(path)  # libass Fontsize = OS/2 winAscent + winDescent, not the em
     head = [
         "[Script Info]", "ScriptType: v4.00+", f"PlayResX: {w}", f"PlayResY: {h}", "WrapStyle: 2",
         "ScaledBorderAndShadow: yes", "",
@@ -264,8 +353,9 @@ def to_ass(captions: Sequence[Caption], w: int, h: int, style: CaptionStyle, out
          "Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, "
          "MarginR, MarginV, Encoding"),
         (f"Style: Pop,{name},{round(size)},{_ass_colour(style.fill)},{_ass_colour(style.fill)},"
-         f"{_ass_colour(style.stroke)},{_ass_colour(style.shadow, style.shadow_alpha)},{bold},0,0,0,100,100,0,0,1,"
-         f"{size * style.stroke_frac:.1f},{size * style.shadow_offset_frac:.1f},5,0,0,0,1"),
+         f"{_ass_colour(style.stroke)},{_ass_colour(style.shadow, style.shadow_alpha)},{bold},0,0,0,100,100,"
+         f"{em * style.tracking_frac:.1f},0,1,{em * style.stroke_frac:.1f},{em * style.shadow_offset_frac:.1f},"
+         f"5,0,0,0,1"),
         "",
         "[Events]",
         "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
@@ -287,3 +377,16 @@ def to_ass(captions: Sequence[Caption], w: int, h: int, style: CaptionStyle, out
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(head + lines) + "\n", encoding="utf-8", newline="\n")
     return out
+
+
+def _ff_arg(p: Path) -> str:
+    """A path as an ffmpeg filter option value: escaped once for the option parser, then for the filtergraph."""
+    s = str(p.resolve()).replace("\\", "/")
+    for specials in ("\\':", "\\',;[]"):
+        s = "".join("\\" + ch if ch in specials else ch for ch in s)
+    return s
+
+
+def ass_filter(ass_path: str | Path, style: CaptionStyle = DEFAULT_STYLE) -> str:
+    """ffmpeg -vf value that burns `ass_path` with libass reading fonts from the style's font folder."""
+    return f"ass=filename={_ff_arg(Path(ass_path))}:fontsdir={_ff_arg(resolve_font(style)[0].parent)}"

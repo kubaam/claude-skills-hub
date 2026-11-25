@@ -13,6 +13,8 @@ Commands
   make SPEC [--out DIR] [--final] [--force] [--shots 0,2]
                                full render: voice, Blender, captions, mix, H.264, QA + pacing gates
   qa MP4 [--spec SPEC]         technical QA gates + pacing gate + contact sheet on a rendered video
+  package SPEC OUT_DIR [--video MP4]
+                               Shorts upload package: 5 titles, description, hashtags, tags, cover + thumbnail
   poses | expressions | accessories | sets | sfx | moods
                                list the vocabularies a spec may use
   search | read | ship         delegate to scripts/animator-ultimate.py (knowledge base and noter2 ship)
@@ -475,6 +477,34 @@ def cmd_qa(a: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def cmd_package(a: argparse.Namespace) -> int:
+    from stickstudio.package import PackageError, make_package
+    from stickstudio.spec import SpecError
+
+    try:
+        path = make_package(Path(a.spec), Path(a.out_dir), video=Path(a.video) if a.video else None, style=a.style,
+                            font=a.font, overlay=a.cover_text)
+    except SpecError as exc:
+        raise CliError(f"{a.spec} is not a valid spec:\n{_spec_error_text(exc)}") from exc
+    except (PackageError, FileNotFoundError, ValueError) as exc:
+        raise CliError(f"package failed: {exc}") from exc
+    pkg = json.loads(path.read_text("utf-8"))
+    print("titles:")
+    for t in pkg["titles"]:
+        print(f"  {t}")
+    print(f"description:\n  {pkg['description'].replace(chr(10), chr(10) + '  ')}")
+    print(f"tags: {', '.join(pkg['tags'])}")
+    cover = pkg["cover"]
+    if cover.get("files"):
+        print(f"cover: frame {cover['time_s']} s (score {cover['score']}), overlay {cover['overlay']!r}")
+        for name in cover["files"].values():
+            print(f"  {path.parent / name}")
+    else:
+        print(f"cover: skipped ({cover['note']})")
+    print(f"package: {path}")
+    return 0
+
+
 # ---------------------------------------------------------------- vocabularies
 def set_builders() -> dict[str, list[str]]:
     """Set item types from build.py BUILDERS with the item fields each builder reads (field=default, field! = required).
@@ -593,6 +623,13 @@ def build_parser() -> argparse.ArgumentParser:
     p = add("qa", cmd_qa, "QA gates + pacing gate + contact sheet on a rendered MP4")
     p.add_argument("mp4")
     p.add_argument("--spec", help="the spec it was rendered from (format targets + narration-aware pacing)")
+    p = add("package", cmd_package, "YouTube Shorts upload package: titles, description, tags, cover images")
+    p.add_argument("spec")
+    p.add_argument("out_dir", help="output dir for package.json + cover_1080x1920.png + thumb_1280x720.png")
+    p.add_argument("--video", help="rendered MP4 to pick the cover frame from (text-only package without it)")
+    p.add_argument("--style", choices=("story", "zack"), default="story", help="zack: one trailing emoji per title")
+    p.add_argument("--font", help="caption font for the cover text (fredoka | nunito | lilita | luckiest)")
+    p.add_argument("--cover-text", help="override the 1-4 word cover overlay")
     for name, what in (("poses", "pose names"), ("expressions", "face expressions"),
                        ("sets", "set item types and their fields"), ("sfx", "synthesized SFX names"),
                        ("moods", "music moods"), ("accessories", "cast look accessories")):
