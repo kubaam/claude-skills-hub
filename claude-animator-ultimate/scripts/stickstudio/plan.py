@@ -81,7 +81,11 @@ CREEP_HOLD = 0.0025  # lens zoom per frame on static shots
 CREEP_MOVE = 0.0015  # on top of a camera move
 ROLL_DEG = 4.5
 SHAKE_FRAMES = 7
-SHAKE_AMP = 0.015  # fraction of the frame height at the subject
+SHAKE_AMP = 0.02  # screen jump as a fraction of the frame height (same at every depth: the lens rotates)
+SHAKE_ROLL_DEG = 1.0  # roll kick on the first shake frame, decaying with the jolt
+FULL_BODY_TYPES: tuple[str, ...] = ("two_shot", "wide")  # every acting character stays whole in these framings
+FRAME_SAFE = 0.92  # body extents must stay inside this share of the half-frame (normalised screen units)
+BODY_HALF_W = 0.28  # card half-width per character height (arms out), for the framing guard
 DOF_FSTOP = 2.0
 HOOK_ZOOM_FROM = 0.86  # the hook opens 14 % wider and snaps in over HOOK_ZOOM_S: the first second moves
 HOOK_ZOOM_S = 0.7
@@ -609,13 +613,16 @@ def camera_track(film: Film, shot: Shot, timing: ShotTiming, paths: dict[str, Ac
         if punch_k is not None and 0 <= k - punch_k <= PUNCH_FRAMES:
             lens *= 1 + PUNCH_SCALE * math.sin(math.pi * (k - punch_k) / PUNCH_FRAMES)
         if shake_k is not None and 0 <= k - shake_k < SHAKE_FRAMES:
+            # rotate the lens (move only the target) so near and far layers jump by the same screen distance;
+            # translating the camera left a wide shot's distant background almost still
             j = k - shake_k
+            decay = 1 - j / SHAKE_FRAMES
             depth = math.dist(p, tg)
-            amp = SHAKE_AMP * frame_height_at(lens, depth, width, height) * (1 - j / SHAKE_FRAMES)
+            amp = SHAKE_AMP * frame_height_at(lens, depth, width, height) * decay
             sign = 1.0 if j % 2 == 0 else -1.0
             _, right, up = camera_basis(camera_row(p, tg, lens, roll))
-            jolt = _add(_add((0, 0, 0), up, sign * amp), right, sign * amp * 0.6)
-            p, tg = _add(p, jolt), _add(tg, jolt)
+            tg = _add(_add(tg, up, sign * amp), right, sign * amp * 0.6)
+            roll += sign * SHAKE_ROLL_DEG * decay
         if dof and subject:
             ex, ey = paths[subject].ground(t)
             focus = math.dist(p, (ex, ey, EYE * unit))
@@ -623,7 +630,32 @@ def camera_track(film: Film, shot: Shot, timing: ShotTiming, paths: dict[str, Ac
             focus = 0.0
         rows.append(camera_row(p, tg, lens, roll, DOF_FSTOP if dof else 0.0, focus))
         aims.append(aim)
+    if cam.type in FULL_BODY_TYPES and ids:
+        widen = fit_bodies(rows, [paths[i] for i in ids], fps, width, height)
+        for k, row in enumerate(rows):
+            # camera.continue starts exactly on the previous lens and eases into the widened framing
+            row[6] *= widen ** (smootherstep(k / glide_n) if start is not None else 1.0)
     return CameraTrack(rows, aims, subject)
+
+
+def fit_bodies(rows: Sequence[Sequence[float]], bodies: Sequence[ActorPath], fps: int, width: int,
+               height: int) -> float:
+    """Lens factor (<= 1) that keeps every body whole on every frame of a shot.
+
+    One factor for the whole shot: a per-frame factor would fight the creep and the push-in (holds must still zoom)."""
+    worst = 0.0
+    for k, row in enumerate(rows):
+        _, right, _ = camera_basis(row)
+        for body in bodies:
+            gx, gy = body.ground(k / fps)
+            half = BODY_HALF_W * body.height
+            for z in (0.0, body.height):
+                for side in (-half, half):
+                    u, v, depth = project(row, (gx + right[0] * side, gy + right[1] * side, z), width, height)
+                    if depth <= 0:
+                        continue
+                    worst = max(worst, abs(2 * u / width - 1), abs(2 * v / height - 1))
+    return min(1.0, FRAME_SAFE / worst) if worst > 0 else 1.0
 
 
 # ---------------------------------------------------------------- actor frames

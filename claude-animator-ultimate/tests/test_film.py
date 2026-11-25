@@ -181,16 +181,22 @@ def test_camera_presets_frame_actor() -> None:
     d["format"] = {"width": 1080, "height": 1920, "fps": 30}
     d["cast"]["pal"] = {"look": {"shirt": "#2f9e44"}}  # type: ignore[index]
     s = d["shots"][0]  # type: ignore[index]
-    s["camera"] = {"type": "two_shot", "look_at": "hero"}
     s["actors"].append({"id": "pal", "at": [3.0, 0.5], "pose": "arms_crossed"})
-    film = spec.parse(d)
-    sp = plan.plan_shot(film, plan.shot_timings(film)[0])
-    for k in range(sp.timing.frames):
-        for a in (a for a in sp.actors if not a.extra):  # both actors fully in frame (extras may be cut)
-            x, y, z = a.track[k][:3]
-            for zz in (z, z + 1.8):
-                u, v, _ = plan.project(sp.camera.rows[k], (x, y, zz), W, H)
-                assert 0 <= u <= W and 0 <= v <= H, (a.id, k, u, v)
+    # demo v2 bug: a push-in two-shot ended with the boss half out of frame; every move must keep both whole
+    for move in ("glide_left", "push_in", "static"):
+        s["camera"] = {"type": "two_shot", "look_at": "hero", "move": move}
+        film = spec.parse(d)
+        sp = plan.plan_shot(film, plan.shot_timings(film)[0])
+        for k in range(sp.timing.frames):
+            row = sp.camera.rows[k]
+            _, right, _ = plan.camera_basis(row)
+            for a in (a for a in sp.actors if not a.extra):  # both actors fully in frame (extras may be cut)
+                x, y, z = a.track[k][:3]
+                for zz in (z, z + 1.8):
+                    for side in (-0.25 * 1.8, 0.25 * 1.8):
+                        u, v, _ = plan.project(row, (x + right[0] * side, y + right[1] * side, zz), W, H)
+                        assert 0 <= u <= W and 0 <= v <= H, (move, a.id, k, u, v)
+        assert all(b[6] > a_[6] for a_, b in zip(sp.camera.rows, sp.camera.rows[1:])), move  # still creeps
     assert sp.actors[0].cards[0].facing == 1 and sp.actors[1].cards[0].facing == -1  # they face each other
     low = _shot_plan({"type": "low", "look_at": "hero"}).camera.rows[0]
     assert 0.4 <= low[2] <= 0.8 and low[5] > low[2], low  # ~0.6 m high, looking up
@@ -223,11 +229,17 @@ def test_hold_creep_never_static() -> None:
     sp = _shot_plan({"type": "wide", "look_at": "hero", "shake_at": 1.0, "move": "static"})
     k0 = 30
     base = _shot_plan({"type": "wide", "look_at": "hero", "move": "static"}).camera.rows
-    dz = [sp.camera.rows[k][2] - base[k][2] for k in range(k0 - 1, k0 + plan.SHAKE_FRAMES + 2)]
+    dz = [sp.camera.rows[k][5] - base[k][5] for k in range(k0 - 1, k0 + plan.SHAKE_FRAMES + 2)]
     assert abs(dz[0]) < 1e-9 and abs(dz[-1]) < 1e-9 and abs(dz[-2]) < 1e-9  # only inside the 7-frame window
     jolts = dz[1:1 + plan.SHAKE_FRAMES]
     assert all(x * y < 0 for x, y in zip(jolts, jolts[1:])), jolts  # sign flips every frame
     assert all(abs(x) > abs(y) for x, y in zip(jolts, jolts[1:])), jolts  # decays
+    # the lens rotates: a far background point jumps as far on screen as the subject (wide shots read the shake)
+    row, row0 = sp.camera.rows[k0], base[k0]
+    f, _, _ = plan.camera_basis(row0)
+    far = tuple(row0[i] + f[i] * 300.0 for i in range(3))
+    jump = math.dist(plan.project(row, far, 1080, 1920)[:2], plan.project(row0, far, 1080, 1920)[:2]) / 1920
+    assert jump >= 0.8 * plan.SHAKE_AMP, jump
     reveal = _shot_plan({"type": "mcu", "look_at": "hero"})
     assert reveal.camera.rows[-1][7] == 0.0
     d = _base()

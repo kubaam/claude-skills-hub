@@ -263,6 +263,12 @@ def test_world_gates() -> None:
     assert not next(g for g in hole if g["name"] == "closed_world")["passed"]
     sky = render.world_gates({3: {str(k): [0.0, 0.02, 0.9, 30.0] for k in range(1, 9)}})
     assert not next(g for g in sky if g["name"] == "ground_visible")["passed"]
+    # demo v2: the widened office two-shot showed sky above the room walls (no ceiling)
+    room = {0: {"1": [0.0, 0.6, 0.25, 1.5]}}
+    assert next(g for g in render.world_gates(room) if g["name"] == "indoor_closed")["passed"]  # outdoors: fine
+    assert not next(g for g in render.world_gates(room, {0}) if g["name"] == "indoor_closed")["passed"]
+    assert next(g for g in render.world_gates({0: {"1": [0.0, 0.6, 0.0, 1.5]}}, {0})
+                if g["name"] == "indoor_closed")["passed"]
 
 
 def test_long_storyboard_first_shots() -> None:
@@ -277,6 +283,20 @@ def test_long_storyboard_first_shots() -> None:
     gates = json.loads((TMP / "long_sb" / "world_check.json").read_text("utf-8"))
     assert sheet.is_file() and all(g["passed"] for g in gates), gates
 
+def test_fingerprint_tracks_builder_code() -> None:
+    # a Blender scene-code change (build.py) must invalidate cached shots and their encoded segments
+    d = json.loads((ROOT / "examples" / "test-2shot.json").read_text("utf-8"))
+    film = spec.parse(d)
+    sp = plan.plan_shot(film, plan.shot_timings(film)[0])
+    a = render._fingerprint(sp, film)
+    assert render._fingerprint(sp, film) == a  # deterministic
+    real = render.builder_hash
+    try:
+        render.builder_hash = lambda: "changed"  # type: ignore[assignment]
+        assert render._fingerprint(sp, film) != a
+    finally:
+        render.builder_hash = real  # type: ignore[assignment]
+
 
 if __name__ == "__main__":
     n = 0
@@ -289,3 +309,4 @@ if __name__ == "__main__":
     finally:
         shutil.rmtree(TMP, ignore_errors=True)
     print(f"{n} tests passed")
+

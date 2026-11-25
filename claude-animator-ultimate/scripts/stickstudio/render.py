@@ -12,6 +12,7 @@ title cards, burned captions; frames are piped raw into ffmpeg (libx264 CRF 17, 
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import json
 import math
@@ -21,7 +22,7 @@ import shutil
 import subprocess
 import sys
 import time
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -63,6 +64,7 @@ GAP_AFTER_QUOTE_S = 0.5  # silence after a mocking line ...
 GAP_BEFORE_HIT_S = 0.45  # ... and before the payoff hit (viral-playbook: 0.3-0.8 s)
 CARD_S = 1.6  # chapter title card on screen
 VOID_MAX = 0.004  # closed world: share of camera rays that may look into a hole below the horizon
+INDOOR_SKY_MAX = 0.01  # an indoor set (a room) may show at most 1 % sky rays (ceiling + walls close it)
 SKY_ONLY = (0.10, 0.30)  # a frame with < 10 % ground rays and > 30 % sky rays shows no land at all
 CHANGE_SFX: dict[tuple[object, str], tuple[str, float]] = {  # (item type, change channel) -> (sfx, gain dB)
     ("airliner", "rip"): ("crash", -3.0), ("airliner", "crack_len"): ("metal_stress_creak", -4.0),
@@ -216,10 +218,23 @@ def voice_track(raw_wav: Path, timings: Sequence[ShotTiming], total: float, out_
 
 
 # ---------------------------------------------------------------- Blender
+BLENDER_SCRIPTS = Path(__file__).resolve().parents[1] / "blender"
+
+
+@functools.cache
+def builder_hash() -> str:
+    """Hash of the Blender-side scene code: a change to build.py or its prop kit must re-render cached shots
+    (demo v3: a forced shot re-render kept its stale encoded segment because the plan fingerprint was unchanged)."""
+    h = hashlib.sha256()
+    for f in sorted(BLENDER_SCRIPTS.glob("*.py")):
+        h.update(f.name.encode("utf-8") + f.read_bytes())
+    return h.hexdigest()
+
+
 def _fingerprint(sp: ShotPlan, film: Film) -> str:
     pd = sp.plan_dict(film, {a.id: Path(a.id) for a in sp.actors})
     looks = [repr(look_of(film, a)) for a in sp.actors]
-    blob = json.dumps(pd, sort_keys=True) + repr([a.cards for a in sp.actors]) + repr(looks)
+    blob = json.dumps(pd, sort_keys=True) + repr([a.cards for a in sp.actors]) + repr(looks) + builder_hash()
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 
 
@@ -304,11 +319,17 @@ def render_stills(film: Film, plans: Sequence[ShotPlan], out_dir: Path, workers:
         return list(pool.map(one, plans))
 
 
-def world_gates(checks: dict[int, dict[str, list[float]]]) -> list[dict[str, object]]:
-    """closed_world (no hole below the horizon in any checked frame) and ground_visible (no shot that shows only
-    sky), from build.py's per-frame ray-cast check [void, ground, sky, cam_z]."""
+def indoor_shots(film: Film) -> set[int]:
+    """Indices of shots whose set is a room: their frames must never show sky."""
+    return {sh.index for sh in film.shots if any(it.get("type") == "room" for it in film.sets[sh.set].items)}
+
+
+def world_gates(checks: dict[int, dict[str, list[float]]], indoor: Collection[int] = ()) -> list[dict[str, object]]:
+    """closed_world (no hole below the horizon in any checked frame), ground_visible (no shot that shows only
+    sky) and indoor_closed (no sky inside a room), from build.py's per-frame ray-cast check [void, ground, sky, cam_z]."""
     worst_void, worst_shot = 0.0, None
     sky_shots: list[str] = []
+    open_rooms: list[str] = []
     rows = 0
     for i, frames in sorted(checks.items()):
         vals = list(frames.values())
@@ -321,12 +342,17 @@ def world_gates(checks: dict[int, dict[str, list[float]]]) -> list[dict[str, obj
         only_sky = sum(1 for r in vals if r[1] < SKY_ONLY[0] and r[2] > SKY_ONLY[1]) / len(vals)
         if only_sky > 0.5:
             sky_shots.append(f"{i} ({only_sky:.0%} frames)")
+        roof = max(r[2] for r in vals)
+        if i in indoor and roof > INDOOR_SKY_MAX:
+            open_rooms.append(f"{i} ({roof:.0%} sky rays)")
     return [
         {"name": "closed_world", "passed": worst_void <= VOID_MAX and rows > 0,
          "detail": (f"max {worst_void:.2%} of camera rays see a hole below the horizon (<= {VOID_MAX:.1%})"
                     + (f", worst shot {worst_shot}" if worst_shot is not None else "") + f"; {rows} frames checked")},
         {"name": "ground_visible", "passed": not sky_shots,
          "detail": "every shot shows land" if not sky_shots else f"sky-only framing in shot {', '.join(sky_shots)}"},
+        {"name": "indoor_closed", "passed": not open_rooms,
+         "detail": "no sky inside a room" if not open_rooms else f"sky above the walls in shot {', '.join(open_rooms)}"},
     ]
 
 
@@ -827,7 +853,7 @@ def make(spec_path: str | Path, out_dir: str | Path, stills_only: bool = False, 
     if stills_only:
         t0 = time.monotonic()
         result.stills = render_stills(film, [plans[i] for i in picked], out / "stills", workers or BLENDER_WORKERS)
-        report["world_check"] = world_gates(_world_checks({i: out / "stills" / f"{i:02d}" for i in picked}))
+        report["world_check"] = world_gates(_world_checks({i: out / "stills" / f"{i:02d}" for i in picked}), indoor_shots(film))
         clock.lap("blender", t0)
     else:
         t0 = time.monotonic()
@@ -838,7 +864,8 @@ def make(spec_path: str | Path, out_dir: str | Path, stills_only: bool = False, 
         frames = [fr for fr, _ in done]
         for row, (_, cached) in zip(shot_rows, done):
             row["cached"] = cached
-        wgates = world_gates(_world_checks({p.timing.index: out / "shots" / f"{p.timing.index:02d}" for p in plans}))
+        wgates = world_gates(_world_checks({p.timing.index: out / "shots" / f"{p.timing.index:02d}" for p in plans}),
+                             indoor_shots(film))
         slug = re.sub(r"[^a-z0-9]+", "-", film.title.lower()).strip("-") or "film"
         t0 = time.monotonic()
         fps_ = [(out / "shots" / f"{p.timing.index:02d}" / "fingerprint.txt").read_text("utf-8") for p in plans]
@@ -928,7 +955,8 @@ def storyboard(spec_path: str | Path, out_png: str | Path, words: Sequence[Word]
         keep = set(shots)
         plans = [p for p in plans if p.timing.index in keep]
     stills = render_stills(film, plans, work / "stills")
-    gates = world_gates(_world_checks({p.timing.index: work / "stills" / f"{p.timing.index:02d}" for p in plans}))
+    gates = world_gates(_world_checks({p.timing.index: work / "stills" / f"{p.timing.index:02d}" for p in plans}),
+                        indoor_shots(film))
     (work / "world_check.json").write_text(json.dumps(gates, indent=1), "utf-8")
     tw = w // 2
     th = h // 2

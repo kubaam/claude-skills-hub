@@ -851,6 +851,18 @@ def room(item: dict) -> None:
     fl.location = (0, 0, -0.05)
     apron = mesh_obj("floor_apron", bm_box(60.0, 60.0, 0.04), floor, collection="noink", smooth=False)
     apron.location = (0, d / 2 - 30.0, -0.09)  # the hall continues toward the camera: no edge, no void
+    # ceiling over the room and the camera: a wide vertical two-shot otherwise sees open sky above the walls
+    ceiling = mesh_obj("ceiling", bm_box(60.0, 60.0, 0.05), unlit("room_ceiling", str(item.get("ceiling", "#e4d9c2")), 1.0),
+                       collection="noink", smooth=False)
+    ceiling.location = (0, d / 2 - 30.0, hgt)
+    ceiling.visible_shadow = False  # the sun keeps lighting the set through it
+    panel = unlit("ceiling_light", "#fffaf0", 1.5)  # glowing office light rows: the ceiling reads as a ceiling
+    for row in range(12):
+        y = d / 2 - 1.6 - row * 2.6
+        for col in (-1, 0, 1):
+            lp = mesh_obj(f"ceiling_light{row}_{col}", bm_box(1.4, 0.45, 0.03), panel, collection="noink", smooth=False)
+            lp.location = (col * w / 3, y, hgt - 0.03)
+            lp.visible_shadow = False
     for name, size, loc in (("wall_back", (w, 0.1, hgt), (0, d / 2, 0)), ("wall_left", (0.1, d, hgt), (-w / 2, 0, 0)),
                             ("wall_right", (0.1, d, hgt), (w / 2, 0, 0))):
         mesh_obj(name, bm_box(*size), wall, smooth=False).location = loc
