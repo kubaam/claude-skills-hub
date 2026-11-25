@@ -297,6 +297,27 @@ def test_fingerprint_tracks_builder_code() -> None:
     finally:
         render.builder_hash = real  # type: ignore[assignment]
 
+def test_sky_lookalike_gate() -> None:
+    # demo v3: pale cyan tank water under the plane read as sky although every ray hit geometry
+    from PIL import Image
+    assert render.sky_like((166, 232, 252)) and not render.sky_like((52, 160, 198))  # old vs new tank water
+    assert not render.sky_like((203, 192, 172)) and not render.sky_like((255, 255, 255))  # concrete, fuselage
+    assert render.sky_like((140, 160, 185), [(142, 163, 184)])  # bluish and matches this frame's own sky
+    assert not render.sky_like((205, 199, 187), [(208, 200, 190)])  # grey concrete under an overcast horizon
+    assert not render.sky_like((59, 63, 83), [(40, 45, 70)])  # night ground under a night sky (demo v4 shot 7)
+    rows, cols = 6, render.MASK_COLS
+    mask = "s" * cols * 2 + "n" * cols * 4
+    d = TMP / "skyalike"
+    d.mkdir(parents=True, exist_ok=True)
+    for name, water in (("bad", (166, 232, 252)), ("good", (30, 110, 135))):
+        img = Image.new("RGB", (cols * 10, rows * 10), (142, 163, 184))
+        img.paste(water, (0, 20, cols * 10, rows * 10))
+        still = d / f"{name}.png"
+        img.save(still)
+        gate = render.sky_lookalike({0: {"1": (still, mask)}})
+        assert gate["passed"] is (name == "good"), (name, gate)
+
+
 
 if __name__ == "__main__":
     n = 0

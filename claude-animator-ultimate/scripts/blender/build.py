@@ -640,14 +640,33 @@ def city(item: dict, night: bool, start_idx: int) -> int:
     return n
 
 
+def water_albedo(nt: bpy.types.NodeTree, deep: str, rim: str) -> bpy.types.NodeSocket:
+    """Water that never reads as sky: deep teal body, a muted grazing-angle rim (a light rim at grazing angles made
+    demo v3's tank look like open sky under the plane) and thin posterised ripple highlights."""
+    lw = nt.nodes.new("ShaderNodeLayerWeight")
+    lw.inputs["Blend"].default_value = 0.3
+    body = _mix_rgb(nt, lw.outputs["Facing"], lin(deep), lin(rim))
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    wave = nt.nodes.new("ShaderNodeTexWave")
+    wave.inputs["Scale"].default_value = 0.35
+    wave.inputs["Distortion"].default_value = 6.0
+    wave.inputs["Detail"].default_value = 2.0
+    nt.links.new(tc.outputs["Object"], wave.inputs["Vector"])
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.interpolation = "CONSTANT"
+    ramp.color_ramp.elements[0].color = (0.0, 0.0, 0.0, 1.0)
+    ramp.color_ramp.elements[1].position = 0.9
+    ramp.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
+    nt.links.new(wave.outputs["Fac"], ramp.inputs["Fac"])
+    return _mix_rgb(nt, ramp.outputs["Color"], body, lin("#d6f1f5"))
+
+
 def water(item: dict) -> bpy.types.Object:
     size = side_len(item.get("size", 300))
     bm = bmesh.new()
     bmesh.ops.create_grid(bm, x_segments=2, y_segments=2, size=size / 2)
     m, nt = _new_mat("water")
-    lw = nt.nodes.new("ShaderNodeLayerWeight")
-    lw.inputs["Blend"].default_value = 0.35
-    albedo = _mix_rgb(nt, lw.outputs["Facing"], lin(str(item.get("color", "#2f7fa8"))), lin(str(item.get("rim", "#9fd0e6"))))
+    albedo = water_albedo(nt, str(item.get("color", "#1f6f8c")), str(item.get("rim", "#3f93ad")))
     toon_finish(m, nt, albedo, None, True, sparkle=1.0)
     ob = mesh_obj("water", bm, m, collection="noink")
     ob.location = (float(item.get("x", 0)), float(item.get("y", 0)), float(item.get("level", 0)))
@@ -1123,9 +1142,7 @@ def tank(item: dict, idx: int) -> None:
         o.location = (x + loc[0], y + loc[1], 0)
     level = float(item.get("level", hgt * 0.8))
     m, nt = _new_mat(f"tankwater{idx}")
-    lw = nt.nodes.new("ShaderNodeLayerWeight")
-    lw.inputs["Blend"].default_value = 0.4
-    albedo = _mix_rgb(nt, lw.outputs["Facing"], lin(str(item.get("color", "#3f9fc4"))), lin("#a8e0ee"))
+    albedo = water_albedo(nt, str(item.get("color", "#1c6a84")), str(item.get("rim", "#3a8ea8")))
     toon_finish(m, nt, albedo, None, True, sparkle=1.0)
     wat = mesh_obj(f"tankwater{idx}", bm_box(w, d, 0.05), m, collection="noink", smooth=False)
     wat.location = (x, y, level)
@@ -1494,9 +1511,13 @@ def build(plan: dict, out_dir: Path) -> Animator:
     return anim
 
 
-def world_check(sc: bpy.types.Scene, ground_r: float) -> list[float]:
+NEAR_HIT_M = 60.0  # downward hits closer than this get no fog: their colour must never match the sky
+
+
+def world_check(sc: bpy.types.Scene, ground_r: float) -> tuple[list[float], str]:
     """[void, ground, sky, cam_z]: share of camera rays that look below the horizon at a spot where ground should be
-    but hit nothing (a hole in the world), that look down, and that look up into empty sky."""
+    but hit nothing (a hole in the world), that look down, and that look up into empty sky; plus a row-major cell
+    mask (top row first): 'n' a near downward hit, 's' sky, '.' anything else (for the sky-lookalike colour gate)."""
     cam = sc.camera
     dg = bpy.context.evaluated_depsgraph_get()
     corners = [Vector(v) for v in cam.data.view_frame(scene=sc)]  # top-right, bottom-right, bottom-left, top-left
@@ -1504,22 +1525,29 @@ def world_check(sc: bpy.types.Scene, ground_r: float) -> list[float]:
     org = cam.matrix_world.translation.copy()
     nx, ny = VOID_GRID
     void = down = sky = 0
+    mask: list[str] = []
     for j in range(ny):
         v = (j + 0.5) / ny
         left = corners[3].lerp(corners[2], v)
         right = corners[0].lerp(corners[1], v)
         for i in range(nx):
             d = (rot @ left.lerp(right, (i + 0.5) / nx)).normalized()
-            hit = sc.ray_cast(dg, org, d, distance=VOID_RANGE)[0]
+            res = sc.ray_cast(dg, org, d, distance=VOID_RANGE)
+            hit = res[0]
+            cell = "."
             if d.z < -1e-3:
                 down += 1
                 expect = org.z / -d.z if org.z > 0 else 0.0
                 if not hit and (org.z <= 0.02 or expect < 0.8 * ground_r):
                     void += 1
+                if hit and (res[1] - org).length < NEAR_HIT_M:
+                    cell = "n"
             elif not hit:
                 sky += 1
+                cell = "s"
+            mask.append(cell)
     n = float(nx * ny)
-    return [round(void / n, 4), round(down / n, 4), round(sky / n, 4), round(org.z, 3)]
+    return [round(void / n, 4), round(down / n, 4), round(sky / n, 4), round(org.z, 3)], "".join(mask)
 
 
 def _ground_radius(plan: dict) -> float:
@@ -1562,13 +1590,16 @@ def main() -> None:
         # render_read_result in ~1 of 3 runs (Blender 5.3, reproduced 2026-11-25); afterwards it is harmless.
         # Every 15th frame (+ the last): a ray cast against a forest of instances costs seconds per frame.
         checked = stills if check_only or len(stills) <= 3 else sorted({*stills[::15], stills[-1]})
+        masks: dict[str, str] = {}
         for fr in checked:
             sc.frame_set(fr)
             anim(sc)
-            checks[str(fr)] = world_check(sc, gr)
-        wc = out_dir / "world_check.json"  # merged: a resumed render keeps the frames checked before the crash
-        old = json.loads(wc.read_text("utf-8")) if wc.is_file() else {}
-        wc.write_text(json.dumps(old | checks), "utf-8")
+            checks[str(fr)], masks[str(fr)] = world_check(sc, gr)
+        # merged: a resumed render keeps the frames checked before the crash
+        for name, new in (("world_check.json", checks), ("world_mask.json", masks)):
+            wc = out_dir / name
+            old = json.loads(wc.read_text("utf-8")) if wc.is_file() else {}
+            wc.write_text(json.dumps(old | new), "utf-8")
     else:
         sc.frame_set(1)
         bpy.ops.render.render(animation=True)

@@ -12,6 +12,7 @@ title cards, burned captions; frames are piped raw into ffmpeg (libx264 CRF 17, 
 
 from __future__ import annotations
 
+import colorsys
 import functools
 import hashlib
 import json
@@ -249,14 +250,14 @@ def render_shot(sp: ShotPlan, film: Film, shot_dir: Path, force: bool = False,
     fp_file, pending = shot_dir / "fingerprint.txt", shot_dir / "fingerprint.pending"
     frames = sorted(shot_dir.glob("still_*.png"))
     if not force and fp_file.is_file() and fp_file.read_text("utf-8") == fp and len(frames) == sp.timing.rendered:
-        if not (shot_dir / "world_check.json").is_file():  # frames from before the check existed
+        if not all((shot_dir / n).is_file() for n in ("world_check.json", "world_mask.json")):  # older cache
             _world_check_only(shot_dir / "plan.json", shot_dir, sp.timing.rendered, timeout)
         return frames, True
     resume = not force and pending.is_file() and pending.read_text("utf-8") == fp
     if not resume:
         for f in frames:
             f.unlink()
-        for name in ("world_check.json", "fingerprint.txt"):
+        for name in ("world_check.json", "world_mask.json", "fingerprint.txt"):
             (shot_dir / name).unlink(missing_ok=True)
         if (shot_dir / "cards").is_dir():
             shutil.rmtree(shot_dir / "cards")
@@ -354,6 +355,75 @@ def world_gates(checks: dict[int, dict[str, list[float]]], indoor: Collection[in
         {"name": "indoor_closed", "passed": not open_rooms,
          "detail": "no sky inside a room" if not open_rooms else f"sky above the walls in shot {', '.join(open_rooms)}"},
     ]
+
+
+MASK_COLS = 12  # = VOID_GRID[0] in scripts/blender/build.py (rays per row of the world-check mask)
+SKY_LOOKALIKE_RGB = 30.0  # a near surface whose colour is this close (RGB distance) to the frame's sky reads as sky
+SKY_LOOKALIKE_MAX = 0.15  # share of near downward cells that may look like sky in any checked frame
+SKY_LOOKALIKE_MIN_CELLS = 4
+SKY_GAMUT = ((180.0, 225.0), (0.15, 0.6), 0.75)  # hue deg, saturation, min value: pale clear-sky blue/cyan
+
+
+def sky_like(rgb: Sequence[float], sky: Sequence[Sequence[float]] = ()) -> bool:
+    """True when a colour reads as sky: within SKY_LOOKALIKE_RGB of a sky sample of the same frame, or inside the
+    pale clear-sky gamut (demo v3's tank water #a6e8fc read as sky under a grey overcast sky #8ea3b8)."""
+    h, sat, val = colorsys.rgb_to_hsv(*(c / 255.0 for c in rgb[:3]))
+    # grey concrete near an overcast horizon is not sky; nor is a dark night ground under a dark night sky
+    blue_cast = 170.0 <= h * 360.0 <= 250.0 and sat >= 0.08 and val >= 0.5
+    if blue_cast and any(math.dist(rgb, k) < SKY_LOOKALIKE_RGB for k in sky):
+        return True
+    (h0, h1), (s0, s1), v0 = SKY_GAMUT
+    return h0 <= h * 360.0 <= h1 and s0 <= sat <= s1 and val >= v0
+
+
+def _cell_rgb(img: Image.Image, i: int, j: int, rows: int) -> tuple[float, float, float]:
+    """Mean colour of a 5x5 patch at the centre of mask cell (column i, row j)."""
+    w, h = img.size
+    x, y = int((i + 0.5) / MASK_COLS * w), int((j + 0.5) / rows * h)
+    patch = [img.getpixel((min(w - 1, max(0, x + dx)), min(h - 1, max(0, y + dy))))
+             for dx in (-2, 0, 2) for dy in (-2, 0, 2)]
+    return tuple(sum(float(px[c]) for px in patch) / len(patch) for c in range(3))  # type: ignore[return-value]
+
+
+def sky_lookalike(frames: dict[int, dict[str, tuple[Path, str]]]) -> dict[str, object]:
+    """Gate: a near surface below the horizon (water, floor) must not share the sky's colour.
+
+    frames: shot -> frame -> (rendered still, world-check mask). Demo v3 failed this by eye: pale tank water
+    under the plane read as open sky although every camera ray hit geometry."""
+    worst, worst_at = 0.0, ""
+    for shot, per in sorted(frames.items()):
+        for fr, (still, mask) in sorted(per.items()):
+            if not still.is_file() or not mask or len(mask) % MASK_COLS:
+                continue
+            rows = len(mask) // MASK_COLS
+            with Image.open(still) as im:
+                img = im.convert("RGB")
+            cells = [(k % MASK_COLS, k // MASK_COLS, c) for k, c in enumerate(mask) if c in "ns"]
+            sky = [_cell_rgb(img, i, j, rows) for i, j, c in cells if c == "s"]
+            near = [_cell_rgb(img, i, j, rows) for i, j, c in cells if c == "n"]
+            if len(near) < SKY_LOOKALIKE_MIN_CELLS:
+                continue
+            alike = sum(1 for n in near if sky_like(n, sky)) / len(near)
+            if alike > worst:
+                worst, worst_at = alike, f"shot {shot} frame {fr}"
+    return {"name": "sky_lookalike", "passed": worst <= SKY_LOOKALIKE_MAX,
+            "detail": f"max {worst:.0%} of near surfaces below the horizon share the sky colour (<= "
+                      f"{SKY_LOOKALIKE_MAX:.0%})" + (f", worst {worst_at}" if worst_at else "")}
+
+
+def _sky_frames(dirs: dict[int, Path]) -> dict[int, dict[str, tuple[Path, str]]]:
+    out: dict[int, dict[str, tuple[Path, str]]] = {}
+    for i, d in dirs.items():
+        f = d / "world_mask.json"
+        masks: dict[str, str] = json.loads(f.read_text("utf-8")) if f.is_file() else {}
+        per: dict[str, tuple[Path, str]] = {}
+        for fr, m in masks.items():
+            still = d / f"still_{int(fr):04d}.png"
+            if not still.is_file():  # render_stills moves its one frame next to the shot folder
+                still = d.parent / f"shot_{i:02d}.png"
+            per[fr] = (still, m)
+        out[i] = per
+    return out
 
 
 def _world_checks(dirs: dict[int, Path]) -> dict[int, dict[str, list[float]]]:
@@ -853,7 +923,8 @@ def make(spec_path: str | Path, out_dir: str | Path, stills_only: bool = False, 
     if stills_only:
         t0 = time.monotonic()
         result.stills = render_stills(film, [plans[i] for i in picked], out / "stills", workers or BLENDER_WORKERS)
-        report["world_check"] = world_gates(_world_checks({i: out / "stills" / f"{i:02d}" for i in picked}), indoor_shots(film))
+        sdirs = {i: out / "stills" / f"{i:02d}" for i in picked}
+        report["world_check"] = world_gates(_world_checks(sdirs), indoor_shots(film)) + [sky_lookalike(_sky_frames(sdirs))]
         clock.lap("blender", t0)
     else:
         t0 = time.monotonic()
@@ -864,8 +935,8 @@ def make(spec_path: str | Path, out_dir: str | Path, stills_only: bool = False, 
         frames = [fr for fr, _ in done]
         for row, (_, cached) in zip(shot_rows, done):
             row["cached"] = cached
-        wgates = world_gates(_world_checks({p.timing.index: out / "shots" / f"{p.timing.index:02d}" for p in plans}),
-                             indoor_shots(film))
+        sdirs = {p.timing.index: out / "shots" / f"{p.timing.index:02d}" for p in plans}
+        wgates = world_gates(_world_checks(sdirs), indoor_shots(film)) + [sky_lookalike(_sky_frames(sdirs))]
         slug = re.sub(r"[^a-z0-9]+", "-", film.title.lower()).strip("-") or "film"
         t0 = time.monotonic()
         fps_ = [(out / "shots" / f"{p.timing.index:02d}" / "fingerprint.txt").read_text("utf-8") for p in plans]
@@ -955,8 +1026,8 @@ def storyboard(spec_path: str | Path, out_png: str | Path, words: Sequence[Word]
         keep = set(shots)
         plans = [p for p in plans if p.timing.index in keep]
     stills = render_stills(film, plans, work / "stills")
-    gates = world_gates(_world_checks({p.timing.index: work / "stills" / f"{p.timing.index:02d}" for p in plans}),
-                        indoor_shots(film))
+    sdirs = {p.timing.index: work / "stills" / f"{p.timing.index:02d}" for p in plans}
+    gates = world_gates(_world_checks(sdirs), indoor_shots(film)) + [sky_lookalike(_sky_frames(sdirs))]
     (work / "world_check.json").write_text(json.dumps(gates, indent=1), "utf-8")
     tw = w // 2
     th = h // 2
