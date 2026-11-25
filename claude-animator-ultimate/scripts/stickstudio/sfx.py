@@ -10,7 +10,7 @@ from collections.abc import Callable
 import math
 
 import numpy as np
-from scipy.signal import butter, fftconvolve, istft, sosfilt, stft
+from scipy.signal import butter, fftconvolve, iirpeak, istft, lfilter, sosfilt, stft
 
 SR = 48_000
 PEAK = 10 ** (-1 / 20)  # -1 dBFS
@@ -93,6 +93,20 @@ def band_noise(rng: np.random.Generator, n: int, center: Callable[[Arr], Arr], b
     """Noise through a Gaussian (in octaves) band-pass whose centre follows ``center(u)``."""
     return stft_shape(rng.standard_normal(n),
                       lambda f, u: np.exp(-0.5 * (np.log2(f / center(u)) / bw_oct) ** 2))
+
+
+def reson(x: Arr, hz: float, q: float) -> Arr:
+    """Two-pole resonator (band-pass, unity peak gain) at ``hz`` with quality ``q``."""
+    b, a = iirpeak(min(hz, SR * 0.45), q, fs=SR)
+    return lfilter(b, a, x)
+
+
+def phone_punch(x: Arr, amount: float = 0.5, below: float = 160.0) -> Arr:
+    """Psychoacoustic bass: saturate the sub band to add 2nd/3rd harmonics so lows survive phone speakers."""
+    sub = lp(x, below, 2)
+    pk = float(np.max(np.abs(sub))) + 1e-12
+    harm = bp(np.tanh(3.0 * sub / pk) * pk, below, below * 4, 2)
+    return x + amount * harm * 2.0
 
 
 def place(buf: Arr, sig: Arr, start: int, gain: float = 1.0) -> None:
@@ -223,7 +237,7 @@ def impact(seed: int = 0, dur: float | None = None) -> Arr:
     body = sweep(45 + 75 * np.exp(-t / 0.04), n) * decay(n, 0.12)
     crack = lp(rng.standard_normal(n), 2500) * decay(n, 0.012, 0.0005)
     mid = np.sin(2 * np.pi * 190 * t) * decay(n, 0.05) * 0.4
-    return finish(body + 0.6 * crack + mid)
+    return finish(phone_punch(body + 0.6 * crack + mid, 1.2))
 
 
 def thunk(seed: int = 0, dur: float | None = None) -> Arr:
@@ -231,7 +245,7 @@ def thunk(seed: int = 0, dur: float | None = None) -> Arr:
     t = times(n)
     body = sweep(110 + 60 * np.exp(-t / 0.02), n) * decay(n, 0.06)
     knock = bp(rng.standard_normal(n), 300, 1500) * decay(n, 0.015, 0.0005) * 0.5
-    return finish(body + knock)
+    return finish(phone_punch(body + knock, 1.0, 220.0))
 
 
 def low_hit(seed: int = 0, dur: float | None = None) -> Arr:
@@ -240,7 +254,7 @@ def low_hit(seed: int = 0, dur: float | None = None) -> Arr:
     sub = sweep(32 + 40 * np.exp(-t / 0.08), n) * decay(n, 0.6, 0.002)
     rum = lp(rng.standard_normal(n), 120) * decay(n, 0.5, 0.003) * 0.4
     crack = lp(rng.standard_normal(n), 1200) * decay(n, 0.02, 0.0005) * 0.3
-    return finish(reverb(sub + rum + crack, make_ir(rng, 1.5, 3000), 0.2), fade_out=0.2)
+    return finish(reverb(phone_punch(sub + rum + crack, 1.4, 90.0), make_ir(rng, 1.5, 3000), 0.2), fade_out=0.2)
 
 
 def sting(seed: int = 0, dur: float | None = None) -> Arr:
@@ -309,11 +323,12 @@ def rumble(seed: int = 0, dur: float | None = None) -> Arr:
 def crash(seed: int = 0, dur: float | None = None) -> Arr:
     rng, n = _rng(seed), n_samples(dur or 2.5)
     t = times(n)
-    x = hp(rng.standard_normal(n), 3000) * decay(n, 0.7, 0.001)
-    x += bp(rng.standard_normal(n), 6000, 12000) * decay(n, 0.25, 0.0005) * 0.5
-    for r in (1.0, 1.47, 2.09, 2.56, 3.39):
-        x += np.sign(np.sin(2 * np.pi * 520 * r * t + rng.uniform(0, 6.28))) * decay(n, 0.15, 0.0005) * 0.05
-    return finish(x, fade_out=0.3)
+    x = bp(rng.standard_normal(n), 2500, 9000, 2) * decay(n, 0.7, 0.001)
+    x += bp(rng.standard_normal(n), 6000, 11000, 2) * decay(n, 0.25, 0.0005) * 0.3
+    # dense inharmonic partial cluster (band-limited; the old square-wave partials aliased into a fizz)
+    for f in np.exp(rng.uniform(np.log(450), np.log(9000), 48)):
+        x += np.sin(2 * np.pi * f * t + rng.uniform(0, 6.28)) * np.exp(-t / rng.uniform(0.12, 0.6)) * 0.03
+    return finish(x * decay(n, 1e9, 0.0008), fade_out=0.3)
 
 
 def metal_clang(seed: int = 0, dur: float | None = None) -> Arr:
@@ -338,14 +353,61 @@ def scrape(seed: int = 0, dur: float | None = None) -> Arr:
     return finish(x * ar(n, 0.03, 0.15))
 
 
+SURFACES = ("floor", "grass", "stone", "wood", "metal", "water")
+
+
+def _contact(rng: np.random.Generator, m: int, surface: str, k: float) -> Arr:
+    """One shoe contact (heel or toe) on ``surface``; ``k`` scales pitch (seeded per step)."""
+    t = times(m)
+    nz = rng.standard_normal(m)
+    if surface == "grass":  # soft thump + crunch of many blades (sparse crackle)
+        crackle = smooth_random(rng, m, 900.0) ** 6
+        return (lp(nz, 260) * decay(m, 0.03, 0.002) * 2.0
+                + bp(rng.standard_normal(m), 1800, 6500, 2) * crackle * decay(m, 0.07, 0.003) * 1.6)
+    if surface == "stone":  # hard heel click + small body + grit
+        return (bp(nz, 1400 * k, 7000, 2) * decay(m, 0.003, 0.0003)
+                + sweep(130 * k * (1 + 0.5 * np.exp(-t / 0.006)), m) * decay(m, 0.018) * 0.6
+                + hp(rng.standard_normal(m), 3500) * decay(m, 0.03, 0.002) * 0.12)
+    if surface == "wood":  # hollow plank knock (two board modes) + click
+        exc = nz * decay(m, 0.002, 0.0002)
+        return (reson(exc, 200 * k, 7) * 6 + reson(exc, 470 * k, 10) * 3
+                + bp(rng.standard_normal(m), 2000, 6000, 2) * decay(m, 0.002, 0.0002) * 0.35)
+    if surface == "metal":  # grating clank: inharmonic plate partials
+        body = sum((a * np.sin(2 * np.pi * 390 * k * r * t + rng.uniform(0, 6.28)) * np.exp(-t / tau)
+                    for r, a, tau in ((1, 1, 0.09), (2.76, 0.6, 0.07), (5.4, 0.35, 0.05), (8.93, 0.2, 0.03))),
+                   np.zeros(m))
+        return body * decay(m, 1e9, 0.0005) * 0.5 + bp(nz, 2500, 9000, 2) * decay(m, 0.002, 0.0002) * 0.6
+    if surface == "water":  # shallow splash: wet burst + slosh + bubble blips
+        x = lp(hp(nz, 300), 3500) * decay(m, 0.045, 0.002) + lp(rng.standard_normal(m), 400) * decay(m, 0.09, 0.004) * 0.8
+        for _ in range(4):
+            b = min(m, int(0.03 * SR))
+            f0 = rng.uniform(500, 1400)
+            place(x, sweep(f0 * (1 + 0.9 * times(b) / 0.02), b) * decay(b, rng.uniform(0.006, 0.014), 0.0005),
+                  int(rng.uniform(0.005, 0.08) * SR), rng.uniform(0.05, 0.2))
+        return x
+    # floor: generic soft shoe on a hard floor
+    return (sweep(85 * k * (1 + 0.4 * np.exp(-t / 0.01)), m) * decay(m, 0.03)
+            + bp(nz, 150 * k, 1200 * k) * decay(m, 0.04, 0.001) * 0.7
+            + hp(rng.standard_normal(m), 3000) * decay(m, 0.006, 0.0005) * 0.2)
+
+
+def step_on(surface: str, seed: int = 0, dur: float | None = None) -> Arr:
+    """Footstep on ``surface`` (see SURFACES): heel strike then a softer toe roll 45-85 ms later."""
+    if surface not in SURFACES:
+        raise ValueError(f"unknown surface {surface!r}; known: {', '.join(SURFACES)}")
+    rng, n = _rng(seed), n_samples(dur or (0.4 if surface == "water" else 0.28))
+    k = 2 ** rng.uniform(-0.12, 0.12)
+    x = np.zeros(n)
+    place(x, _contact(rng, n, surface, k), int(0.004 * SR))
+    gap = int(rng.uniform(0.045, 0.085) * SR)
+    place(x, _contact(rng, max(1, n - gap), surface, k * 1.08), gap, rng.uniform(0.3, 0.5))
+    if surface == "floor":
+        x = phone_punch(x, 1.5, 160.0)
+    return finish(x, fade_in=0.001, fade_out=0.03)
+
+
 def footstep(seed: int = 0, dur: float | None = None) -> Arr:
-    rng, n = _rng(seed), n_samples(dur or 0.25)
-    k = 1 + rng.uniform(-0.1, 0.1)
-    t = times(n)
-    x = sweep(85 * k * (1 + 0.4 * np.exp(-t / 0.01)), n) * decay(n, 0.03)
-    x += bp(rng.standard_normal(n), 150 * k, 1200 * k) * decay(n, 0.04, 0.001) * 0.7
-    x += hp(rng.standard_normal(n), 3000) * decay(n, 0.006, 0.0005) * 0.2
-    return finish(x)
+    return step_on("floor", seed, dur)
 
 
 def dust_puff(seed: int = 0, dur: float | None = None) -> Arr:
@@ -550,7 +612,7 @@ def heartbeat(seed: int = 0, dur: float | None = None) -> Arr:
             th = np.sin(2 * np.pi * f * tt) * decay(m, 0.06, 0.008) + lp(rng.standard_normal(m), 150) * decay(m, 0.04, 0.005) * 0.5
             place(x, th, int((beat_at + off) * SR), g)
         beat_at += period
-    return finish(lp(x, 300))
+    return finish(phone_punch(lp(x, 300), 1.6, 100.0))
 
 
 def bird_chirps(seed: int = 0, dur: float | None = None) -> Arr:
@@ -602,7 +664,372 @@ def engine(seed: int = 0, dur: float | None = None) -> Arr:
     return finish(lp(x, 5000), fade_in=0.15, fade_out=0.3)
 
 
+# ---------------------------------------------------------------- cartoon classics
+
+def _harmonics(ph: Arr, f: Arr, k_max: int, tilt: float = 1.0) -> Arr:
+    """Additive tone from phase ``ph``; partials above 16 kHz are muted per sample (no aliasing)."""
+    return sum((np.sin(k * ph) / k ** tilt * (f * k < 16000) for k in range(1, k_max + 1)), np.zeros(len(ph)))
+
+
+def _norm_rms(x: Arr) -> Arr:
+    return x / (np.sqrt(np.mean(x ** 2)) + 1e-12)
+
+
+def boing(seed: int = 0, dur: float | None = None) -> Arr:
+    """Spring doorstop 'boi-oi-oing': twangy tone with decaying 11-15 Hz pitch wobble."""
+    rng, n = _rng(seed), n_samples(dur or 0.8)
+    t = times(n)
+    f0 = 185 * 2 ** rng.uniform(-0.25, 0.25)
+    wob = 0.3 * np.exp(-t / rng.uniform(0.22, 0.32)) * np.sin(2 * np.pi * rng.uniform(11, 15) * t)
+    f = f0 * (1 + 0.3 * (1 - np.exp(-t / 0.04))) * (1 + wob)
+    x = _harmonics(2 * np.pi * np.cumsum(f) / SR, f, 8, 1.1)
+    lo = lp(x, 900, 2)
+    x = (lo + (x - lo) * np.exp(-t / 0.1)) * decay(n, 0.3, 0.002)
+    x += bp(rng.standard_normal(n), 1200, 5000, 2) * decay(n, 0.004, 0.0003) * 0.4
+    return finish(x, fade_out=0.06)
+
+
+def _slide_whistle(seed: int, dur: float | None, up: bool) -> Arr:
+    rng, n = _rng(seed), n_samples(dur or 0.7)
+    lo, hi = 470 * 2 ** rng.uniform(-0.15, 0.15), 1900 * 2 ** rng.uniform(-0.15, 0.15)
+
+    def curve(u: Arr) -> Arr:
+        s = 0.5 - 0.5 * np.cos(np.pi * np.clip(u, 0, 1))
+        return lo * (hi / lo) ** (s if up else 1 - s)
+
+    u, t = _u(n), times(n)
+    f = curve(u) * (1 + 0.012 * np.sin(2 * np.pi * rng.uniform(5, 6.5) * t))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    tone = np.sin(ph) + 0.08 * np.sin(2 * ph) + 0.02 * np.sin(3 * ph)
+    breath = _norm_rms(band_noise(rng, n, curve, 0.12)) * 0.08
+    return finish((tone + breath) * ar(n, 0.04, 0.08) * (0.8 + 0.2 * np.sin(np.pi * u)), fade_out=0.03)
+
+
+def slide_whistle_up(seed: int = 0, dur: float | None = None) -> Arr:
+    return _slide_whistle(seed, dur, True)
+
+
+def slide_whistle_down(seed: int = 0, dur: float | None = None) -> Arr:
+    return _slide_whistle(seed, dur, False)
+
+
+def _membrane(rng: np.random.Generator, m: int, f: float, tau: float) -> Arr:
+    tt = times(m)
+    return (sweep(f * (1 + 0.6 * np.exp(-tt / 0.006)), m) * decay(m, tau, 0.0004)
+            + bp(rng.standard_normal(m), 1500, 6000, 2) * decay(m, 0.003, 0.0002) * 0.35)
+
+
+def cartoon_run(seed: int = 0, dur: float | None = None) -> Arr:
+    """Legs-spinning scramble: alternating two-pitch bongo taps at 13-16 Hz."""
+    rng, n = _rng(seed), n_samples(dur or 1.2)
+    secs, rate = n / SR, rng.uniform(13, 16)
+    pitch = (rng.uniform(420, 520), rng.uniform(290, 370))
+    m = int(0.06 * SR)
+    x = np.zeros(n)
+    pos, i = 0.01, 0
+    while i == 0 or pos < secs - 0.07:
+        f = pitch[i % 2] * (1 + rng.uniform(-0.03, 0.03))
+        place(x, _membrane(rng, m, f, 0.022), int(pos * SR), rng.uniform(0.75, 1.0) * (1.0 if i % 2 == 0 else 0.85))
+        pos += 1 / rate + rng.normal(0, 0.003)
+        i += 1
+    return finish(x * ar(n, 0.08, 0.15))
+
+
+def zip_(seed: int = 0, dur: float | None = None) -> Arr:
+    """Cartoon 'zzzip' exit: rising buzzy tone with zipper-teeth flutter over a rising air band."""
+    rng, n = _rng(seed), n_samples(dur or 0.28)
+    u = _u(n)
+    f = 240 * 2 ** rng.uniform(-0.2, 0.2) * 14.0 ** (u ** 0.7)
+    buzz = _harmonics(2 * np.pi * np.cumsum(f) / SR, f, 6, 1.0)
+    teeth = (0.5 + 0.5 * np.sin(2 * np.pi * np.cumsum(60 + 500 * u) / SR)) ** 3
+    air = _norm_rms(band_noise(rng, n, lambda uu: 900.0 * 6.0 ** uu, 0.6))
+    x = (buzz * (0.4 + 0.6 * teeth) * 0.5 + air * 0.25) * u ** 0.5 * (1 - u) ** 0.25
+    return finish(x, fade_out=0.02)
+
+
+def swoosh_soft(seed: int = 0, dur: float | None = None) -> Arr:
+    """Gentle airy pass-by (soft transitions, caption pops)."""
+    rng, n = _rng(seed), n_samples(dur or 0.5)
+    pk = 0.5 + rng.uniform(-0.06, 0.06)
+
+    def bell_u(u: Arr) -> Arr:
+        return np.exp(-0.5 * ((u - pk) / 0.26) ** 2)
+
+    x = band_noise(rng, n, lambda u: 190.0 * 5.0 ** bell_u(u), 1.1)
+    return finish(lp(x, 4000, 2) * bell_u(_u(n)) ** 1.5, fade_out=0.05)
+
+
+def pop_soft(seed: int = 0, dur: float | None = None) -> Arr:
+    """Soft round 'bloop' pop (no click), for UI / thought bubbles."""
+    rng, n = _rng(seed), n_samples(dur or 0.1)
+    t = times(n)
+    f0 = rng.uniform(480, 760)
+    x = sweep(f0 * (1 + 1.4 * np.minimum(t, 0.04) / 0.03), n) * decay(n, 0.02, 0.002)
+    return finish(lp(x, 3000, 2), fade_in=0.002, fade_out=0.01)
+
+
+def _blip(rng: np.random.Generator, f0: float, tau: float) -> Arr:
+    """Minnaert bubble: damped sine whose pitch rises while it decays."""
+    m = max(2, int(tau * 6 * SR))
+    tt = times(m)
+    return sweep(f0 * (1 + 0.9 * tt / tau * 0.25), m) * decay(m, tau, 0.0008)
+
+
+def bubble(seed: int = 0, dur: float | None = None) -> Arr:
+    rng, n = _rng(seed), n_samples(dur or 1.0)
+    x = np.zeros(n)
+    k = int(rng.integers(4, 8))
+    for i, at in enumerate(np.sort(rng.uniform(0.0, 0.75, k)) * n / SR):
+        f0 = rng.uniform(320, 1100) * (0.7 if i == 0 else 1.0)
+        place(x, _blip(rng, f0, rng.uniform(0.012, 0.035)), int(at * SR), rng.uniform(0.4, 1.0))
+    return finish(lp(x, 4500, 2), fade_out=0.05)
+
+
+def tick_tock(seed: int = 0, dur: float | None = None) -> Arr:
+    """Wall clock: alternating high tick / low tock every 0.5 s in a small wooden case."""
+    rng, n = _rng(seed), n_samples(dur or 2.0)
+    x = np.zeros(n)
+    period = 0.5 * (1 + rng.uniform(-0.02, 0.02))
+    m = int(0.05 * SR)
+    pos, i = 0.01, 0
+    while i == 0 or pos < n / SR - 0.05:
+        exc = rng.standard_normal(m) * decay(m, 0.0008, 0.0001)
+        modes = ((3300, 22), (5200, 30)) if i % 2 == 0 else ((1900, 18), (2750, 24))
+        c = sum((reson(exc, f * (1 + rng.uniform(-0.01, 0.01)), q) for f, q in modes), np.zeros(m))
+        c += reson(exc, 820, 6) * 0.5
+        place(x, c, int(pos * SR), 1.0 if i % 2 == 0 else 0.85)
+        pos += period
+        i += 1
+    return finish(x)
+
+
+def record_scratch(seed: int = 0, dur: float | None = None) -> Arr:
+    """Vinyl 'wicka' scratch: a music-like groove read with a back-and-forth playhead."""
+    rng, n = _rng(seed), n_samples(dur or 0.55)
+    src_n = 3 * SR
+    ts = times(src_n)
+    src = sum((np.sin(2 * np.pi * f * k * ts) / k for f in (110.0, 130.8, 164.8) for k in range(1, 12)),
+              np.zeros(src_n))
+    src = lp(src, 3000, 2) + lp(rng.standard_normal(src_n), 2500, 2) * 0.4
+    u = _u(n)
+    cyc = rng.uniform(1.3, 1.7)
+    v = 2.8 * np.sin(2 * np.pi * cyc * u + 0.3) * (1 - 0.3 * u)  # playback speed, x normal
+    pos = np.clip(src_n / 2 + np.cumsum(v), 0, src_n - 1)
+    speed = np.abs(v)
+    y = np.interp(pos, np.arange(src_n), src) * np.clip(speed / 2.0, 0, 1) ** 0.7
+    y = stft_shape(y, lambda f, uu: 1 / (1 + (f / (300 + 3500 * np.interp(uu, u, np.clip(speed / 2.8, 0, 1)))) ** 4))
+    y += hp(rng.standard_normal(n), 4000) * 0.02 * (0.3 + speed / 2.8)
+    return finish(y, fade_in=0.004, fade_out=0.03)
+
+
+def _formant(x: Arr, fmts: tuple[tuple[float, float, float], ...]) -> Arr:
+    """Parallel resonator bank: (freq, q, gain) per formant."""
+    return sum((g * reson(x, f, q) for f, q, g in fmts), np.zeros(len(x)))
+
+
+def _glottal(rng: np.random.Generator, f0: Arr) -> Arr:
+    ph = np.cumsum(f0) / SR
+    return lp(2 * (ph % 1.0) - 1, 5000, 2) + rng.standard_normal(len(f0)) * 0.05
+
+
+def crowd_laugh_small(seed: int = 0, dur: float | None = None) -> Arr:
+    """Four to six people laughing 'ha-ha-ha' with falling pitch and intensity."""
+    rng, n = _rng(seed), n_samples(dur or 1.8)
+    x = np.zeros(n)
+    for _ in range(int(rng.integers(4, 7))):
+        base = rng.uniform(140, 330)
+        rate, nsyl = rng.uniform(4.5, 6.5), int(rng.integers(4, 9))
+        f0, amp, br = np.full(n, base), np.zeros(n), np.zeros(n)
+        start = rng.uniform(0.0, 0.25) * min(1.0, n / SR)
+        for s in range(nsyl):
+            i0 = int((start + s / rate) * SR)
+            m = min(int(0.8 / rate * SR), n - i0)
+            if m < 64:
+                break
+            uu = _u(m)
+            lvl = 0.88 ** s * rng.uniform(0.8, 1.0)
+            amp[i0:i0 + m] += lvl * np.clip(uu / 0.15, 0, 1) * (1 - uu) ** 1.5  # voiced "a"
+            br[i0:i0 + m] += lvl * np.exp(-uu / 0.08) * 0.6  # breathy "h" onset
+            f0[i0:i0 + m] = base * 0.97 ** s * (1.06 - 0.1 * uu)
+        f1 = rng.uniform(700, 820)
+        fm = ((f1, 5, 1.0), (f1 * 1.6, 7, 0.6), (2600 * rng.uniform(0.95, 1.05), 9, 0.25))
+        x += _formant(_glottal(rng, f0) * amp + rng.standard_normal(n) * br * 0.5, fm)
+    x = reverb(x, make_ir(rng, 0.45, 5000), 0.15)
+    return finish(lp(x, 6000, 2), fade_in=0.005, fade_out=0.12)
+
+
+def crowd_gasp(seed: int = 0, dur: float | None = None) -> Arr:
+    """Collective surprised inhale 'hhoh!' from 8-12 people."""
+    rng, n = _rng(seed), n_samples(dur or 1.0)
+    x = np.zeros(n)
+    for _ in range(int(rng.integers(8, 13))):
+        i0 = int(rng.uniform(0.0, min(0.08, n / SR / 3)) * SR)
+        m = n - i0
+        uu = times(m)
+        env = np.clip(uu / 0.03, 0, 1) * np.exp(-np.maximum(uu - 0.22, 0) / rng.uniform(0.12, 0.2))
+        f1 = rng.uniform(480, 620)
+        fm = ((f1, 4, 1.0), (f1 * 1.7, 5, 0.5), (2500, 3, 0.15))
+        sig = rng.standard_normal(m) * 0.6
+        if rng.uniform() < 0.4:  # some voice an "oh!"
+            sig = sig + _glottal(rng, np.full(m, rng.uniform(180, 300)) * (1 + 0.15 * np.minimum(uu, 0.2) / 0.2)) * 0.5
+        place(x, _formant(sig * env, fm), i0, rng.uniform(0.6, 1.0))
+    x = reverb(x, make_ir(rng, 0.5, 5000), 0.15)
+    return finish(lp(x, 7000, 2), fade_in=0.004, fade_out=0.1)
+
+
+def cash(seed: int = 0, dur: float | None = None) -> Arr:
+    """'Cha-ching' money: bright two-note bell over a shower of jingling coins."""
+    rng, n = _rng(seed), n_samples(dur or 1.3)
+    x = np.zeros(n)
+    m = int(0.05 * SR)
+    place(x, _membrane(rng, m, 160.0, 0.02), 0, 0.5)
+    for at, f, g in ((0.02, 2093.0, 0.8), (0.11, 2637.0, 1.0)):
+        s = min(n - 1, int(at * SR))
+        place(x, bell(f * (1 + rng.uniform(-0.004, 0.004)), n - s, 0.45, rng.uniform(-1, 1)), s, g)
+    for _ in range(16):
+        s = int(rng.uniform(0.04, 0.6) * (n - 1))
+        place(x, bell(rng.uniform(3500, 6500), n - s, rng.uniform(0.03, 0.08)), s, rng.uniform(0.08, 0.22))
+    return finish(x, fade_out=0.15)
+
+
+def page_turn(seed: int = 0, dur: float | None = None) -> Arr:
+    """Paper page flip: crinkle swell, flutter, soft flap at the end."""
+    rng, n = _rng(seed), n_samples(dur or 0.45)
+    u, t = _u(n), times(n)
+    env = np.sin(np.pi * u ** 0.7) ** 1.5
+    crinkle = bp(rng.standard_normal(n), 1800, 7000, 2) * smooth_random(rng, n, 140.0) ** 4 * 2.5
+    flutter = bp(rng.standard_normal(n), 500, 3500, 2) * (0.5 + 0.5 * np.sin(2 * np.pi * rng.uniform(18, 26) * t))
+    flap = lp(rng.standard_normal(n), 900) * np.exp(-0.5 * ((u - 0.85) / 0.06) ** 2) * 1.2
+    return finish((crinkle + flutter * 0.6) * env + flap, fade_out=0.03)
+
+
+def _stick_slip(rng: np.random.Generator, rate: Arr, amp: Arr) -> Arr:
+    """Friction pulse train: one impulse per cycle of the (time-varying) stick-slip ``rate`` in Hz."""
+    ph = np.cumsum(rate) / SR
+    exc = np.zeros(len(rate))
+    idx = np.nonzero(np.diff(np.floor(ph)) > 0)[0] + 1
+    exc[idx] = rng.uniform(0.5, 1.0, len(idx)) * amp[idx]
+    return exc
+
+
+def door_creak(seed: int = 0, dur: float | None = None) -> Arr:
+    """Old wooden door hinge: stick-slip pulses (rate gliding up) exciting wood resonances."""
+    rng, n = _rng(seed), n_samples(dur or 1.6)
+    u = _u(n)
+    rate = 20 + 70 * smooth_random(rng, n, 2.5) + 260 * np.clip((u - 0.55) / 0.3, 0, 1) ** 2 * rng.uniform(0.5, 1)
+    amp = 0.35 + smooth_random(rng, n, 4.0)
+    exc = _stick_slip(rng, rate, amp)
+    x = sum((g * reson(exc, f * (1 + rng.uniform(-0.04, 0.04)), q)
+             for f, q, g in ((430, 12, 1.0), (960, 18, 0.7), (1720, 22, 0.5), (2900, 25, 0.25))), np.zeros(n))
+    x += bp(rng.standard_normal(n), 600, 3000, 2) * amp * 0.01
+    return finish(x * ar(n, 0.05, 0.12))
+
+
+def glass_crack(seed: int = 0, dur: float | None = None) -> Arr:
+    """Glass cracking (not shattering): sharp snaps, a glassy tinkle and a spreading micro-crackle."""
+    rng, n = _rng(seed), n_samples(dur or 0.8)
+    x = np.zeros(n)
+    m = int(0.03 * SR)
+    at = 0.005
+    for i in range(int(rng.integers(3, 7))):
+        snap = bp(rng.standard_normal(m), 2500, 11000, 2) * decay(m, rng.uniform(0.0015, 0.004), 0.0001)
+        snap += reson(rng.standard_normal(m) * decay(m, 0.0005, 0.0001), rng.uniform(4000, 8000), 30) * 3
+        place(x, snap, int(at * SR), 0.85 ** i)
+        at += rng.exponential(0.03)
+    place(x, np.sin(2 * np.pi * 230 * times(m)) * decay(m, 0.012, 0.0005) * 0.3, int(0.006 * SR))
+    for _ in range(5):
+        s = min(n - 2, int(rng.uniform(0.01, 0.15) * SR))
+        place(x, bell(rng.uniform(3500, 6000), n - s, 0.05, rng.uniform(-2, 2)), s, rng.uniform(0.05, 0.15))
+    for _ in range(40):
+        s = int(min(rng.exponential(0.12), 0.6) * SR)
+        place(x, hp(rng.standard_normal(96), 5000), s, rng.uniform(0.02, 0.12) * math.exp(-s / SR / 0.25))
+    return finish(x, fade_in=0.0005, fade_out=0.08)
+
+
+def metal_stress_creak(seed: int = 0, dur: float | None = None) -> Arr:
+    """Steel under load: slow wandering stick-slip groan through long-ringing plate modes."""
+    rng, n = _rng(seed), n_samples(dur or 2.5)
+    rate = 7 + 22 * smooth_random(rng, n, 1.2)
+    amp = (0.3 + smooth_random(rng, n, 1.5)) * ar(n, 0.3, 0.5)
+    exc = _stick_slip(rng, rate, amp)
+    x = sum((g * reson(exc, f * (1 + rng.uniform(-0.03, 0.03)), q)
+             for f, q, g in ((165, 45, 1.0), (372, 60, 0.8), (690, 80, 0.6), (1135, 90, 0.4), (1810, 100, 0.25))),
+            np.zeros(n))
+    x += lp(rng.standard_normal(n), 90) * amp * 0.02
+    return finish(x, fade_in=0.1, fade_out=0.3)
+
+
+def water_splash_big(seed: int = 0, dur: float | None = None) -> Arr:
+    """Body/cannonball into water: deep plunge thump, crown burst, falling droplets."""
+    rng, n = _rng(seed), n_samples(dur or 2.4)
+    t = times(n)
+    x = sweep(55 + 90 * np.exp(-t / 0.03), n) * decay(n, 0.15, 0.002)
+    x += lp(hp(rng.standard_normal(n), 250), 7000) * decay(n, 0.45, 0.01) * 0.9
+    x += _norm_rms(band_noise(rng, n, lambda u: 500.0 * 4.0 ** np.exp(-u * 8), 0.8)) * decay(n, 0.3, 0.02) * 0.3
+    for _ in range(70):
+        s = int(min(0.05 + rng.exponential(0.45), 0.9 * n / SR) * SR)
+        place(x, _blip(rng, rng.uniform(500, 2500), rng.uniform(0.006, 0.02)), s, rng.uniform(0.05, 0.35))
+    for _ in range(20):
+        s = int(min(0.1 + rng.exponential(0.4), 0.9 * n / SR) * SR)
+        m = int(0.04 * SR)
+        place(x, lp(rng.standard_normal(m), 4000) * decay(m, rng.uniform(0.005, 0.02), 0.0005), s, rng.uniform(0.1, 0.3))
+    x = reverb(x, make_ir(rng, 0.6, 6000), 0.12)
+    return finish(x, fade_out=0.3)
+
+
+def air_hiss(seed: int = 0, dur: float | None = None) -> Arr:
+    """Pressure release 'pssshh': valve click then a falling, fluttering high hiss."""
+    rng, n = _rng(seed), n_samples(dur or 1.2)
+    u = _u(n)
+    hiss = _norm_rms(band_noise(rng, n, lambda uu: 7000.0 * 0.5 ** uu, 1.1))
+    env = np.clip(times(n) / 0.015, 0, 1) * np.exp(-u * rng.uniform(1.8, 2.6)) * (0.85 + 0.15 * smooth_random(rng, n, 25))
+    m = int(0.01 * SR)
+    x = hiss * env
+    place(x, bp(rng.standard_normal(m), 1000, 5000) * decay(m, 0.002, 0.0002) * 3, 0)
+    return finish(x, fade_in=0.001, fade_out=0.1)
+
+
+def cloth_swish(seed: int = 0, dur: float | None = None) -> Arr:
+    """Fabric movement on a fast limb snap: short soft rustle."""
+    rng, n = _rng(seed), n_samples(dur or 0.25)
+    pk = 0.4 + rng.uniform(-0.05, 0.05)
+
+    def bell_u(u: Arr) -> Arr:
+        return np.exp(-0.5 * ((u - pk) / 0.18) ** 2)
+
+    x = band_noise(rng, n, lambda u: 1300.0 * 2.0 ** bell_u(u), 0.9)
+    x += lp(rng.standard_normal(n), 500) * 0.15 * x.std() / 0.3
+    return finish(lp(x, 6500, 2) * bell_u(_u(n)), fade_out=0.03)
+
+
+def body_fall(seed: int = 0, dur: float | None = None) -> Arr:
+    """Body hitting the ground: heavy thud, flesh slap, small bounce, cloth and dust."""
+    rng, n = _rng(seed), n_samples(dur or 0.9)
+    t = times(n)
+    x = sweep(48 + 70 * np.exp(-t / 0.025), n) * decay(n, 0.09, 0.0015)
+    x += bp(rng.standard_normal(n), 150, 1800, 2) * decay(n, 0.025, 0.0008) * 0.7
+    b = min(n - 2, int(rng.uniform(0.12, 0.18) * SR))
+    place(x, sweep(60 + 50 * np.exp(-t[:n - b] / 0.02), n - b) * decay(n - b, 0.05, 0.001), b, 0.35)
+    x += bp(rng.standard_normal(n), 800, 4000, 2) * decay(n, 0.12, 0.01) * 0.08
+    x += lp(rng.standard_normal(n), 1200) * decay(n, 0.2, 0.02) * 0.12
+    return finish(phone_punch(x, 1.2), fade_out=0.1)
+
+
+def _surface(name: str) -> SfxFn:
+    def fn(seed: int = 0, dur: float | None = None) -> Arr:
+        return step_on(name, seed, dur)
+    fn.__name__ = f"footstep_{name}"
+    return fn
+
+
 REGISTRY: dict[str, SfxFn] = {
+    "boing": boing, "slide_whistle_up": slide_whistle_up, "slide_whistle_down": slide_whistle_down,
+    "cartoon_run": cartoon_run, "zip": zip_, "swoosh_soft": swoosh_soft, "pop_soft": pop_soft, "bubble": bubble,
+    "tick_tock": tick_tock, "record_scratch": record_scratch, "crowd_laugh_small": crowd_laugh_small,
+    "crowd_gasp": crowd_gasp, "cash": cash, "page_turn": page_turn, "door_creak": door_creak,
+    "glass_crack": glass_crack, "metal_stress_creak": metal_stress_creak, "water_splash_big": water_splash_big,
+    "air_hiss": air_hiss, "cloth_swish": cloth_swish, "body_fall": body_fall,
+    **{f"footstep_{s}": _surface(s) for s in SURFACES if s != "floor"},
     "whoosh": whoosh, "swish": swish, "impact": impact, "thunk": thunk,
     "low_hit": low_hit, "boom": low_hit, "sting": sting, "twist": sting,
     "pop": pop, "click": click, "ding": ding, "ting": ting, "shimmer": shimmer,

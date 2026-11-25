@@ -2,6 +2,10 @@
 
 Word timings come from edge-tts WordBoundary events (offset/duration in 100 ns ticks); no forced
 alignment, no local models. Results are cached by sha256(text, voice, rate) so re-runs are offline.
+
+``fit_rate`` picks the slowest natural rate (-5..+15 %) whose measured spoken span fits a target length
+and says how many words to cut when even +15 % is too long; ``add_sentence_pauses`` stretches the gaps
+between sentences to a minimum pause (word timings shifted to match).
 """
 
 from __future__ import annotations
@@ -19,7 +23,8 @@ import time
 
 import numpy as np
 
-from .mix import AudioToolError, decode_audio, run_tool
+from .lint import count_words
+from .mix import AudioToolError, decode_audio, run_tool, write_wav
 from .sfx import SR
 
 DEFAULT_VOICE = "en-US-AndrewMultilingualNeural"
@@ -30,6 +35,16 @@ _RATE_RE = re.compile(r"^[+-]\d{1,3}%$")
 
 class VoiceUnavailableError(RuntimeError):
     """edge-tts is not installed or the service could not be reached."""
+
+
+class VoiceFitError(ValueError):
+    """The narration is too long for its target even at the fastest natural rate."""
+
+    def __init__(self, message: str, words_to_cut: int, rate: str, span: float) -> None:
+        super().__init__(message)
+        self.words_to_cut = words_to_cut
+        self.rate = rate
+        self.span = span
 
 
 @dataclass(frozen=True)
@@ -45,6 +60,14 @@ class VoiceResult:
     words: list[Word]
     duration: float
     cached: bool
+
+
+@dataclass(frozen=True)
+class RateFit:
+    rate: str  # edge-tts rate, e.g. "+4%"
+    span: float  # first word start -> last word end, seconds (sentence pauses included)
+    result: VoiceResult  # narration at that rate (pauses applied when requested)
+    tried: dict[str, float]  # every measured rate -> span (s)
 
 
 async def _fetch(text: str, voice: str, rate: str) -> tuple[bytes, list[Word]]:
@@ -180,3 +203,105 @@ def rms_envelope(wav_path: str | Path, fps: float, timeout: float = 120.0) -> li
     env = np.clip(rms / ref, 0.0, 1.0)
     env[env < 0.05] = 0.0
     return [float(v) for v in env]
+
+
+RATE_MIN, RATE_MAX = -5, 15  # edge-tts rates that still sound natural for narration
+_SENT_RE = re.compile(r"(?<=[.!?])\s+")
+
+
+def split_sentences(text: str) -> list[str]:
+    return [p for p in (s.strip() for s in _SENT_RE.split(text)) if p]
+
+
+def spoken_span(words: list[Word]) -> float:
+    return words[-1].end - words[0].start if words else 0.0
+
+
+def _pause_cuts(words: list[Word], sentences: list[str], pause_s: float) -> list[tuple[float, float]]:
+    """(cut time, silence to insert) per sentence boundary whose gap is shorter than ``pause_s``."""
+    spans = sentence_spans(words, sentences)
+    cuts: list[tuple[float, float]] = []
+    for (_, end), (start, _) in zip(spans, spans[1:]):
+        gap = max(0.0, start - end)
+        if gap < pause_s:
+            cuts.append(((end + start) / 2, pause_s - gap))
+    return cuts
+
+
+def add_sentence_pauses(res: VoiceResult, sentences: list[str], pause_s: float, out_path: str | Path,
+                        timeout: float = 120.0) -> VoiceResult:
+    """Insert silence mid-gap so every sentence boundary pauses at least ``pause_s``; words are shifted."""
+    if not (math.isfinite(pause_s) and 0.0 <= pause_s <= 3.0):
+        raise ValueError(f"pause_s must be 0..3 s, got {pause_s}")
+    x = decode_audio(res.wav_path, timeout).astype(np.float64)
+    parts: list[np.ndarray] = []
+    words = list(res.words)
+    prev, shift = 0, 0.0
+    for t, add in _pause_cuts(res.words, sentences, pause_s):
+        k = min(len(x), round(t * SR))
+        parts += [x[prev:k], np.zeros(round(add * SR))]
+        words = [Word(w.text, w.start + add, w.end + add) if w.start >= t + shift else w for w in words]
+        shift += add
+        prev = k
+    parts.append(x[prev:])
+    y = np.concatenate(parts)
+    return VoiceResult(write_wav(out_path, y), words, len(y) / SR, res.cached)
+
+
+def fit_rate(text: str, target_s: float, voice: str = DEFAULT_VOICE, *, lo: int = RATE_MIN, hi: int = RATE_MAX,
+             sentence_pause: float | None = None, out_path: str | Path | None = None,
+             cache_dir: str | Path | None = None, timeout: float = 60.0, tries: int = 3) -> RateFit:
+    """Slowest edge-tts rate in [lo, hi] % whose real spoken span (plus ``sentence_pause`` gaps) fits ``target_s``.
+
+    Every probe is a real synthesis (cached by text/voice/rate, so repeats are offline): +0 %, then +hi % when
+    +0 % is too long, then a bisection seeded with span(r) ~ span(0) / (1 + r/100), about 4-6 probes.
+    Raises VoiceFitError (with ``words_to_cut``) when even ``hi`` is too long."""
+    if not (math.isfinite(target_s) and target_s > 0):
+        raise ValueError(f"target_s must be positive seconds, got {target_s}")
+    if not (-50 <= lo <= hi <= 100):
+        raise ValueError(f"need -50 <= lo <= hi <= 100, got lo={lo} hi={hi}")
+    if sentence_pause is not None and not (math.isfinite(sentence_pause) and 0.0 <= sentence_pause <= 3.0):
+        raise ValueError(f"sentence_pause must be 0..3 s, got {sentence_pause}")
+    sentences = split_sentences(text)
+    cdir = Path(cache_dir) if cache_dir is not None else DEFAULT_CACHE
+    work = cdir / "fit"
+    results: dict[int, VoiceResult] = {}
+    spans: dict[int, float] = {}
+
+    def span_at(r: int) -> float:
+        if r not in spans:
+            rate = f"{r:+d}%"
+            res = synthesize(text, work / f"{cache_key(text, voice, rate)[:16]}.wav", voice, rate,
+                             cache_dir=cdir, timeout=timeout, tries=tries)
+            extra = sum(a for _, a in _pause_cuts(res.words, sentences, sentence_pause)) if sentence_pause else 0.0
+            results[r], spans[r] = res, spoken_span(res.words) + extra
+        return spans[r]
+
+    r0 = min(hi, max(lo, 0))
+    d0 = span_at(r0)
+    if d0 <= target_s:
+        a, b = lo, r0  # b always fits; search the slowest fitting rate in [a, b]
+    else:
+        if span_at(hi) > target_s:
+            n = count_words(text)
+            cut = max(1, math.ceil(n * (1 - target_s / spans[hi])))
+            raise VoiceFitError(f"narration speaks {spans[hi]:.2f} s at {hi:+d}% but the target is {target_s:.2f} s: "
+                                f"cut about {cut} of {n} words (or lengthen the target)", cut, f"{hi:+d}%", spans[hi])
+        a, b = r0 + 1, hi
+    # shortcut: edge-tts span is noisy in the rate (+/-0.3 s per 1 %), so bisection stops at any fitting rate
+    guess: int | None = math.ceil((1 + r0 / 100) * (d0 / target_s) * 100 - 100 - 1e-6)  # model, k = 1
+    while a < b:
+        mid = min(max(guess, a), b - 1) if guess is not None else (a + b) // 2
+        guess = None
+        if span_at(mid) <= target_s:
+            b = mid
+        else:
+            a = mid + 1
+    best = b
+    res = results[best]
+    if sentence_pause:
+        dest = Path(out_path) if out_path is not None else work / f"fit_{cache_key(text, voice, str(best))[:16]}.wav"
+        res = add_sentence_pauses(res, sentences, sentence_pause, dest, timeout)
+    elif out_path is not None:
+        res = synthesize(text, out_path, voice, f"{best:+d}%", cache_dir=cdir, timeout=timeout, tries=tries)
+    return RateFit(f"{best:+d}%", spans[best], res, {f"{q:+d}%": v for q, v in sorted(spans.items())})
