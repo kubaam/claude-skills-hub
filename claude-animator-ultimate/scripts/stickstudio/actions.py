@@ -6,7 +6,8 @@ Units: character heights. IK targets are facing-normalised (+x = forward), groun
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass, replace
 import math
 
 from .ease import clamp, get_ease, hash01, lerp, noise1
@@ -130,12 +131,44 @@ def _foot(p: float, g: Gait) -> tuple[float, float, float]:
     return x, g.lift * math.sin(math.pi * q), x / half if half else 0.0
 
 
-def gait(t: float, speed: float, kind: str = "walk", prop: Proportions = Proportions(), t0: float = 0.0) -> Motion:
-    """Locomotion at `speed` character-heights/second. Feet stay planted in world space during stance."""
+@dataclass(frozen=True)
+class GaitStyle:
+    """Personality layered on a gait: bounce = hip bob as a fraction of height (3-7 % reads cartoony),
+    lean = extra forward lean in degrees (1-7), arm_swing = swing multiplier, stride = cycle length multiplier."""
+
+    bounce: float = 0.03
+    lean: float = 2.0
+    arm_swing: float = 1.0
+    stride: float = 1.0
+
+
+GAIT_STYLES: dict[str, GaitStyle] = {
+    "normal": GaitStyle(0.03, 2.0, 1.0, 1.0),
+    "bouncy": GaitStyle(0.06, 3.0, 1.3, 1.0),
+    "proud": GaitStyle(0.035, 1.0, 1.4, 1.1),
+    "heavy": GaitStyle(0.045, 6.0, 0.7, 0.85),
+    "sneaky": GaitStyle(0.03, 7.0, 0.5, 0.8),
+    "scared": GaitStyle(0.07, 7.0, 1.6, 1.1),
+}
+
+
+def gait(t: float, speed: float, kind: str = "walk", prop: Proportions = Proportions(), t0: float = 0.0,
+         style: GaitStyle | str | None = None) -> Motion:
+    """Locomotion at `speed` character-heights/second. Feet stay planted in world space during stance.
+
+    style: optional GaitStyle (or GAIT_STYLES name) adding bounce, lean, arm swing and stride."""
     try:
         g = GAITS[kind]
     except KeyError as exc:
         raise ValueError(f"unknown gait {kind!r}; known: {', '.join(GAITS)}") from exc
+    if isinstance(style, str):
+        try:
+            style = GAIT_STYLES[style]
+        except KeyError as exc:
+            raise ValueError(f"unknown gait style {style!r}; known: {', '.join(GAIT_STYLES)}") from exc
+    if style is not None:
+        g = replace(g, cycle=g.cycle * style.stride, bob=style.bounce, torso=g.torso + style.lean,
+                    arm_swing=g.arm_swing * style.arm_swing)
     dist = max(0.0, t - t0) * speed
     phase = (dist / g.cycle) % 1.0
     fx_f, lift_f, n_f = _foot(phase, g)
@@ -199,10 +232,12 @@ def apply_layers(base: Pose, *layers: Pose) -> Pose:
 
 # ---- face timing ----------------------------------------------------------------
 def blink_at(t: float, seed: int | str = 0, mean_gap: float = 3.6, dur: float = 0.14) -> float:
-    """0 open .. 1 closed. Blink times are hashed per slot, so any frame is computable on its own."""
+    """0 open .. 1 closed. Blink times are hashed per slot, so any frame is computable on its own.
+
+    Starts sit in the middle 60 % of each slot, so gaps stay within mean_gap +- 60 % (no twin blinks)."""
     slot = math.floor(t / mean_gap)
     for s in (slot - 1, slot):
-        start = s * mean_gap + hash01(seed, "blink", s) * (mean_gap - dur)
+        start = s * mean_gap + (0.2 + 0.6 * hash01(seed, "blink", s)) * (mean_gap - dur)
         if start <= t < start + dur:
             q = (t - start) / dur
             return math.sin(q * math.pi)
@@ -221,3 +256,201 @@ def mouth_at(t: float, envelope: list[float], env_fps: float, gain: float = 2.4,
     b = envelope[min(i0 + 1, len(envelope) - 1)]
     v = lerp(a, b, i - i0)
     return clamp((v - gate) * gain)
+
+
+def blink(t: float, seed: int | str = 0, fps: float = 30.0) -> float:
+    """Cartoon blink timing: one 4-frame blink every 0.5-2.3 s."""
+    return blink_at(t, seed, 1.4, 4 / fps)
+
+
+# ---- acting: anticipation -> action -> overshoot -> settle -------------------------
+# kind -> (anticipation frames, action frames, settle frames, anticipation fraction, overshoot fraction)
+TAKES: dict[str, tuple[int, int, int, float, float]] = {
+    "snap": (3, 5, 8, 0.10, 0.12),
+    "heavy": (7, 9, 12, 0.20, 0.10),
+    "double_take": (3, 4, 9, 0.15, 0.15),
+}
+DOUBLE_TAKE_GLANCE: tuple[int, int, int] = (4, 5, 4)  # glance, stare-hold, return frames before the real take
+_GLANCE_K = 0.35
+
+
+def _extrap(a: Pose, b: Pose, k: float) -> Pose:
+    """a + (b - a) * k with front kept in 0..1 and sq positive."""
+    out = blend(a, b, k)
+    out["front"] = clamp(out["front"])
+    out["sq"] = max(0.5, out["sq"])
+    return out
+
+
+def _take_spec(kind: str) -> tuple[int, int, int, float, float]:
+    try:
+        return TAKES[kind]
+    except KeyError as exc:
+        raise ValueError(f"unknown take {kind!r}; known: {', '.join(TAKES)}") from exc
+
+
+def take_timing(kind: str = "snap", fps: float = 30.0) -> dict[str, float]:
+    """Phase start times (s, relative to t0) of a take: anticipation, action, settle, hold."""
+    ant, act, settle, _, _ = _take_spec(kind)
+    pre = sum(DOUBLE_TAKE_GLANCE) if kind == "double_take" else 0
+    return {"anticipation": pre / fps, "action": (pre + ant) / fps, "settle": (pre + ant + act) / fps,
+            "hold": (pre + ant + act + settle) / fps}
+
+
+def take(t: float, t0: float, from_pose: str | Pose, to_pose: str | Pose, kind: str = "snap", fps: float = 30.0,
+         hold_drift: float = 1.0, seed: int | str = 0) -> Pose:
+    """Pose change with cartoon timing, frame-accurate at `fps`.
+
+    snap: 3 f anticipation (10 % away), 5 f action to a 12 % overshoot, 8 f settle.
+    heavy: 7 f / 9 f / 12 f with 20 % anticipation, 10 % overshoot and a squash on arrival.
+    double_take: 4 f glance toward the target, 5 f stare, 4 f back, then a 15 % overshoot snap.
+    After the settle the pose becomes a moving hold (never a frozen frame) unless hold_drift=0."""
+    ant, act, settle, ka, ko = _take_spec(kind)
+    a, b = resolve_pose(from_pose), resolve_pose(to_pose)
+    f = (t - t0) * fps
+    if f <= 0:
+        return dict(a)
+    if kind == "double_take":
+        g, hold, back = DOUBLE_TAKE_GLANCE
+        glance = _extrap(a, b, _GLANCE_K)
+        if f < g:
+            return blend(a, glance, get_ease("out_cubic")(f / g))
+        if f < g + hold:
+            return glance
+        if f < g + hold + back:
+            return blend(glance, a, get_ease("in_out_sine")((f - g - hold) / back))
+        f -= g + hold + back
+    antic = _extrap(a, b, -ka)
+    over = _extrap(a, b, 1 + ko)
+    if f < ant:
+        return blend(a, antic, get_ease("in_out_sine")(f / ant))
+    if f < ant + act:
+        return blend(antic, over, get_ease("out_cubic")((f - ant) / act))
+    if f < ant + act + settle:
+        q = (f - ant - act) / settle
+        p = blend(over, b, get_ease("in_out_sine")(q))
+        if kind == "heavy":
+            p["sq"] = p["sq"] * (1 - 0.07 * math.sin(math.pi * min(1.0, q * 1.6)))
+        return p
+    if hold_drift <= 0:
+        return dict(b)
+    return add(b, moving_hold(t, t0 + take_timing(kind, fps)["hold"], seed, hold_drift))
+
+
+def take_smear(t: float, t0: float, kind: str = "snap", fps: float = 30.0) -> float:
+    """0..1 smear strength: peaks mid-action (scale by smear_amount for FigureState.smear)."""
+    tm = take_timing(kind, fps)
+    q = (t - t0 - tm["action"]) / (tm["settle"] - tm["action"])
+    if not 0 <= q <= 1:
+        return 0.0
+    return math.sin(math.pi * q) * (0.5 if kind == "heavy" else 1.0)
+
+
+def moving_hold(t: float, t_start: float, seed: int | str = 0, amount: float = 1.0) -> Pose:
+    """Additive drift for holds: eases in from the hold start so the pose lands exactly, then never freezes."""
+    if t <= t_start:
+        return {}
+    k = amount * (1 - math.exp(-(t - t_start) / 0.35))
+    u = t * 0.45
+    return {
+        "torso": 1.0 * k * noise1(u, f"{seed}mt"), "head": 2.2 * k * noise1(u * 1.3, f"{seed}mh"),
+        "sh_f": 2.5 * k * noise1(u * 1.1, f"{seed}mf"), "sh_b": 2.0 * k * noise1(u * 0.9, f"{seed}mb"),
+        "el_f": 3.0 * k * noise1(u * 1.2, f"{seed}me"), "x": 0.003 * k * noise1(u * 0.7, f"{seed}mx"),
+    }
+
+
+# ---- secondary motion & smears ------------------------------------------------------
+def spring_follow(fn: Callable[[float], float], t: float, freq: float = 2.5, damping: float = 0.3,
+                  window: float = 1.2, dt: float = 1 / 120) -> float:
+    """Value of a damped spring chasing fn: lags behind, overshoots, settles (hair, tie, hat, flag).
+
+    Integrated from rest over the last `window` seconds, so any frame is computable on its own."""
+    w0 = 2 * math.pi * freq
+    t1 = t - window
+    x, v = fn(t1), 0.0
+    n = max(1, int(round(window / dt)))
+    h = window / n
+    for i in range(1, n + 1):
+        target = fn(t1 + i * h)
+        v += (w0 * w0 * (target - x) - 2 * damping * w0 * v) * h
+        x += v * h
+    return x
+
+
+def follow_through(fn: Callable[[float], float], t: float, gain: float = 1.0, freq: float = 2.5,
+                   damping: float = 0.3) -> float:
+    """FigureState.sway (-1..1) from a moving signal (e.g. the character's x): drags on starts, swings on stops."""
+    return clamp((spring_follow(fn, t, freq, damping) - fn(t)) * gain, -1.0, 1.0)
+
+
+def smear_amount(prev: Pose, cur: Pose, prop: Proportions = Proportions(), threshold: float = 0.06,
+                 full: float = 0.16) -> float:
+    """0..1 smear strength from the fastest hand travel between two consecutive frames (character heights)."""
+    a, b = solve(full_pose(prev), 1, prop), solve(full_pose(cur), 1, prop)
+    d = max(math.dist(a.pts[k], b.pts[k]) for k in ("hand_f", "hand_b"))
+    return clamp((d - threshold) / (full - threshold))
+
+
+# ---- face acting ----------------------------------------------------------------------
+def eye_darts(t: float, seed: int | str = 0, mean_gap: float = 0.9, amp: float = 0.5,
+              fps: float = 30.0) -> tuple[float, float]:
+    """(look_x, look_y) saccades: holds, then a 2-frame dart to a new target; ~35 % of targets re-centre."""
+    td = 2 / fps
+
+    def target(s: int) -> tuple[float, float]:
+        if hash01(seed, "dc", s) < 0.35:
+            return (0.0, 0.0)
+        return ((hash01(seed, "dx", s) * 2 - 1) * amp, (hash01(seed, "dy", s) * 2 - 1) * amp * 0.4)
+
+    def start_of(s: int) -> float:
+        return s * mean_gap + (0.2 + 0.6 * hash01(seed, "ds", s)) * mean_gap
+
+    slot = math.floor(t / mean_gap)
+    if t < start_of(slot):
+        slot -= 1
+    a, b = target(slot - 1), target(slot)
+    q = clamp((t - start_of(slot)) / td)
+    q = q * q * (3 - 2 * q)
+    return (lerp(a[0], b[0], q), lerp(a[1], b[1], q))
+
+
+def brow_raise_at(t: float, emphasis: Sequence[float], rise: float = 3 / 30, hold: float = 0.25,
+                  fall: float = 0.3) -> float:
+    """0..1 brow raise peaking on emphasis-word times: up in 3 frames, hold, ease down."""
+    v = 0.0
+    for te in emphasis:
+        d = t - te + rise
+        if d < 0 or d > rise + hold + fall:
+            continue
+        if d < rise:
+            e = d / rise
+        elif d < rise + hold:
+            e = 1.0
+        else:
+            e = 1 - get_ease("in_out_sine")((d - rise - hold) / fall)
+        v = max(v, e)
+    return v
+
+
+def viseme_at(t: float, envelope: list[float], env_fps: float, gate: float = 0.04, rate: float = 15.0) -> str:
+    """Lip-sync mouth shape A/E/O/M from a normalised RMS envelope; shapes change at most `rate` times/s."""
+    if not envelope or env_fps <= 0:
+        return "M"
+    tq = math.floor(t * rate) / rate
+    i = int(math.floor(tq * env_fps + 1e-9))
+    if i < 0 or i >= len(envelope):
+        return "M"
+    v = envelope[i]
+    slope = v - envelope[max(0, i - max(1, int(env_fps / rate)))]
+    if v < gate * 1.5:
+        return "M"
+    if v > 0.55:
+        return "A"
+    if v > 0.25:
+        return "E" if slope >= 0 else "O"
+    return "O" if slope < 0 else "E"
+
+
+def pop_in(t: float, t0: float, dur: float = 6 / 30) -> float:
+    """0..1 progress for FaceState.extras_in (sweat/tears/anger marks pop in with an out_back overshoot)."""
+    return clamp((t - t0) / dur) if dur > 0 else float(t >= t0)

@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
 from PIL import Image  # noqa: E402
 
-from stickstudio.actions import (GAITS, apply_layers, blink_at, breathe, gait, jump, mouth_at, pose_at,  # noqa: E402
+from stickstudio.actions import (GAIT_STYLES, GAITS, apply_layers, blink_at, breathe, gait, jump, mouth_at, pose_at,  # noqa: E402
                                  pose_key, recoil, talk_gesture)
 from stickstudio.draw import Canvas  # noqa: E402
 from stickstudio.fx import TRANSITIONS, confetti, grain, impact, transition, vignette  # noqa: E402
@@ -51,6 +51,25 @@ def test_gait_feet_planted_in_world() -> None:
             prev_phase = phase
         knee = joints3d(gait(0.3, speed, kind, pr).pose, pr, gait(0.3, speed, kind, pr).ik)
         assert knee["knee_f"][2] > 0.08 and knee["hip"][2] > 0.27, kind  # knees above ground, no deep crouch
+
+
+def test_gait_styles_keep_feet_planted() -> None:
+    pr = Proportions.preset("cartoon")
+    for style in GAIT_STYLES:
+        for kind in ("walk", "run"):
+            speed, dt = 1.0, 1 / 120
+            g = GAITS[kind]
+            planted: list[float] = []
+            for i in range(int(2.5 * g.cycle / speed / dt)):
+                m = gait(i * dt, speed, kind, pr, style=style)
+                cycle = g.cycle * GAIT_STYLES[style].stride
+                j = joints3d(m.pose, pr, m.ik)
+                assert min(v[2] for v in j.values()) > -1e-6, (style, kind)
+                if (m.dx / cycle) % 1.0 < g.stance * 0.9:
+                    planted.append(m.dx + j["foot_f"][0])
+                elif planted:
+                    assert max(planted) - min(planted) < 2e-3, (style, kind)
+                    planted = []
 
 
 def test_jump_arc_and_landing() -> None:

@@ -63,6 +63,24 @@ POSES: dict[str, Pose] = {
     "dance_b": _FRONT | {"torso": -8, "head": -10, "sh_b": 30, "el_b": 90, "sh_f": 135, "el_f": 30, "hip_f": 22, "kn_f": -30, "hip_b": 5},
     "run_a": _SIDE | {"torso": 16, "sh_f": -55, "el_f": 95, "sh_b": 55, "el_b": 95, "hip_f": 60, "kn_f": -75, "hip_b": -35, "kn_b": -45},
     "run_b": _SIDE | {"torso": 16, "sh_f": 55, "el_f": 95, "sh_b": -55, "el_b": 95, "hip_f": -35, "kn_f": -45, "hip_b": 60, "kn_b": -75},
+    # --- acting (cartoon Shorts): side poses front=0, front poses front=1 ----
+    "sit_chair": _SIDE | {"torso": 3, "head": -4, "sh_f": 26, "el_f": 8, "sh_b": 20, "el_b": 12, "hip_f": 88, "kn_f": -88, "hip_b": 84, "kn_b": -84},
+    "kneel": _SIDE | {"torso": 6, "head": -4, "sh_f": 41, "el_f": -34, "sh_b": 6, "el_b": 12, "hip_f": 90, "kn_f": -90, "hip_b": 0, "kn_b": -90},
+    "pick_up": _SIDE | {"torso": 62, "head": -28, "sh_f": -32, "el_f": 8, "sh_b": -42, "el_b": 10, "hip_f": 38, "kn_f": -62, "hip_b": 18, "kn_b": -52},
+    "carry_box": _SIDE | {"torso": -6, "head": -4, "sh_f": 52, "el_f": 52, "sh_b": 46, "el_b": 58, "hip_f": 10, "kn_f": -12, "hip_b": -8, "kn_b": -10},
+    "drive": _SIDE | {"torso": -10, "head": 4, "sh_f": 72, "el_f": 28, "sh_b": 64, "el_b": 34, "hip_f": 82, "kn_f": -62, "hip_b": 78, "kn_b": -58},
+    "lean_wall": _SIDE | {"rot": -7, "torso": -6, "head": 6, "sh_f": 24, "el_f": 112, "sh_b": 18, "el_b": 110, "hip_f": 16, "kn_f": -26, "hip_b": -4, "kn_b": -2},
+    "hands_up": _FRONT | {"torso": -2, "head": -4, "sh_b": 95, "el_b": 85, "sh_f": 95, "el_f": 85, "hip_b": 7, "hip_f": 7},
+    "thumbs_up": _FRONT | {"head": -4, "sh_f": 38, "el_f": 92, "sh_b": 12, "el_b": 8, "hip_b": 7, "hip_f": 7},
+    "thinking_chin": _SIDE | {"head": 10, "sh_f": 18, "el_f": 148, "sh_b": 30, "el_b": 98, "hip_b": -4, "hip_f": 4},
+    "celebrate_jump": _SIDE | {"torso": -8, "head": -12, "sh_f": 148, "el_f": 18, "sh_b": 128, "el_b": 24, "hip_f": 62, "kn_f": -92, "hip_b": 24, "kn_b": -100},
+    "sneak_peek": _SIDE | {"torso": 34, "head": -22, "sh_f": 36, "el_f": 108, "sh_b": 18, "el_b": 96, "hip_f": 28, "kn_f": -40, "hip_b": -26, "kn_b": -18},
+    "fall_flat": _SIDE | {"rot": 90, "head": -30, "sh_f": 172, "el_f": 6, "sh_b": 150, "el_b": 10, "hip_f": -4, "kn_f": -6, "hip_b": -6, "kn_b": -10},
+    "run_scared": _SIDE | {"torso": 20, "head": -18, "sh_f": -72, "el_f": 58, "sh_b": 118, "el_b": 40, "hip_f": 62, "kn_f": -78, "hip_b": -36, "kn_b": -50},
+    "pray": _FRONT | {"head": 12, "torso": 2, "sh_b": 22, "el_b": -132, "sh_f": 22, "el_f": -132, "hip_b": 6, "hip_f": 6},
+    "salute": _FRONT | {"head": -3, "sh_f": 135, "el_f": 100, "sh_b": 10, "el_b": 4, "hip_b": 5, "hip_f": 5},
+    "shrug_big": _FRONT | {"torso": -3, "head": 14, "sh_b": 58, "el_b": 112, "sh_f": 58, "el_f": 112, "hip_b": 8, "hip_f": 8, "sq": 0.97},
+    "facepalm_side": _SIDE | {"torso": 8, "head": 24, "sh_f": 66, "el_f": 122, "sh_b": 2, "el_b": 6, "hip_b": -4, "hip_f": 4},
 }
 
 

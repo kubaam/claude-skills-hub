@@ -93,6 +93,17 @@ def test_validation() -> None:
     assert blend(get_pose("stand"), get_pose("cheer"), 0.5)["sh_f"] == (10 + 150) / 2
 
 
+def test_legacy_looks_and_new_layers_render() -> None:
+    cv = Canvas(360, 240, ss=2)
+    old = Look.from_spec({"style": "cartoon", "shirt": "#d9482f", "accessories": ["cap", "tie"]})
+    assert old.outfit is None and old.hair is None and old.headwear is None and old.prop is None
+    draw_figure(cv, old, FigureState(90, 220, 200, get_pose("stand"), face=FaceState("happy")))
+    stick = Look(hair="spiky", headwear="tophat", prop="sword")  # layers also work on classic stick figures
+    draw_figure(cv, stick, FigureState(270, 220, 200, get_pose("point"), face=FaceState(mix=[("happy", 1.0)])))
+    img = cv.finish().convert("L")
+    assert sum(1 for x in range(0, 360, 3) for y in range(0, 240, 3) if img.getpixel((x, y)) < 80) > 100
+
+
 def test_pose_sheet_renders() -> None:
     OUT.mkdir(exist_ok=True)
     names = sorted(POSES)
