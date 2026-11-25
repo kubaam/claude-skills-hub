@@ -11,7 +11,16 @@ Unified autonomous operating system for **Claude Code (`[claude]`)** and **Antig
 
 ## 1. Architecture & Protocol Endpoints
 
-The system runs dual connectivity:
+### Current `noter2` (`nOTERINO`) Live Control Plane (Primary)
+- **MCP Stdio Server:** `uv run noter2 mcp-stdio` (registered globally as `noter2` across Claude Code, Antigravity, Codex, and `.mcp.json` / `.cursor/mcp.json`).
+- **Streamable HTTP MCP (`2026-07-28`):** `http://127.0.0.1:8765/mcp` (bearer token in `runtime/control_plane_bridge.json`).
+- **REST & OpenAPI 3.1:** `GET /api/live/snapshot`, `GET /api/actions`, `POST /api/actions/<action_id>`, `GET /api/openapi-actions.json`.
+- **Live SSE & Operator UI:** `GET /api/events?follow=1` (supports `since_event_id`), `http://127.0.0.1:8765/ui`, `http://127.0.0.1:8765/telemetry/`.
+- **Omniscient Read Actions:** `live.full_snapshot`, `live.tail_events`, `live.query_db`, `live.list_files`, `live.read_file`, `config.get_live`, `ops.power_status`, `ops.tail_log`, `maintenance.snapshot`, `supervisor.health`, `channel.status`, `queue.list`.
+- **Live Edit Actions:** `config.update_factory`, `channel.pause`, `channel.resume`, `channel.update_style`, `channel.update_prompt`, `strategy.update_playbook`, `queue.enqueue_episode`, `queue.edit_episode`, `ops.set_power`, `live.write_file`, `live.patch_file`.
+- **MCP Live JSON Resources:** `noter2://live/snapshot`, `noter2://live/channels`, `noter2://live/queue`, `noter2://live/power`, `noter2://live/config`, `noter2://live/events`, `noter2://live/collab`, `ui://noter2/dashboard`.
+
+### Legacy `noter` Endpoints (Read-Only Reference)
 - **MCP Stdio Server:** `python noter_toolkit.py --mcp` (isolated `stdout`, zero JSON-RPC corruption).
 - **HTTP / SSE / OpenAPI Node:** `http://127.0.0.1:8779` (`/sse` for live events, `/mcp` for HTTP JSON-RPC, `/tools` and `/call`).
 - **Dashboard / GUI Port:** Dynamic in `_gui_port.json` (default `http://127.0.0.1:8770`).
