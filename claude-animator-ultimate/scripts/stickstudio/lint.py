@@ -70,9 +70,14 @@ MORAL_RE = re.compile(
 )
 YEAR_RE = re.compile(r"(?<![\d$,.])(1\d{3}|20\d{2})(?![\d%]|[.,]\d)")
 REVEAL_RE = re.compile(r"\byou see,", re.IGNORECASE)
+# a reveal (or bridge) marker opens its sentence: "You see, ...", "Well, ...", "So how does this keep happening?"
+MARKER_RE = re.compile(r"^\W*(?:you see,|well,|so how does this keep happening\b)", re.IGNORECASE)
 WORD_RE = re.compile(r"[A-Za-z0-9À-ɏ]+(?:['’.,-][A-Za-z0-9À-ɏ]+)*")
 SENTENCE_SPLIT_RE = re.compile(r"(?:(?<=[.!?])|(?<=[.!?][\"”’]))\s+")
 QUOTED_RE = re.compile(r"[\"“][^\"”]*[\"”]")
+# an escalation step (music stingers land on the last one before a reveal)
+ESC_SHOT_WORDS = re.compile(r"\b(?:then|so|now|again|finally|even|faster|suddenly|keeps|doubles|triples|by)\b",
+                            re.IGNORECASE)
 
 CAMERAS: tuple[str, ...] = ("mcu", "wide", "two_shot", "insert", "reaction", "env_move", "birdseye", "low", "ots",
                             "pov")
@@ -84,6 +89,20 @@ CAMERA_SIZE: dict[str, str] = {
 }
 LIGHTS: tuple[str, ...] = ("day", "golden", "night", "flash")
 FLASH_MAX_S = 0.2  # 6-frame white flash at 30 fps
+SHOT_MAX_S: dict[str, float] = {"short": 6.0, "long": 7.0}
+# format length rules (user rule 2026-11-25): short = vertical Short, hard max 60 s, ideal 25-45 s, default ~35 s;
+# long = vertical long-form, hard min 8 minutes, chapters, a re-hook every 60-90 s
+SHORT_MAX_S = 60.0
+SHORT_IDEAL_S = (25.0, 45.0)
+SHORT_DEFAULT_S = 35.0
+LONG_MIN_S = 480.0
+REHOOK_MAX_GAP_S = 90.0
+REHOOK_MIN_GAP_S = 45.0  # re-hooks closer than this read as a loop, not a story
+LONG_MIN_CHAPTERS = 5
+LONG_MIN_SETS = 4
+LONG_REVEAL_FROM = 0.65  # the final "You see," reveal opens the last act
+LONG_WPS_ERROR = (2.6, 3.5)  # a real voice read outside this is implausible
+LONG_WPS_TARGET = (2.85, 3.2)  # the word budget ~2.9-3.1 words/s at the fitted voice
 
 
 @dataclass(frozen=True)
@@ -119,6 +138,25 @@ class LintReport:
 
 def split_sentences(text: str) -> list[str]:
     return [s.strip() for s in SENTENCE_SPLIT_RE.split(text.strip()) if s.strip()]
+
+
+def _marked(sentence: str) -> bool:
+    return MARKER_RE.match(sentence) is not None or REVEAL_RE.search(sentence) is not None
+
+
+def bridge_index(sentences: list[str]) -> int | None:
+    """1 when sentence 2 opens with "You see," (the hook -> world bridge, 6/10 top RicksClips scripts)."""
+    return 1 if len(sentences) > 3 and _marked(sentences[1]) else None
+
+
+def reveal_index(sentences: list[str]) -> int | None:
+    """Index of the reveal: the last marker sentence ("You see," / "Well,") after the bridge, preferring one that
+    is not the final sentence; None when the script has no reveal (a bridge alone is not one)."""
+    marks = [i for i, x in enumerate(sentences) if _marked(x) and i != bridge_index(sentences)]
+    if not marks:
+        return None
+    inner = [i for i in marks if i < len(sentences) - 1]
+    return (inner or marks)[-1]
 
 
 def count_words(text: str) -> int:
@@ -173,8 +211,7 @@ def lint_script(text: str, duration_s: float, style: str = "story", channel: str
         if re.match(re.escape(bad) + r"\b", opener):
             rep.add("error", "hook_opener", f"hook starts with {bad.title()!r}; start with the person and the action", 0)
             break
-    if count_numbers(hook) == 0:
-        rep.add("error", "hook_number", "hook needs one specific number (digits or a number word)", 0)
+    # numbers live in the escalation ladder (viral-playbook: 1/10 top hooks has one); a hook number is a bonus
 
     has_punch = False
     for i, s in enumerate(sentences):
@@ -213,8 +250,60 @@ def lint_script(text: str, duration_s: float, style: str = "story", channel: str
     numbers = count_numbers(text)
     if numbers < 2:
         rep.add("error", "numbers", f"{numbers} specific number(s); need >= 2")
-    if style == "story" and not REVEAL_RE.search(text):
-        rep.add("error", "reveal", "no \"You see,\" reveal line")
+    if style == "story" and reveal_index(sentences) is None:
+        rep.add("error", "reveal", "no \"You see,\" reveal line (a \"You see,\" bridge in sentence 2 does not count)")
+    return rep
+
+
+def lint_format(kind: str, duration_s: float, chapter_starts: list[float], rehooks: list[float],
+                n_sets: int, reveal_at: float | None = None, voiced_wps: float | None = None) -> LintReport:
+    """Length and structure rules of the output format (seconds are film times).
+
+    short: <= 60 s (error), 25-45 s ideal (warn). long: >= 480 s (error), >= 5 chapters, a re-hook (chapter start or
+    a shot with beat 'rehook') at least every 90 s, >= 4 sets, the final reveal in the last act, and a real voice
+    read of ~2.9-3.1 words/s (error outside 2.6-3.5)."""
+    rep = LintReport()
+    if kind not in ("short", "long"):
+        raise ValueError(f"unknown format kind {kind!r}; valid: short, long")
+    if duration_s <= 0:
+        raise ValueError(f"duration_s must be > 0, got {duration_s!r}")
+    if kind == "short":
+        if duration_s > SHORT_MAX_S:
+            rep.add("error", "length", f"short runs {duration_s:.1f} s; max {SHORT_MAX_S:g} s (cut sentences or use "
+                                       "format.kind long)")
+        elif not SHORT_IDEAL_S[0] <= duration_s <= SHORT_IDEAL_S[1]:
+            rep.add("warn", "length", f"short runs {duration_s:.1f} s; ideal {SHORT_IDEAL_S[0]:g}-{SHORT_IDEAL_S[1]:g} s "
+                                      f"(default ~{SHORT_DEFAULT_S:g} s)")
+        return rep
+    if duration_s < LONG_MIN_S:
+        rep.add("error", "length", f"long-form runs {duration_s:.1f} s; min {LONG_MIN_S:g} s (8 minutes)")
+    if not chapter_starts:
+        rep.add("error", "chapters", "long-form needs chapters ('chapters' list or shot 'chapter' markers)")
+    elif len(chapter_starts) < LONG_MIN_CHAPTERS:
+        rep.add("warn", "chapters", f"{len(chapter_starts)} chapters; aim for >= {LONG_MIN_CHAPTERS} (one per 60-90 s)")
+    if chapter_starts and chapter_starts[0] > 0.5:
+        rep.add("error", "chapters", "the first shot must open a chapter")
+    pts = sorted(set([0.0, *chapter_starts, *rehooks]))
+    for a, b in zip(pts, [*pts[1:], duration_s]):
+        if b - a > REHOOK_MAX_GAP_S:
+            rep.add("error", "rehook", f"no re-hook between {a:.0f} s and {b:.0f} s ({b - a:.0f} s > "
+                                       f"{REHOOK_MAX_GAP_S:g} s): open a chapter or mark a shot beat 'rehook'")
+        elif 0 < a and b < duration_s and b - a < REHOOK_MIN_GAP_S and b in rehooks:
+            rep.add("warn", "rehook", f"re-hooks at {a:.0f} s and {b:.0f} s are {b - a:.0f} s apart (< "
+                                      f"{REHOOK_MIN_GAP_S:g} s)")
+    if n_sets < LONG_MIN_SETS:
+        rep.add("warn", "sets", f"{n_sets} sets for a long-form story; use >= {LONG_MIN_SETS} places")
+    if reveal_at is None:
+        rep.add("error", "reveal", "long-form needs a final \"You see,\" reveal")
+    elif reveal_at < LONG_REVEAL_FROM * duration_s:
+        rep.add("warn", "act_structure", f"final reveal at {reveal_at:.0f} s ({reveal_at / duration_s:.0%}); open the "
+                                         f"last act with it after {LONG_REVEAL_FROM:.0%}")
+    if voiced_wps is not None:
+        if not LONG_WPS_ERROR[0] <= voiced_wps <= LONG_WPS_ERROR[1]:
+            rep.add("error", "word_rate", f"{voiced_wps:.2f} words/s read; need {LONG_WPS_ERROR[0]}-{LONG_WPS_ERROR[1]}")
+        elif not LONG_WPS_TARGET[0] <= voiced_wps <= LONG_WPS_TARGET[1]:
+            rep.add("warn", "word_rate", f"{voiced_wps:.2f} words/s read; budget {LONG_WPS_TARGET[0]}-"
+                                         f"{LONG_WPS_TARGET[1]}")
     return rep
 
 
@@ -231,8 +320,9 @@ def _shot_field(shot: object, i: int) -> tuple[float, str, str, str, str]:
     return duration, camera, str(shot.get("light", "day")), str(shot.get("move", "static")), str(shot.get("text", ""))
 
 
-def lint_shots(shots: list[dict[str, object]]) -> LintReport:
-    """Check a shot list: keys duration (s), camera, light, move, text."""
+def lint_shots(shots: list[dict[str, object]], max_shot_s: float = SHOT_MAX_S["short"],
+               warn_shot_s: float = 4.0) -> LintReport:
+    """Check a shot list: keys duration (s), camera, light, move, text (and optional bool 'reveal')."""
     rep = LintReport()
     if not shots:
         rep.add("error", "empty", "shot list is empty")
@@ -241,10 +331,10 @@ def lint_shots(shots: list[dict[str, object]]) -> LintReport:
     for i, (dur, cam, light, move, text) in enumerate(parsed):
         if dur <= 0:
             rep.add("error", "shot_duration", f"shot duration {dur:g} s must be > 0", i)
-        elif dur > 6:
-            rep.add("error", "shot_duration", f"shot lasts {dur:g} s; max 6 s", i)
-        elif dur > 4:
-            rep.add("warn", "shot_duration", f"shot lasts {dur:g} s; aim for 3-4 s", i)
+        elif dur > max_shot_s:
+            rep.add("error", "shot_duration", f"shot lasts {dur:g} s; max {max_shot_s:g} s", i)
+        elif dur > warn_shot_s:
+            rep.add("warn", "shot_duration", f"shot lasts {dur:.1f} s; aim for 3-{warn_shot_s:g} s", i)
         if cam not in CAMERAS:
             rep.add("error", "camera", f"unknown camera {cam!r}; valid: {', '.join(CAMERAS)}", i)
         if i > 0 and cam == parsed[i - 1][1]:
@@ -258,7 +348,7 @@ def lint_shots(shots: list[dict[str, object]]) -> LintReport:
             rep.add("error", "light", f"unknown light preset {light!r}; valid: {', '.join(LIGHTS)}", i)
         elif light == "flash" and dur > FLASH_MAX_S:
             rep.add("warn", "light", f"flash lasts {dur:g} s; a time-jump flash is ~6 frames", i)
-        elif REVEAL_RE.search(text) and light not in ("night", "golden"):
+        elif bool(shots[i].get("reveal", REVEAL_RE.search(text) is not None)) and light not in ("night", "golden"):
             rep.add("warn", "light", f"reveal shot lit {light!r}; explanation beats use night (or golden)", i)
     distinct = {p[1] for p in parsed}
     if len(parsed) >= 8 and len(distinct) < 4:

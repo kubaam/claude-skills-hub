@@ -1,611 +1,310 @@
 {
   "$schema": "../schema/film.schema.json",
   "title": "Why Plane Windows Are Round",
-  "format": {
-    "width": 1080,
-    "height": 1920,
-    "fps": 30
-  },
+  "style": "story",
+  "fact_source": "Wikipedia 'de Havilland Comet' (1954 Elba and Naples break-ups, RAE Farnborough water-tank test of G-ALYU: failure after 3,057 pressurisation cycles, crack from a corner of a square-cornered opening); Aerossurance 'Comet misconceptions'",
+  "format": {"kind": "short", "width": 1080, "height": 1920, "fps": 30},
   "quality": "final",
-  "voice": {
-    "enabled": true,
-    "voice": "en-US-AndrewMultilingualNeural",
-    "rate": "+10%"
-  },
-  "music": {
-    "enabled": true,
-    "mood": "curious",
-    "stop_at_shot": 6,
-    "seed": 7
-  },
-  "captions": {
-    "enabled": true,
-    "keywords": [
-      "3,057",
-      "square",
-      "round"
-    ]
-  },
+  "voice": {"enabled": true, "voice": "en-US-AndrewMultilingualNeural", "rate": "auto"},
+  "music": {"enabled": true, "mood": "curious", "seed": 7},
+  "captions": {"enabled": true, "keywords": ["3,057", "square", "round"]},
   "cast": {
     "eng": {
       "look": {
         "style": "cartoon",
+        "outfit": "vest_hivis",
         "shirt": "#2f6fd0",
+        "headwear": "hardhat",
+        "hair": "short",
         "accent": "#f2c230",
-        "accessories": [
-          "glasses"
-        ],
+        "accessories": ["glasses"],
         "seed": 11
       },
-      "height": 1.8
+      "height": 1.8,
+      "gait": "bouncy"
     },
     "boss": {
       "look": {
         "style": "cartoon",
-        "shirt": "#5d6470",
-        "accent": "#c0392b",
-        "accessories": [
-          "tie",
-          "mustache"
-        ],
+        "outfit": "suit",
+        "palette": ["#4a505c", "#f4f4f0", "#c0392b"],
+        "hair": "bald",
+        "accessories": ["mustache"],
+        "prop": "coffee_mug",
         "seed": 4
       },
-      "height": 1.85
+      "height": 1.85,
+      "gait": "proud"
+    },
+    "kid": {
+      "look": {
+        "style": "cartoon",
+        "outfit": "tshirt",
+        "shirt": "#f28c28",
+        "headwear": "cap",
+        "hair": "curly",
+        "proportions": "kid",
+        "seed": 27
+      },
+      "height": 1.2
     }
   },
   "sets": {
     "tank": {
-      "world": {
-        "preset": "overcast"
-      },
+      "world": {"preset": "overcast"},
+      "dress": "test_facility",
+      "surface": "metal",
       "items": [
-        {
-          "type": "ground",
-          "kind": "stone",
-          "blades": false
-        },
-        {
-          "type": "tank",
-          "at": [
-            0,
-            0
-          ],
-          "size": [
-            36,
-            29,
-            1.1
-          ],
-          "level": 0.85
-        },
+        {"type": "ground", "kind": "stone", "blades": false},
+        {"type": "tank", "at": [0, 0], "size": [36, 29, 1.1], "level": 0.85},
         {
           "type": "airliner",
           "id": "testjet",
-          "at": [
-            0,
-            0
-          ],
+          "at": [0, 0],
           "z": 0.25,
           "windows": "square",
           "crack": 4,
+          "crack_len": 0,
           "length": 30
         },
+        {"type": "counter", "id": "cycles", "at": [22.4, -8.1], "yaw": 38, "label": "CYCLES", "value": 0},
         {
-          "type": "sign",
-          "at": [
-            21.7,
-            -8.8
-          ],
-          "yaw": 42,
-          "text": "CYCLES\n3,057",
-          "size": [
-            1.5,
-            0.9
-          ],
-          "post": 1.1
+          "type": "counter",
+          "id": "cycles2",
+          "at": [-1.5, -3.1],
+          "width": 0.7,
+          "height": 3.55,
+          "label": "CYCLES",
+          "value": 2000
         },
-        {
-          "type": "sign",
-          "id": "pump",
-          "at": [
-            -22.6,
-            -13.2
-          ],
-          "yaw": -62,
-          "text": "PUMP",
-          "size": [
-            1.0,
-            0.55
-          ],
-          "post": 0.85
-        },
-        {
-          "type": "building",
-          "at": [
-            -10,
-            34
-          ],
-          "size": [
-            80,
-            10,
-            15
-          ],
-          "color": "#c9b9a2",
-          "roof": "flat"
-        },
-        {
-          "type": "lamp_post",
-          "at": [
-            21,
-            -17
-          ]
-        },
-        {
-          "type": "lamp_post",
-          "at": [
-            -21,
-            -17
-          ]
-        }
+        {"type": "hand_pump", "id": "pump", "at": [21.9, -10.6], "yaw": 40, "rate": 1.1},
+        {"type": "gauge", "id": "psi", "at": [23.2, -9.6], "yaw": 40, "value": 0.15},
+        {"type": "pipes", "at": [26, -6], "yaw": 70, "length": 8},
+        {"type": "building", "at": [-10, 34], "size": [80, 10, 15], "color": "#c9b9a2", "roof": "flat"},
+        {"type": "lamp_post", "at": [18.5, -15.5]},
+        {"type": "crate", "at": [20.1, -7.1], "yaw": 12, "text": "G-ALYU"},
+        {"type": "barrel", "at": [19.3, -8.3]},
+        {"type": "barrel", "at": [20.6, -6.2], "color": "#c4473a"},
+        {"type": "worker_lamp", "at": [23.6, -6.8]},
+        {"type": "steam", "at": [25.2, -6.4], "z": 0.9, "height": 3.0},
+        {"type": "toolbox", "at": [23.4, -10.9], "yaw": -20},
+        {"type": "barrel", "at": [-3.6, -16.9]},
+        {"type": "crate", "at": [2.8, -17.3], "yaw": -15},
+        {"type": "crate", "at": [2.9, -17.2], "z": 0.8, "yaw": 10, "scale": 0.7},
+        {"type": "worker_lamp", "at": [-2.3, -15.7]},
+        {"type": "warning_sign", "at": [3.6, -15.8], "text": "HIGH PRESSURE"},
+        {"type": "lamp_post", "at": [-19.5, -15.5]}
       ]
     },
-    "airfield": {
-      "world": {
-        "preset": "golden"
-      },
+    "flight": {
+      "world": {"preset": "golden"},
+      "dress": "none",
       "items": [
+        {"type": "ground", "kind": "grass", "blade_area": [-1, -1, 1, 1], "density": 1},
         {
-          "type": "ground",
-          "kind": "grass",
-          "blade_area": [
-            -14,
-            -10,
-            14,
-            -2
-          ],
-          "density": 50
+          "type": "river",
+          "at": [-10, 40],
+          "width": 9,
+          "path": [[-90, -30], [-40, 10], [0, -5], [50, 30], [110, 10]]
         },
-        {
-          "type": "road",
-          "start": [
-            -120,
-            0
-          ],
-          "end": [
-            120,
-            0
-          ],
-          "width": 24
-        },
+        {"type": "forest", "center": [10, 20], "radius": 90, "inner_radius": 25, "count": 40},
+        {"type": "road", "start": [-150, -20], "end": [150, 60], "width": 8},
+        {"type": "city", "center": [60, 160], "blocks_x": 5, "blocks_y": 2},
         {
           "type": "airliner",
           "id": "comet",
-          "at": [
-            0,
-            0
-          ],
+          "at": [0, 30],
+          "z": 42,
+          "yaw": 15,
           "windows": "square",
           "length": 30,
-          "z": 36,
-          "yaw": -12
+          "crack": 4,
+          "crack_len": 1
         },
-        {
-          "type": "hills",
-          "distance": 160
-        },
-        {
-          "type": "mountains",
-          "distance": 420,
-          "arc_from": -55,
-          "arc_span": 110
-        },
-        {
-          "type": "clouds",
-          "count": 7
-        },
-        {
-          "type": "fence",
-          "start": [
-            -30,
-            -12
-          ],
-          "end": [
-            30,
-            -12
-          ]
-        }
+        {"type": "hills", "distance": 220, "count": 9},
+        {"type": "mountains", "distance": 420, "arc_from": -55, "arc_span": 110},
+        {"type": "clouds", "count": 7}
       ]
     },
     "office": {
-      "world": {
-        "preset": "studio"
-      },
+      "world": {"preset": "studio"},
+      "dress": "office",
       "items": [
-        {
-          "type": "room",
-          "size": [
-            9,
-            7,
-            3.2
-          ],
-          "wall": "#e8d9bc",
-          "wall2": "#efe2c8"
-        },
-        {
-          "type": "box",
-          "at": [
-            0.4,
-            1.2
-          ],
-          "size": [
-            2.2,
-            1.0,
-            0.85
-          ],
-          "material": "wood"
-        },
-        {
-          "type": "box",
-          "at": [
-            -0.2,
-            1.2
-          ],
-          "z": 0.85,
-          "size": [
-            0.55,
-            0.4,
-            0.06
-          ],
-          "material": "plain",
-          "color": "#f5f2ea"
-        }
+        {"type": "room", "size": [9, 7, 3.2], "wall": "#e8d9bc", "wall2": "#efe2c8"},
+        {"type": "table", "at": [0.4, 1.4], "width": 2.0},
+        {"type": "laptop", "at": [0.2, 1.4], "z": 0.76},
+        {"type": "poster", "at": [-2.6, 3.4], "z": 1.0, "text": "CASE G-ALYP", "color": "#c0392b"}
       ]
     },
-    "today": {
-      "world": {
-        "preset": "day"
-      },
+    "gate": {
+      "world": {"preset": "day"},
+      "dress": "airfield",
       "items": [
-        {
-          "type": "ground",
-          "kind": "grass",
-          "blade_area": [
-            -14,
-            -10,
-            14,
-            -2
-          ],
-          "density": 50
-        },
-        {
-          "type": "road",
-          "start": [
-            -120,
-            0
-          ],
-          "end": [
-            120,
-            0
-          ],
-          "width": 24
-        },
+        {"type": "ground", "kind": "asphalt", "blades": false},
         {
           "type": "airliner",
           "id": "modern",
-          "at": [
-            0,
-            0
-          ],
+          "at": [0, 6],
           "windows": "round",
           "length": 32,
           "stripe": "#d9482f"
         },
-        {
-          "type": "hills",
-          "distance": 160
-        },
-        {
-          "type": "clouds",
-          "count": 8
-        },
-        {
-          "type": "building",
-          "at": [
-            -40,
-            40
-          ],
-          "size": [
-            30,
-            14,
-            9
-          ],
-          "roof": "flat"
-        }
-      ]
-    },
-    "tank_torn": {
-      "world": {
-        "preset": "overcast"
-      },
-      "items": [
-        {
-          "type": "ground",
-          "kind": "stone",
-          "blades": false
-        },
-        {
-          "type": "tank",
-          "at": [
-            0,
-            0
-          ],
-          "size": [
-            36,
-            29,
-            1.1
-          ],
-          "level": 0.85
-        },
-        {
-          "type": "airliner",
-          "id": "testjet",
-          "at": [
-            0,
-            0
-          ],
-          "z": 0.25,
-          "windows": "square",
-          "crack": 4,
-          "length": 30,
-          "rip": true
-        },
-        {
-          "type": "sign",
-          "at": [
-            21.7,
-            -8.8
-          ],
-          "yaw": 42,
-          "text": "CYCLES\n3,057",
-          "size": [
-            1.5,
-            0.9
-          ],
-          "post": 1.1
-        },
-        {
-          "type": "sign",
-          "id": "pump",
-          "at": [
-            -22.6,
-            -13.2
-          ],
-          "yaw": -62,
-          "text": "PUMP",
-          "size": [
-            1.0,
-            0.55
-          ],
-          "post": 0.85
-        },
-        {
-          "type": "building",
-          "at": [
-            -10,
-            34
-          ],
-          "size": [
-            80,
-            10,
-            15
-          ],
-          "color": "#c9b9a2",
-          "roof": "flat"
-        },
-        {
-          "type": "lamp_post",
-          "at": [
-            21,
-            -17
-          ]
-        },
-        {
-          "type": "lamp_post",
-          "at": [
-            -21,
-            -17
-          ]
-        }
+        {"type": "building", "at": [-40, 45], "size": [40, 14, 10], "roof": "flat", "color": "#d9d4c7"},
+        {"type": "control_tower", "at": [30, 60]},
+        {"type": "baggage_cart", "at": [-1.6, -1.4], "yaw": 20},
+        {"type": "traffic_cone", "at": [0.7, -1.6]},
+        {"type": "traffic_cone", "at": [4.1, -0.7]},
+        {"type": "truck", "at": [7.2, 1.6], "yaw": 180, "color": "#d9a441", "cargo": "#efe3c8", "id": "tug"},
+        {"type": "windsock", "at": [-6, 20]}
       ]
     }
   },
   "shots": [
     {
-      "text": "An engineer sinks a whole airliner in a tank and pumps it 3,057 times.",
+      "text": "An engineer sinks a whole jet airliner in a giant tank and pumps it like a balloon.",
       "set": "tank",
+      "beat": "hook",
       "camera": {
         "type": "mcu",
-        "from": [
-          24.6,
-          -12.0,
-          3.0
-        ],
-        "look_at": [
-          20.65,
-          -8.92,
-          2.0
-        ],
+        "from": [24.6, -12.0, 3.0],
+        "look_at": [20.65, -8.92, 2.0],
         "lens": 16,
         "move": "glide_left",
-        "dof": false
+        "dof": false,
+        "shake_at": "word:sinks"
       },
       "actors": [
         {
           "id": "eng",
-          "at": [
-            21.09,
-            -10.35
-          ],
+          "at": [21.09, -10.35],
           "facing": "right",
           "pose": "stand",
-          "expr": "confident",
-          "action": "talk",
-          "keys": [
-            {
-              "at": 0.1,
-              "pose": "present",
-              "expr": "confident"
-            },
-            {
-              "at": "word:pumps",
-              "pose": "point",
-              "expr": "determined"
-            }
-          ]
+          "expr": "determined",
+          "action": "pump",
+          "keys": [{"at": "word:balloon", "expr": "joy", "mix": {"joy": 0.7, "determined": 0.3}}]
         }
       ],
-      "split_at_word": "and"
+      "changes": [
+        {"id": "cycles", "at": "word:pumps", "dur": 0.4, "to": {"value": 1}},
+        {"id": "psi", "at": "word:pumps", "dur": 0.8, "to": {"value": 0.62}}
+      ]
     },
     {
-      "text": "The first jet airliner keeps breaking apart mid-air, and nobody knows why.",
-      "set": "airfield",
-      "transition": "fade",
+      "text": "You see, the first jet airliners keep breaking apart in the sky, and nobody knows why.",
+      "set": "flight",
+      "beat": "bridge",
       "camera": {
         "type": "wide",
-        "from": [
-          14.0,
-          -46.0,
-          4.0
-        ],
-        "look_at": [
-          1.0,
-          0.0,
-          33.0
-        ],
-        "lens": 24,
-        "move": "glide_left"
+        "from": [-40.0, -12.0, 60.0],
+        "look_at": [0.0, 30.0, 42.0],
+        "lens": 30,
+        "move": "glide_right",
+        "shake_at": "word:apart"
       },
-      "actors": []
+      "changes": [
+        {"id": "comet", "at": 0.0, "dur": 5.0, "to": {"at": [10, 30]}},
+        {"id": "comet", "at": "word:apart", "dur": 0, "to": {"rip": 1}}
+      ]
     },
     {
-      "text": "The boss just laughs. \"Planes fly in air, kid, not in bathwater.\"",
+      "text": "His boss laughs, \"Planes fly in air, kid, not in bathwater!\"",
       "set": "office",
-      "camera": {
-        "type": "two_shot",
-        "look_at": "boss",
-        "move": "push_in"
-      },
+      "beat": "doubt",
+      "camera": {"type": "two_shot", "look_at": "boss", "move": "push_in"},
       "actors": [
         {
           "id": "boss",
-          "at": [
-            -0.9,
-            0
-          ],
+          "at": [-0.9, 0],
           "facing": "right",
           "pose": "hands_hips",
-          "expr": "laugh"
+          "expr": "smirk",
+          "keys": [{"at": "word:laughs", "pose": "confident", "expr": "laugh", "take": "heavy"}]
         },
         {
           "id": "eng",
-          "at": [
-            1.1,
-            0
-          ],
+          "at": [1.1, 0],
           "facing": "left",
           "pose": "arms_crossed",
-          "expr": "determined"
+          "expr": "determined",
+          "mix": {"determined": 0.6, "angry": 0.4}
         }
       ]
     },
     {
-      "text": "But every day the pumps fill the cabin, like a real flight.",
+      "text": "So the pumps squeeze the cabin once per pretend flight, a thousand times.",
       "set": "tank",
-      "transition": "fade",
+      "beat": "escalate",
       "camera": {
         "type": "env_move",
-        "from": [
-          -27.3,
-          -15.25,
-          3.4
-        ],
-        "look_at": [
-          -22.1,
-          -12.3,
-          1.9
-        ],
-        "lens": 16,
+        "from": [30.5, -16.0, 4.2],
+        "look_at": [12.0, -5.0, 2.0],
+        "lens": 20,
         "move": "glide_right"
       },
       "actors": [
         {
           "id": "eng",
-          "at": [
-            -23.7,
-            -12.5
-          ],
+          "at": [21.09, -10.35],
           "facing": "right",
-          "pose": "point",
-          "expr": "neutral",
-          "keys": [
-            {
-              "at": "word:like",
-              "pose": "stand",
-              "expr": "thinking"
-            }
-          ]
+          "pose": "stand",
+          "expr": "determined",
+          "action": "pump"
         }
       ],
-      "sfx": [
-        {
-          "name": "rumble",
-          "at": "word:pumps",
-          "gain_db": -8
-        }
+      "changes": [
+        {"id": "cycles", "at": "word:squeeze", "dur": 2.2, "to": {"value": 1000}},
+        {"id": "psi", "at": "word:squeeze", "dur": 0.6, "to": {"value": 0.8}}
       ]
     },
     {
-      "text": "On pump 3,057, a tiny crack opens at one sharp square corner.",
+      "text": "Then two thousand, while the boss still smirks.",
       "set": "tank",
+      "beat": "escalate",
+      "camera": {"type": "reaction", "look_at": "boss"},
+      "actors": [
+        {
+          "id": "boss",
+          "at": [19.6, -11.6],
+          "facing": "left",
+          "pose": "arms_crossed",
+          "expr": "smirk",
+          "keys": [{"at": "word:smirks", "expr": "evil", "mix": {"smirk": 0.7, "bored": 0.3}}]
+        },
+        {
+          "id": "eng",
+          "at": [21.09, -10.35],
+          "facing": "left",
+          "pose": "stand",
+          "expr": "determined",
+          "action": "pump"
+        }
+      ],
+      "changes": [{"id": "cycles", "at": "word:two", "dur": 1.2, "to": {"value": 2000}}]
+    },
+    {
+      "text": "On squeeze 3,057, a crack creeps from one sharp square window corner.",
+      "set": "tank",
+      "beat": "escalate",
       "camera": {
         "type": "insert",
-        "from": [
-          -1.9,
-          -9.0,
-          2.7
-        ],
-        "look_at": [
-          -2.3,
-          -1.75,
-          2.95
-        ],
+        "from": [-1.9, -9.0, 2.7],
+        "look_at": [-2.3, -1.75, 2.95],
         "lens": 30,
         "move": "push_in",
         "continue": false
       },
-      "actors": [],
-      "sfx": [
-        {
-          "name": "metal_clang",
-          "at": "word:crack",
-          "gain_db": -8
-        }
+      "changes": [
+        {"id": "cycles2", "at": 0.0, "dur": 0.7, "to": {"value": 3057}},
+        {"id": "testjet", "at": "word:crack", "dur": 1.3, "to": {"crack_len": 1}}
       ]
     },
     {
-      "text": "The cabin wall rips open like wet paper, and nobody laughs now.",
-      "set": "tank_torn",
+      "text": "Then the cabin wall rips open like wet paper.",
+      "set": "tank",
       "camera": {
         "type": "low",
-        "from": [
-          0.9,
-          -19.9,
-          0.8
-        ],
-        "look_at": [
-          -2.6,
-          -9.0,
-          2.7
-        ],
+        "from": [0.9, -19.9, 0.8],
+        "look_at": [-2.6, -9.0, 2.7],
         "lens": 22,
         "move": "crane_up",
         "shake_at": "word:rips"
@@ -613,93 +312,53 @@
       "actors": [
         {
           "id": "eng",
-          "at": [
-            -0.6,
-            -16.3
-          ],
+          "at": [-0.6, -16.3],
           "facing": "left",
           "pose": "surprised",
-          "expr": "shocked",
-          "keys": [
-            {
-              "at": "word:rips",
-              "pose": "scared",
-              "expr": "scared"
-            }
-          ]
+          "expr": "nervous",
+          "keys": [{"at": "word:rips", "pose": "scared", "expr": "shocked", "take": "double_take"}]
         }
       ],
-      "fx": [
-        {
-          "type": "impact",
-          "at": "word:rips"
-        }
-      ]
+      "changes": [{"id": "testjet", "at": "word:rips", "dur": 0, "to": {"rip": 1}}]
     },
     {
       "text": "You see, sharp corners pile all the stress into one tiny point.",
-      "set": "tank_torn",
+      "set": "tank",
       "light": "night",
-      "camera": {
-        "type": "mcu",
-        "look_at": "eng",
-        "move": "push_in",
-        "roll": 4,
-        "continue": false,
-        "lens": 34
-      },
+      "beat": "reveal",
+      "camera": {"type": "mcu", "look_at": "eng", "lens": 34, "continue": false},
       "actors": [
         {
           "id": "eng",
-          "at": [
-            0.0,
-            -16.4
-          ],
+          "at": [0.0, -16.4],
           "facing": "camera",
           "pose": "explain",
           "expr": "thinking",
+          "prop": "pointer_stick",
+          "action": "talk",
           "keys": [
-            {
-              "at": "word:point",
-              "pose": "point_up",
-              "expr": "determined"
-            }
+            {"at": "word:corners", "pose": "point", "expr": "determined"},
+            {"at": "word:point", "pose": "point_up", "mix": {"confident": 0.7, "happy": 0.3}}
           ]
         }
-      ],
-      "split_at_word": "stress"
+      ]
     },
     {
-      "text": "That's why every plane window today is round.",
-      "set": "today",
-      "transition": "flash",
-      "camera": {
-        "type": "wide",
-        "from": [
-          12.0,
-          -6.5,
-          2.0
-        ],
-        "look_at": [
-          2.0,
-          -2.3,
-          2.3
-        ],
-        "lens": 18,
-        "move": "pull_out"
-      },
+      "text": "That is why every plane window you look through today is round.",
+      "set": "gate",
+      "beat": "payoff",
+      "camera": {"type": "low", "from": [4.6, -6.2, 0.7], "look_at": [1.8, 1.0, 2.0], "lens": 20},
       "actors": [
         {
-          "id": "eng",
-          "at": [
-            8.24,
-            -5.1
-          ],
-          "facing": "camera",
-          "pose": "cheer",
-          "expr": "joy"
+          "id": "kid",
+          "at": [3.0, -3.4],
+          "facing": "left",
+          "pose": "point_up",
+          "expr": "joy",
+          "keys": [{"at": "word:round", "pose": "cheer", "expr": "joy", "take": "snap"}]
         }
-      ]
+      ],
+      "changes": [{"id": "tug", "at": "word:look", "dur": 2.4, "to": {"at": [17, 1.6]}}]
     }
   ]
 }

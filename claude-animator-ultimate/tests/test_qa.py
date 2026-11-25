@@ -56,7 +56,6 @@ def test_script_rules_fire() -> None:
     cases: dict[str, str] = {
         "hook_question": _replace("in one hour.", "in one hour?"),
         "hook_opener": _replace("A janitor bets", "Why a janitor bets"),
-        "hook_number": _replace("his boss 400 dollars", "his boss a fortune"),
         "hook_length": _replace("A janitor bets his boss 400 dollars he can mop the whole mall in one hour.",
                                 "Janitor bets 400."),
         "year": _replace("The boss laughs", "In 1987 the boss laughs"),
@@ -75,6 +74,8 @@ def test_script_rules_fire() -> None:
     for rule, text in cases.items():
         rep = lint_script(text, 30, channel="main")
         assert rule in {f.rule_id for f in rep.errors}, (rule, format_report(rep))
+    # the hook number is a bonus now (number ladder in the escalation), never an error
+    assert "hook_number" not in lint_script(_replace("his boss 400 dollars", "his boss a fortune"), 30).rule_ids()
     # a quoted doubter question is fine; only questions to the viewer fail
     quoted = _replace("\"You could not clean a plate,\"", "\"Could you even clean a plate?\"")
     assert "viewer_question" not in lint_script(quoted, 30).rule_ids()

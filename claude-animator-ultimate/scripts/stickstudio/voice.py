@@ -110,6 +110,30 @@ def _fetch_with_retry(text: str, voice: str, rate: str, timeout: float, tries: i
     raise VoiceUnavailableError(f"edge-tts failed after {tries} tries (voice {voice}, rate {rate}): {last!r}") from last
 
 
+CHUNK_WORDS = 260  # edge-tts reads up to this many words per request; longer narrations go in sentence blocks
+TTS_PARALLEL = 4  # concurrent block requests
+TTS_S_PER_WORD = 0.6  # measured 2026-11-25: 248 words took 123 s to stream (the timeout scales with the text)
+
+
+def _chunks(text: str) -> list[str]:
+    """Sentence-aligned blocks of <= CHUNK_WORDS words (one block for a Short)."""
+    if len(text.split()) <= CHUNK_WORDS:
+        return [text]
+    out: list[str] = []
+    cur: list[str] = []
+    n = 0
+    for s in split_sentences(text):
+        k = len(s.split())
+        if cur and n + k > CHUNK_WORDS:
+            out.append(" ".join(cur))
+            cur, n = [], 0
+        cur.append(s)
+        n += k
+    if cur:
+        out.append(" ".join(cur))
+    return out
+
+
 def cache_key(text: str, voice: str, rate: str) -> str:
     return hashlib.sha256(f"{text}\x1f{voice}\x1f{rate}".encode()).hexdigest()
 
@@ -126,6 +150,27 @@ def synthesize(text: str, out_path: str | Path, voice: str = DEFAULT_VOICE, rate
         raise ValueError(f"out_path must be a .wav file, got {out}")
     cdir = Path(cache_dir) if cache_dir is not None else DEFAULT_CACHE
     cdir.mkdir(parents=True, exist_ok=True)
+    timeout = max(timeout, 30.0 + TTS_S_PER_WORD * len(text.split()))
+    parts = _chunks(text)
+    if len(parts) > 1:  # long form: the service times out on ~1,500 words; read it in sentence-aligned blocks
+        from concurrent.futures import ThreadPoolExecutor
+
+        xs: list[np.ndarray] = []
+        words_all: list[Word] = []
+        t = 0.0
+        cached_all = True
+        with ThreadPoolExecutor(max_workers=TTS_PARALLEL) as pool:  # the service reads ~real time: overlap blocks
+            results = list(pool.map(lambda ip: synthesize(ip[1], out.with_name(f"{out.stem}.part{ip[0]:02d}.wav"), voice,
+                                                          rate, cache_dir=cdir, timeout=timeout, tries=tries),
+                                    enumerate(parts)))
+        for r in results:
+            x = decode_audio(r.wav_path, timeout).astype(np.float64)
+            words_all += [Word(w.text, w.start + t, w.end + t) for w in r.words]
+            xs.append(x)
+            t += len(x) / SR
+            cached_all = cached_all and r.cached
+        y = np.concatenate(xs)
+        return VoiceResult(write_wav(out, y), words_all, len(y) / SR, cached_all)
     key = cache_key(text, voice, rate)
     mp3, meta = cdir / f"{key}.mp3", cdir / f"{key}.json"
     cached = mp3.is_file() and meta.is_file()

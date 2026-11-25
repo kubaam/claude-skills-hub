@@ -2,40 +2,52 @@
 
 Pure functions of (film, word timings, voice envelope) up to `write_shot`, which writes the card PNG sequences and
 the plan JSON consumed by scripts/blender/build.py. Camera rules follow references/look-research.md: glides are
-smootherstep over the whole shot, every frame creeps in (lens zoom 0.15-0.25 %/frame), reveal/twist shots roll
-4.5 deg, impact shakes flip sign every frame and decay over 7 frames, DOF only on close shots.
+smootherstep over the whole shot plus a CUT_MOTION linear share (the camera still moves at the cut), every frame
+creeps in (lens zoom 0.15-0.25 %/frame), reveal/twist shots roll 4.5 deg, impact shakes flip sign every frame
+and decay over 7 frames, DOF only on close shots.
 """
 
 from __future__ import annotations
 
 import math
+import os
+import re
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from .actions import (
-    PoseKey,
     apply_layers,
     blink_at,
     breathe,
+    brow_raise_at,
+    eye_darts,
     fall_down,
+    follow_through,
     gait,
     jump,
     mouth_at,
+    moving_hold,
     nod_layer,
     pose_at,
     pose_key,
+    smear_amount,
+    take,
+    take_timing,
     talk_gesture,
+    viseme_at,
     wave_layer,
 )
 from .blender import CardFrame, camera_row, facing_on_screen, screen_light, write_card_sequence, write_plan
 from .captions import Word
-from .figure import FaceState
-from .lint import REVEAL_RE
+from .dress import Dressing, ShotView, dress_film, vehicle_frames
+from .ease import hash01
+from .figure import FaceState, Look
+from .lint import QUOTED_RE, reveal_index
 from .poses import resolve_pose
 from .retention import PUNCH_FRAMES, PUNCH_SCALE
-from .rig import Pose, Proportions, blend
-from .spec import WORD_PREFIX, ActorShot, Film, Shot, Time, word_key
+from .rig import Pose, Proportions
+from .spec import WORD_PREFIX, ActorShot, CastMember, Film, Shot, Time, word_key
 
 Vec = tuple[float, float, float]
 
@@ -48,14 +60,23 @@ SUN: dict[str, tuple[float, float]] = {"day": (75.0, 48.0), "golden": (6.0, 7.0)
                                        "night": (220.0, 35.0), "studio": (40.0, 50.0)}
 LEAD_S = 0.05  # the cut lands on the first spoken word, so cut + voice onset read as one beat (pacing gate)
 TAIL_S = 0.2
-END_TAIL_S = 0.6  # the last shot holds a little longer (payoff image)
-WORDS_PER_S = 3.6  # timing estimate without a voice track
-SNAP_FRAMES = 5
-ANTIC_FRAMES = 5  # wind-up before a snap (30 fps)
-ANTIC_AMOUNT = 0.08  # fraction of the move, against it
-OVERSHOOT = 0.10  # snap passes the target pose by this fraction
-SETTLE_FRAMES = 9  # overshoot settles into the hold
+END_TAIL_S = 0.2  # cut on impact: the film ends <= 6 frames after the last word (viral-playbook section 2)
+WORDS_PER_S = 3.6  # timing estimate without a voice track (short scripts are written at 3.5-3.7 words/s)
+EST_WORDS_PER_S: dict[str, float] = {"short": WORDS_PER_S, "long": 3.0}  # long form is written at the voice rate
+REAL_WORDS_PER_S = 3.0  # what edge-tts actually reads (fitted rate, sentence pauses): the length budget
+SNAP_FRAMES = 5  # arrival snap after a walk
+EXPR_LEAD_FRAMES = 2  # expressions change 2 frames before the key word (brows lead the mouth)
+LIP_LEAD_FRAMES = 2  # mouth shapes lead the audio by 2 frames (67 ms)
+DART_GAP_S = 1.6  # eye darts every ~1-3 s during holds
+DART_AMP = 0.28
+SWAY_GAIN = 9.0  # secondary motion: FigureState.sway per character height of spring lag
+SMEAR_MIN = 0.15  # smear strength below this is not drawn
 EYE = 0.87  # eye height / character height (cartoon proportions)
+AIRBORNE_Z = 3.0  # an aim point higher than this (a flying plane) is framed from above: land under it, never sky
+AIRBORNE_LOOK_DOWN = 0.38  # camera height above the aim, per metre of distance (~21 deg down)
+CAM_MIN_Z = 0.15  # never below the ground
+MOTION_BLUR = float(os.environ.get("STICKSTUDIO_MOTION_BLUR", "0"))
+WORK_HZ = {"pump": 1.1, "work": 1.6}  # strokes per second of the pump / work actions
 CREEP_HOLD = 0.0025  # lens zoom per frame on static shots
 CREEP_MOVE = 0.0015  # on top of a camera move
 ROLL_DEG = 4.5
@@ -167,6 +188,14 @@ def smootherstep(t: float) -> float:
     return t * t * t * (t * (6 * t - 15) + 10)
 
 
+CUT_MOTION = 0.25  # linear share of a glide: the camera still moves at both cuts (cut on motion, no dead frames)
+
+
+def glide_ease(t: float) -> float:
+    t = min(1.0, max(0.0, t))
+    return (1 - CUT_MOTION) * smootherstep(t) + CUT_MOTION * t
+
+
 # ---------------------------------------------------------------- timing
 def hook_ease(t: float) -> float:
     """Ease-out cubic: full speed at frame 0, settling into the hold."""
@@ -215,6 +244,7 @@ def shot_timings(film: Film, words: Sequence[Word] | None = None) -> list[ShotTi
     lead/tail padding; without them words are estimated at WORDS_PER_S. A shot's `duration` always wins."""
     fps = film.format.fps
     shots = film.shots
+    est_wps = EST_WORDS_PER_S.get(film.format.kind, WORDS_PER_S)
     local: list[tuple[Word, ...]] = []
     natural: list[float] = []
     src: list[tuple[float, float] | None] = []
@@ -237,7 +267,7 @@ def shot_timings(film: Film, words: Sequence[Word] | None = None) -> list[ShotTi
     else:
         for i, s in enumerate(shots):
             toks = s.text.split()
-            step = 1.0 / WORDS_PER_S
+            step = 1.0 / est_wps
             local.append(tuple(Word(t, LEAD_S + k * step, LEAD_S + (k + 1) * step - 0.02) for k, t in enumerate(toks)))
             natural.append(LEAD_S + len(toks) * step + (END_TAIL_S if i == len(shots) - 1 else TAIL_S))
             src.append(None)
@@ -350,7 +380,7 @@ def shot_move(film: Film, shot: Shot) -> str:
 def shot_roll(film: Film, shot: Shot) -> float:
     if shot.camera.roll is not None:
         return shot.camera.roll
-    twist = film.music.stop_at_shot == shot.index or REVEAL_RE.search(shot.text) is not None
+    twist = film.music.stop_at_shot == shot.index or reveal_index([s.text for s in film.shots]) == shot.index
     return ROLL_DEG if twist else 0.0
 
 
@@ -374,11 +404,44 @@ def _yawed_box(item: dict[str, object], lo: Sequence[float], hi: Sequence[float]
     return (min(xs), min(ys), z + lo[2]), (max(xs), max(ys), z + hi[2])
 
 
+def _kit_box(item: dict[str, object]) -> tuple[Vec, Vec] | None:
+    """Local bounding box of the big solid kit props (scripts/blender/kit_props.py geometry), before `scale`.
+
+    shortcut: only props a lens can end up inside are listed; small furniture and thin signs are left out."""
+    kind = item.get("type")
+
+    def f(key: str, default: float) -> float:
+        v = item.get(key, default)
+        return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else default
+
+    if kind == "truck":
+        return (-3.6, -1.2, 0.0), (3.45, 1.2, 3.45)
+    if kind in ("bus", "train_car"):
+        L, W = f("length", 11.0 if kind == "bus" else 12.0), 2.5 if kind == "bus" else 2.8
+        return (-L / 2, -W / 2, 0.0), (L / 2, W / 2, 3.4)
+    if kind == "locomotive":
+        return (-4.2, -1.0, 0.0), (4.6, 1.0, 4.0)
+    if kind == "bank_vault":
+        return (-1.7, 0.0, 0.0), (1.7, 0.8, 3.4)
+    if kind == "castle_wall":
+        L, H = f("length", 10.0), f("height", 4.5)
+        return (-L / 2, -0.8, 0.0), (L / 2, 0.8, H)
+    if kind == "tent":
+        w, L, h = f("width", 1.9), f("length", 2.3), f("height", 1.35)
+        return (-w / 2, -L / 2, 0.0), (w / 2, L / 2, h)
+    return None
+
+
 def set_obstacles(items: Sequence[dict[str, object]]) -> list[Box]:
     """Solids a camera must not sit inside or look through, mirroring scripts/blender/build.py geometry."""
     boxes: list[Box] = []
     for it in items:
         kind = it.get("type")
+        kb = _kit_box(it)
+        if kb is not None:
+            sc = float(it.get("scale", 1.0))  # type: ignore[arg-type]
+            boxes.append(_yawed_box(it, tuple(v * sc for v in kb[0]), tuple(v * sc for v in kb[1])))
+            continue
         if kind in ("building", "box"):
             w, d, h = (float(v) for v in it.get("size", [10, 10, 9] if kind == "building" else [1, 1, 1]))  # type: ignore[union-attr]
             boxes.append(_yawed_box(it, (-w / 2, -d / 2, 0.0), (w / 2, d / 2, h)))
@@ -477,7 +540,7 @@ def camera_track(film: Film, shot: Shot, timing: ShotTiming, paths: dict[str, Ac
     width, height = film.format.width, film.format.height
     obstacles = set_obstacles(film.sets[shot.set].items)
     # the hook moves from frame 0 (pacing: first-second energy); later shots ease in and out
-    ease = hook_ease if shot.index == 0 and start is None else smootherstep
+    ease = hook_ease if shot.index == 0 and start is None else glide_ease
 
     def base(k: int) -> tuple[Vec, Vec, Vec]:
         """Preset (or authored) camera position, target and subject aim at rendered frame k, before effects."""
@@ -513,8 +576,12 @@ def camera_track(film: Film, shot: Shot, timing: ShotTiming, paths: dict[str, Ac
             pos = (aim[0] + base_dir[0] / dl * dist, aim[1] + base_dir[1] / dl * dist, z)
         if cam.from_ is not None:
             pos = cam.from_
+        elif not subject and aim[2] > AIRBORNE_Z:  # flying subject: look down on it so land fills the frame below
+            pos = (pos[0], pos[1], max(pos[2], aim[2] + AIRBORNE_LOOK_DOWN * math.hypot(pos[0] - aim[0], pos[1] - aim[1])))
         s = ease(t / dur) if dur > 0 else 1.0
         p, tg = _apply_move(pos, aim, move, s)
+        if p[2] < CAM_MIN_Z:
+            p = (p[0], p[1], CAM_MIN_Z)
         return p, tg, aim
 
     bases = [base(k) for k in range(n)]
@@ -567,6 +634,8 @@ class ActorTrack:
     card_px: int
     track: list[list[float]]  # [x, y, z, visible] per rendered frame
     cards: list[CardFrame]
+    look: Look | None = None  # set for dressing extras (not in the film's cast)
+    extra: bool = False
 
 
 def _facing(a: ActorShot, shot: Shot, cam: Sequence[float], paths: dict[str, ActorPath], t: float,
@@ -590,27 +659,97 @@ def _facing(a: ActorShot, shot: Shot, cam: Sequence[float], paths: dict[str, Act
     return 1 if not math.isfinite(x0 - x1) or x1 >= x0 else -1
 
 
-def _pose_track(a: ActorShot, timing: ShotTiming, text: str) -> tuple[list[PoseKey], list[tuple[float, str]]]:
+Face = tuple[str, tuple[tuple[str, float], ...] | None]  # (expression, blend or None)
+
+
+@dataclass(frozen=True)
+class Take:
+    t0: float  # take start (anticipation); the main move starts at the key time
+    key_t: float
+    to: Pose
+    kind: str
+
+
+@dataclass(frozen=True)
+class PoseTrack:
+    """An actor's authored acting: the base pose held (moving hold) and every key as an actions.take()."""
+
+    base: Pose
+    takes: tuple[Take, ...]
+    seed: str
+    fps: int
+
+    def _start(self, i: int, drift: bool) -> Pose:
+        """Pose at the moment take i starts (continuous with whatever played before it)."""
+        t0 = self.takes[i].t0
+        if i == 0:
+            return apply_layers(self.base, moving_hold(t0, 0.0, self.seed)) if drift else dict(self.base)
+        p = self.takes[i - 1]
+        return take(t0, p.t0, self._start(i - 1, drift), p.to, p.kind, self.fps, hold_drift=1.0 if drift else 0.0,
+                    seed=self.seed)
+
+    def at(self, t: float, drift: bool = True) -> Pose:
+        """Pose at shot time t; drift=False gives the authored pose without the moving-hold noise."""
+        i = max((j for j, tk in enumerate(self.takes) if tk.t0 <= t), default=None)
+        if i is None:
+            return apply_layers(self.base, moving_hold(t, 0.0, self.seed)) if drift else dict(self.base)
+        tk = self.takes[i]
+        return take(t, tk.t0, self._start(i, drift), tk.to, tk.kind, self.fps, hold_drift=1.0 if drift else 0.0,
+                    seed=self.seed)
+
+    def busy(self, t: float) -> bool:
+        """True while a take is moving (eye darts wait for the hold)."""
+        return any(tk.t0 <= t < tk.t0 + take_timing(tk.kind, self.fps)["hold"] for tk in self.takes)
+
+
+def _pose_track(a: ActorShot, timing: ShotTiming, text: str) -> tuple[PoseTrack, list[tuple[float, Face]]]:
+    """Pose takes and the face track (expression / blend changes) of one actor in one shot."""
     base = "wave" if a.action == "wave" and a.pose == "stand" else a.pose
-    keys = [pose_key(0.0, base)]  # type: ignore[arg-type]
-    exprs: list[tuple[float, str]] = [(0.0, a.expr)]
-    snap, antic, settle = SNAP_FRAMES / timing.fps, ANTIC_FRAMES / timing.fps, SETTLE_FRAMES / timing.fps
-    prev: Pose = resolve_pose(base)  # type: ignore[arg-type]
-    last = 0.0
+    fps = timing.fps
+    seed = f"{a.id}:{timing.index}"
+    takes: list[Take] = []
+    faces: list[tuple[float, Face]] = [(0.0, (a.expr, a.mix))]
+    lead = EXPR_LEAD_FRAMES / fps
     for k in sorted(a.keys, key=lambda key: resolve_time(key.at, timing, text)):
         tk = resolve_time(k.at, timing, text)
         if k.pose is not None:
-            nxt = resolve_pose(k.pose)  # type: ignore[arg-type]
-            # anticipation (wind-up against the move) -> snap with overshoot -> settle into the hold
-            keys += [pose_key(max(last, tk - antic), prev, "linear"),
-                     pose_key(tk, blend(prev, nxt, -ANTIC_AMOUNT), "in_out_cubic"),
-                     pose_key(tk + snap, blend(prev, nxt, 1 + OVERSHOOT), "out_cubic"),
-                     pose_key(tk + snap + settle, nxt, "in_out_cubic")]
-            prev = nxt
-            last = tk + snap + settle
-        if k.expr is not None:
-            exprs.append((tk, k.expr))
-    return keys, sorted(exprs)
+            # the key word lands on the take's main move: anticipation (and a double take's glance) come before it
+            takes.append(Take(max(0.0, tk - take_timing(k.take, fps)["action"]), tk, resolve_pose(k.pose), k.take))
+        if k.expr is not None or k.mix is not None:
+            faces.append((max(0.0, tk - lead), (k.expr or faces[-1][1][0], k.mix)))
+    return PoseTrack(resolve_pose(base), tuple(takes), seed, fps), sorted(faces, key=lambda f: f[0])  # type: ignore[arg-type]
+
+
+def speaker_ids(shot: Shot) -> set[str]:
+    """Actors whose mouth is lip-synced: `speaks: true`, every `talk` actor, else the first actor of a shot that
+    quotes a line (the doubter / the hero saying it); `speaks: false` always mutes."""
+    out = {a.id for a in shot.actors if a.speaks or (a.speaks is None and a.action == "talk")}
+    if not out and shot.actors and QUOTED_RE.search(shot.text) and shot.actors[0].speaks is None:
+        out.add(shot.actors[0].id)
+    return out
+
+
+def quote_windows(shot: Shot, words: Sequence[Word]) -> list[tuple[float, float]]:
+    """Shot-local (start, end) of each quoted line, from the spoken words (TTS tokens mapped onto the text)."""
+    spans = [m.span() for m in QUOTED_RE.finditer(shot.text)]
+    toks = list(re.finditer(r"\S+", shot.text))
+    if not spans or not words or not toks:
+        return []
+    n, m = len(toks), len(words)
+    out: list[tuple[float, float]] = []
+    for a, b in spans:
+        idx = [i for i, t in enumerate(toks) if t.start() < b and t.end() > a]
+        if idx:
+            i, j = idx[0], idx[-1]
+            out.append((words[min(m - 1, i * m // n)].start, words[min(m - 1, max(i * m // n, (j + 1) * m // n - 1))].end))
+    return out
+
+
+def emphasis_times(film: Film, timing: ShotTiming) -> list[float]:
+    """Shot-local start times of the caption keywords and numbers spoken in this shot (brow raises)."""
+    keys = {word_key(k) for k in film.captions.keywords}
+    return [w.start for w in timing.words
+            if word_key(w.text) in keys or any(c.isdigit() for c in w.text)]
 
 
 def _speaking(words: Sequence[Word], t: float) -> float:
@@ -620,6 +759,16 @@ def _speaking(words: Sequence[Word], t: float) -> float:
     return 0.0
 
 
+def work_layer(t: float, kind: str, seed: str) -> Pose:
+    """Additive arm cycle: 'pump' = both hands push a lever down and up; 'work' = the near arm hammers/turns."""
+    ph = hash01(seed, "work") * 2.1  # stable across processes (str hash() is salted: renders would never cache)
+    s = 0.5 + 0.5 * math.sin(2 * math.pi * WORK_HZ[kind] * t + ph)
+    if kind == "pump":
+        return {"sh_f": 38 * s - 10, "sh_b": 38 * s - 10, "el_f": 30 * (1 - s), "el_b": 30 * (1 - s),
+                "torso": 7 * s, "y": 0.012 * s}
+    return {"sh_f": 70 * s - 20, "el_f": 55 * s, "torso": 3 * s, "head": 4 * s}
+
+
 def actor_track(film: Film, shot: Shot, a: ActorShot, timing: ShotTiming, cam: CameraTrack,
                 paths: dict[str, ActorPath], envelope: Sequence[float] | None = None) -> ActorTrack:
     fps = film.format.fps
@@ -627,7 +776,13 @@ def actor_track(film: Film, shot: Shot, a: ActorShot, timing: ShotTiming, cam: C
     H = member.height
     prop = Proportions.preset(member.look.proportions)
     path = paths[a.id]
-    keys, exprs = _pose_track(a, timing, shot.text)
+    track_p, faces = _pose_track(a, timing, shot.text)
+    style = a.gait or member.gait
+    speaking = a.id in speaker_ids(shot)
+    quotes = quote_windows(shot, timing.words)
+    talking = a.action == "talk"
+    lip_windows = [(w.start, w.end) for w in timing.words] if talking else quotes
+    emph = emphasis_times(film, timing)
     width, height = film.format.width, film.format.height
     mid = cam.rows[min(len(cam.rows) - 1, timing.frames // 2)]
     facing = _facing(a, shot, mid, paths, (timing.frames // 2) / fps, width, height)
@@ -641,17 +796,30 @@ def actor_track(film: Film, shot: Shot, a: ActorShot, timing: ShotTiming, cam: C
     max_px = 0.0
     arrive = path.arrive
     snap = SNAP_FRAMES / fps
+
+    def travel(t: float) -> float:
+        """Signed travel along screen x in character heights + body lean (drives the sway spring)."""
+        gx, gy = path.ground(t)
+        d = math.hypot(gx - path.start[0], gy - path.start[1]) / H
+        extra = 0.0
+        if path.speed <= 0 and track_p.takes:
+            pz = track_p.at(t, False)
+            extra = 0.012 * pz.get("torso", 0.0) + 0.6 * pz.get("x", 0.0)
+        return facing * d + extra
+
+    prev_pose: Pose | None = None
     for k in range(timing.rendered):
         t = k / fps
         gx, gy = path.ground(t)
         z = 0.0
         ik = None
-        if path.speed > 0 and t < arrive:
-            m = gait(t, path.speed, a.action, prop)
+        moving = path.speed > 0 and t < arrive
+        if moving:
+            m = gait(t, path.speed, a.action, prop, style=style)
             pose, ik = m.pose, m.ik
         elif path.speed > 0:
-            pose = pose_at([pose_key(arrive, gait(arrive, path.speed, a.action, prop).pose, "linear"),
-                            pose_key(arrive + snap, pose_at(keys, t), "out_back")], t)
+            pose = pose_at([pose_key(arrive, gait(arrive, path.speed, a.action, prop, style=style).pose, "linear"),
+                            pose_key(arrive + snap, track_p.at(t), "out_back")], t)
             pose = apply_layers(pose, breathe(t, seed))
         elif a.action == "jump":
             pose = dict(jump(t, t0=0.3).pose)
@@ -660,25 +828,41 @@ def actor_track(film: Film, shot: Shot, a: ActorShot, timing: ShotTiming, cam: C
         elif a.action == "fall":
             pose = fall_down(t, t0=0.3).pose
         else:
-            pose = apply_layers(pose_at(keys, t), breathe(t, seed))
+            pose = apply_layers(track_p.at(t), breathe(t, seed))
         if a.action == "talk":
             pose = apply_layers(pose, talk_gesture(t, seed))
         elif a.action == "wave":
             pose = apply_layers(pose, wave_layer(t))
         elif a.action == "nod":
             pose = apply_layers(pose, nod_layer(t, 0.3), nod_layer(t, timing.duration * 0.55))
+        elif a.action in WORK_HZ:
+            pose = apply_layers(pose, work_layer(t, a.action, seed))
         if a.facing == "camera":
             pose = dict(pose) | {"front": 1.0}
         film_t = timing.start + t
-        if a.action == "talk":
-            mouth = mouth_at(film_t, list(envelope), fps) if envelope else _speaking(timing.words, t)
-        else:
-            mouth = 0.0
-        expr = [e for tk, e in exprs if tk <= t + 1e-9][-1]  # exprs[0] sits at t=0
+        lead = LIP_LEAD_FRAMES / fps
+        mouth, viseme = 0.0, None
+        if speaking and any(w0 - lead <= t < w1 for w0, w1 in lip_windows):
+            if envelope:
+                viseme = viseme_at(film_t + lead, list(envelope), fps)
+                mouth = mouth_at(film_t + lead, list(envelope), fps)
+            else:
+                mouth = _speaking(timing.words, t + lead)
+        expr, mix = [f for tk, f in faces if tk <= t + 1e-9][-1]  # faces[0] sits at t=0
+        look = (0.0, 0.0)
+        if not moving and not track_p.busy(t) and a.action not in ("jump", "fall"):
+            look = eye_darts(film_t, seed, DART_GAP_S, DART_AMP, fps)  # saccades in holds, never mid-move
         row = cam.rows[k]
-        face = FaceState(expr, blink=blink_at(film_t, a.id, 1.4, 4 / fps), mouth=mouth)
+        face = FaceState(expr, look_x=look[0], look_y=look[1], blink=blink_at(film_t, a.id, 1.4, 4 / fps),
+                         mouth=mouth, mix=mix, brow=brow_raise_at(t, emph), viseme=viseme)
+        sway = follow_through(travel, t, SWAY_GAIN) if (path.speed > 0 or track_p.takes) else 0.0
+        smear = smear_amount(prev_pose, pose, prop) if prev_pose is not None and ik is None else 0.0
+        smear = smear if smear >= SMEAR_MIN else 0.0
         cards.append(CardFrame(pose=pose, facing=facing, face=face, ik=ik,
-                               light=screen_light(az, el, row[0:3], row[3:6]), shade=0.45))
+                               light=screen_light(az, el, row[0:3], row[3:6]), shade=0.45, sway=round(sway, 4),
+                               smear_from=prev_pose if smear else None, smear=round(smear, 3), t=round(film_t, 4),
+                               prop=a.prop, prop_text=a.prop_text))
+        prev_pose = pose
         track.append([gx, gy, z, 1.0])
         feet = project(row, (gx, gy, z), width, height)
         head = project(row, (gx, gy, z + H), width, height)
@@ -698,6 +882,8 @@ class ShotPlan:
     world: dict[str, object]
     items: list[dict[str, object]]
     meta: dict[str, object] = field(default_factory=dict)
+    states: list[dict[str, object]] = field(default_factory=list)  # [{id, channel, frames}] story props
+    movers: list[dict[str, object]] = field(default_factory=list)  # [{id, frames: [[x, y, z, yaw]]}]
 
     def subject_px(self, k: int, width: int, height: int) -> tuple[float, float]:
         """Screen position of the camera's aim point at rendered frame k (fx anchor)."""
@@ -712,38 +898,164 @@ class ShotPlan:
             "fps": film.format.fps, "frame_count": len(ks),
             "width": width or film.format.width, "height": height or film.format.height,
             "quality": film.quality, "world": self.world, "set": self.items,
+            "frame_offset": self.timing.first_frame + (ks[0] if ks else 0),
+            "states": [st | {"frames": [st["frames"][k] for k in ks]} for st in self.states],  # type: ignore[index]
+            "movers": [mv | {"frames": [mv["frames"][k] for k in ks]} for mv in self.movers],  # type: ignore[index]
             "characters": [{"id": a.id, "card_dir": str(card_dirs[a.id]), "frames": len(ks), "height": a.height,
                             "track": [a.track[k] for k in ks]} for a in self.actors],
-            "camera": {"frames": [self.camera.rows[k] for k in ks], "motion_blur": 0.35},
+            # no EEVEE motion blur: with a dressed set (100+ objects) Blender 5.3 crashed in render_read_result on most
+            # launches with blur on and never with it off (bisected 2026-11-25: no single prop type, it scales with
+            # the object count); STICKSTUDIO_MOTION_BLUR=0.35 opts back in
+            "camera": {"frames": [self.camera.rows[k] for k in ks], "motion_blur": MOTION_BLUR if len(ks) > 1 else 0.0},
         }
+
+
+def _cameras(film: Film, timings: Sequence[ShotTiming]) -> list[tuple[dict[str, ActorPath], CameraTrack]]:
+    out: list[tuple[dict[str, ActorPath], CameraTrack]] = []
+    for tm in timings:
+        shot = film.shots[tm.index]
+        paths = {a.id: actor_path(a, film.cast[a.id].height, tm.duration) for a in shot.actors}
+        start = None
+        if shot.camera.continue_:
+            if not out or timings[len(out) - 1].index != tm.index - 1:
+                raise ValueError(f"shot {tm.index}: camera.continue needs the plan of shot {tm.index - 1}")
+            prev_tm, (_, prev_cam) = timings[len(out) - 1], out[-1]
+            start = prev_cam.rows[min(prev_tm.frames, len(prev_cam.rows) - 1)]
+        out.append((paths, camera_track(film, shot, tm, paths, start)))
+    return out
+
+
+def dress(film: Film, timings: Sequence[ShotTiming],
+          cams: Sequence[tuple[dict[str, ActorPath], CameraTrack]]) -> Dressing:
+    """Closed world + set dressing + extras for every set (stickstudio/dress.py), from the planned cameras."""
+    views = []
+    for tm, (paths, cam) in zip(timings, cams):
+        shot = film.shots[tm.index]
+        pts = [p.ground(tm.duration * q) for p in paths.values() for q in (0.0, 0.5, 1.0)]
+        views.append(ShotView(tm.index, shot.set, shot.camera.type, cam.rows, cam.aim, pts, film.format.width,
+                              film.format.height))
+    sets = {sid: ([dict(i) for i in st.items], st.dress, st.density) for sid, st in film.sets.items()
+            if any(film.shots[tm.index].set == sid for tm in timings)}
+    presets = {sid: str(st.world.get("preset", "day")) for sid, st in film.sets.items()}
+    return dress_film(sets, views, presets)
+
+
+def _state_tracks(film: Film, timings: Sequence[ShotTiming],
+                  dressing: Dressing) -> tuple[dict[int, list[dict[str, object]]], dict[int, list[dict[str, object]]]]:
+    """Per shot: story-state frame arrays (spec 'changes', carried across shots of the same set) and movers."""
+    from .actions import get_ease
+
+    ease = get_ease("in_out_cubic")
+    used = {(film.shots[tm.index].set, c.id, ch) for tm in timings for c in film.shots[tm.index].changes
+            for ch, _ in c.to}
+    state: dict[tuple[str, str, str], object] = {}
+    for sid, iid, ch in sorted(used):  # set order is salted per process: sort so plans (and caches) are stable
+        item = next(it for it in film.sets[sid].items if str(it.get("id")) == iid)
+        default = {"value": 0.15 if item.get("type") == "gauge" else 0.0,
+                   "crack_len": 1.0 if "crack" in item else 0.0, "rip": 1.0 if item.get("rip") else 0.0,
+                   "yaw": 0.0}.get(ch)
+        state[(sid, iid, ch)] = list(item["at"]) if ch == "at" else float(item.get(ch, default))  # type: ignore[arg-type]
+    states: dict[int, list[dict[str, object]]] = {}
+    movers: dict[int, list[dict[str, object]]] = {}
+    for tm in timings:
+        shot = film.shots[tm.index]
+        n = tm.rendered
+        chans: dict[tuple[str, str], list[object]] = {}
+        for (sid, iid, ch), v in state.items():
+            if sid == shot.set:
+                chans[(iid, ch)] = [v] * n
+        for c in sorted(shot.changes, key=lambda c: resolve_time(c.at, tm, shot.text)):
+            t0 = resolve_time(c.at, tm, shot.text)
+            for ch, target in c.to:
+                arr = chans[(c.id, ch)]
+                v0 = arr[min(n - 1, max(0, round(t0 * tm.fps)))]
+                for k in range(n):
+                    q = 1.0 if c.dur <= 0 else ease(max(0.0, min(1.0, (k / tm.fps - t0) / c.dur)))
+                    if k / tm.fps < t0:
+                        continue
+                    if ch == "at":
+                        arr[k] = [float(a) + (float(b) - float(a)) * q for a, b in zip(v0, target)]  # type: ignore[arg-type, call-overload]
+                    else:
+                        arr[k] = float(v0) + (float(target) - float(v0)) * q  # type: ignore[arg-type]
+                if tm.frames - 1 < n:
+                    state[(shot.set, c.id, ch)] = arr[min(n - 1, tm.frames - 1)]
+        rows: list[dict[str, object]] = []
+        mv: dict[str, list[list[float]]] = {}
+        for (iid, ch), arr in chans.items():
+            if ch in ("at", "yaw"):
+                item = next(it for it in film.sets[shot.set].items if str(it.get("id")) == iid)
+                base = mv.setdefault(iid, [[float(item["at"][0]), float(item["at"][1]),  # type: ignore[index]
+                                            float(item.get("z", 0.0)), float(item.get("yaw", 0.0))]  # type: ignore[arg-type]
+                                           for _ in range(n)])
+                for k in range(n):
+                    if ch == "at":
+                        base[k][0], base[k][1] = (float(v) for v in arr[k])  # type: ignore[union-attr]
+                    else:
+                        base[k][3] = float(arr[k])  # type: ignore[arg-type]
+            else:
+                rows.append({"id": iid, "channel": ch, "frames": [round(float(v), 4) for v in arr]})  # type: ignore[arg-type]
+        veh = dressing.vehicles.get(shot.set)
+        if veh is not None:
+            mv[str(veh["id"])] = vehicle_frames(veh, tm.start, n, tm.fps)
+        states[tm.index] = rows
+        movers[tm.index] = [{"id": iid, "frames": fr} for iid, fr in mv.items()]
+    return states, movers
+
+
+def plan_film(film: Film, timings: Sequence[ShotTiming], envelope: Sequence[float] | None = None,
+              dressing: Dressing | None = None) -> list[ShotPlan]:
+    """Plan every shot in order: cameras, then the closed, dressed world, then acting (actors + extras), story
+    states and movers. `dressing` reuses an earlier dress() result (storyboard subsets)."""
+    cams = _cameras(film, timings)
+    dz = dressing if dressing is not None else dress(film, timings, cams)
+    states, movers = _state_tracks(film, timings, dz)
+    plans: list[ShotPlan] = []
+    for tm, (paths, cam) in zip(timings, cams):
+        shot = film.shots[tm.index]
+        extras = dz.extras.get(tm.index, [])
+        xfilm = film
+        ex_shots: list[ActorShot] = []
+        if extras:
+            cast = dict(film.cast)
+            for e in extras:
+                cast[e.id] = CastMember(e.id, Look.from_spec(e.look), e.height)
+                ex_shots.append(ActorShot(e.id, e.at, e.facing, e.pose, "neutral", e.action, speaks=False))
+            xfilm = replace(film, cast=cast)
+            paths = paths | {a.id: actor_path(a, e.height, tm.duration) for a, e in zip(ex_shots, extras)}
+            xshot = replace(shot, actors=shot.actors + tuple(ex_shots))
+        else:
+            xshot = shot
+        actors = [actor_track(xfilm, xshot, a, tm, cam, paths, envelope) for a in shot.actors]
+        for a in ex_shots:
+            tr = actor_track(xfilm, xshot, a, tm, cam, paths, None)
+            actors.append(replace(tr, look=xfilm.cast[a.id].look, extra=True))
+        st = film.sets[shot.set]
+        world = dict(st.world)
+        world["preset"] = shot.light or str(world.get("preset", "day"))
+        items = [dict(i) for i in dz.items.get(shot.set, st.items)] + [dict(i) for i in dz.fg.get(tm.index, [])]
+        plans.append(ShotPlan(shot, tm, cam, actors, world, items,
+                              {"camera": shot.camera.type, "move": shot_move(film, shot),
+                               "roll": shot_roll(film, shot), "card_px": {a.id: a.card_px for a in actors},
+                               "extras": [a.id for a in actors if a.extra],
+                               "props": sum(1 for i in items if i.get("dressed"))},
+                              states.get(tm.index, []), movers.get(tm.index, [])))
+    return plans
 
 
 def plan_shot(film: Film, timing: ShotTiming, envelope: Sequence[float] | None = None,
               prev: ShotPlan | None = None) -> ShotPlan:
-    """Plan one shot; `prev` (the previous shot's plan) is needed when its camera has `continue`."""
-    shot = film.shots[timing.index]
-    paths = {a.id: actor_path(a, film.cast[a.id].height, timing.duration) for a in shot.actors}
-    start = None
-    if shot.camera.continue_:
-        if prev is None or prev.timing.index != timing.index - 1:
-            raise ValueError(f"shot {timing.index}: camera.continue needs the plan of shot {timing.index - 1}")
-        start = prev.camera.rows[min(prev.timing.frames, len(prev.camera.rows) - 1)]
-    cam = camera_track(film, shot, timing, paths, start)
-    actors = [actor_track(film, shot, a, timing, cam, paths, envelope) for a in shot.actors]
-    st = film.sets[shot.set]
-    world = dict(st.world)
-    world["preset"] = shot.light or str(world.get("preset", "day"))
-    return ShotPlan(shot, timing, cam, actors, world, [dict(i) for i in st.items],
-                    {"camera": shot.camera.type, "move": shot_move(film, shot), "roll": shot_roll(film, shot),
-                     "card_px": {a.id: a.card_px for a in actors}})
+    """Plan one shot alone (no other shots: the dresser sees only this one). Prefer plan_film."""
+    sub = replace(film, shots=tuple(replace(s, camera=replace(s.camera, continue_=False)) if s.index == timing.index
+                                    else s for s in film.shots))
+    if film.shots[timing.index].camera.continue_ and (prev is None or prev.timing.index != timing.index - 1):
+        raise ValueError(f"shot {timing.index}: camera.continue needs the plan of shot {timing.index - 1}")
+    if prev is not None and film.shots[timing.index].camera.continue_:
+        return plan_film(film, [prev.timing, timing], None if envelope is None else envelope)[-1]
+    return plan_film(sub, [timing], envelope)[0]
 
 
-def plan_film(film: Film, timings: Sequence[ShotTiming], envelope: Sequence[float] | None = None) -> list[ShotPlan]:
-    """Plan every shot in order (camera.continue reads the previous shot's camera)."""
-    plans: list[ShotPlan] = []
-    for tm in timings:
-        plans.append(plan_shot(film, tm, envelope, plans[-1] if plans else None))
-    return plans
+def look_of(film: Film, a: ActorTrack) -> Look:
+    return a.look if a.look is not None else film.cast[a.id].look
 
 
 def write_shot(sp: ShotPlan, film: Film, shot_dir: Path, frames: Sequence[int] | None = None,
@@ -755,6 +1067,8 @@ def write_shot(sp: ShotPlan, film: Film, shot_dir: Path, frames: Sequence[int] |
     dirs: dict[str, Path] = {}
     for a in sp.actors:
         px = int(min(1400, max(256, round(a.card_px * scale)))) if scale != 1 else a.card_px
-        dirs[a.id] = write_card_sequence(shot_dir / "cards" / a.id, film.cast[a.id].look, [a.cards[k] for k in ks],
+        if a.extra:
+            px = int(min(px, 512))  # background extras are small and often blurred
+        dirs[a.id] = write_card_sequence(shot_dir / "cards" / a.id, look_of(film, a), [a.cards[k] for k in ks],
                                          card_px=px)
     return write_plan(sp.plan_dict(film, dirs, frames, width, height), shot_dir / "plan.json")

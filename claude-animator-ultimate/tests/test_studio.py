@@ -41,7 +41,7 @@ def test_new_then_validate_each_template() -> None:
         r = _run("new", str(out), "--template", template)
         assert r.returncode == 0, r.stderr
         data = json.loads(out.read_text("utf-8"))
-        assert data["shots"] and data["$schema"].endswith("film.schema.json"), data["$schema"]
+        assert (data.get("shots") or data.get("chapters")) and data["$schema"].endswith("film.schema.json"), data["$schema"]
         v = _run("validate", str(out))
         assert v.returncode == 0 and v.stdout.rstrip().endswith("=> PASS"), v.stdout
         again = _run("new", str(out), "--template", template)
@@ -107,14 +107,20 @@ def test_direct_output_validates() -> None:
 
 def test_vocab_commands_print_lists() -> None:
     expected = {"poses": "stand", "expressions": "neutral", "accessories": "cap", "sfx": "whoosh",
-                "moods": "curious:", "sets": "road: start!, end!"}
+                "moods": "curious:", "sets": "road: width=7.0, z=0.0, start!, end!"}
     for cmd, needle in expected.items():
         r = _run(cmd)
         assert r.returncode == 0, (cmd, r.stderr)
         lines = [ln for ln in r.stdout.splitlines() if ln.strip() and not ln.startswith("#")]
         assert len(lines) >= 5, (cmd, r.stdout)
         assert any(ln.startswith(needle) for ln in lines), (cmd, needle, r.stdout)
-    assert len(studio.set_builders()) == 20
+    sets = studio.set_builders()
+    assert len(sets) == 20 + 72, len(sets)  # build.py + kit_props.py
+    assert sets["gauge"][:2] == ["at!", "z=0.0"] and "value=0.15" in sets["gauge"]  # kit root fields + its own
+    assert "text" in sets["crate"] and "text!" not in sets["crate"]  # guarded item["text"] stays optional
+    # every set type a spec may use is buildable, and every builder is allowed by the schema
+    schema = json.loads((ROOT / "schema" / "film.schema.json").read_text("utf-8"))
+    assert set(schema["$defs"]["setItem"]["properties"]["type"]["enum"]) == set(sets)
 
 
 def test_schema_and_delegation() -> None:

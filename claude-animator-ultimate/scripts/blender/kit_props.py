@@ -346,19 +346,21 @@ def _light(parent: bpy.types.Object, name: str, kind: str, energy: float, color:
     return ob
 
 
+DRIVE_ENV = {"sin": math.sin, "cos": math.cos, "max": max, "min": min, "fmod": math.fmod, "abs": abs,
+             "sqrt": math.sqrt, "pi": math.pi}
+
+
 def _drive(owner: bpy.types.bpy_struct, path: str, index: int, expr: str, fps: bool = False) -> None:
-    """Scripted driver; uses only `frame` (+ scene fps) so Blender's simple-expression evaluator runs it headless."""
-    fc = owner.driver_add(path, index) if index >= 0 else owner.driver_add(path)
-    drv = fc.driver
-    drv.type = "SCRIPTED"
-    if fps:
-        v = drv.variables.new()
-        v.name = "fps"
-        v.type = "SINGLE_PROP"
-        v.targets[0].id_type = "SCENE"
-        v.targets[0].id = bpy.context.scene
-        v.targets[0].data_path = "render.fps"
-    drv.expression = expr
+    """Animate owner.path[index] = expr(frame, fps), evaluated by build.Animator on every (sub)frame.
+
+    Not a Blender driver: driver-animated objects under EEVEE motion blur crashed render_read_result in about 1 of
+    3 renders (Blender 5.3, bisected 2026-11-25); the frame handler sets the same values without that crash. `frame`
+    is the film frame (the shot's frame_offset added), so motion continues across cuts."""
+    code = compile(expr, f"<kit drive {path}>", "eval")
+    for name in code.co_names:
+        if name not in DRIVE_ENV and name not in ("frame", "fps"):
+            A.die(f"kit drive expression uses {name!r}: {expr}")
+    A.DRIVEN.append((owner, path, index, code))
 
 
 def _emission(m: bpy.types.Material) -> bpy.types.NodeSocket:
@@ -2111,6 +2113,388 @@ def wind_turbine(item: dict, idx: int) -> bpy.types.Object:
     return root
 
 
+# ------------------------------------------------------------------ set dressing + living props (dress.py palettes)
+ORANGE, YELLOW, GREEN, LEAF = "#e8742a", "#f2c230", "#4f8a3a", "#5f9c45"
+
+
+def _state(root: bpy.types.Object, channel: str, setter: Callable[[float], None], value: float) -> None:
+    """Register an animatable story state (plan 'states': gauge needle, counter digits, crack length, rip) and set
+    its initial value."""
+    A.STATES.setdefault(root.name, {})[channel] = setter
+    setter(value)
+
+
+def traffic_cone(item: dict, idx: int) -> bpy.types.Object:
+    root = _root(item, idx, "traffic_cone")
+    c = _c(item, "color", ORANGE)
+    k = Kit()
+    k.box(M(tone(c, 0.8)), (0.38, 0.38, 0.04), (0, 0, 0), base=True)
+    k.cyl(M(c, 0.4), 0.15, 0.035, 0.66, (0, 0, 0.04), seg=18)
+    k.obj(root, f"{root.name}_cone", bevel=0.006)
+    band = Kit()
+    band.cyl(M("#f4f4ee"), 0.106, 0.084, 0.1, (0, 0, 0.3), seg=18)
+    band.obj(root, f"{root.name}_band", "noink")
+    return root
+
+
+def windsock(item: dict, idx: int) -> bpy.types.Object:
+    """Pole with a striped sock that swings in the wind (drivers: never static)."""
+    root = _root(item, idx, "windsock")
+    h = _f(item, "height", 5.0)
+    gust = _f(item, "wind", 1.0)
+    k = Kit()
+    k.cyl(M("#d9d9d2", 0.4), 0.05, 0.04, h, seg=10)
+    k.obj(root, f"{root.name}_pole")
+    pivot = _empty(root, f"{root.name}_pivot", (0, 0, h - 0.15))
+    s = Kit()
+    stripes = (ORANGE, "#f4f4ee", ORANGE, "#f4f4ee", ORANGE)
+    for i, col in enumerate(stripes):
+        r0, r1 = 0.32 - i * 0.045, 0.32 - (i + 1) * 0.045
+        s.cyl(M(col), r0, r1, 0.42, (0.05 + i * 0.42, 0, 0), (0, 90, 0), seg=14, base=True)
+    sock = s.obj(pivot, f"{root.name}_sock", "noink", rot=(0, 8, 0))
+    _drive(pivot, "rotation_euler", 2, f"{0.35 * gust:.3f}*sin(frame*0.045+{idx})+{0.12 * gust:.3f}*sin(frame*0.17)")
+    _drive(sock, "rotation_euler", 1, f"0.14+{0.12 * gust:.3f}*sin(frame*0.21+{idx * 0.7:.2f})")
+    return root
+
+
+def hangar(item: dict, idx: int) -> bpy.types.Object:
+    """Arched aircraft hangar, open dark door facing -Y."""
+    root = _root(item, idx, "hangar")
+    w, d, h = _f(item, "width", 24.0), _f(item, "depth", 28.0), _f(item, "height", 10.0)
+    c = _c(item, "color", "#b9c0c4")
+    arch = [(w / 2 * math.cos(math.pi * i / 16), h * math.sin(math.pi * i / 16)) for i in range(17)]
+    k = Kit()
+    k.prism(P(c, tone(c, 1.06), 0.6, seams=tone(c, 0.72), seam_scale=(4.0, 0.25), vertical=True), arch, d,
+            (0, d / 2, 0))
+    k.obj(root, f"{root.name}_shell", bevel=0.05)
+    door = Kit()
+    door.prism(U("#1d2226", 1.0), [(x * 0.62, z * 0.78) for x, z in arch], 0.06, (0, -0.02, 0))
+    door.obj(root, f"{root.name}_door", "noink")
+    _text(root, f"{root.name}_num", str(item.get("text", f"HANGAR {idx % 9 + 1}")), h * 0.08, "#2b3a4a",
+          (0, -0.06, h * 0.86))
+    return root
+
+
+def control_tower(item: dict, idx: int) -> bpy.types.Object:
+    """Airport control tower: shaft, glass cab, roof and a blinking red beacon."""
+    root = _root(item, idx, "control_tower")
+    h = _f(item, "height", 14.0)
+    c = _c(item, "color", "#d8d4c8")
+    k = Kit()
+    k.cyl(M(c), 1.6, 1.3, h, seg=20)
+    k.cyl(M(tone(c, 0.8)), 2.6, 2.6, 0.4, (0, 0, h), seg=20)
+    k.cyl(M(tone(c, 0.7)), 2.9, 2.4, 0.5, (0, 0, h + 2.4), seg=20)
+    k.cyl(M("#3a3f45"), 0.06, 0.06, 1.6, (0, 0, h + 2.9), seg=8)
+    k.obj(root, f"{root.name}_body", bevel=0.04)
+    g = Kit()
+    g.cyl(U("#7fb4d6" if not night() else "#ffe7a8", 1.0), 2.45, 2.45, 2.0, (0, 0, h + 0.4), seg=20)
+    g.obj(root, f"{root.name}_glass", "noink")
+    lamp = bpy.data.materials.get(_key("beacon", idx)) or A.unlit(_key("beacon", idx), "#ff3b30", 3.0)
+    b = Kit()
+    b.sphere(lamp, 0.16, (0, 0, h + 4.6), seg=10, rings=6)
+    b.obj(root, f"{root.name}_beacon", "noink")
+    _drive(_emission(lamp), "default_value", -1, "3.0*max(0, sin(frame*0.21))")
+    return root
+
+
+def pipes(item: dict, idx: int) -> bpy.types.Object:
+    """Industrial pipe run along local X: two parallel pipes on stands, flanges and a red valve wheel."""
+    root = _root(item, idx, "pipes")
+    L = _f(item, "length", 6.0)
+    c = _c(item, "color", "#8a949c")
+    k = Kit()
+    for z, r in ((0.6, 0.12), (1.0, 0.08)):
+        k.tube(M(c, 0.6), (-L / 2, 0, z), (L / 2, 0, z), r, 14)
+        for x in (-L / 2, -L / 6, L / 6, L / 2):
+            k.cyl(M(tone(c, 0.7)), r * 1.45, r * 1.45, 0.06, (x, 0, z), (0, 90, 0), seg=14, base=False)
+    for x in (-L / 2 + 0.4, L / 2 - 0.4):
+        k.box(M("#4a4f55"), (0.08, 0.3, 1.0), (x, 0, 0), base=True)
+    k.obj(root, f"{root.name}_run")
+    v = Kit()
+    v.torus(M(RED, 0.4), 0.16, 0.025, (0, -0.2, 1.0), (90, 0, 0), seg=18, tube_seg=6)
+    v.tube(M("#4a4f55"), (0, -0.08, 1.0), (0, -0.2, 1.0), 0.02, 6)
+    v.obj(root, f"{root.name}_valve")
+    return root
+
+
+def gauge(item: dict, idx: int) -> bpy.types.Object:
+    """Round pressure gauge on a post (z sets the dial height). State 'value' 0..1 swings the needle."""
+    root = _root(item, idx, "gauge")
+    hgt = _f(item, "height", 1.3)
+    r = _f(item, "radius", 0.28)
+    k = Kit()
+    k.cyl(M("#4a4f55"), 0.04, 0.04, hgt - r, seg=8)
+    k.cyl(M(_c(item, "color", "#3b3f45"), 0.6), r * 1.12, r * 1.12, 0.08, (0, 0.0, hgt), (90, 0, 0), seg=28,
+          base=False)
+    k.obj(root, f"{root.name}_body")
+    face = Kit()
+    face.cyl(U("#f6f3e6", 1.0), r, r, 0.01, (0, -0.045, hgt), (90, 0, 0), seg=28, base=False)
+    face.cyl(U(RED, 1.0), r * 0.08, r * 0.08, 0.012, (r * 0.62, -0.05, hgt + r * 0.36), (90, 0, 0), seg=10,
+             base=False)
+    for i in range(9):
+        a = math.radians(-120 + 30 * i)
+        face.box(U("#2a2a2a", 1.0), (0.014, 0.004, r * 0.16), (math.sin(a) * r * 0.8, -0.05, hgt + math.cos(a) * r * 0.8),
+                 (0, math.degrees(a), 0))
+    face.obj(root, f"{root.name}_face", "noink")
+    hub = _empty(root, f"{root.name}_hub", (0, -0.06, hgt))
+    n = Kit()
+    n.box(U("#c4231a", 1.0), (0.018, 0.008, r * 0.86), (0, 0, r * 0.3))
+    n.cyl(U("#2a2a2a", 1.0), 0.03, 0.03, 0.012, (0, 0, 0), (90, 0, 0), seg=10, base=False)
+    needle = n.obj(hub, f"{root.name}_needle", "noink")
+
+    def set_value(v: float) -> None:
+        needle.rotation_euler = (0.0, math.radians(-120 + 240 * max(0.0, min(1.0, v))), 0.0)
+
+    _state(root, "value", set_value, _f(item, "value", 0.15))
+    return root
+
+
+def hand_pump(item: dict, idx: int) -> bpy.types.Object:
+    """Lever pump on a base; 'rate' > 0 strokes per second (driver), else state 'value' 0..1 = lever position."""
+    root = _root(item, idx, "hand_pump")
+    c = _c(item, "color", BLUE)
+    k = Kit()
+    k.box(M("#4a4f55"), (0.6, 0.45, 0.12), (0, 0, 0), base=True)
+    k.cyl(M(c, 0.5), 0.12, 0.12, 0.9, (0, 0, 0.12), seg=14)
+    k.tube(M(c, 0.5), (0.12, 0, 0.75), (0.45, 0, 0.75), 0.04, 8)
+    k.obj(root, f"{root.name}_body", bevel=0.01)
+    pivot = _empty(root, f"{root.name}_pivot", (0, 0, 1.05))
+    lever = Kit()
+    lever.tube(M("#2a2b30"), (0, 0, 0), (-0.9, 0, 0), 0.03, 8)
+    lever.sphere(M(RED, 0.4), 0.06, (-0.92, 0, 0), seg=10, rings=6)
+    arm = lever.obj(pivot, f"{root.name}_lever")
+    rate = _f(item, "rate", 0.0)
+    if rate > 0:
+        _drive(pivot, "rotation_euler", 1, f"0.35*sin(frame*{2 * math.pi * rate:.4f}/fps)", fps=True)
+    else:
+        def set_value(v: float) -> None:
+            pivot.rotation_euler = (0.0, math.radians(-25 + 50 * max(0.0, min(1.0, v))), 0.0)
+
+        _state(root, "value", set_value, _f(item, "value", 0.0))
+    arm.visible_shadow = True
+    return root
+
+
+def warning_sign(item: dict, idx: int) -> bpy.types.Object:
+    """Yellow triangle warning sign on a post (text under the '!')."""
+    root = _root(item, idx, "warning_sign")
+    s = _f(item, "size", 0.7)
+    k = Kit()
+    k.cyl(M("#8a9098"), 0.03, 0.03, 1.2, seg=8)
+    k.prism(M(_c(item, "color", YELLOW)), [(-s / 2, 0), (s / 2, 0), (0, s * 0.87)], 0.03, (0, 0, 1.2))
+    k.obj(root, f"{root.name}_sign")
+    _text(root, f"{root.name}_mark", "!", s * 0.45, "#1d1d1d", (0, -0.02, 1.2 + s * 0.33))
+    if item.get("text"):
+        txt = str(item["text"])
+        p = Kit()
+        p.box(M("#f4f4ee"), (s * 1.1, 0.02, s * 0.3), (0, 0, 0.82))
+        p.obj(root, f"{root.name}_plate")
+        _text(root, f"{root.name}_text", txt, _fit(txt, s * 1.0, s * 0.24), "#1d1d1d", (0, -0.015, 0.82))
+    return root
+
+
+def potted_plant(item: dict, idx: int) -> bpy.types.Object:
+    root = _root(item, idx, "potted_plant")
+    h = _f(item, "height", 1.1)
+    rnd = random.Random(idx * 13 + 5)
+    k = Kit()
+    k.lathe(M(_c(item, "color", TERRA)), [(0, 0), (0.16, 0), (0.22, 0.34), (0.24, 0.36), (0.2, 0.36), (0, 0.33)],
+            seg=18)
+    k.obj(root, f"{root.name}_pot", bevel=0.005)
+    leaves = Kit()
+    for i in range(7):
+        a = rnd.uniform(0, math.tau)
+        r = rnd.uniform(0.05, 0.2)
+        leaves.sphere(M(rnd.choice((GREEN, LEAF, "#6fae4f"))), rnd.uniform(0.14, 0.22) * h,
+                      (math.cos(a) * r, math.sin(a) * r, 0.36 + rnd.uniform(0.25, 0.75) * h * 0.7),
+                      (1, 1, 1.2), seg=10, rings=6)
+    leaves.obj(root, f"{root.name}_leaves", "noink")
+    return root
+
+
+def poster(item: dict, idx: int) -> bpy.types.Object:
+    """Wall poster (z = bottom edge height): coloured band, title text, a simple chart."""
+    root = _root(item, idx, "poster")
+    w, h = _f(item, "width", 0.9), _f(item, "height", 1.2)
+    c = _c(item, "color", TEAL)
+    k = Kit()
+    k.box(M("#f6f1e2"), (w, 0.02, h), (0, 0, 0), base=True)
+    k.obj(root, f"{root.name}_paper")
+    b = Kit()
+    b.box(U(c, 1.0), (w * 0.9, 0.006, h * 0.22), (0, -0.012, h * 0.72), base=True)
+    for i, f in enumerate((0.35, 0.55, 0.8)):
+        b.box(U(tone(c, 0.7), 1.0), (w * 0.14, 0.006, h * 0.4 * f), (-w * 0.25 + i * w * 0.25, -0.012, h * 0.12),
+              base=True)
+    b.obj(root, f"{root.name}_print", "noink")
+    txt = str(item.get("text", "SAFETY FIRST"))
+    _text(root, f"{root.name}_title", txt, _fit(txt, w * 0.84, h * 0.16), "#ffffff", (0, -0.02, h * 0.83))
+    return root
+
+
+def baggage_cart(item: dict, idx: int) -> bpy.types.Object:
+    root = _root(item, idx, "baggage_cart")
+    rnd = random.Random(idx * 3 + 1)
+    k = Kit()
+    k.box(M(_c(item, "color", "#5d6770"), 0.4), (2.2, 1.2, 0.12), (0, 0, 0.32), base=True)
+    for sx in (-1, 1):
+        k.box(M("#3a3f45"), (2.2, 0.05, 0.5), (0, sx * 0.6, 0.44), base=True)
+    k.tube(M("#3a3f45"), (1.1, 0, 0.36), (1.7, 0, 0.36), 0.03)
+    k.obj(root, f"{root.name}_frame", bevel=0.01)
+    for x in (-0.75, 0.75):
+        for y in (-0.5, 0.5):
+            _wheel(k := Kit(), (x, y, 0.16), 0.16, 0.08)
+            k.obj(root, f"{root.name}_wheel")
+    bags = Kit()
+    for i in range(5):
+        col = rnd.choice((RED, TEAL, OCHRE, BLUE, PLUM, "#2f3136"))
+        sx, sy, sz = rnd.uniform(0.4, 0.7), rnd.uniform(0.25, 0.4), rnd.uniform(0.3, 0.5)
+        bags.box(M(col), (sx, sy, sz), (-0.7 + (i % 3) * 0.7, -0.25 + (i // 3) * 0.5, 0.44), base=True)
+    bags.obj(root, f"{root.name}_bags", bevel=0.03)
+    return root
+
+
+def counter(item: dict, idx: int) -> bpy.types.Object:
+    """Digital counter board on legs. State 'value' rolls the digits (3,055 -> 3,057); 'label' above them."""
+    root = _root(item, idx, "counter")
+    w, hgt = _f(item, "width", 1.6), _f(item, "height", 1.6)
+    k = Kit()
+    k.box(M("#2a2d33", 0.4), (w, 0.16, w * 0.42), (0, 0, hgt), base=True)
+    for sx in (-1, 1):
+        k.box(M("#4a4f55"), (0.06, 0.06, hgt), (sx * (w / 2 - 0.12), 0, 0), base=True)
+    k.obj(root, f"{root.name}_board", bevel=0.01)
+    scr = Kit()
+    scr.box(U("#0f1510", 1.0), (w * 0.9, 0.01, w * 0.24), (0, -0.085, hgt + w * 0.06), base=True)
+    scr.obj(root, f"{root.name}_screen", "noink")
+    label = str(item.get("label", "CYCLES"))
+    _text(root, f"{root.name}_label", label, _fit(label, w * 0.8, w * 0.1), "#f2c230", (0, -0.09, hgt + w * 0.35))
+    digits = _text(root, f"{root.name}_digits", "0", w * 0.17, "#7dff6a", (0, -0.095, hgt + w * 0.18), strength=2.2)
+
+    def set_value(v: float) -> None:
+        digits.data.body = f"{int(round(v)):,}"
+
+    _state(root, "value", set_value, _f(item, "value", 0.0))
+    return root
+
+
+def birds(item: dict, idx: int) -> bpy.types.Object:
+    """A small flock circling high above `at` (z = height), wings flapping (drivers)."""
+    root = _root(item, idx, "birds")
+    root.location.z = _f(item, "z", 18.0)
+    n = int(_f(item, "count", 5))
+    R = _f(item, "radius", 9.0)
+    ink = M("#2a2830")
+    for i in range(n):
+        ph = 2 * math.pi * i / n + idx
+        e = _empty(root, f"{root.name}_b{i}")
+        rr = R * (0.7 + 0.3 * (i % 3) / 2)
+        w = 0.011 + 0.002 * (i % 3)
+        _drive(e, "location", 0, f"{rr:.2f}*cos(frame*{w:.4f}+{ph:.3f})")
+        _drive(e, "location", 1, f"{rr * 0.6:.2f}*sin(frame*{w:.4f}+{ph:.3f})")
+        _drive(e, "location", 2, f"{0.8 * (i % 2):.2f}+0.4*sin(frame*0.05+{ph:.3f})")
+        _drive(e, "rotation_euler", 2, f"frame*{w:.4f}+{ph + math.pi / 2:.3f}")
+        for side in (-1, 1):
+            k = Kit()
+            k.prism(ink, [(0, 0), (0.42, 0.06), (0.36, -0.02)], 0.06, (0, 0, 0), (0, 0, 90 if side > 0 else -90))
+            wing = k.obj(e, f"{root.name}_b{i}_{side}", "noink")
+            _drive(wing, "rotation_euler", 1, f"{side * 0.5:.2f}*sin(frame*0.9+{ph:.3f})")
+    return root
+
+
+def steam(item: dict, idx: int) -> bpy.types.Object:
+    """Rising steam/smoke puffs (z = vent height); loops forever with drivers."""
+    root = _root(item, idx, "steam")
+    root.location.z = _f(item, "z", 0.0)
+    H = _f(item, "height", 3.0)
+    size = _f(item, "size", 0.5)
+    m = U(_c(item, "color", "#eef2f4"), 1.0)
+    for i in range(6):
+        ph = i / 6
+        e = _empty(root, f"{root.name}_p{i}")
+        k = Kit()
+        k.sphere(m, size, seg=12, rings=8)
+        puff = k.obj(e, f"{root.name}_puff{i}", "noink")
+        puff.visible_shadow = False
+        q = f"fmod(frame*0.012+{ph:.3f}, 1.0)"
+        _drive(e, "location", 2, f"{H:.2f}*{q}")
+        _drive(e, "location", 0, f"0.35*sin(frame*0.03+{i})*{q}")
+        for ax in range(3):
+            _drive(e, "scale", ax, f"max(0.08, (0.35+0.9*{q})*(1.0-{q}*{q}))")  # never 0: EEVEE crashes on a zero-scale object
+    return root
+
+
+def flagpole(item: dict, idx: int) -> bpy.types.Object:
+    """Pole with a flag that waves (drivers on two hinged panels)."""
+    root = _root(item, idx, "flagpole")
+    h = _f(item, "height", 6.0)
+    c = _c(item, "color", RED)
+    k = Kit()
+    k.cyl(M("#d9d9d2", 0.5), 0.05, 0.035, h, seg=10)
+    k.sphere(M(GOLD, 0.8), 0.07, (0, 0, h), seg=10, rings=6)
+    k.obj(root, f"{root.name}_pole")
+    hinge = _empty(root, f"{root.name}_hinge", (0, 0, h - 0.6))
+    a = Kit()
+    a.box(M(c), (0.6, 0.02, 0.7), (0.32, 0, 0))
+    pa = a.obj(hinge, f"{root.name}_flag_a", "noink")
+    hinge2 = _empty(pa, f"{root.name}_hinge2", (0.62, 0, 0))
+    b = Kit()
+    b.box(M(_c(item, "color2", "#f4f4ee")), (0.6, 0.02, 0.7), (0.3, 0, 0))
+    pb_ = b.obj(hinge2, f"{root.name}_flag_b", "noink")
+    _drive(hinge, "rotation_euler", 2, f"0.25*sin(frame*0.16+{idx})")
+    _drive(hinge2, "rotation_euler", 2, f"0.45*sin(frame*0.16+{idx}-1.1)")
+    pb_.visible_shadow = True
+    return root
+
+
+def worker_lamp(item: dict, idx: int) -> bpy.types.Object:
+    """Blinking amber work light on a short post (construction / test-site life)."""
+    root = _root(item, idx, "worker_lamp")
+    k = Kit()
+    k.cyl(M("#3a3f45"), 0.04, 0.04, 1.0, seg=8)
+    k.box(M("#3a3f45"), (0.3, 0.3, 0.06), (0, 0, 0), base=True)
+    k.obj(root, f"{root.name}_post")
+    lamp = bpy.data.materials.get(_key("worklamp", idx)) or A.unlit(_key("worklamp", idx), "#ffb020", 3.0)
+    b = Kit()
+    b.sphere(lamp, 0.09, (0, 0, 1.08), seg=10, rings=6)
+    b.obj(root, f"{root.name}_bulb", "noink")
+    _drive(_emission(lamp), "default_value", -1, f"3.0*max(0, sin(frame*0.33+{idx}))")
+    return root
+
+
+def emus(item: dict, idx: int) -> bpy.types.Object:
+    """A mob of cartoon emus (count, radius) that never stand still: they strut back and forth, bob and peck."""
+    root = _root(item, idx, "emus")
+    n = int(_f(item, "count", 7))
+    R = _f(item, "radius", 4.0)
+    rnd = random.Random(idx * 17 + 3)
+    body_m, leg_m = M(_c(item, "color", "#5a4a3c")), M("#3b302a")
+    face_m, eye_m = M("#7da6c9"), U("#f6f3e6", 1.0)
+    for i in range(n):
+        x0, y0 = rnd.uniform(-R, R), rnd.uniform(-R * 0.6, R * 0.6)
+        s = rnd.uniform(0.85, 1.1)
+        e = _empty(root, f"{root.name}_e{i}", (x0, y0, 0))
+        e.scale = (s, s, s)
+        ph, sp = rnd.uniform(0, 6.28), rnd.uniform(0.02, 0.05)
+        _drive(e, "location", 0, f"{x0:.2f}+{rnd.uniform(0.8, 2.2):.2f}*sin(frame*{sp:.3f}+{ph:.2f})")
+        _drive(e, "rotation_euler", 2, f"1.5708*sin(frame*{sp:.3f}+{ph:.2f}+1.5708)")
+        k = Kit()
+        k.sphere(body_m, 0.42, (0, 0, 1.05), (1.25, 0.8, 0.85), seg=14, rings=8)
+        for sy in (-0.12, 0.12):
+            k.tube(leg_m, (0.0, sy, 0.8), (0.05, sy, 0.0), 0.035, 6)
+        k.obj(e, f"{root.name}_body{i}")
+        neck = _empty(e, f"{root.name}_neck{i}", (0.42, 0, 1.2))
+        h = Kit()
+        h.tube(face_m, (0, 0, 0), (0.18, 0, 0.62), 0.06, 8)
+        h.sphere(face_m, 0.11, (0.2, 0, 0.66), seg=10, rings=6)
+        h.cyl(M("#3b302a"), 0.035, 0.01, 0.14, (0.3, 0, 0.64), (0, 90, 0), seg=6)
+        h.obj(neck, f"{root.name}_head{i}")
+        dot = Kit()
+        for sy in (-0.09, 0.09):
+            dot.sphere(eye_m, 0.035, (0.26, sy, 0.7), seg=8, rings=4)
+        dot.obj(neck, f"{root.name}_eyes{i}", "noink")
+        _drive(neck, "rotation_euler", 1, f"0.35*max(0, sin(frame*{0.11 + 0.02 * (i % 3):.3f}+{ph:.2f}))")
+    return root
+
+
 BUILDERS: dict[str, Builder] = {
     # furniture / indoor
     "table": table, "chair": chair, "sofa": sofa, "bed": bed, "desk_lamp": desk_lamp, "shelf": shelf,
@@ -2130,6 +2514,11 @@ BUILDERS: dict[str, Builder] = {
     # special
     "podium": podium, "trophy": trophy, "bank_vault": bank_vault, "cannon": cannon, "castle_wall": castle_wall,
     "tent": tent, "campfire": campfire, "tower_crane": tower_crane, "wind_turbine": wind_turbine,
+    # dressing + living props (stickstudio/dress.py palettes; gauge, counter, hand_pump have story states)
+    "traffic_cone": traffic_cone, "windsock": windsock, "hangar": hangar, "control_tower": control_tower,
+    "pipes": pipes, "gauge": gauge, "hand_pump": hand_pump, "warning_sign": warning_sign,
+    "potted_plant": potted_plant, "poster": poster, "baggage_cart": baggage_cart, "counter": counter,
+    "birds": birds, "steam": steam, "flagpole": flagpole, "worker_lamp": worker_lamp, "emus": emus,
 }
 
 

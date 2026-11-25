@@ -1,0 +1,980 @@
+{
+  "$schema": "../schema/film.schema.json",
+  "title": "The War That Birds Won",
+  "style": "story",
+  "fact_source": "Wikipedia 'Emu War'; Forces News 'The Great Emu War: How Australia was beaten by a bird'; TheCollector 'The Great Emu War: When Australians Lost to Flightless Birds'",
+  "format": {"kind": "long", "width": 1080, "height": 1920, "fps": 30},
+  "quality": "preview",
+  "voice": {"enabled": true, "voice": "en-US-AndrewMultilingualNeural", "rate": "auto"},
+  "music": {"enabled": true, "mood": "curious", "seed": 40},
+  "captions": {"enabled": true, "keywords": []},
+  "cast": {
+    "meredith": {
+      "look": {"style": "cartoon", "outfit": "uniform", "headwear": "cap", "accessories": ["mustache"], "seed": 3},
+      "gait": "proud"
+    },
+    "gunner": {
+      "look": {
+        "style": "cartoon",
+        "outfit": "uniform",
+        "palette": ["#5f6b3a", "#3a3020", "#c9a227"],
+        "headwear": "helmet",
+        "seed": 8
+      }
+    },
+    "farmer": {
+      "look": {"style": "cartoon", "outfit": "overalls", "headwear": "cowboy", "accessories": ["beard"], "seed": 12},
+      "gait": "heavy"
+    },
+    "farmer2": {"look": {"style": "cartoon", "outfit": "dress", "hair": "bob", "seed": 14}, "height": 1.7},
+    "pearce": {"look": {"style": "cartoon", "outfit": "suit", "hair": "bald", "accessories": ["glasses"], "seed": 21}},
+    "mp": {
+      "look": {
+        "style": "cartoon",
+        "outfit": "suit",
+        "palette": ["#3a4a6a", "#f4f4f0", "#7a3b8f"],
+        "hair": "short",
+        "seed": 23
+      }
+    },
+    "reporter": {
+      "look": {
+        "style": "cartoon",
+        "outfit": "tshirt",
+        "headwear": "beanie",
+        "hair": "ponytail",
+        "prop": "book",
+        "seed": 25
+      },
+      "height": 1.72
+    }
+  },
+  "sets": {
+    "farm": {
+      "world": {"preset": "day"},
+      "dress": "farm",
+      "items": [
+        {"type": "ground", "kind": "field", "blade_area": [-6, -3, 6, 4], "density": 25},
+        {"type": "fence", "start": [-25, 5], "end": [25, 5]},
+        {"type": "emus", "id": "mob", "at": [2, 9], "count": 9, "radius": 6},
+        {"type": "building", "at": [-14, 24], "size": [10, 8, 6], "roof": "gable", "color": "#b8664a"},
+        {"type": "tree", "at": [10, 18]},
+        {"type": "hills", "distance": 180},
+        {"type": "clouds", "count": 6}
+      ]
+    },
+    "camp": {
+      "world": {"preset": "golden"},
+      "dress": "nature",
+      "items": [
+        {"type": "ground", "kind": "dirt", "blades": false},
+        {"type": "tent", "at": [-3, 6]},
+        {"type": "tent", "at": [3.5, 7], "yaw": 20},
+        {"type": "campfire", "at": [0.5, 3.5]},
+        {"type": "truck", "id": "armytruck", "at": [8, 9], "color": "#5f6b3a"},
+        {"type": "flagpole", "at": [-6, 8]}
+      ]
+    },
+    "dam": {
+      "world": {"preset": "golden"},
+      "dress": "nature",
+      "items": [
+        {"type": "ground", "kind": "dirt", "blades": false},
+        {"type": "pond", "at": [0, 9], "scale": 2.5},
+        {"type": "emus", "id": "drinkers", "at": [0, 14], "count": 12, "radius": 7},
+        {"type": "rock_big", "at": [-4, 4]},
+        {"type": "bush", "at": [3.5, 3.5]}
+      ]
+    },
+    "paddock": {
+      "world": {"preset": "day"},
+      "dress": "road",
+      "items": [
+        {"type": "ground", "kind": "field", "blades": false},
+        {"type": "road", "start": [-80, 3], "end": [80, 3], "width": 5},
+        {"type": "truck", "id": "chaser", "at": [-6, 3.5], "color": "#5f6b3a"},
+        {"type": "emus", "id": "runners", "at": [6, 10], "count": 8, "radius": 8}
+      ]
+    },
+    "parliament": {
+      "world": {"preset": "studio"},
+      "dress": "office",
+      "items": [
+        {"type": "room", "size": [10, 8, 4.0], "wall": "#d8c8a8", "wall2": "#e6d8bc"},
+        {"type": "podium", "at": [0, 2.6]},
+        {"type": "flagpole", "at": [-3.6, 3.2], "height": 3.2}
+      ]
+    },
+    "newsroom": {
+      "world": {"preset": "studio"},
+      "dress": "office",
+      "items": [
+        {"type": "room", "size": [8, 7, 3.2]},
+        {"type": "table", "at": [0, 1.6], "width": 2.2},
+        {"type": "poster", "at": [-2.2, 3.4], "z": 1.0, "text": "EMU WAR", "color": "#c0392b"}
+      ]
+    }
+  },
+  "chapters": [
+    {
+      "title": "The Invasion",
+      "card": true,
+      "music": {"mood": "curious", "seed": 40},
+      "shots": [
+        {
+          "text": "A major brings two machine guns to a wheat farm, but his enemy is a bird.",
+          "set": "farm",
+          "camera": {"type": "mcu", "look_at": "meredith"},
+          "actors": [{"id": "meredith", "at": [1.6, 0.4], "pose": "explain", "expr": "determined", "action": "talk"}],
+          "beat": "rehook"
+        },
+        {
+          "text": "You see, twenty thousand emus have just marched onto the farms of Western Australia.",
+          "set": "farm",
+          "camera": {"type": "wide", "look_at": "farmer"},
+          "actors": [{"id": "farmer", "at": [0.0, 0.0], "pose": "point", "expr": "thinking"}]
+        },
+        {
+          "text": "Each emu stands taller than a farmer and sprints faster than his rusty old truck.",
+          "set": "farm",
+          "camera": {"type": "two_shot", "look_at": "farmer"},
+          "actors": [
+            {
+              "id": "farmer",
+              "at": [0.0, 0.0],
+              "pose": "arms_crossed",
+              "expr": "surprised",
+              "facing": "right"
+            },
+            {"id": "meredith", "at": [1.6, 0.4], "pose": "present", "expr": "confident", "facing": "left"}
+          ]
+        },
+        {
+          "text": "They trample the wheat, gulp down the grain, and kick holes through every single fence.",
+          "set": "farm",
+          "camera": {"type": "low", "look_at": "farmer"},
+          "actors": [{"id": "farmer", "at": [0.0, 0.0], "pose": "think", "expr": "confident", "action": "talk"}]
+        },
+        {
+          "text": "The birds came looking for water, and the new farms gave them plenty of it.",
+          "set": "farm",
+          "camera": {"type": "env_move", "look_at": [3.0, 6.0, 1.0]},
+          "actors": [{"id": "farmer", "at": [0.0, 0.0], "pose": "confident", "expr": "nervous"}]
+        },
+        {
+          "text": "Rabbits pour in through the broken fences and finish whatever the emus leave behind.",
+          "set": "farm",
+          "camera": {"type": "reaction", "look_at": "farmer"},
+          "actors": [{"id": "farmer", "at": [0.0, 0.0], "pose": "present", "expr": "smirk"}]
+        },
+        {
+          "text": "These farmers are not ordinary farmers, they are soldiers who came home from the Great War.",
+          "set": "farm",
+          "camera": {"type": "wide", "look_at": "gunner"},
+          "actors": [
+            {
+              "id": "gunner",
+              "at": [-1.6, 0.3],
+              "pose": "hands_hips",
+              "expr": "angry",
+              "facing": "right",
+              "action": "talk"
+            },
+            {"id": "farmer", "at": [0.0, 0.0], "pose": "surprised", "expr": "happy", "facing": "left"}
+          ]
+        },
+        {
+          "text": "The government handed them this dry, dusty land as a thank you for their service.",
+          "set": "farm",
+          "camera": {"type": "two_shot", "look_at": "farmer"},
+          "actors": [
+            {"id": "farmer", "at": [0.0, 0.0], "pose": "shrug", "expr": "happy", "facing": "right"},
+            {
+              "id": "meredith",
+              "at": [1.6, 0.4],
+              "pose": "thinking_chin",
+              "expr": "determined",
+              "facing": "left"
+            }
+          ]
+        },
+        {
+          "text": "Now wheat prices are falling, the rain is late, and the birds just keep on coming.",
+          "set": "farm",
+          "camera": {"type": "birdseye", "look_at": [3.0, 6.0, 1.0]},
+          "actors": [{"id": "farmer", "at": [0.0, 0.0], "pose": "point_up", "expr": "determined"}]
+        },
+        {
+          "text": "One farmer watches a whole flock strip his field bare before he has finished breakfast.",
+          "set": "farm",
+          "camera": {"type": "mcu", "look_at": "farmer"},
+          "actors": [{"id": "farmer", "at": [0.0, 0.0], "pose": "surprised", "expr": "thinking", "action": "talk"}]
+        },
+        {
+          "text": "So the old soldiers decide to do what old soldiers know best.",
+          "set": "camp",
+          "camera": {"type": "wide", "look_at": "gunner"},
+          "actors": [{"id": "gunner", "at": [1.7, 0.3], "pose": "thinking_chin", "expr": "surprised"}]
+        },
+        {
+          "text": "They send a delegation all the way to the defence minister and ask him for machine guns.",
+          "set": "parliament",
+          "camera": {"type": "two_shot", "look_at": "pearce"},
+          "actors": [
+            {"id": "pearce", "at": [0.0, 0.0], "pose": "facepalm", "expr": "confident", "facing": "right"},
+            {"id": "mp", "at": [1.8, 0.3], "pose": "arms_crossed", "expr": "nervous", "facing": "left"}
+          ]
+        },
+        {
+          "text": "The minister, George Pearce, listens to the veterans, nods slowly, and says yes.",
+          "set": "parliament",
+          "camera": {"type": "low", "look_at": "pearce"},
+          "actors": [{"id": "pearce", "at": [0.0, 0.0], "pose": "explain", "expr": "nervous", "action": "talk"}]
+        },
+        {
+          "text": "A newspaper calls the plan a war, and the name sticks for good: the Emu War.",
+          "set": "newsroom",
+          "camera": {"type": "env_move", "look_at": [3.0, 6.0, 1.0]},
+          "actors": [{"id": "reporter", "at": [0.0, 0.0], "pose": "point", "expr": "smirk"}]
+        },
+        {
+          "text": "One reporter even writes that the soldiers must bring home one hundred emu skins for hat feathers.",
+          "set": "newsroom",
+          "camera": {"type": "reaction", "look_at": "reporter"},
+          "actors": [{"id": "reporter", "at": [0.0, 0.0], "pose": "arms_crossed", "expr": "angry"}]
+        },
+        {
+          "text": "Nobody in the capital believes that a bird could ever beat a machine gun.",
+          "set": "parliament",
+          "camera": {"type": "wide", "look_at": "pearce"},
+          "actors": [{"id": "pearce", "at": [0.0, 0.0], "pose": "think", "expr": "happy", "action": "talk"}]
+        },
+        {
+          "text": "But the emus have not read the plan.",
+          "set": "farm",
+          "camera": {"type": "two_shot", "look_at": "farmer"},
+          "actors": [
+            {"id": "farmer", "at": [0.0, 0.0], "pose": "confident", "expr": "determined", "facing": "right"},
+            {"id": "meredith", "at": [1.6, 0.4], "pose": "shrug", "expr": "thinking", "facing": "left"}
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The Major",
+      "card": true,
+      "music": {"mood": "march", "seed": 41},
+      "shots": [
+        {
+          "text": "The man in charge is Major Meredith, an officer of the Royal Australian Artillery.",
+          "set": "camp",
+          "camera": {"type": "birdseye", "look_at": [3.0, 6.0, 1.0]},
+          "actors": [{"id": "meredith", "at": [0.0, 0.0], "pose": "present", "expr": "thinking"}],
+          "beat": "rehook"
+        },
+        {
+          "text": "He brings two soldiers, two Lewis guns, and ten thousand rounds of ammunition.",
+          "set": "camp",
+          "camera": {"type": "mcu", "look_at": "gunner"},
+          "actors": [{"id": "gunner", "at": [1.7, 0.3], "pose": "hands_hips", "expr": "surprised", "action": "talk"}]
+        },
+        {
+          "text": "Ten thousand bullets against twenty thousand birds sounds like plenty, at least on paper.",
+          "set": "camp",
+          "camera": {"type": "wide", "look_at": "meredith"},
+          "actors": [{"id": "meredith", "at": [0.0, 0.0], "pose": "shrug", "expr": "confident"}]
+        },
+        {
+          "text": "Then the rain comes, and the emus scatter across the whole wheat belt.",
+          "set": "farm",
+          "camera": {"type": "two_shot", "look_at": "farmer"},
+          "actors": [
+            {"id": "farmer", "at": [0.0, 0.0], "pose": "point_up", "expr": "nervous", "facing": "right"},
+            {"id": "meredith", "at": [1.6, 0.4], "pose": "facepalm", "expr": "smirk", "facing": "left"}
+          ]
+        },
+        {
+          "text": "For days the soldiers sit in their tents, listening to the rain on the canvas.",
+          "set": "camp",
+          "camera": {"type": "low", "look_at": "gunner"},
+          "actors": [{"id": "gunner", "at": [1.7, 0.3], "pose": "surprised", "expr": "smirk", "action": "talk"}]
+        },
+        {
+          "text": "Finally the sky clears, and the major drives his little army out to the farms.",
+          "set": "paddock",
+          "camera": {"type": "env_move", "look_at": [4.6, 6.0, 1.0]},
+          "actors": [{"id": "meredith", "at": [1.6, 0.4], "pose": "thinking_chin", "expr": "angry"}]
+        },
+        {
+          "text": "The farmers line up along their fences to watch the army fix their problem at last.",
+          "set": "farm",
+          "camera": {"type": "reaction", "look_at": "farmer"},
+          "actors": [{"id": "farmer", "at": [0.0, 0.0], "pose": "facepalm", "expr": "happy"}]
+        },
+        {
+          "text": "One farmer grins and says, \"Give it a week and these birds are history.\"",
+          "set": "farm",
+          "camera": {"type": "wide", "look_at": "farmer"},
+          "actors": [{"id": "farmer", "at": [0.0, 0.0], "pose": "explain", "expr": "determined", "action": "talk"}]
+        },
+        {
+          "text": "Local settlers offer to help, because every bird shot means more wheat saved for the harvest.",
+          "set": "farm",
+          "camera": {"type": "two_shot", "look_at": "farmer"},
+          "actors": [
+            {"id": "farmer", "at": [0.0, 0.0], "pose": "point", "expr": "thinking", "facing": "right"},
+            {"id": "meredith", "at": [1.6, 0.4], "pose": "confident", "expr": "surprised", "facing": "left"}
+          ]
+        },
+        {
+          "text": "On the very first morning, the soldiers spot about fifty emus in an open field.",
+          "set": "paddock",
+          "camera": {"type": "birdseye", "look_at": [3.0, 6.0, 1.0]},
+          "actors": [{"id": "gunner", "at": [0.0, 0.0], "pose": "arms_crossed", "expr": "surprised"}]
+        },
+        {
+          "text": "But the birds are far too distant for the machine guns to reach them.",
+          "set": "paddock",
+          "camera": {"type": "mcu", "look_at": "gunner"},
+          "actors": [{"id": "gunner", "at": [0.0, 0.0], "pose": "think", "expr": "confident", "action": "talk"}]
+        },
+        {
+          "text": "So the farmers try to herd the emus toward the waiting gunners like sheep.",
+          "set": "paddock",
+          "camera": {"type": "wide", "look_at": "gunner"},
+          "actors": [
+            {"id": "gunner", "at": [0.0, 0.0], "pose": "confident", "expr": "nervous", "facing": "right"},
+            {"id": "farmer", "at": [-1.8, 0.4], "pose": "shrug", "expr": "smirk", "facing": "left"}
+          ]
+        },
+        {
+          "text": "Instead, the emus split into tiny groups and sprint off in every direction at once.",
+          "set": "paddock",
+          "camera": {"type": "two_shot", "look_at": "gunner"},
+          "actors": [
+            {"id": "gunner", "at": [0.0, 0.0], "pose": "present", "expr": "smirk", "facing": "right"},
+            {"id": "meredith", "at": [1.6, 0.4], "pose": "point_up", "expr": "angry", "facing": "left"}
+          ]
+        },
+        {
+          "text": "The guns roar across the paddock, and the first long burst mostly hits the dust.",
+          "set": "paddock",
+          "camera": {"type": "low", "look_at": "gunner"},
+          "actors": [{"id": "gunner", "at": [0.0, 0.0], "pose": "hands_hips", "expr": "angry", "action": "talk"}]
+        },
+        {
+          "text": "By evening, the mighty army has brought down only a handful of birds.",
+          "set": "camp",
+          "camera": {"type": "env_move", "look_at": [3.0, 6.0, 1.0]},
+          "actors": [{"id": "meredith", "at": [0.0, 0.0], "pose": "shrug", "expr": "happy"}]
+        },
+        {
+          "text": "The emus, it seems, have a battle plan of their own.",
+          "set": "farm",
+          "camera": {"type": "reaction", "look_at": "farmer"},
+          "actors": [{"id": "farmer", "at": [0.0, 0.0], "pose": "point_up", "expr": "determined"}]
+        }
+      ]
+    },
+    {
+      "title": "The Ambush",
+      "card": true,
+      "music": {"mood": "mystery", "seed": 42},
+      "shots": [
+        {
+          "text": "Two days later, the major tries something much smarter than chasing birds across fields.",
+          "set": "camp",
+          "camera": {"type": "wide", "look_at": "meredith"},
+          "actors": [{"id": "meredith", "at": [0.0, 0.0], "pose": "surprised", "expr": "thinking", "action": "talk"}],
+          "beat": "rehook"
+        },
+        {
+          "text": "He hides his machine gun beside a small farm dam where the emus come to drink.",
+          "set": "dam",
+          "camera": {"type": "two_shot", "look_at": "gunner"},
+          "actors": [
+            {
+              "id": "gunner",
+              "at": [0.0, 0.0],
+              "pose": "thinking_chin",
+              "expr": "surprised",
+              "facing": "right"
+            },
+            {"id": "meredith", "at": [1.5, 0.2], "pose": "point", "expr": "confident", "facing": "left"}
+          ]
+        },
+        {
+          "text": "Then the soldiers lie down in the red dirt and wait, silent, for hours.",
+          "set": "dam",
+          "camera": {"type": "birdseye", "look_at": [3.0, 6.0, 1.0]},
+          "actors": [{"id": "gunner", "at": [0.0, 0.0], "pose": "facepalm", "expr": "confident"}]
+        },
+        {
+          "text": "Over the hill come more than a thousand emus, heading straight for the water.",
+          "set": "dam",
+          "camera": {"type": "mcu", "look_at": "gunner"},
+          "actors": [{"id": "gunner", "at": [0.0, 0.0], "pose": "explain", "expr": "nervous", "action": "talk"}]
+        },
+        {
+          "text": "The major holds his fire until the birds are close enough to touch.",
+          "set": "dam",
+          "camera": {"type": "wide", "look_at": "meredith"},
+          "actors": [{"id": "meredith", "at": [1.5, 0.2], "pose": "point", "expr": "smirk"}]
+        },
+        {
+          "text": "This is the moment that could end the whole Emu War in one single morning.",
+          "set": "dam",
+          "camera": {"type": "two_shot", "look_at": "gunner"},
+          "actors": [
+            {"id": "gunner", "at": [0.0, 0.0], "pose": "arms_crossed", "expr": "angry", "facing": "right"},
+            {"id": "meredith", "at": [1.5, 0.2], "pose": "present", "expr": "happy", "facing": "left"}
+          ]
+        },
+        {
+          "text": "The gunner squeezes the trigger, and the Lewis gun thunders across the muddy dam.",
+          "set": "dam",
+          "camera": {"type": "low", "look_at": "gunner"},
+          "actors": [{"id": "gunner", "at": [0.0, 0.0], "pose": "think", "expr": "happy", "action": "talk"}]
+        },
+        {
+          "text": "Twelve emus fall in the first few seconds of shooting.",
+          "set": "dam",
+          "camera": {"type": "env_move", "look_at": [3.0, 6.0, 1.0]},
+          "actors": [{"id": "gunner", "at": [0.0, 0.0], "pose": "confident", "expr": "determined"}]
+        },
+        {
+          "text": "The soldiers waited all morning in the dirt for a burst that lasted only seconds.",
+          "set": "dam",
+          "camera": {"type": "reaction", "look_at": "gunner"},
+          "actors": [{"id": "gunner", "at": [0.0, 0.0], "pose": "present", "expr": "thinking"}]
+        },
+        {
+          "text": "Then, with a loud clunk, the gun jams.",
+          "set": "dam",
+          "camera": {"type": "wide", "look_at": "gunner"},
+          "actors": [{"id": "gunner", "at": [0.0, 0.0], "pose": "hands_hips", "expr": "surprised", "action": "talk"}],
+          "sfx": [{"name": "metal_clang", "at": "word:jams", "gain_db": -6}]
+        },
+        {
+          "text": "The gunner yanks the handle, slaps the drum, and shouts at the stubborn metal.",
+          "set": "dam",
+          "camera": {"type": "two_shot", "look_at": "gunner"},
+          "actors": [
+            {"id": "gunner", "at": [0.0, 0.0], "pose": "shrug", "expr": "confident", "facing": "right"},
+            {
+              "id": "meredith",
+              "at": [1.5, 0.2],
+              "pose": "thinking_chin",
+              "expr": "nervous",
+              "facing": "left"
+            }
+          ]
+        },
+        {
+          "text": "By the time the gun works again, a thousand emus have simply disappeared.",
+          "set": "dam",
+          "camera": {"type": "birdseye", "look_at": [3.0, 6.0, 1.0]},
+          "actors": [{"id": "gunner", "at": [0.0, 0.0], "pose": "point_up", "expr": "nervous"}]
+        },
+        {
+          "text": "They do not run in a blind panic, they scatter in small groups like trained troops.",
+          "set": "farm",
+          "camera": {"type": "mcu", "look_at": "farmer"},
+          "actors": [{"id": "farmer", "at": [0.0, 0.0], "pose": "surprised", "expr": "smirk", "action": "talk"}]
+        },
+        {
+          "text": "Back at camp, the soldiers start to wonder who is really hunting whom out here.",
+          "set": "camp",
+          "camera": {"type": "wide", "look_at": "gunner"},
+          "actors": [{"id": "gunner", "at": [1.7, 0.3], "pose": "thinking_chin", "expr": "angry"}]
+        },
+        {
+          "text": "Three men and two machine guns, and somehow the birds are winning.",
+          "set": "camp",
+          "camera": {"type": "two_shot", "look_at": "meredith"},
+          "actors": [
+            {"id": "meredith", "at": [0.0, 0.0], "pose": "facepalm", "expr": "happy", "facing": "right"},
+            {
+              "id": "gunner",
+              "at": [1.7, 0.3],
+              "pose": "arms_crossed",
+              "expr": "determined",
+              "facing": "left"
+            }
+          ]
+        },
+        {
+          "text": "So the major reaches for his secret weapon, a farm truck.",
+          "set": "camp",
+          "camera": {"type": "low", "look_at": "meredith"},
+          "actors": [{"id": "meredith", "at": [0.0, 0.0], "pose": "explain", "expr": "determined", "action": "talk"}]
+        }
+      ]
+    },
+    {
+      "title": "The Truck",
+      "card": true,
+      "music": {"mood": "upbeat", "seed": 43},
+      "shots": [
+        {
+          "text": "The new plan is simple: bolt a machine gun onto a truck and chase the birds down.",
+          "set": "camp",
+          "camera": {"type": "env_move", "look_at": [3.0, 6.0, 1.0]},
+          "actors": [{"id": "meredith", "at": [0.0, 0.0], "pose": "point", "expr": "thinking"}],
+          "beat": "rehook"
+        },
+        {
+          "text": "The soldiers strap the Lewis gun onto the back and roar out into the paddocks.",
+          "set": "paddock",
+          "camera": {"type": "reaction", "look_at": "gunner"},
+          "actors": [{"id": "gunner", "at": [0.0, 0.0], "pose": "arms_crossed", "expr": "surprised"}]
+        },
+        {
+          "text": "A running emu can reach about fifty kilometres an hour across open ground.",
+          "set": "paddock",
+          "camera": {"type": "wide", "look_at": "gunner"},
+          "actors": [{"id": "gunner", "at": [0.0, 0.0], "pose": "think", "expr": "confident", "action": "talk"}]
+        },
+        {
+          "text": "The old truck bounces over ruts, rocks, and fallen fence posts at every turn.",
+          "set": "paddock",
+          "camera": {"type": "two_shot", "look_at": "gunner"},
+          "actors": [
+            {"id": "gunner", "at": [0.0, 0.0], "pose": "confident", "expr": "nervous", "facing": "right"},
+            {"id": "meredith", "at": [1.6, 0.4], "pose": "shrug", "expr": "smirk", "facing": "left"}
+          ],
+          "changes": [{"id": "chaser", "at": 0.0, "dur": 4.0, "to": {"at": [14, 3.5]}}]
+        },
+        {
+          "text": "The gunner clings to the gun with both hands and cannot fire a single shot.",
+          "set": "paddock",
+          "camera": {"type": "birdseye", "look_at": [3.0, 6.0, 1.0]},
+          "actors": [{"id": "gunner", "at": [0.0, 0.0], "pose": "present", "expr": "smirk"}]
+        },
+        {
+          "text": "The emus zigzag through the scrub and leave the truck coughing in a cloud of dust.",
+          "set": "paddock",
+          "camera": {"type": "mcu", "look_at": "gunner"},
+          "actors": [{"id": "gunner", "at": [0.0, 0.0], "pose": "hands_hips", "expr": "angry", "action": "talk"}],
+          "changes": [{"id": "chaser", "at": 0.0, "dur": 4.0, "to": {"at": [14, 3.5]}}]
+        },
+        {
+          "text": "On rough ground the truck is too slow to catch them and too bumpy to shoot from.",
+          "set": "paddock",
+          "camera": {"type": "wide", "look_at": "gunner"},
+          "actors": [{"id": "gunner", "at": [0.0, 0.0], "pose": "shrug", "expr": "happy"}],
+          "changes": [{"id": "chaser", "at": 0.0, "dur": 4.0, "to": {"at": [14, 3.5]}}]
+        },
+        {
+          "text": "The farmers watching from their fences laugh so hard they have to sit down.",
+          "set": "farm",
+          "camera": {"type": "two_shot", "look_at": "farmer"},
+          "actors": [
+            {"id": "farmer", "at": [0.0, 0.0], "pose": "point_up", "expr": "determined", "facing": "right"},
+            {"id": "meredith", "at": [1.6, 0.4], "pose": "facepalm", "expr": "thinking", "facing": "left"}
+          ]
+        },
+        {
+          "text": "By the end of the chase, the score is painfully clear to everyone watching.",
+          "set": "farm",
+          "camera": {"type": "low", "look_at": "farmer"},
+          "actors": [{"id": "farmer", "at": [0.0, 0.0], "pose": "surprised", "expr": "thinking", "action": "talk"}]
+        },
+        {
+          "text": "The emus are still everywhere, still eating, and still kicking down the fences.",
+          "set": "farm",
+          "camera": {"type": "env_move", "look_at": [3.0, 6.0, 1.0]},
+          "actors": [{"id": "farmer", "at": [0.0, 0.0], "pose": "thinking_chin", "expr": "surprised"}]
+        },
+        {
+          "text": "The army has one shaken gunner, one muddy truck, and an empty field.",
+          "set": "camp",
+          "camera": {"type": "reaction", "look_at": "gunner"},
+          "actors": [{"id": "gunner", "at": [1.7, 0.3], "pose": "facepalm", "expr": "confident"}]
+        },
+        {
+          "text": "Meanwhile, newspaper reporters are writing down every single embarrassing detail.",
+          "set": "newsroom",
+          "camera": {"type": "wide", "look_at": "reporter"},
+          "actors": [{"id": "reporter", "at": [0.0, 0.0], "pose": "explain", "expr": "nervous", "action": "talk"}]
+        },
+        {
+          "text": "Papers across the country start printing the latest scores of the Emu War.",
+          "set": "newsroom",
+          "camera": {"type": "two_shot", "look_at": "reporter"},
+          "actors": [
+            {"id": "reporter", "at": [0.0, 0.0], "pose": "point", "expr": "smirk", "facing": "right"},
+            {"id": "farmer2", "at": [1.7, 0.3], "pose": "confident", "expr": "angry", "facing": "left"}
+          ]
+        },
+        {
+          "text": "Readers laugh over breakfast, and the joke travels all the way to parliament.",
+          "set": "newsroom",
+          "camera": {"type": "birdseye", "look_at": [3.0, 6.0, 1.0]},
+          "actors": [{"id": "reporter", "at": [0.0, 0.0], "pose": "arms_crossed", "expr": "angry"}]
+        },
+        {
+          "text": "Six days in, the soldiers have fired two and a half thousand bullets.",
+          "set": "camp",
+          "camera": {"type": "mcu", "look_at": "gunner"},
+          "actors": [{"id": "gunner", "at": [1.7, 0.3], "pose": "think", "expr": "happy", "action": "talk"}]
+        },
+        {
+          "text": "And the politicians want to know exactly what those bullets have achieved.",
+          "set": "parliament",
+          "camera": {"type": "wide", "look_at": "mp"},
+          "actors": [{"id": "mp", "at": [1.8, 0.3], "pose": "confident", "expr": "determined"}]
+        }
+      ]
+    },
+    {
+      "title": "The Retreat",
+      "card": true,
+      "music": {"mood": "mystery", "seed": 44},
+      "shots": [
+        {
+          "text": "In parliament, the members start asking very awkward questions about the emus.",
+          "set": "parliament",
+          "camera": {"type": "two_shot", "look_at": "mp"},
+          "actors": [
+            {"id": "mp", "at": [1.8, 0.3], "pose": "present", "expr": "thinking", "facing": "right"},
+            {"id": "pearce", "at": [0.0, 0.0], "pose": "point_up", "expr": "surprised", "facing": "left"}
+          ],
+          "beat": "rehook"
+        },
+        {
+          "text": "One member mockingly asks whether the soldiers will get medals for fighting birds.",
+          "set": "parliament",
+          "camera": {"type": "low", "look_at": "mp"},
+          "actors": [{"id": "mp", "at": [1.8, 0.3], "pose": "hands_hips", "expr": "surprised", "action": "talk"}]
+        },
+        {
+          "text": "Newspapers report that only a few emus have died, and the army looks ridiculous.",
+          "set": "newsroom",
+          "camera": {"type": "env_move", "look_at": [3.0, 6.0, 1.0]},
+          "actors": [{"id": "reporter", "at": [0.0, 0.0], "pose": "shrug", "expr": "confident"}]
+        },
+        {
+          "text": "So on the sixth day, the minister pulls the soldiers and their guns off the farms.",
+          "set": "parliament",
+          "camera": {"type": "reaction", "look_at": "pearce"},
+          "actors": [{"id": "pearce", "at": [0.0, 0.0], "pose": "point_up", "expr": "nervous"}]
+        },
+        {
+          "text": "The major packs up his tents and drives his small, tired army back to Perth.",
+          "set": "camp",
+          "camera": {"type": "wide", "look_at": "meredith"},
+          "actors": [{"id": "meredith", "at": [0.0, 0.0], "pose": "surprised", "expr": "smirk", "action": "talk"}]
+        },
+        {
+          "text": "And he has something surprising to say about the enemy he could not defeat.",
+          "set": "camp",
+          "camera": {"type": "two_shot", "look_at": "meredith"},
+          "actors": [
+            {
+              "id": "meredith",
+              "at": [0.0, 0.0],
+              "pose": "thinking_chin",
+              "expr": "angry",
+              "facing": "right"
+            },
+            {"id": "gunner", "at": [1.7, 0.3], "pose": "point", "expr": "happy", "facing": "left"}
+          ]
+        },
+        {
+          "text": "He says, \"They can face machine guns with the invulnerability of tanks.\"",
+          "set": "camp",
+          "camera": {"type": "birdseye", "look_at": [3.0, 6.0, 1.0]},
+          "actors": [{"id": "meredith", "at": [0.0, 0.0], "pose": "facepalm", "expr": "happy"}]
+        },
+        {
+          "text": "He even claims a division of soldiers that tough could face any army in the world.",
+          "set": "camp",
+          "camera": {"type": "mcu", "look_at": "gunner"},
+          "actors": [{"id": "gunner", "at": [1.7, 0.3], "pose": "explain", "expr": "determined", "action": "talk"}]
+        },
+        {
+          "text": "He also notes how hard the birds are to stop, even when they are badly hurt.",
+          "set": "camp",
+          "camera": {"type": "wide", "look_at": "meredith"},
+          "actors": [{"id": "meredith", "at": [0.0, 0.0], "pose": "point", "expr": "thinking"}]
+        },
+        {
+          "text": "Back on the farms, the emus stroll back into the wheat as if nothing happened.",
+          "set": "farm",
+          "camera": {"type": "two_shot", "look_at": "farmer"},
+          "actors": [
+            {
+              "id": "farmer",
+              "at": [0.0, 0.0],
+              "pose": "arms_crossed",
+              "expr": "surprised",
+              "facing": "right"
+            },
+            {"id": "meredith", "at": [1.6, 0.4], "pose": "present", "expr": "confident", "facing": "left"}
+          ]
+        },
+        {
+          "text": "The farmers are furious, and the harvest is running out of time.",
+          "set": "farm",
+          "camera": {"type": "low", "look_at": "farmer"},
+          "actors": [{"id": "farmer", "at": [0.0, 0.0], "pose": "think", "expr": "confident", "action": "talk"}]
+        },
+        {
+          "text": "They write angry letters, they make loud speeches, and they beg the government to try again.",
+          "set": "newsroom",
+          "camera": {"type": "env_move", "look_at": [3.0, 6.0, 1.0]},
+          "actors": [{"id": "reporter", "at": [0.0, 0.0], "pose": "confident", "expr": "nervous"}]
+        },
+        {
+          "text": "To almost everyone's surprise, the minister agrees to send the soldiers back.",
+          "set": "parliament",
+          "camera": {"type": "reaction", "look_at": "pearce"},
+          "actors": [{"id": "pearce", "at": [0.0, 0.0], "pose": "present", "expr": "smirk"}]
+        },
+        {
+          "text": "The major returns to the wheat belt just days after he left it.",
+          "set": "paddock",
+          "camera": {"type": "wide", "look_at": "meredith"},
+          "actors": [{"id": "meredith", "at": [1.6, 0.4], "pose": "hands_hips", "expr": "angry", "action": "talk"}]
+        },
+        {
+          "text": "This time, he promises the farmers, everything will be different.",
+          "set": "farm",
+          "camera": {"type": "two_shot", "look_at": "farmer"},
+          "actors": [
+            {"id": "farmer", "at": [0.0, 0.0], "pose": "shrug", "expr": "happy", "facing": "right"},
+            {
+              "id": "meredith",
+              "at": [1.6, 0.4],
+              "pose": "thinking_chin",
+              "expr": "determined",
+              "facing": "left"
+            }
+          ]
+        },
+        {
+          "text": "The emus, of course, are already waiting for him.",
+          "set": "farm",
+          "camera": {"type": "birdseye", "look_at": [3.0, 6.0, 1.0]},
+          "actors": [{"id": "farmer", "at": [0.0, 0.0], "pose": "point_up", "expr": "determined"}]
+        }
+      ]
+    },
+    {
+      "title": "Round Two",
+      "card": true,
+      "music": {"mood": "march", "seed": 45},
+      "shots": [
+        {
+          "text": "On the second attempt, the soldiers do much better from the very first morning.",
+          "set": "paddock",
+          "camera": {"type": "mcu", "look_at": "gunner"},
+          "actors": [{"id": "gunner", "at": [0.0, 0.0], "pose": "surprised", "expr": "thinking", "action": "talk"}],
+          "beat": "rehook"
+        },
+        {
+          "text": "In the first two days they bring down about forty emus.",
+          "set": "paddock",
+          "camera": {"type": "wide", "look_at": "gunner"},
+          "actors": [{"id": "gunner", "at": [0.0, 0.0], "pose": "thinking_chin", "expr": "surprised"}]
+        },
+        {
+          "text": "On the third day the birds vanish again, and the count barely moves at all.",
+          "set": "paddock",
+          "camera": {"type": "two_shot", "look_at": "gunner"},
+          "actors": [
+            {"id": "gunner", "at": [0.0, 0.0], "pose": "facepalm", "expr": "confident", "facing": "right"},
+            {
+              "id": "meredith",
+              "at": [1.6, 0.4],
+              "pose": "arms_crossed",
+              "expr": "nervous",
+              "facing": "left"
+            }
+          ]
+        },
+        {
+          "text": "But the major keeps going, week after week, through the burning summer heat.",
+          "set": "camp",
+          "camera": {"type": "low", "look_at": "meredith"},
+          "actors": [{"id": "meredith", "at": [0.0, 0.0], "pose": "explain", "expr": "nervous", "action": "talk"}]
+        },
+        {
+          "text": "By early summer the soldiers are getting about a hundred birds every week.",
+          "set": "paddock",
+          "camera": {"type": "env_move", "look_at": [3.0, 6.0, 1.0]},
+          "actors": [{"id": "gunner", "at": [0.0, 0.0], "pose": "point", "expr": "smirk"}]
+        },
+        {
+          "text": "The guns crack from sunrise to sunset across the shimmering yellow paddocks.",
+          "set": "paddock",
+          "camera": {"type": "reaction", "look_at": "gunner"},
+          "actors": [{"id": "gunner", "at": [0.0, 0.0], "pose": "arms_crossed", "expr": "angry"}]
+        },
+        {
+          "text": "Every bullet is counted, and every single bird is written down in a notebook.",
+          "set": "camp",
+          "camera": {"type": "wide", "look_at": "meredith"},
+          "actors": [{"id": "meredith", "at": [0.0, 0.0], "pose": "think", "expr": "happy", "action": "talk"}]
+        },
+        {
+          "text": "The soldiers learn to stay patient, hidden, and very, very quiet in the long grass.",
+          "set": "paddock",
+          "camera": {"type": "two_shot", "look_at": "gunner"},
+          "actors": [
+            {"id": "gunner", "at": [0.0, 0.0], "pose": "confident", "expr": "determined", "facing": "right"},
+            {"id": "meredith", "at": [1.6, 0.4], "pose": "shrug", "expr": "thinking", "facing": "left"}
+          ]
+        },
+        {
+          "text": "Then, after about a month of fighting, the major is finally called home for good.",
+          "set": "camp",
+          "camera": {"type": "birdseye", "look_at": [3.0, 6.0, 1.0]},
+          "actors": [{"id": "meredith", "at": [0.0, 0.0], "pose": "present", "expr": "thinking"}]
+        },
+        {
+          "text": "His final report claims nine hundred and eighty six confirmed kills.",
+          "set": "parliament",
+          "camera": {"type": "mcu", "look_at": "pearce"},
+          "actors": [{"id": "pearce", "at": [0.0, 0.0], "pose": "hands_hips", "expr": "surprised", "action": "talk"}]
+        },
+        {
+          "text": "It also says the soldiers used nine thousand eight hundred and sixty bullets.",
+          "set": "parliament",
+          "camera": {"type": "wide", "look_at": "pearce"},
+          "actors": [{"id": "pearce", "at": [0.0, 0.0], "pose": "shrug", "expr": "confident"}]
+        },
+        {
+          "text": "That works out to exactly ten bullets for every single emu.",
+          "set": "parliament",
+          "camera": {"type": "two_shot", "look_at": "pearce"},
+          "actors": [
+            {"id": "pearce", "at": [0.0, 0.0], "pose": "point_up", "expr": "nervous", "facing": "right"},
+            {"id": "mp", "at": [1.8, 0.3], "pose": "facepalm", "expr": "smirk", "facing": "left"}
+          ]
+        },
+        {
+          "text": "He adds that two and a half thousand wounded birds probably died somewhere later.",
+          "set": "parliament",
+          "camera": {"type": "low", "look_at": "pearce"},
+          "actors": [{"id": "pearce", "at": [0.0, 0.0], "pose": "surprised", "expr": "smirk", "action": "talk"}]
+        },
+        {
+          "text": "Historians today think those numbers are far too generous to the army.",
+          "set": "newsroom",
+          "camera": {"type": "env_move", "look_at": [3.0, 6.0, 1.0]},
+          "actors": [{"id": "reporter", "at": [0.0, 0.0], "pose": "thinking_chin", "expr": "angry"}]
+        },
+        {
+          "text": "Even by his own count, the vast majority of the twenty thousand emus are still out there.",
+          "set": "farm",
+          "camera": {"type": "reaction", "look_at": "meredith"},
+          "actors": [{"id": "meredith", "at": [1.6, 0.4], "pose": "facepalm", "expr": "happy"}]
+        },
+        {
+          "text": "You see, emus never fight like an army, so an army can never pin them down.",
+          "set": "farm",
+          "camera": {"type": "wide", "look_at": "farmer"},
+          "actors": [{"id": "farmer", "at": [0.0, 0.0], "pose": "explain", "expr": "determined", "action": "talk"}],
+          "light": "golden"
+        }
+      ]
+    },
+    {
+      "title": "Who Won",
+      "card": true,
+      "music": {"mood": "epic", "seed": 46},
+      "shots": [
+        {
+          "text": "The final scoreboard of the Emu War is not very hard to read.",
+          "set": "farm",
+          "camera": {"type": "two_shot", "look_at": "farmer"},
+          "actors": [
+            {"id": "farmer", "at": [0.0, 0.0], "pose": "point", "expr": "thinking", "facing": "right"},
+            {"id": "meredith", "at": [1.6, 0.4], "pose": "confident", "expr": "surprised", "facing": "left"}
+          ],
+          "beat": "rehook"
+        },
+        {
+          "text": "A thousand birds become a hundred tiny mobs, and no gun can chase them all.",
+          "set": "paddock",
+          "camera": {"type": "birdseye", "look_at": [3.0, 6.0, 1.0]},
+          "actors": [{"id": "gunner", "at": [0.0, 0.0], "pose": "arms_crossed", "expr": "surprised"}]
+        },
+        {
+          "text": "The farmers ask for the army again later, and again, and again after that.",
+          "set": "parliament",
+          "camera": {"type": "mcu", "look_at": "farmer"},
+          "actors": [{"id": "farmer", "at": [-1.8, 0.4], "pose": "think", "expr": "confident", "action": "talk"}]
+        },
+        {
+          "text": "The government says no.",
+          "set": "parliament",
+          "camera": {"type": "wide", "look_at": "pearce"},
+          "actors": [{"id": "pearce", "at": [0.0, 0.0], "pose": "confident", "expr": "nervous"}]
+        },
+        {
+          "text": "Instead, it pays farmers a small bounty for every emu they shoot themselves.",
+          "set": "farm",
+          "camera": {"type": "two_shot", "look_at": "farmer"},
+          "actors": [
+            {"id": "farmer", "at": [0.0, 0.0], "pose": "present", "expr": "smirk", "facing": "right"},
+            {"id": "meredith", "at": [1.6, 0.4], "pose": "point_up", "expr": "angry", "facing": "left"}
+          ]
+        },
+        {
+          "text": "In just six months, farmers claim more than fifty seven thousand of those bounties.",
+          "set": "newsroom",
+          "camera": {"type": "low", "look_at": "reporter"},
+          "actors": [{"id": "reporter", "at": [0.0, 0.0], "pose": "hands_hips", "expr": "angry", "action": "talk"}]
+        },
+        {
+          "text": "That is nearly sixty times what two machine guns managed in a whole month.",
+          "set": "farm",
+          "camera": {"type": "env_move", "look_at": [3.0, 6.0, 1.0]},
+          "actors": [{"id": "farmer", "at": [0.0, 0.0], "pose": "shrug", "expr": "happy"}]
+        },
+        {
+          "text": "Bird experts in the cities call the whole campaign an attempt at mass destruction.",
+          "set": "newsroom",
+          "camera": {"type": "reaction", "look_at": "reporter"},
+          "actors": [{"id": "reporter", "at": [0.0, 0.0], "pose": "point_up", "expr": "determined"}]
+        },
+        {
+          "text": "Farmers also build long wire fences that finally keep the emus out of the wheat.",
+          "set": "farm",
+          "camera": {"type": "wide", "look_at": "farmer"},
+          "actors": [{"id": "farmer", "at": [0.0, 0.0], "pose": "surprised", "expr": "thinking", "action": "talk"}]
+        },
+        {
+          "text": "Much later, the army even hands farmers half a million bullets to do the job themselves.",
+          "set": "camp",
+          "camera": {"type": "two_shot", "look_at": "farmer"},
+          "actors": [
+            {
+              "id": "farmer",
+              "at": [-1.7, 0.4],
+              "pose": "thinking_chin",
+              "expr": "surprised",
+              "facing": "right"
+            },
+            {"id": "meredith", "at": [0.0, 0.0], "pose": "point", "expr": "confident", "facing": "left"}
+          ]
+        },
+        {
+          "text": "Today the emus still stroll across the wheat belt, tall, fast, and completely unbothered.",
+          "set": "farm",
+          "camera": {"type": "birdseye", "look_at": [3.0, 6.0, 1.0]},
+          "actors": [{"id": "farmer", "at": [0.0, 0.0], "pose": "facepalm", "expr": "confident"}]
+        },
+        {
+          "text": "And the major's mighty machine guns fall silent in the dust.",
+          "set": "camp",
+          "camera": {"type": "mcu", "look_at": "meredith"},
+          "actors": [{"id": "meredith", "at": [0.0, 0.0], "pose": "explain", "expr": "nervous", "action": "talk"}]
+        }
+      ]
+    }
+  ]
+}

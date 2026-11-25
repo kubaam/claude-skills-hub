@@ -2,18 +2,22 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://stickstudio.local/schema/film.schema.json",
   "title": "stickstudio film spec",
-  "description": "A narrated cartoon Short: cast + sets + one shot per narration sentence. World units are metres, Z up; the default camera looks toward +Y. Times ('at') are seconds from the shot start or 'word:<text>' (the first spoken word of the shot that matches). Rendered by stickstudio.render.make().",
+  "description": "A narrated cartoon video: cast + sets + one shot per narration sentence (format.kind 'short' = vertical Short <= 60 s, 'long' = vertical long-form >= 8 min split into chapters). World units are metres, Z up; the default camera looks toward +Y. Times ('at') are seconds from the shot start or 'word:<text>' (the first spoken word of the shot that matches). Give either 'shots' or 'chapters' (each chapter holds its own shots). Rendered by stickstudio.render.make().",
   "type": "object",
-  "required": ["title", "cast", "sets", "shots"],
+  "required": ["title", "cast", "sets"],
+  "anyOf": [{"required": ["shots"]}, {"required": ["chapters"]}],
   "additionalProperties": false,
   "properties": {
     "$schema": {"type": "string"},
     "title": {"type": "string", "minLength": 1},
     "style": {"enum": ["story", "explainer"], "default": "story", "description": "Script lint rules (lint.lint_script)."},
+    "fact_source": {"type": "string", "description": "Where the facts come from (two independent sources); copied into the package description."},
     "format": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "kind": {"enum": ["short", "long"], "default": "short",
+                 "description": "short: vertical, max 60 s (hard), ideal 25-45 s. long: vertical, min 480 s (hard), chapters required."},
         "width": {"type": "integer", "minimum": 64, "maximum": 4096, "default": 1080},
         "height": {"type": "integer", "minimum": 64, "maximum": 4096, "default": 1920},
         "fps": {"type": "integer", "minimum": 6, "maximum": 60, "default": 30}
@@ -26,7 +30,10 @@
       "properties": {
         "enabled": {"type": "boolean", "default": true},
         "voice": {"type": "string", "minLength": 1, "default": "en-US-AndrewMultilingualNeural"},
-        "rate": {"type": "string", "pattern": "^[+-][0-9]{1,3}%$", "default": "+8%"}
+        "rate": {"type": "string", "pattern": "^(auto|[+-][0-9]{1,3}%)$", "default": "auto",
+                 "description": "auto: voice.fit_rate picks the slowest natural rate (-5..+15 %) that fits the 3.0 words/s budget; a fixed '+8%' is raised only when the read is too slow."},
+        "sentence_pause": {"type": "number", "minimum": 0, "maximum": 1.5,
+                           "description": "Minimum silence between sentences, seconds (default 0.2 short, 0.35 long)."}
       }
     },
     "music": {
@@ -34,7 +41,7 @@
       "additionalProperties": false,
       "properties": {
         "enabled": {"type": "boolean", "default": true},
-        "mood": {"enum": ["curious", "march", "mystery", "upbeat", "epic"], "default": "curious"},
+        "mood": {"$ref": "#/$defs/mood", "default": "curious"},
         "stop_at_shot": {"type": "integer", "minimum": 0, "description": "Music cuts at this shot's start (twist line)."},
         "seed": {"type": "integer", "default": 0}
       }
@@ -59,13 +66,16 @@
       "propertyNames": {"$ref": "#/$defs/id"},
       "additionalProperties": {"$ref": "#/$defs/set"}
     },
-    "shots": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/shot"}}
+    "shots": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/shot"}},
+    "chapters": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/chapter"},
+                 "description": "Long-form alternative to 'shots': each chapter's shots run in order; the loader flattens them into 'shots' with a 'chapter' marker on each chapter's first shot."}
   },
   "$defs": {
     "id": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,39}$"},
     "vec2": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
     "vec3": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
     "color": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"},
+    "mood": {"enum": ["curious", "march", "mystery", "upbeat", "epic"]},
     "time": {
       "anyOf": [
         {"type": "number", "minimum": 0},
@@ -81,6 +91,16 @@
       ]
     },
     "expr": {"type": "string", "minLength": 1, "description": "An expression name from figure.EXPRESSIONS."},
+    "exprMix": {
+      "type": "object",
+      "minProperties": 1,
+      "description": "Blended face: {expression name: weight > 0}, e.g. {\"happy\": 0.6, \"nervous\": 0.4}; overrides expr.",
+      "additionalProperties": {"type": "number", "exclusiveMinimum": 0, "maximum": 1}
+    },
+    "gait": {"enum": ["normal", "bouncy", "proud", "heavy", "sneaky", "scared"],
+             "description": "Walk personality (actions.GAIT_STYLES): bounce, lean, arm swing, stride."},
+    "prop": {"enum": ["phone", "sign", "sword", "wrench", "bucket", "umbrella", "coffee_mug", "briefcase", "magnifier",
+                      "pointer_stick", "torch", "money_bag", "book", "flag", "box"]},
     "castMember": {
       "type": "object",
       "required": ["look"],
@@ -105,10 +125,24 @@
             "proportions": {"enum": ["classic", "chibi", "tall", "kid", "cartoon"]},
             "label": {"type": "string"},
             "accessories": {"type": "array", "items": {"type": "string"}},
-            "seed": {"type": "integer"}
+            "seed": {"type": "integer"},
+            "outfit": {"enum": ["tunic", "tshirt", "suit", "dress", "lab_coat", "hoodie", "vest_hivis", "uniform", "robe",
+                                "overalls", "armor"], "description": "Garment drawn on the body; shirt overrides its main colour."},
+            "palette": {"type": "array", "items": {"$ref": "#/$defs/color"}, "maxItems": 3,
+                        "description": "Outfit colour overrides: main, second, third."},
+            "hair": {"enum": ["short", "spiky", "bob", "ponytail", "bald", "curly"]},
+            "hair_color": {"$ref": "#/$defs/color"},
+            "headwear": {"enum": ["cap", "hardhat", "beanie", "tophat", "crown", "helmet", "chef_hat", "cowboy", "headband",
+                                  "samurai_kabuto"]},
+            "headwear_color": {"$ref": "#/$defs/color"},
+            "prop": {"$ref": "#/$defs/prop", "description": "Prop held in every shot (an actor's 'prop' overrides it)."},
+            "prop_hand": {"enum": ["f", "b"], "description": "f = near hand, b = far hand."},
+            "prop_text": {"type": "string", "description": "Text on a 'sign' prop."},
+            "prop_color": {"$ref": "#/$defs/color"}
           }
         },
-        "height": {"type": "number", "minimum": 0.3, "maximum": 6, "default": 1.8}
+        "height": {"type": "number", "minimum": 0.3, "maximum": 6, "default": 1.8},
+        "gait": {"$ref": "#/$defs/gait"}
       }
     },
     "set": {
@@ -128,16 +162,32 @@
             "exposure": {"type": "number", "minimum": -5, "maximum": 5}
           }
         },
+        "dress": {"enum": ["airfield", "test_facility", "office", "home", "town", "road", "nature", "beach", "farm", "none"],
+                  "description": "Automatic set dressing palette (stickstudio/dress.py); default inferred from the items, 'none' turns it off."},
+        "density": {"type": "number", "minimum": 0, "maximum": 2, "default": 1,
+                    "description": "Dressing density: props, extras (0 = closed world only)."},
+        "surface": {"enum": ["floor", "grass", "stone", "wood", "metal", "water"],
+                    "description": "Footstep/landing sound of this set (auto foley); default from its ground or room."},
         "items": {"type": "array", "items": {"$ref": "#/$defs/setItem"}}
       }
     },
     "setItem": {
       "type": "object",
-      "description": "A scripts/blender/build.py set item; extra fields are passed through to the builder.",
+      "description": "A scripts/blender/build.py set item or a scripts/blender/kit_props.py prop; extra fields are passed through to the builder ('studio.py sets' lists each type's fields).",
       "required": ["type"],
       "properties": {
         "type": {"enum": ["ground", "road", "tree", "forest", "building", "city", "water", "mountains", "hills",
-                          "fence", "sign", "box", "car", "rail", "room", "lamp_post", "rocks", "clouds", "airliner", "tank"]},
+                          "fence", "sign", "box", "car", "rail", "room", "lamp_post", "rocks", "clouds", "airliner", "tank",
+                          "table", "chair", "sofa", "bed", "desk_lamp", "shelf", "cabinet", "door", "window", "rug", "tv",
+                          "laptop", "phone_prop", "mug", "bucket", "crate", "barrel", "ladder", "toolbox",
+                          "street_lamp", "traffic_light", "bench", "mailbox", "fire_hydrant", "trash_bin", "crosswalk",
+                          "bus_stop", "signpost", "billboard",
+                          "truck", "bus", "train_car", "locomotive", "boat", "sailboat", "bicycle", "rocket",
+                          "bush", "flowers", "rock_big", "river", "bridge", "pond", "palm_tree", "pine_tree", "snowman",
+                          "podium", "trophy", "bank_vault", "cannon", "castle_wall", "tent", "campfire", "tower_crane",
+                          "wind_turbine", "traffic_cone", "windsock", "hangar", "control_tower", "pipes", "gauge",
+                          "hand_pump", "warning_sign", "potted_plant", "poster", "baggage_cart", "counter", "birds",
+                          "steam", "flagpole", "worker_lamp", "emus"]},
         "at": {"$ref": "#/$defs/vec2"},
         "start": {"$ref": "#/$defs/vec2"},
         "end": {"$ref": "#/$defs/vec2"},
@@ -145,6 +195,7 @@
         "size": {"type": "array", "items": {"type": "number", "exclusiveMinimum": 0}, "minItems": 1, "maxItems": 3},
         "yaw": {"type": "number"},
         "z": {"type": "number"},
+        "scale": {"type": "number", "exclusiveMinimum": 0, "description": "Uniform scale (kit props)."},
         "seed": {"type": "integer"},
         "text": {"type": "string"},
         "color": {"$ref": "#/$defs/color"},
@@ -177,9 +228,12 @@
       "required": ["at"],
       "additionalProperties": false,
       "properties": {
-        "at": {"$ref": "#/$defs/time"},
+        "at": {"$ref": "#/$defs/time", "description": "When the new pose starts its main move (the take's action frame)."},
         "pose": {"$ref": "#/$defs/pose"},
-        "expr": {"$ref": "#/$defs/expr"}
+        "expr": {"$ref": "#/$defs/expr"},
+        "mix": {"$ref": "#/$defs/exprMix"},
+        "take": {"enum": ["snap", "heavy", "double_take"], "default": "snap",
+                 "description": "Cartoon timing of the pose change (actions.take): snap 3/5/8 f, heavy 7/9/12 f with squash, double_take glance-back-snap."}
       }
     },
     "actor": {
@@ -192,8 +246,16 @@
         "facing": {"enum": ["auto", "left", "right", "camera"], "default": "auto"},
         "pose": {"$ref": "#/$defs/pose"},
         "expr": {"$ref": "#/$defs/expr"},
-        "action": {"enum": ["none", "walk", "run", "sneak", "jump", "wave", "talk", "fall", "nod"], "default": "none"},
+        "mix": {"$ref": "#/$defs/exprMix"},
+        "action": {"enum": ["none", "walk", "run", "sneak", "jump", "wave", "talk", "fall", "nod", "pump", "work"],
+                   "default": "none", "description": "pump: both arms work a lever; work: one arm hammers/turns a tool."},
         "to": {"$ref": "#/$defs/vec2", "description": "Destination for walk/run/sneak."},
+        "gait": {"$ref": "#/$defs/gait"},
+        "prop": {"anyOf": [{"$ref": "#/$defs/prop"}, {"const": "none"}],
+                 "description": "Prop held in this shot ('none' = empty hands); default the look's prop."},
+        "prop_text": {"type": "string"},
+        "speaks": {"type": "boolean",
+                   "description": "Lip-sync this actor's mouth (visemes) to the quoted words of the shot; default: the first actor of a shot with a quote, and every 'talk' actor."},
         "keys": {"type": "array", "items": {"$ref": "#/$defs/key"}}
       }
     },
@@ -216,6 +278,55 @@
         "at": {"$ref": "#/$defs/time"}
       }
     },
+    "change": {
+      "type": "object",
+      "required": ["id", "at", "to"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"$ref": "#/$defs/id", "description": "The 'id' of an item of this shot's set."},
+        "at": {"$ref": "#/$defs/time"},
+        "dur": {"type": "number", "minimum": 0, "maximum": 30, "default": 0.3, "description": "Seconds to reach the new state (0 = a cut)."},
+        "to": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": false,
+          "properties": {
+            "value": {"type": "number", "description": "gauge 0..1 needle, counter number, hand_pump 0..1 lever."},
+            "crack_len": {"type": "number", "minimum": 0, "maximum": 1, "description": "airliner with 'crack': share of the crack drawn."},
+            "rip": {"type": "number", "minimum": 0, "maximum": 1, "description": "airliner with 'crack': 1 = cabin wall torn open."},
+            "at": {"$ref": "#/$defs/vec2", "description": "Move the item (truck, cart, box, car, airliner, any kit prop) to this ground point."},
+            "yaw": {"type": "number"}
+          }
+        }
+      }
+    },
+    "chapterInfo": {
+      "type": "object",
+      "required": ["title"],
+      "additionalProperties": false,
+      "properties": {
+        "title": {"type": "string", "minLength": 1, "maxLength": 40},
+        "card": {"type": "boolean", "default": false, "description": "Burn a chapter title card over the chapter's first 1.6 s."},
+        "music": {"$ref": "#/$defs/chapterMusic"}
+      }
+    },
+    "chapterMusic": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {"mood": {"$ref": "#/$defs/mood"}, "seed": {"type": "integer"}},
+      "description": "Music bed from this chapter on (crossfaded 2 s); default the film's music."
+    },
+    "chapter": {
+      "type": "object",
+      "required": ["title", "shots"],
+      "additionalProperties": false,
+      "properties": {
+        "title": {"type": "string", "minLength": 1, "maxLength": 40},
+        "card": {"type": "boolean", "default": false},
+        "music": {"$ref": "#/$defs/chapterMusic"},
+        "shots": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/shot"}}
+      }
+    },
     "shot": {
       "type": "object",
       "required": ["text", "set", "camera"],
@@ -231,6 +342,11 @@
         "transition": {"enum": ["cut", "fade", "flash", "wipe_left", "iris"], "default": "cut",
                        "description": "How this shot is entered from the previous one."},
         "duration": {"type": "number", "exclusiveMinimum": 0, "maximum": 30, "description": "Seconds; overrides voice timing."},
+        "changes": {"type": "array", "items": {"$ref": "#/$defs/change"},
+                    "description": "Story props that change state on a word: gauge needle, counter digits, crack length, rip, an item moving."},
+        "beat": {"enum": ["hook", "bridge", "setup", "doubt", "escalate", "rehook", "reveal", "payoff"],
+                 "description": "Story beat label; 'rehook' marks a long-form re-hook (needed every 60-90 s)."},
+        "chapter": {"$ref": "#/$defs/chapterInfo", "description": "This shot starts a chapter (long form)."},
         "split_at_word": {"type": "string", "minLength": 1,
                           "description": "Director hint (retention.direct): a long sentence could split here; the planner ignores it."}
       }

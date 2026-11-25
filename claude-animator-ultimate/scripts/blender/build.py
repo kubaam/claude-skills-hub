@@ -42,6 +42,14 @@ PRESETS: dict[str, dict[str, object]] = {
                "az": 40.0, "el": 50.0, "fog": (60.0, 400.0), "sun": 3.0, "card": (1.0, 1.0, 1.0)},
 }
 WORLD: dict[str, object] = {}  # resolved preset for the current build, read by the material factory
+STATES: dict[str, dict[str, object]] = {}  # object name -> {channel: setter(value)}; story props (kit_props._state)
+DRIVEN: list[tuple[object, str, int, object]] = []  # kit_props._drive: (owner, property, index, compiled expr)
+GROUND_PALETTES: dict[str, tuple[str, str]] = {
+    "grass": ("#5d8f3a", "#77a848"), "dirt": ("#9a7a52", "#b08d60"), "sand": ("#d8bf8a", "#e8d3a2"),
+    "snow": ("#e8eef5", "#f8fbff"), "asphalt": ("#55575d", "#64666c"), "floor": ("#a07c58", "#b48c64"),
+    "field": ("#c9ad62", "#dcc377"), "stone": ("#a49a8a", "#b8ae9c")}
+VOID_GRID = (12, 21)  # camera rays per frame (x, y) for the closed-world check
+VOID_RANGE = 5000.0
 
 
 # ------------------------------------------------------------------ utilities
@@ -381,7 +389,20 @@ def hidden_source(ob: bpy.types.Object) -> bpy.types.Object:
 
 
 # ------------------------------------------------------------------ world / lighting
-def setup_world(w: dict) -> None:
+def ground_tone(items: list[dict]) -> str:
+    """Colour of the set's ground (first ground kind, room floor, water, else grass) for the world below the horizon."""
+    for it in items:
+        if it.get("type") == "ground":
+            return GROUND_PALETTES.get(str(it.get("kind", "grass")), GROUND_PALETTES["grass"])[0]
+    types = {it.get("type") for it in items}
+    if "room" in types:
+        return "#a77c50"
+    if "water" in types:
+        return "#3d8fbf"
+    return GROUND_PALETTES["grass"][0]
+
+
+def setup_world(w: dict, tone: str = "#5d8f3a") -> None:
     preset = str(w.get("preset", "day"))
     if preset not in PRESETS:
         die(f"unknown world preset {preset!r}; known: {', '.join(PRESETS)}")
@@ -411,8 +432,16 @@ def setup_world(w: dict) -> None:
     ramp.color_ramp.elements[0].color = lin(str(WORLD["horizon"]))
     ramp.color_ramp.elements[1].color = lin(str(WORLD["top"]))
     nt.links.new(mr.outputs["Result"], ramp.inputs["Fac"])
+    # closed world: below the horizon the background is hazy ground, never sky (a camera that sees past the last
+    # mesh shows land, not a hole); horizon colour at the horizon, the ground tone 7 deg down
+    low = nt.nodes.new("ShaderNodeMapRange")
+    low.inputs["From Min"].default_value = -0.003
+    low.inputs["From Max"].default_value = -0.12
+    nt.links.new(sep.outputs["Z"], low.inputs["Value"])
+    hazy = tuple(0.55 * a + 0.45 * b for a, b in zip(lin(tone)[:3], lin(str(WORLD["horizon"]))[:3])) + (1.0,)
+    below = _mix_rgb(nt, low.outputs["Result"], ramp.outputs["Color"], hazy)
     bg = nt.nodes.new("ShaderNodeBackground")
-    nt.links.new(ramp.outputs["Color"], bg.inputs["Color"])
+    nt.links.new(below, bg.inputs["Color"])
     bg.inputs["Strength"].default_value = 1.0
     out = nt.nodes.new("ShaderNodeOutputWorld")
     nt.links.new(bg.outputs[0], out.inputs["Surface"])
@@ -431,9 +460,7 @@ def setup_world(w: dict) -> None:
 # ------------------------------------------------------------------ set pieces
 def ground(item: dict, quality: float) -> None:
     kind = str(item.get("kind", "grass"))
-    palettes = {"grass": ("#5d8f3a", "#77a848"), "dirt": ("#9a7a52", "#b08d60"), "sand": ("#d8bf8a", "#e8d3a2"),
-                "snow": ("#e8eef5", "#f8fbff"), "asphalt": ("#55575d", "#64666c"), "floor": ("#a07c58", "#b48c64"),
-                "field": ("#c9ad62", "#dcc377"), "stone": ("#a49a8a", "#b8ae9c")}
+    palettes = GROUND_PALETTES
     if kind not in palettes:
         die(f"unknown ground kind {kind!r}; known: {', '.join(palettes)}")
     size = side_len(item.get("size", 600))
@@ -822,6 +849,8 @@ def room(item: dict) -> None:
     floor = painted("room_floor", "#a77c50", "#b68a5c", 1.0, seams="#4a3020", seam_scale=(3.0, 0.2))
     fl = mesh_obj("floor", bm_box(w, d, 0.05), floor, smooth=False)
     fl.location = (0, 0, -0.05)
+    apron = mesh_obj("floor_apron", bm_box(60.0, 60.0, 0.04), floor, collection="noink", smooth=False)
+    apron.location = (0, d / 2 - 30.0, -0.09)  # the hall continues toward the camera: no edge, no void
     for name, size, loc in (("wall_back", (w, 0.1, hgt), (0, d / 2, 0)), ("wall_left", (0.1, d, hgt), (-w / 2, 0, 0)),
                             ("wall_right", (0.1, d, hgt), (w / 2, 0, 0))):
         mesh_obj(name, bm_box(*size), wall, smooth=False).location = loc
@@ -864,6 +893,10 @@ def rocks(item: dict, idx: int) -> None:
         o.location = (cx + math.cos(a) * d, cy + math.sin(a) * d, 0)
 
 
+CLOUDS: list[tuple[bpy.types.Object, float]] = []  # (piece, base x): drift in the animator
+CLOUD_DRIFT = 0.035  # metres per film frame (~1 m/s at 260 m: slow, but never frozen)
+
+
 def clouds(item: dict) -> None:
     rnd = random.Random(int(item.get("seed", 9)))
     m = mat("cloud", "#ffffff", fog=False)
@@ -876,6 +909,7 @@ def clouds(item: dict) -> None:
             o = mesh_obj(f"cloud{i}_{k}", bm_sphere(s, 16, 8), m, collection="noink")
             o.location = (cx + rnd.uniform(-20, 20), cy + rnd.uniform(-6, 6), cz + rnd.uniform(-3, 5))
             o.scale = (1.4, 1.0, 0.6)
+            CLOUDS.append((o, o.location.x))
 
 
 def _fuselage(L: float, r: float, seg: int = 32) -> bmesh.types.BMesh:
@@ -957,11 +991,11 @@ def airliner(item: dict, idx: int) -> bpy.types.Object:
     crack = item.get("crack")
     ws = r * 0.32
     rip_x = -L * 0.26 + int(crack) * (L * 0.5) / max(1, n - 1) if crack is not None else 0.0
+    torn: list[bpy.types.Object] = []  # windows the rip removes
+    segs: list[bpy.types.Object] = []
     for side in (-1, 1):
         for k in range(n):
             x = -L * 0.26 + k * (L * 0.5) / max(1, n - 1)
-            if item.get("rip") and side == -1 and abs(x - rip_x) < r * 0.8:
-                continue  # torn away
             if shape == "round":
                 bm = bmesh.new()
                 bmesh.ops.create_circle(bm, cap_ends=True, segments=16, radius=ws / 2)
@@ -972,10 +1006,26 @@ def airliner(item: dict, idx: int) -> bpy.types.Object:
             wob.parent = root
             wob.location = (x, side * (r * 1.005), r * 1.25)
             wob.rotation_euler = (math.radians(90), 0, 0)
+            if crack is not None and side == -1 and abs(x - rip_x) < r * 0.8:
+                torn.append(wob)
             if crack is not None and int(crack) == k and side == -1:
-                _crack(root, idx, k, x, r, ws)
-    if item.get("rip"):  # torn-open cabin wall around the cracked window (or mid-cabin)
-        _rip(root, idx, rip_x, r, body_m)
+                segs = _crack(root, idx, k, x, r, ws)
+    rip_parts = _rip(root, idx, rip_x, r, body_m) if crack is not None or item.get("rip") else []
+
+    def set_crack(v: float) -> None:  # 0..1 of the crack drawn, from the window corner outward
+        shown = round(max(0.0, min(1.0, v)) * len(segs))
+        for i, ob in enumerate(segs):
+            ob.hide_render = i >= shown
+
+    def set_rip(v: float) -> None:
+        for ob in rip_parts:
+            ob.hide_render = v < 0.5
+        for ob in torn:
+            ob.hide_render = v >= 0.5
+
+    STATES[root.name] = {"crack_len": set_crack, "rip": set_rip}
+    set_crack(float(item.get("crack_len", 1.0 if crack is not None else 0.0)))
+    set_rip(1.0 if item.get("rip") else 0.0)
     x, y = (float(v) for v in item["at"])
     root.location = (x, y, float(item.get("z", 0.0)))
     root.rotation_euler = (0, 0, math.radians(float(item.get("yaw", 0))))
@@ -987,10 +1037,12 @@ def _skin_y(r: float, z: float, out: float = 1.012) -> float:
     return -math.sqrt(max(r * r - (z - r) ** 2, 0.0)) * out
 
 
-def _crack(root: bpy.types.Object, idx: int, k: int, x: float, r: float, ws: float) -> None:
-    """A thick zig-zag crack from the window's top-right corner (side -1), readable on a phone-size insert."""
+def _crack(root: bpy.types.Object, idx: int, k: int, x: float, r: float, ws: float) -> list[bpy.types.Object]:
+    """A thick zig-zag crack from the window's top-right corner (side -1), readable on a phone-size insert.
+    Returns the segments in growth order (main branch outward, then the side branch)."""
     ink = unlit(f"crack{idx}", "#0b0a0c", 1.0)
     rnd = random.Random(idx * 31 + k)
+    made: list[bpy.types.Object] = []
 
     def branch(start: tuple[float, float], steps: int, thick: float, up: float) -> None:
         pts = [start]
@@ -1005,14 +1057,16 @@ def _crack(root: bpy.types.Object, idx: int, k: int, x: float, r: float, ws: flo
             seg.parent = root
             seg.location = ((ax + bx) / 2, _skin_y(r, (az + bz) / 2, 1.045), (az + bz) / 2)  # in front of the window plane
             seg.rotation_euler = (0, -math.atan2(bz - az, bx - ax), 0)
+            made.append(seg)
 
     corner = (x + ws * 0.42, r * 1.25 + ws * 0.42)
     branch(corner, 7, r * 0.05, 0.05)
     branch((corner[0] + 0.2 * r, corner[1] + 0.06 * r), 3, r * 0.03, -0.06)
+    return made
 
 
-def _rip(root: bpy.types.Object, idx: int, cx: float, r: float, body_m: bpy.types.Material) -> None:
-    """Jagged dark hole in the cabin wall (side -1) with skin flaps peeled outward."""
+def _rip(root: bpy.types.Object, idx: int, cx: float, r: float, body_m: bpy.types.Material) -> list[bpy.types.Object]:
+    """Jagged dark hole in the cabin wall (side -1) with skin flaps peeled outward; returns its objects."""
     hole_m = unlit(f"riphole{idx}", "#17131d", 1.0)
     rnd = random.Random(idx * 7 + 3)
     cz, rx, rz = r * 1.15, r * 0.95, r * 0.5
@@ -1030,6 +1084,7 @@ def _rip(root: bpy.types.Object, idx: int, cx: float, r: float, body_m: bpy.type
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
     hole = mesh_obj(f"riphole{idx}", bm, hole_m, collection="noink", smooth=False)
     hole.parent = root
+    parts = [hole]
     for i in range(0, 18, 3):  # a peeled flap on every third spike
         a, b = rim[i], rim[(i + 1) % 18]
         tip = (a[0] + (a[0] - cx) * 0.35, a[1] - 0.45 * r * rnd.uniform(0.6, 1.0), a[2] + (a[2] - cz) * 0.35)
@@ -1040,6 +1095,8 @@ def _rip(root: bpy.types.Object, idx: int, cx: float, r: float, body_m: bpy.type
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
         flap = mesh_obj(f"ripflap{idx}_{i}", bm, body_m, smooth=False)
         flap.parent = root
+        parts.append(flap)
+    return parts
 
 
 def tank(item: dict, idx: int) -> None:
@@ -1174,6 +1231,27 @@ class Animator:
             ob.rotation_euler = (0, 0, math.radians(v[3]))
         for w in self.waters:
             w.modifiers["ocean"].time = f / self.fps
+        off = float(self.plan.get("frame_offset", 0))
+        if DRIVEN:
+            import kit_props
+
+            env = dict(kit_props.DRIVE_ENV, frame=f + 1 + off, fps=self.fps)
+            for owner, path, index, code in DRIVEN:
+                v = float(eval(code, {"__builtins__": {}}, env))  # noqa: S307 - expressions written in kit_props.py
+                if index >= 0:
+                    getattr(owner, path)[index] = v
+                else:
+                    setattr(owner, path, v)
+        for ob, x0 in CLOUDS:
+            ob.location.x = x0 + (f + off) * CLOUD_DRIFT
+        for st in self.plan.get("states", []):
+            setter = STATES.get(str(st["id"]), {}).get(str(st["channel"]))
+            if setter is None:
+                die(f"state {st['channel']!r} on {st['id']!r}: no such animatable object/channel; known: "
+                    f"{ {k: list(v) for k, v in STATES.items()} }")
+            # whole frames only: a text body or a visibility change between motion-blur sub-steps changes the
+            # mesh topology inside one EEVEE render and crashed render_read_result (bisected 2026-11-25)
+            setter(lerp_list([[v] for v in st["frames"]], float(scene.frame_current - 1))[0])  # type: ignore[operator]
 
 
 # ------------------------------------------------------------------ render settings
@@ -1310,13 +1388,27 @@ def setup_camera(plan: dict) -> bpy.types.Object:
 # ------------------------------------------------------------------ main
 BUILDERS = ("ground", "road", "tree", "forest", "building", "city", "water", "mountains", "hills", "fence", "sign",
             "box", "car", "rail", "room", "lamp_post", "rocks", "clouds", "airliner", "tank")
+EXTRA_BUILDERS: dict[str, object] = {}  # kit_props.py set dressing: fn(item, idx) -> root Empty (mover target)
+
+
+def _register_kit() -> None:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))  # -P does not put the script's folder on sys.path
+    import kit_props
+
+    kit_props.register(EXTRA_BUILDERS, sys.modules[__name__])  # type: ignore[arg-type]
 
 
 def build(plan: dict, out_dir: Path) -> Animator:
+    if not EXTRA_BUILDERS:
+        _register_kit()
     for ob in list(bpy.data.objects):
         bpy.data.objects.remove(ob, do_unlink=True)
     quality = 1.0 if plan.get("quality") == "final" else 0.4
-    setup_world(plan.get("world", {}))
+    STATES.clear()
+    CLOUDS.clear()
+    DRIVEN.clear()
+    setup_world(plan.get("world", {}), ground_tone(list(plan.get("set", []))))
+    WORLD["frame_offset"] = int(plan.get("frame_offset", 0))
     night = WORLD["preset"] == "night"
     for name in ("set", "noink", "cards"):
         coll(name)
@@ -1368,8 +1460,10 @@ def build(plan: dict, out_dir: Path) -> Animator:
             named[str(item.get("id", f"jet{i}"))] = airliner(item, i)
         elif kind == "tank":
             tank(item, i)
+        elif isinstance(kind, str) and kind in EXTRA_BUILDERS:
+            named[str(item.get("id", f"{kind}{i}"))] = EXTRA_BUILDERS[kind](item, i)  # type: ignore[operator]
         else:
-            die(f"unknown set type {kind!r} (item {i}); known: {', '.join(BUILDERS)}")
+            die(f"unknown set type {kind!r} (item {i}); known: {', '.join((*BUILDERS, *EXTRA_BUILDERS))}")
     for mv in plan.get("movers", []):
         ref = str(mv["id"])
         if ref not in named:
@@ -1388,6 +1482,39 @@ def build(plan: dict, out_dir: Path) -> Animator:
     return anim
 
 
+def world_check(sc: bpy.types.Scene, ground_r: float) -> list[float]:
+    """[void, ground, sky, cam_z]: share of camera rays that look below the horizon at a spot where ground should be
+    but hit nothing (a hole in the world), that look down, and that look up into empty sky."""
+    cam = sc.camera
+    dg = bpy.context.evaluated_depsgraph_get()
+    corners = [Vector(v) for v in cam.data.view_frame(scene=sc)]  # top-right, bottom-right, bottom-left, top-left
+    rot = cam.matrix_world.to_3x3()
+    org = cam.matrix_world.translation.copy()
+    nx, ny = VOID_GRID
+    void = down = sky = 0
+    for j in range(ny):
+        v = (j + 0.5) / ny
+        left = corners[3].lerp(corners[2], v)
+        right = corners[0].lerp(corners[1], v)
+        for i in range(nx):
+            d = (rot @ left.lerp(right, (i + 0.5) / nx)).normalized()
+            hit = sc.ray_cast(dg, org, d, distance=VOID_RANGE)[0]
+            if d.z < -1e-3:
+                down += 1
+                expect = org.z / -d.z if org.z > 0 else 0.0
+                if not hit and (org.z <= 0.02 or expect < 0.8 * ground_r):
+                    void += 1
+            elif not hit:
+                sky += 1
+    n = float(nx * ny)
+    return [round(void / n, 4), round(down / n, 4), round(sky / n, 4), round(org.z, 3)]
+
+
+def _ground_radius(plan: dict) -> float:
+    sizes = [side_len(it.get("size", 600)) / 2 for it in plan.get("set", []) if it.get("type") == "ground"]
+    return max(sizes, default=0.0)
+
+
 def main() -> None:
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     if len(argv) < 2:
@@ -1397,6 +1524,7 @@ def main() -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     stills: list[int] = []
     blend: str | None = None
+    check_only = "--check" in argv
     rest = argv[2:]
     for i, a in enumerate(rest):
         if a == "--stills":
@@ -1408,7 +1536,9 @@ def main() -> None:
     if blend:
         bpy.ops.wm.save_as_mainfile(filepath=blend)
     if stills:
-        for fr in stills:
+        checks: dict[str, list[float]] = {}
+        gr = _ground_radius(plan)
+        for fr in [] if check_only else stills:
             if not 1 <= fr <= sc.frame_end:
                 die(f"still frame {fr} outside 1..{sc.frame_end}")
             sc.frame_set(fr)
@@ -1416,6 +1546,17 @@ def main() -> None:
             sc.render.filepath = str(out_dir / f"still_{fr:04d}.png")
             bpy.ops.render.render(write_still=True)
             print(f"[build] still {fr} -> {sc.render.filepath}", flush=True)
+        # ray casts only after the last render: an evaluated depsgraph between renders crashed EEVEE in
+        # render_read_result in ~1 of 3 runs (Blender 5.3, reproduced 2026-11-25); afterwards it is harmless.
+        # Every 15th frame (+ the last): a ray cast against a forest of instances costs seconds per frame.
+        checked = stills if check_only or len(stills) <= 3 else sorted({*stills[::15], stills[-1]})
+        for fr in checked:
+            sc.frame_set(fr)
+            anim(sc)
+            checks[str(fr)] = world_check(sc, gr)
+        wc = out_dir / "world_check.json"  # merged: a resumed render keeps the frames checked before the crash
+        old = json.loads(wc.read_text("utf-8")) if wc.is_file() else {}
+        wc.write_text(json.dumps(old | checks), "utf-8")
     else:
         sc.frame_set(1)
         bpy.ops.render.render(animation=True)

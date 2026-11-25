@@ -26,6 +26,7 @@ from scipy.ndimage import binary_dilation, binary_erosion, binary_fill_holes, la
 
 from .captions import BUNDLED_FONTS, Caption, CaptionStyle, render_caption_layer, resolve_font
 from .retention import CONCRETE_NOUNS, ROLE_WORDS
+from .lint import reveal_index
 from .spec import Film, load, read
 
 TITLE_WORDS = (3, 7)
@@ -165,6 +166,7 @@ class Slots:
     reveal: str | None
     payoff: str
     keywords: tuple[str, ...]  # non-numeric caption keywords
+    number_line: str | None = None  # the first non-hook sentence with a digit (the escalation ladder's peak)
 
 
 def slots(film: Film, raw: dict[str, object]) -> Slots:
@@ -224,13 +226,15 @@ def slots(film: Film, raw: dict[str, object]) -> Slots:
         m = re.search(r"\d[\d,.]*\d|\d", hook)
         number = m.group(0) if m else None
     role = next((w.lower() for w in _words(hook) if w.lower() in ROLE_WORDS), None)
-    reveal = next((s for s in sentences if re.match(r"(you see|well|so here's why)\b", s, re.IGNORECASE)), None)
+    ri = reveal_index(sentences)  # the reveal, not the "You see," bridge in sentence 2
+    reveal = sentences[ri] if ri is not None else None
     keywords = tuple(k for k in film.captions.keywords if not any(c.isdigit() for c in k))
     return Slots(hook=hook, objects=tuple(objects), hook_objects=tuple(hook_objects), place=place, every=every,
                  small=small, verb=verb, number=number, count_word=count_word,
                  pronoun="She" if re.search(r"\b(she|her)\b", narration, re.IGNORECASE) else "He",
                  role=role, mocked=any(w.lower() in MOCK_WORDS for w in words_all), reveal=reveal,
-                 payoff=sentences[-1], keywords=keywords)
+                 payoff=sentences[-1], keywords=keywords,
+                 number_line=next((x for x in sentences[1:] if any(c.isdigit() for c in x) and x != reveal), None))
 
 
 def _template_titles(film: Film, s: Slots) -> list[list[str]]:
@@ -290,6 +294,8 @@ def hashtags(s: Slots) -> list[str]:
 def description(s: Slots, tags: Sequence[str], fact_source: str | None) -> str:
     """2-3 sentences: synopsis with its number, the true mechanism, the payoff; then source and 3 hashtags."""
     parts = [s.hook]
+    if not any(c.isdigit() for c in s.hook) and s.number_line:  # the hook family carries no number: add the ladder's
+        parts.append(s.number_line)
     if s.reveal:
         fact = re.sub(r"^(you see|well|so here's why)[,:]?\s*", "", s.reveal, flags=re.IGNORECASE)
         parts.append(fact[:1].upper() + fact[1:])

@@ -305,8 +305,7 @@ def true_peak_limit(x: Arr, ceiling_db: float = -1.0, lookahead: float = 0.0015,
     st = a if a.ndim == 2 else a[:, None]
     n = len(st)
     ceil_ = 10 ** (ceiling_db / 20)
-    up = np.abs(resample_poly(st, oversample, 1, axis=0)) if oversample > 1 else np.abs(st)
-    pk = up.max(axis=1)[: n * oversample].reshape(n, oversample).max(axis=1) if oversample > 1 else up.max(axis=1)
+    pk = _true_peaks(st, oversample)
     need = np.minimum(1.0, ceil_ / np.maximum(pk, 1e-12))
     blk = 16  # control rate: 1 value per 16 samples (0.33 ms)
     nb = math.ceil(n / blk)
@@ -328,10 +327,29 @@ def true_peak_limit(x: Arr, ceiling_db: float = -1.0, lookahead: float = 0.0015,
     step = np.repeat(g, blk)[:n]
     gain = np.minimum(np.interp(np.arange(n), np.arange(nb) * blk + blk / 2, g), step)  # smooth, never above g
     y = st * gain[:, None]
-    over = float(np.max(np.abs(resample_poly(y, oversample, 1, axis=0)))) if oversample > 1 else float(np.max(np.abs(y)))
+    over = float(np.max(_true_peaks(y, oversample))) if n else 0.0
     if over > ceil_:  # interpolation residue between control points: trim the last fraction of a dB
         y *= ceil_ / over
     return y if a.ndim == 2 else y[:, 0]
+
+
+TP_CHUNK = 1 << 20  # samples per oversampling block: long-form masters never hold a 4x copy of the whole film
+TP_MARGIN = 256  # filter context on each side of a block (resample_poly's FIR is ~ 20 taps per phase)
+
+
+def _true_peaks(st: Arr, oversample: int) -> Arr:
+    """Per-sample peak of the ``oversample``x interpolated signal (max over channels), computed in blocks."""
+    n = len(st)
+    if oversample <= 1:
+        return np.abs(st).max(axis=1)
+    pk = np.empty(n)
+    for a in range(0, n, TP_CHUNK):
+        b = min(n, a + TP_CHUNK)
+        lo, hi = max(0, a - TP_MARGIN), min(n, b + TP_MARGIN)
+        up = np.abs(resample_poly(st[lo:hi], oversample, 1, axis=0)).max(axis=1)
+        k0 = (a - lo) * oversample
+        pk[a:b] = up[k0:k0 + (b - a) * oversample].reshape(b - a, oversample).max(axis=1)
+    return pk
 
 
 def master_loudness(bus: Arr, target_lufs: float = -14.0, ceiling_db: float = -1.0) -> tuple[Arr, float]:
@@ -424,26 +442,22 @@ def measure_loudness(path: str | Path, timeout: float = 300.0) -> tuple[float, f
     return float(mi.group(1)), float(mp.group(1))
 
 
-def mix(voice_wav: str | Path, music: Arr | None, sfx_cues: list[Cue], out_wav: str | Path, duration: float, *,
-        music_under_db: float = 10.0, duck_depth_db: float = 5.0, sfx_rel_db: float = -6.0,
-        target_lufs: float = -14.0, true_peak_db: float = -1.0, voice_fx: bool | None = None,
-        timeout: float = 300.0) -> MixResult:
-    """Mix voice + music (mono or (n, 2)) + SFX into ``out_wav`` (48 kHz stereo 24-bit), loudness-normalised.
-
-    ``voice_fx``: run the narration bus; None = auto (skipped when the 'voice' track is a music bed)."""
-    if not (math.isfinite(duration) and duration > 0):
-        raise ValueError(f"duration must be positive seconds, got {duration}")
-    n = sfx.n_samples(duration)
-    voice = _fit(decode_audio(voice_wav, timeout), n)
+def premix(voice: Arr, music: Arr | None, sfx_cues: list[Cue], n: int, *, music_under_db: float = 10.0,
+           duck_depth_db: float = 5.0, sfx_rel_db: float = -6.0, voice_fx: bool | None = None,
+           what: str = "voice") -> tuple[Arr, float | None]:
+    """Unmastered stereo bus (n, 2) of voice + ducked music + panned SFX, and the voice-over-music gap (dB).
+    Levels are relative to this voice's gated RMS, so segments of one narration mix to the same levels."""
+    voice = _fit(voice, n)
     if voice_fx is None:
         voice_fx = not looks_like_music(voice)
     if voice_fx:
         voice = voice_bus(voice)
     v_rms = gated_rms(voice)
     if v_rms <= 0:
-        raise ValueError(f"voice track is silent: {voice_wav}")
+        raise ValueError(f"voice track is silent: {what}")
     v_peak = float(np.max(np.abs(voice)))
     bus = np.repeat(voice[:, None], 2, axis=1)
+    duration = n / SR
 
     gap: float | None = None
     if music is not None:
@@ -473,7 +487,12 @@ def mix(voice_wav: str | Path, music: Arr | None, sfx_cues: list[Cue], out_wav: 
         start = round(cue.t * SR)
         for ch, g in enumerate(_pan(cue.pan)):
             sfx.place(bus[:, ch], s, start, g)
+    return bus, gap
 
+
+def master_to(bus: Arr, out_wav: str | Path, *, target_lufs: float = -14.0, true_peak_db: float = -1.0,
+              gap: float | None = None, timeout: float = 300.0) -> MixResult:
+    """One mastering pass over a whole bus (BS.1770 loudness + true-peak limiter) -> 48 kHz 24-bit WAV."""
     out = Path(out_wav)
     out.parent.mkdir(parents=True, exist_ok=True)
     if pyln is not None:
@@ -495,6 +514,21 @@ def mix(voice_wav: str | Path, music: Arr | None, sfx_cues: list[Cue], out_wav: 
                   "-ar", str(SR), "-c:a", "pcm_s24le", str(out)], timeout, "loudnorm apply")
     lufs, tp = measure_loudness(out, timeout)
     return MixResult(out, lufs, tp, gap)
+
+
+def mix(voice_wav: str | Path, music: Arr | None, sfx_cues: list[Cue], out_wav: str | Path, duration: float, *,
+        music_under_db: float = 10.0, duck_depth_db: float = 5.0, sfx_rel_db: float = -6.0,
+        target_lufs: float = -14.0, true_peak_db: float = -1.0, voice_fx: bool | None = None,
+        timeout: float = 300.0) -> MixResult:
+    """Mix voice + music (mono or (n, 2)) + SFX into ``out_wav`` (48 kHz stereo 24-bit), loudness-normalised.
+
+    ``voice_fx``: run the narration bus; None = auto (skipped when the 'voice' track is a music bed)."""
+    if not (math.isfinite(duration) and duration > 0):
+        raise ValueError(f"duration must be positive seconds, got {duration}")
+    n = sfx.n_samples(duration)
+    bus, gap = premix(decode_audio(voice_wav, timeout), music, sfx_cues, n, music_under_db=music_under_db,
+                      duck_depth_db=duck_depth_db, sfx_rel_db=sfx_rel_db, voice_fx=voice_fx, what=str(voice_wav))
+    return master_to(bus, out_wav, target_lufs=target_lufs, true_peak_db=true_peak_db, gap=gap, timeout=timeout)
 
 
 def mux(video_path: str | Path, audio_wav: str | Path, out_mp4: str | Path, timeout: float = 600.0) -> Path:

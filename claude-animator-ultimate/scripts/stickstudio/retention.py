@@ -13,6 +13,7 @@ references/look-research.md.
 from __future__ import annotations
 
 import copy
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from itertools import pairwise
 import math
@@ -21,8 +22,8 @@ import re
 
 import numpy as np
 
-from .lint import (CAMERA_SIZE, CTA_RE, HOOK_BANNED_OPENERS, MORAL_RE, NUMBER_WORDS, QUOTED_RE, REVEAL_RE, WORD_RE,
-                   YEAR_RE, count_words, split_sentences)
+from .lint import (CAMERA_SIZE, CTA_RE, HOOK_BANNED_OPENERS, MORAL_RE, NUMBER_WORDS, QUOTED_RE, WORD_RE, YEAR_RE,
+                   count_words, reveal_index, split_sentences)
 from .qa import Gate, QAError, _run, _video, probe
 
 Json = dict[str, object]
@@ -36,7 +37,8 @@ ROLE_WORDS: frozenset[str] = frozenset((
     "inventor professor coach player athlete runner boxer climber diver surfer billionaire millionaire beggar thief "
     "robber burglar spy detective tourist neighbor neighbour landlord tenant clerk cashier banker manager ceo mayor "
     "president gardener painter artist singer drummer clown magician courier pirate cowboy astronaut shopkeeper "
-    "rival stranger referee umpire tailor carpenter librarian chemist pharmacist sheriff ranger zookeeper"
+    "rival stranger referee umpire tailor carpenter librarian chemist pharmacist sheriff ranger zookeeper major "
+    "sergeant general colonel gunner minister reporter senator"
 ).split())
 CONCRETE_NOUNS: frozenset[str] = frozenset((
     "sign bucket boot shoe hat cap rope ladder coin dollar cent bill wallet car truck bus bike train plane boat ship "
@@ -47,7 +49,7 @@ CONCRETE_NOUNS: frozenset[str] = frozenset((
     "fish chicken cow pig horse sheep goat dog cat duck rat bird bee shark snake glove sock shirt jacket coat helmet "
     "mask glass mirror brick stone rock sand mud snow ice river lake sea ocean beach island hill mountain cave tunnel "
     "pipe wire cable battery engine wheel tire tyre hammer nail saw shovel axe paint brush scrubber mop broom ticket "
-    "receipt jar can bag backpack suitcase umbrella kite balloon rocket satellite fountain statue museum castle "
+    "receipt jar can bag backpack suitcase umbrella kite balloon rocket satellite fountain statue museum castle airliner "
     "prison jail cell court gate garage hall kitchen office desk laptop screen pen pencil paper cardboard tape glue "
     "toilet sink bathtub shower towel soap teeth tooth hair beard mustache finger hand foot leg arm eye nose"
 ).split())
@@ -72,8 +74,25 @@ MOCK_WORDS: frozenset[str] = frozenset((
 ).split())
 FAILURE_WORDS: frozenset[str] = frozenset((
     "falls fall fails failed breaks broke crashes crashed snaps snapped drops dropped sinks sank slips slipped "
-    "collapses explodes loses lost misses missed trips tears cracks burns spills"
+    "collapses explodes loses lost misses missed trips tears rips cracks burns spills"
 ).split())
+IMPACT_WORDS: frozenset[str] = frozenset((
+    "hits hit slams smashes smacks splats lands landed crashes falls drops sinks flips explodes bursts cracks snaps "
+    "topples tips collapses"
+).split())
+PAST_IRREGULAR: frozenset[str] = frozenset((
+    "put bent built hid dug threw drove ate sold bought sank stole broke wore made took gave hung shot spent sent "
+    "kept left lit led ran rode sat set shut slid spun stuck swam swung taught tore told won wrote bet bit blew fed "
+    "fled flew froze ground grew held hit knelt laid lost paid rang rose sang shook sold split spread stood struck"
+).split())
+MONTHS: dict[str, int] = {m: i for i, m in enumerate(
+    "january february march april may june july august september october november december".split(), 1)}
+NUMBER_VALUES: dict[str, float] = {w: float(v) for v, w in enumerate(
+    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
+    "seventeen eighteen nineteen twenty".split())} | {
+    "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90, "hundred": 100,
+    "thousand": 1000, "million": 1e6, "billion": 1e9, "dozen": 12}
+HOOK_FAMILIES: tuple[str, ...] = ("odd_act", "if_you", "rule_yet")
 ESCALATION_WORDS: frozenset[str] = frozenset((
     "then next now again so finally even starts second third bigger faster higher more suddenly instead keeps "
     "doubles triples"
@@ -90,7 +109,9 @@ HOOK_GATE = 70
 SCRIPT_GATE = 70
 HOOK_WORDS = (5, 18)
 WORDS_PER_S_TARGET = 3.5
-PACE_BAND = (3.3, 3.8)
+PACE_BAND = (2.8, 3.8)  # script estimate (3.5-3.7) and the fitted real voice (2.9-3.1) both read as on pace
+PACE_BANDS: dict[str, tuple[float, float]] = {"short": PACE_BAND, "long": (2.8, 3.3)}
+REVEAL_AT = (0.65, 0.88)  # the reveal marker opens at 65-88 % of the words (viral-playbook section 2)
 MAX_SENTENCE_WORDS = 17
 PAYOFF_MAX_WORDS = 25
 DOUBT_QUOTE_MAX_WORDS = 14
@@ -141,30 +162,64 @@ class HookScore:
         return self.total >= HOOK_GATE
 
 
+def _is_past(k: str) -> bool:
+    return k in PAST_IRREGULAR or (len(k) > 3 and k.endswith("ed"))
+
+
+def hook_family(hook: str) -> str | None:
+    """Which of the three hook classes that reached 11-35M views (viral-playbook section 2) a hook uses:
+    odd_act = "He / A <role> <odd act on an object>", if_you = "If you <ordinary act>, <extreme consequence>",
+    rule_yet = "<Rule>. Yet/But <contradiction>." (pass both sentences)."""
+    low = hook.strip().lower()
+    keys = [_key(t) for t in _tokens(hook)]
+    if re.match(r"if you\b", low):
+        return "if_you"
+    if re.search(r"[.!;]\s+[\"“]?(?:yet|but)\b", low):
+        return "rule_yet"
+    if len(keys) > 1 and keys[0] in ("he", "she", "they") and (_is_past(keys[1]) or keys[1].endswith("s")):
+        return "odd_act"
+    roles = [i for i, k in enumerate(keys) if _is_role(k)]
+    if roles and any(k.endswith("s") or _is_past(k) for k in keys[roles[0] + 1:roles[0] + 4]
+                     if k not in COMMON_VERBS and not _is_role(k)):
+        return "odd_act"
+    return None
+
+
 def _hook_parts(sentence: str) -> tuple[dict[str, int], list[tuple[int, str]]]:
     toks = _tokens(sentence)
     keys = [_key(t) for t in toks]
     low = " ".join(keys)
     parts: dict[str, int] = {}
     fixes: list[tuple[int, str]] = []
+    family = hook_family(sentence)
 
     n = len(toks)
     parts["length"] = 15 if HOOK_WORDS[0] <= n <= HOOK_WORDS[1] else 0
     if not parts["length"]:
         fixes.append((15, f"Hook has {n} words; make it {HOOK_WORDS[0]}-{HOOK_WORDS[1]}: role + strange action + "
-                          "number + object."))
+                          "object."))
     question = sentence.rstrip("\"”’ ").endswith("?")
     parts["statement"] = 0 if question else 10
     roles = [i for i, k in enumerate(keys) if _is_role(k)]
-    parts["role"] = 20 if roles else 0
-    if not roles:
-        fixes.append((20, "Name a person by role (a farmer, a janitor, a pilot) instead of 'someone' or 'he'."))
+    if not roles and family == "odd_act":
+        roles = [0]  # "He put a bronze ball in a dragon's mouth": the pronoun carries the person
+    if family == "if_you":
+        roles = [keys.index("you")]  # the viewer is the person
+    parts["role"] = 20 if roles or family == "rule_yet" else 0  # rule_yet: the rule's noun is the subject
+    if not parts["role"]:
+        fixes.append((20, "Name a person by role (a farmer, a janitor, a pilot), or open 'He <odd act>', "
+                          "'If you <act>, <consequence>' or '<Rule>. Yet <contradiction>'."))
 
     verb: str | None = None
-    if roles:
+    if family == "rule_yet":
+        verb = "yet"  # the contradiction is the strange act
+    elif roles:
         for k in keys[roles[0] + 1:roles[0] + 4]:
             if k.endswith("ly") or _is_number(k) or k in ("a", "the", "an"):
                 continue
+            if family in ("if_you", "odd_act") and k not in COMMON_VERBS and not _is_role(k):
+                verb = k  # 'plant', 'put': base form after "you", past tense after "he"
+                break
             if k.endswith("s") and not _is_role(k):  # 'paints' is a verb here even though 'paint' is a noun
                 verb = k
                 break
@@ -178,14 +233,14 @@ def _hook_parts(sentence: str) -> tuple[dict[str, int], list[tuple[int, str]]]:
     else:
         parts["action"] = 15
 
+    parts["family"] = 10 if family else 0
+    if not family:
+        fixes.append((10, "Use a proven hook shape: 'A <role> <odd act>' / 'He <did odd act>', 'If you <act>, "
+                          "<consequence>', or '<Rule>. Yet <contradiction>.'"))
     numbers = [t for t in toks if _is_number(t) and not _is_year(t)]
     digits = [t for t in numbers if any(c.isdigit() for c in t)]
     odd = [t for t in digits if not re.fullmatch(r"\d*0+", t.replace(",", ""))]
-    parts["number"] = 15 if odd else (10 if numbers else 0)
-    if not numbers:
-        fixes.append((15, "Add one specific odd number shown on a prop (39 signs, not 'many signs')."))
-    elif not odd:
-        fixes.append((5, f"Make the number odd and specific ('{numbers[0]}' reads as rounded; 39 beats 40)."))
+    parts["number"] = 5 if odd else (3 if numbers else 0)  # a bonus: numbers belong in the escalation ladder
 
     parts["object"] = 15 if any(_is_concrete(k) for k in keys) else 0
     if not parts["object"]:
@@ -216,8 +271,16 @@ def _hook_parts(sentence: str) -> tuple[dict[str, int], list[tuple[int, str]]]:
     return parts, fixes
 
 
+def hook_text(sentences: list[str]) -> str:
+    """The hook as scored: sentence 1, plus sentence 2 when it is a 'Yet/But' contradiction (rule_yet class)."""
+    if len(sentences) > 2 and re.match(r"^[\"“]?(?:yet|but)\b", sentences[1].strip(), re.IGNORECASE):
+        return f"{sentences[0]} {sentences[1]}"
+    return sentences[0] if sentences else ""
+
+
 def score_hook(first_sentence: str) -> HookScore:
-    """Score the hook sentence 0-100 (role + strange action + odd number + visible object + tension)."""
+    """Score the hook 0-100: person/role 20, strange act 15, visible object 15, length 15, statement 10, tension 10,
+    a proven hook family 10, odd number bonus 5."""
     if not first_sentence.strip():
         return HookScore(0, {}, ["Write a hook: a person by role doing one strange visible thing with a number."])
     parts, fixes = _hook_parts(first_sentence.strip())
@@ -257,12 +320,50 @@ def _is_joke(sentence: str) -> bool:
     return QUOTED_RE.search(sentence) is not None or any(_key(t) in MOCK_WORDS for t in _tokens(sentence))
 
 
-def score_script(text: str, duration_s: float) -> ScriptScore:
-    """Score a narration script 0-100 for a video of `duration_s` seconds; returns the top 5 fixes."""
+def _values(text: str) -> list[float]:
+    out: list[float] = []
+    for t in _tokens(text):
+        k = _key(t)
+        if any(c.isdigit() for c in t) and not _is_year(t):
+            try:
+                out.append(float(re.sub(r"[^0-9.]", "", t.replace(",", "")).strip(".") or "nan"))
+            except ValueError:
+                continue
+        elif k in NUMBER_VALUES:
+            out.append(NUMBER_VALUES[k])
+        elif k in MONTHS:
+            out.append(1000.0 + MONTHS[k])  # "In May ... By July": a time ladder (kept apart from counts)
+    return [v for v in out if math.isfinite(v)]
+
+
+def ladder_steps(sentences: list[str]) -> int:
+    """Longest run of strictly rising numbers (or of months) across the middle 20-80 % of the sentences, counting
+    only runs that span >= 2 sentences: "In May one car stops. By June three. Then nine." (number ladder)."""
+    n = len(sentences)
+    lo, hi = int(n * 0.2), max(int(n * 0.2) + 1, math.ceil(n * 0.8))
+    best = 0
+    for months in (False, True):
+        seq = [(v, i) for i in range(lo, min(n, hi)) for v in _values(sentences[i]) if (1000 < v < 1013) == months]
+        run, first = 0, 0
+        for j, (v, i) in enumerate(seq):
+            if j and v > seq[j - 1][0]:
+                run += 1
+            else:
+                run, first = 1, i
+            if i > first:
+                best = max(best, run)
+    return best
+
+
+def score_script(text: str, duration_s: float, kind: str = "short") -> ScriptScore:
+    """Score a narration script 0-100 for a video of `duration_s` seconds; returns the top 5 fixes.
+
+    visual 15, escalation 10, number ladder 10, doubter 15, reveal 10 (marker at 65-88 % of the words), payoff 10
+    (karma / impact ending), curiosity 10, pacing 10 (band per format kind), sentence length 10."""
     if duration_s <= 0:
         raise ValueError(f"duration_s must be > 0, got {duration_s!r}")
     sents = split_sentences(text)
-    hook = score_hook(sents[0] if sents else "")
+    hook = score_hook(hook_text(sents))
     if not sents:
         return ScriptScore(0, hook, {}, [], 0.0, ["Write the script: hook, setup, doubt, escalation, reveal, payoff."])
     fixes: list[tuple[int, str]] = []
@@ -277,15 +378,15 @@ def score_script(text: str, duration_s: float) -> ScriptScore:
             issues.append(f"{len(keys)} words > {MAX_SENTENCE_WORDS}")
         rows.append(SentenceScore(i, s, len(keys), visual, tuple(issues)))
     n = len(rows)
-    reveal = next((r.index for r in rows if REVEAL_RE.search(r.text)), None)
+    reveal = reveal_index(sents)
     before = rows[:reveal] if reveal is not None else rows[:-1]
     parts: dict[str, int] = {}
 
     vis_frac = sum(r.visual for r in rows) / n
-    parts["visual"] = round(20 * vis_frac)
+    parts["visual"] = round(15 * vis_frac)
     for r in rows:
         if not r.visual:
-            fixes.append((round(20 / n), f"Sentence {r.index + 1} names nothing visible; add a concrete object or "
+            fixes.append((round(15 / n), f"Sentence {r.index + 1} names nothing visible; add a concrete object or "
                                          f"number: {r.text[:50]!r}"))
 
     steps = sum(1 for r in before[1:] if any(_key(t) in ESCALATION_WORDS for t in _tokens(r.text)))
@@ -293,6 +394,12 @@ def score_script(text: str, duration_s: float) -> ScriptScore:
     if steps < 2:
         fixes.append((10 - parts["escalation"], f"Escalation has {steps} step(s); add 2-3 rising steps before the "
                                                 "reveal (then..., so he..., now...)."))
+
+    ladder = ladder_steps(sents)
+    parts["ladder"] = 10 if ladder >= 3 else (4 if ladder == 2 else 0)
+    if parts["ladder"] < 10:
+        fixes.append((10 - parts["ladder"], "Add a number ladder in the middle: the same object, rising numbers or "
+                                            "months over 3 steps ('one ball... then another... all eight')."))
 
     quote_ok = any(count_words(q) <= DOUBT_QUOTE_MAX_WORDS for r in rows for q in QUOTED_RE.findall(r.text))
     jokes = sum(1 for r in rows if _is_joke(r.text))
@@ -305,21 +412,25 @@ def score_script(text: str, duration_s: float) -> ScriptScore:
 
     if reveal is None:
         parts["reveal"] = 0
-        fixes.append((10, "Add the reveal: 'You see, <one plain true sentence>.' right before the payoff."))
+        fixes.append((10, "Add the reveal: 'You see, <one plain true sentence>.' at 65-88 % of the script."))
     else:
-        in_place = reveal >= n // 2 and reveal < n - 1
-        parts["reveal"] = 10 if in_place else 5
-        if not in_place:
-            fixes.append((5, f"Move the 'You see,' reveal (sentence {reveal + 1}) to the second half, before the last "
-                             "sentence."))
+        total_w = sum(r.words for r in rows) or 1
+        at = sum(r.words for r in rows[:reveal]) / total_w
+        in_band = REVEAL_AT[0] <= at <= REVEAL_AT[1] and reveal < n - 1
+        parts["reveal"] = 10 if in_band else (6 if at >= 0.5 and reveal < n - 1 else 3)
+        if not in_band:
+            fixes.append((10 - parts["reveal"], f"Open the reveal (sentence {reveal + 1}, at {at:.0%} of the words) "
+                                                f"at {REVEAL_AT[0]:.0%}-{REVEAL_AT[1]:.0%}, before the last sentence."))
 
     last = rows[-1]
-    payoff = (4 if last.words <= PAYOFF_MAX_WORDS else 0) + (4 if last.visual else 0)
+    last_keys = {_key(t) for t in _tokens(last.text)}
+    karma = bool(last_keys & (FAILURE_WORDS | IMPACT_WORDS))
+    payoff = (3 if last.words <= PAYOFF_MAX_WORDS else 0) + (3 if last.visual else 0) + (2 if karma else 0)
     payoff += 0 if (MORAL_RE.search(last.text) or CTA_RE.search(last.text)) else 2
     parts["payoff"] = payoff
     if payoff < 10:
-        fixes.append((10 - payoff, f"End on a payoff image: <= {PAYOFF_MAX_WORDS} words, a visible object, no moral "
-                                   "or CTA."))
+        fixes.append((10 - payoff, f"End on impact: <= {PAYOFF_MAX_WORDS} words, a visible object, the doubter "
+                                   "suffering the failure (karma), no moral or CTA."))
 
     # a doubter's quote opens a loop too (will he prove them wrong?)
     loops = sum(1 for r in before if QUOTED_RE.search(r.text) or any(_key(t) in LOOP_WORDS for t in _tokens(r.text)))
@@ -330,12 +441,12 @@ def score_script(text: str, duration_s: float) -> ScriptScore:
 
     words = sum(r.words for r in rows)
     wps = words / duration_s
-    lo, hi = PACE_BAND
+    lo, hi = PACE_BANDS.get(kind, PACE_BAND)
     out = max(0.0, lo - wps, wps - hi)
-    parts["pacing"] = round(15 * max(0.0, 1 - out / (0.3 * WORDS_PER_S_TARGET)))
-    if parts["pacing"] < 15:
-        target = round(WORDS_PER_S_TARGET * duration_s)
-        fixes.append((15 - parts["pacing"], f"Pacing {wps:.2f} words/s; aim {lo}-{hi} (~{target} words for "
+    parts["pacing"] = round(10 * max(0.0, 1 - out / (0.3 * WORDS_PER_S_TARGET)))
+    if parts["pacing"] < 10:
+        target = round((lo + hi) / 2 * duration_s)
+        fixes.append((10 - parts["pacing"], f"Pacing {wps:.2f} words/s; aim {lo}-{hi} (~{target} words for "
                                             f"{duration_s:g} s)."))
 
     long_rows = [r for r in rows if r.words > MAX_SENTENCE_WORDS]
@@ -386,6 +497,13 @@ CAMERA_HINT_KEYS: tuple[str, ...] = ("punch_at", "continue")
 LEAD_S = 0.05
 TAIL_S = 0.2
 EST_WORDS_PER_S = 3.6
+EST_WPS_BY_KIND: dict[str, float] = {"short": EST_WORDS_PER_S, "long": 3.0}
+_EST_WPS: ContextVar[float] = ContextVar("est_wps", default=EST_WORDS_PER_S)
+
+
+def _kind(spec: Json) -> str:
+    fmt = spec.get("format")
+    return str(fmt.get("kind", "short")) if isinstance(fmt, dict) else "short"
 
 
 def _dict(v: object, what: str) -> Json:
@@ -409,7 +527,7 @@ def _shot_duration(shot: Json) -> float:
     d = shot.get("duration")
     if isinstance(d, (int, float)) and not isinstance(d, bool) and d > 0:
         return float(d)
-    return LEAD_S + len(_text(shot).split()) / EST_WORDS_PER_S + TAIL_S
+    return LEAD_S + len(_text(shot).split()) / _EST_WPS.get() + TAIL_S
 
 
 def _starts(shots: list[Json]) -> list[float]:
@@ -422,7 +540,7 @@ def _starts(shots: list[Json]) -> list[float]:
 
 def _speech_span(shot: Json) -> float:
     n = len(_text(shot).split())
-    return min(n / EST_WORDS_PER_S, max(_shot_duration(shot) - LEAD_S - TAIL_S, 0.1))
+    return min(n / _EST_WPS.get(), max(_shot_duration(shot) - LEAD_S - TAIL_S, 0.1))
 
 
 def _local_time(shot: Json, at: object) -> float:
@@ -486,18 +604,27 @@ class SpecTiming:
 
 
 def spec_timing(spec: Json) -> SpecTiming:
-    shots = _shots(spec)
-    starts = _starts(shots)
-    speech, sfx, inter = [], [], []
-    reveal_at: float | None = None
-    for i, (s, t0) in enumerate(zip(shots, starts)):
-        speech.append((t0 + LEAD_S, t0 + LEAD_S + _speech_span(s)))
-        sfx += [(t0 + _local_time(s, c.get("at", 0)), str(c.get("name"))) for c in _sfx_list(s)]
-        inter += _shot_interrupts(s, i, t0)
-        if reveal_at is None and REVEAL_RE.search(_text(s)):
-            reveal_at = t0 + _local_time(s, "word:see")
-    total = starts[-1] + _shot_duration(shots[-1])
-    return SpecTiming(total, tuple(speech), tuple(sorted(sfx)), tuple(_merge(inter, 0.05)), reveal_at)
+    """Estimated timeline (EST_WPS_BY_KIND words/s); render.make() builds the real one from the voice timing."""
+    from .spec import flatten
+
+    spec = flatten(spec)[0]
+    token = _EST_WPS.set(EST_WPS_BY_KIND.get(_kind(spec), EST_WORDS_PER_S))
+    try:
+        shots = _shots(spec)
+        starts = _starts(shots)
+        speech, sfx, inter = [], [], []
+        reveal = reveal_index([_text(s) for s in shots])
+        reveal_at: float | None = None
+        for i, (s, t0) in enumerate(zip(shots, starts)):
+            speech.append((t0 + LEAD_S, t0 + LEAD_S + _speech_span(s)))
+            sfx += [(t0 + _local_time(s, c.get("at", 0)), str(c.get("name"))) for c in _sfx_list(s)]
+            inter += _shot_interrupts(s, i, t0)
+            if i == reveal:
+                reveal_at = t0 + LEAD_S + 0.3
+        total = starts[-1] + _shot_duration(shots[-1])
+        return SpecTiming(total, tuple(speech), tuple(sorted(sfx)), tuple(_merge(inter, 0.05)), reveal_at)
+    finally:
+        _EST_WPS.reset(token)
 
 
 def _key_word(text: str, kinds: tuple[str, ...]) -> str | None:
@@ -566,14 +693,24 @@ def direct_with_changes(spec: Json) -> tuple[Json, list[str]]:
     freezes), shot 1 'none' action becomes 'talk'/'walk', and a camera type equal to the previous shot's (or the third
     of one size class in a row) is rotated. Changes prefixed 'warn:' / 'hint:' are advice, not edits.
     """
-    out = copy.deepcopy(spec)
+    from .spec import flatten
+
+    out = flatten(copy.deepcopy(spec))[0]
+    token = _EST_WPS.set(EST_WPS_BY_KIND.get(_kind(out), EST_WORDS_PER_S))
+    try:
+        return _direct(out)
+    finally:
+        _EST_WPS.reset(token)
+
+
+def _direct(out: Json) -> tuple[Json, list[str]]:
     shots = _shots(out)
     changes: list[str] = []
     sets = out.get("sets") if isinstance(out.get("sets"), dict) else {}
     assert isinstance(sets, dict)
     n = len(shots)
     texts = [_text(s) for s in shots]
-    reveal = next((i for i, t in enumerate(texts) if REVEAL_RE.search(t)), None)
+    reveal = reveal_index(texts)
     cams: list[Json] = []
     for i, s in enumerate(shots):
         cam = s.get("camera")
@@ -683,9 +820,10 @@ def _place_cues(out: Json, shots: list[Json], cams: list[Json], sets: Json, reve
         add(reveal, "sting", "word:see", "reveal")
     if n > 1 and not accent(shots[-1]):
         last = [t for t in _text(shots[-1]).split() if _key(t)]
-        at = _anchor(last[-1]) if last else 0.0
-        if free(starts[-1] + _local_time(shots[-1], at)):
-            add(n - 1, "ding", at, "payoff button")
+        hit = next((t for t in reversed(last) if _key(t) in FAILURE_WORDS | IMPACT_WORDS), None)
+        at = _anchor(hit or last[-1]) if last else 0.0
+        if free(starts[-1] + _local_time(shots[-1], at)):  # karma ending: cut on the impact, not on a button
+            add(n - 1, "impact" if hit else "ding", at, "payoff impact" if hit else "payoff button")
     prev_set: object = None
     for i, s in enumerate(shots):
         if s.get("set") != prev_set and not any(str(c.get("name")) in AMBIENT_SFX for c in _sfx_list(s)):
@@ -823,6 +961,21 @@ MAX_SIMULTANEOUS_SFX = 2
 
 
 @dataclass(frozen=True)
+class PacingLimits:
+    dead_max_pct: float
+    events_per_10s: tuple[float, float]
+    longest_dead_max_s: float
+    max_event_gap_s: float
+
+
+# long form breathes more than a Short (chapters, explanations) but never sits dead > 2 s (QA rule for long)
+PACING_LIMITS: dict[str, PacingLimits] = {
+    "short": PacingLimits(DEAD_MAX_PCT, EVENTS_PER_10S, LONGEST_DEAD_MAX_S, MAX_EVENT_GAP_S),
+    "long": PacingLimits(8.0, (2.5, 9.0), 2.0, 4.5),
+}
+
+
+@dataclass(frozen=True)
 class Window:
     start: float
     visual: float
@@ -900,8 +1053,13 @@ def _runs(mask: np.ndarray) -> list[tuple[int, int]]:
     return out
 
 
-def pacing(video_path: str | Path, spec_timing: SpecTiming | None = None) -> PacingReport:
-    """Two-sided pacing gate on a rendered video: flags DEAD (boring) and OVERLOAD (cluttered) 0.5 s windows."""
+def pacing(video_path: str | Path, spec_timing: SpecTiming | None = None, kind: str = "short") -> PacingReport:
+    """Two-sided pacing gate on a rendered video: flags DEAD (boring) and OVERLOAD (cluttered) 0.5 s windows.
+
+    kind 'long' uses the scaled long-form limits (PACING_LIMITS)."""
+    if kind not in PACING_LIMITS:
+        raise ValueError(f"unknown format kind {kind!r}; valid: {', '.join(PACING_LIMITS)}")
+    lim = PACING_LIMITS[kind]
     p = _video(video_path)
     info = probe(p)
     dur = info.duration
@@ -973,8 +1131,8 @@ def pacing(video_path: str | Path, spec_timing: SpecTiming | None = None) -> Pac
                 mark(lo, hi, "silence")
     pts = [0.0] + events + [dur]
     for a, b in pairwise(pts):
-        if b - a > MAX_EVENT_GAP_S:
-            mark(a + MAX_EVENT_GAP_S, b, "no_event")
+        if b - a > lim.max_event_gap_s:
+            mark(a + lim.max_event_gap_s, b, "no_event")
     dead = np.array([any(r in ("still", "silence", "no_event") for r in rs) for rs in reasons])
 
     over: list[list[str]] = [[] for _ in range(nw)]
@@ -992,7 +1150,7 @@ def pacing(video_path: str | Path, spec_timing: SpecTiming | None = None) -> Pac
         c = wstart[k] + WINDOW_S / 2
         lo = min(max(0.0, c - span / 2), dur - span)
         cnt = sum(1 for e in events if lo <= e < lo + span)
-        if cnt * 10.0 / span > EVENTS_PER_10S[1]:
+        if cnt * 10.0 / span > lim.events_per_10s[1]:
             over[k].append("dense")
     for a, b in _runs(visual > VIS_CHAOS):
         if (b - a) * WINDOW_S > CHAOS_MAX_S:
@@ -1024,13 +1182,13 @@ def pacing(video_path: str | Path, spec_timing: SpecTiming | None = None) -> Pac
         breath = any(b - a >= BREATH_MIN_S for a, b in pairwise(bp))
 
     gates = [
-        Gate("dead_time", dead_pct < DEAD_MAX_PCT, f"{dead_pct:.1f} % dead (< {DEAD_MAX_PCT:g} %)"),
+        Gate("dead_time", dead_pct < lim.dead_max_pct, f"{dead_pct:.1f} % dead (< {lim.dead_max_pct:g} %)"),
         Gate("overload", overload_pct < OVERLOAD_MAX_PCT or not OVERLOAD_BLOCKS,
              f"{overload_pct:.1f} % overload (< {OVERLOAD_MAX_PCT:g} %)"
              + ("" if OVERLOAD_BLOCKS or overload_pct < OVERLOAD_MAX_PCT else "; WARN only (OVERLOAD_BLOCKS off)")),
-        Gate("event_rate", EVENTS_PER_10S[0] <= epm <= EVENTS_PER_10S[1],
-             f"{epm:.1f} events/10 s (need {EVENTS_PER_10S[0]:g}-{EVENTS_PER_10S[1]:g})"),
-        Gate("longest_dead", longest <= LONGEST_DEAD_MAX_S, f"{longest:.1f} s (<= {LONGEST_DEAD_MAX_S:g} s)"),
+        Gate("event_rate", lim.events_per_10s[0] <= epm <= lim.events_per_10s[1],
+             f"{epm:.1f} events/10 s (need {lim.events_per_10s[0]:g}-{lim.events_per_10s[1]:g})"),
+        Gate("longest_dead", longest <= lim.longest_dead_max_s, f"{longest:.1f} s (<= {lim.longest_dead_max_s:g} s)"),
         Gate("hook_motion", first > median, f"first second {first:.4f} vs median {median:.4f}"),
     ]
     if breath is not None:

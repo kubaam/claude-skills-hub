@@ -649,10 +649,12 @@ def stinger(mood: str, seed: int = 0) -> Arr:
 
 def render(mood: str, length: float, *, tempo: float | None = None, seed: int = 0, stop_at: float | None = None,
            bars: int = 8, drone_db: float = -10.0, fade_out: float = 1.5, stereo: bool = False,
-           stingers: Sequence[float] = (), stinger_db: float = 3.0) -> Arr:
+           stingers: Sequence[float] = (), stinger_db: float = 3.0,
+           gaps: Sequence[tuple[float, float]] = ()) -> Arr:
     """Music bed of ``length`` seconds (tiled loop). With ``stop_at`` the music cuts there (20 ms ramp)
     and a low drone ``drone_db`` relative to the music RMS continues to the end. Each time in
-    ``stingers`` gets a hit on the nearest beat, ``stinger_db`` over the music RMS."""
+    ``stingers`` gets a hit on the nearest beat, ``stinger_db`` over the music RMS. Each (start, end) in ``gaps``
+    is silence (15 ms ramps): the punchline beat (viral-playbook: 0.3-0.8 s of nothing sells the joke)."""
     n = n_samples(length)
     bpm = _bpm(mood, tempo)
     loop = render_loop(mood, tempo=bpm, seed=seed, bars=bars, stereo=True).astype(np.float64)
@@ -680,6 +682,20 @@ def render(mood: str, length: float, *, tempo: float | None = None, seed: int = 
         at = round(snap_to_beat(t, mood, bpm) * SR)
         for ch in range(2):
             place(out[:, ch], hit[:, ch], at, g)
+    if gaps:
+        g = np.ones(n)
+        r = max(1, int(0.015 * SR))
+        ramp = (1 - np.cos(np.linspace(0.0, np.pi, r))) / 2  # 0 -> 1
+        for a, b in gaps:
+            if not (math.isfinite(a) and math.isfinite(b) and 0.0 <= a < b):
+                raise ValueError(f"gap must be 0 <= start < end, got ({a}, {b})")
+            ka, kb = min(n, round(a * SR)), min(n, round(b * SR))
+            g[ka:kb] = 0.0
+            lo = max(0, ka - r)
+            g[lo:ka] = np.minimum(g[lo:ka], ramp[::-1][r - (ka - lo):])
+            hi = min(n, kb + r)
+            g[kb:hi] = np.minimum(g[kb:hi], ramp[:hi - kb])
+        out *= g[:, None]
     kf = min(n // 2, int(fade_out * SR))
     if kf > 1:
         out[n - kf:] *= ((1 + np.cos(np.linspace(0.0, np.pi, kf))) / 2)[:, None]

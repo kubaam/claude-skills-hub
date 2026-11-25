@@ -1,10 +1,13 @@
-"""Film render orchestration: spec -> lint -> voice -> plan -> Blender per shot -> post -> H.264 -> mix/mux -> QA.
+"""Film render orchestration: spec -> lint -> voice -> plan (+ set dressing) -> Blender per shot -> post -> H.264 ->
+music + SFX + foley mix -> mux -> QA (incl. the closed-world check) + pacing.
 
     python -X utf8 -m stickstudio.render SPEC.json OUT_DIR [--stills] [--storyboard sheet.png] [--force]
 
-Per-shot Blender renders are cached in OUT_DIR/shots/NN (keyed by a fingerprint of the shot plan); `shots` forces
-those indices to re-render. Post runs per film frame: transition from the previous shot's handle frames, fx
-overlays, POV vignette, burned captions; frames are piped raw into ffmpeg (libx264 CRF 17, yuv420p, faststart).
+Per-shot Blender renders are cached in OUT_DIR/shots/NN (keyed by a fingerprint of the shot plan) and resume after a
+crash: frames already written under the same fingerprint are kept. Long-form films encode one video segment and one
+unmastered audio premix per chapter (each cached by its inputs), concatenate them, and master the audio in one pass.
+Post runs per film frame: transition from the previous shot's handle frames, fx overlays, POV vignette, chapter
+title cards, burned captions; frames are piped raw into ffmpeg (libx264 CRF 17, yuv420p, faststart).
 """
 
 from __future__ import annotations
@@ -28,26 +31,46 @@ from PIL import Image, ImageDraw, ImageFont
 from . import fx as fxmod
 from . import retention
 from .blender import BlenderError, run_blender
-from .captions import Caption, CaptionStyle, Word, burn, group_words
+from .captions import Caption, CaptionStyle, Word, burn, group_words, resolve_font
 from .draw import Canvas, font
-from .lint import LintReport, format_report, lint_script, lint_shots
-from .plan import TRANSITION_S, ShotPlan, ShotTiming, plan_film, resolve_time, shot_move, shot_timings, write_shot
+from .lint import (ESC_SHOT_WORDS, LONG_WPS_ERROR, QUOTED_RE, SHOT_MAX_S, LintReport, format_report, lint_format,
+                   lint_script, lint_shots, reveal_index)
+from .plan import (EST_WORDS_PER_S, REAL_WORDS_PER_S, TRANSITION_S, ShotPlan, ShotTiming, look_of, plan_film,
+                   resolve_time, shot_move, shot_timings, write_shot)
 from .spec import Film, parse, read
 
 BLENDER_TIMEOUT_S = 3600.0
-BLENDER_WORKERS = max(1, min(2, (os.cpu_count() or 2) // 4))  # stills: one frame each, scene build (CPU) dominates
+# stills: one Blender at a time by default; two concurrent EEVEE processes on one GPU crash in
+# eevee::Instance::render_read_result (reproduced 2026-11-25 on the RTX 3080 Ti; the same plan alone renders fine)
+BLENDER_WORKERS = max(1, int(os.environ.get("STICKSTUDIO_STILL_WORKERS", "1")))
 # full shots: EEVEE is GPU-bound and parallel Blenders thrash the GPU (measured: 2 processes = 2x slower in total)
 RENDER_WORKERS = max(1, int(os.environ.get("STICKSTUDIO_RENDER_WORKERS", "1")))
 FFMPEG_TIMEOUT_S = 900.0
+RENDER_ATTEMPTS = 4  # a crash costs one Blender restart; frames already written are kept
 LINT_LIGHT = {"overcast": "day", "studio": "day"}  # lint knows day/golden/night only
 FX_DUR_S = {"impact": 0.28, "flash": 0.18, "confetti": 2.5, "speed_lines": 0.6}
-SPOKEN_WPS_MIN = 3.55  # narration words / spoken span; shot leads/tails bring the film to ~3.3-3.6 words/s
+SPOKEN_WPS_MIN = 3.55  # fixed-rate voices: narration words / spoken span below this re-synthesizes faster
 SPOKEN_WPS_TARGET = 3.75
 VOICE_RATE_MAX = 15  # %: above this edge-tts sounds rushed (review 2026-11-25); fit the script length instead
 VOICE_RATE_STEPS = 2
-VOICE_WPS_BAND = (2.6, 3.9)  # film words/s of a real edge-tts read at +0..+15 % (measured 2.77-2.85 here, Andrew +15 %)
+VOICE_WPS_BAND = (2.6, 3.9)  # film words/s of a real edge-tts read at -5..+15 % (measured 2.5-3.4 here)
+SENTENCE_PAUSE_S = {"short": 0.25, "long": 0.4}
 STORYBOARD_COLS = 7
 STORYBOARD_MAX_W = 540
+MUSIC_XFADE_S = 2.0  # chapter mood changes crossfade
+MUSIC_TAIL_FADE_S = 4 / 30  # the bed plays to the last frame (loop seam stays hidden)
+GAP_AFTER_QUOTE_S = 0.5  # silence after a mocking line ...
+GAP_BEFORE_HIT_S = 0.45  # ... and before the payoff hit (viral-playbook: 0.3-0.8 s)
+CARD_S = 1.6  # chapter title card on screen
+VOID_MAX = 0.004  # closed world: share of camera rays that may look into a hole below the horizon
+SKY_ONLY = (0.10, 0.30)  # a frame with < 10 % ground rays and > 30 % sky rays shows no land at all
+CHANGE_SFX: dict[tuple[object, str], tuple[str, float]] = {  # (item type, change channel) -> (sfx, gain dB)
+    ("airliner", "rip"): ("crash", -3.0), ("airliner", "crack_len"): ("metal_stress_creak", -4.0),
+    ("counter", "value"): ("click", -8.0), ("gauge", "value"): ("air_hiss", -10.0)}
+CHANGE_SFX_CLEAR_S = 0.3  # an authored cue this close to the change already covers it
+NO_PAN = frozenset({"whoosh", "swish", "sting", "wind", "water", "crowd_murmur", "fire_crackle", "bird_chirps"})
+SURFACE_OF_GROUND = {"grass": "grass", "field": "grass", "dirt": "grass", "sand": "grass", "snow": "grass",
+                     "asphalt": "stone", "stone": "stone", "floor": "wood"}
 
 
 class FilmLintError(RuntimeError):
@@ -77,17 +100,43 @@ class _Clock:
 
 
 # ---------------------------------------------------------------- lint / voice
+def predicted_duration(film: Film, timings: Sequence[ShotTiming]) -> float:
+    """Film length as the real voice will read it: measured when voiced, else scaled from the script estimate."""
+    total = sum(t.duration for t in timings)
+    if all(t.voice_src is not None for t in timings):
+        return total
+    return total * EST_WORDS_PER_S.get(film.format.kind, EST_WORDS_PER_S["short"]) / REAL_WORDS_PER_S
+
+
 def lint_film(film: Film, timings: Sequence[ShotTiming]) -> tuple[LintReport, LintReport]:
+    """(script + format report, shot report) for the planned timing; the format findings ride on the script report."""
     total = sum(t.duration for t in timings)
     voiced = all(t.voice_src is not None for t in timings)
-    # real voice timing: judge the measured read against what edge-tts actually speaks, not the 3.6 w/s estimate
-    script = lint_script(film.narration, total, film.style, wps_band=VOICE_WPS_BAND if voiced else None)
+    kind = film.format.kind
+    if kind == "long":  # written at the voice rate: judge the read against the long-form budget
+        band = LONG_WPS_ERROR if voiced else (2.7, 3.3)
+    else:  # real voice timing: judge the measured read against what edge-tts actually speaks
+        band = VOICE_WPS_BAND if voiced else None
+    script = lint_script(film.narration, total, film.style, wps_band=band)
+    texts = [s.text for s in film.shots]
+    reveal = reveal_index(texts)
+    starts = [t.start for t in timings]
+    chapters = [starts[i] for i, _ in film.chapters]
+    rehooks = [starts[s.index] for s in film.shots if s.beat == "rehook"]
+    used_sets = len({s.set for s in film.shots})
+    from .lint import count_words
+
+    pred = predicted_duration(film, timings)
+    fmt = lint_format(kind, pred, chapters, rehooks, used_sets,
+                      reveal_at=starts[reveal] if reveal is not None else None,
+                      voiced_wps=count_words(film.narration) / total if voiced and kind == "long" else None)
+    script.findings.extend(fmt.findings)
     rows: list[dict[str, object]] = []
     for s, t in zip(film.shots, timings):
         light = s.light or str(film.sets[s.set].world.get("preset", "day"))
         rows.append({"duration": t.duration, "camera": s.camera.type, "light": LINT_LIGHT.get(light, light),
-                     "move": shot_move(film, s), "text": s.text})
-    return script, lint_shots(rows)
+                     "move": shot_move(film, s), "text": s.text, "reveal": s.index == reveal})
+    return script, lint_shots(rows, SHOT_MAX_S.get(kind, SHOT_MAX_S["short"]), 6.0 if kind == "long" else 4.0)
 
 
 def _findings(rep: LintReport) -> list[dict[str, object]]:
@@ -96,16 +145,43 @@ def _findings(rep: LintReport) -> list[dict[str, object]]:
 
 
 def narrate(film: Film, audio_dir: Path) -> tuple[list[Word], Path] | None:
-    """TTS the whole narration once (natural prosody); None when the voice is disabled."""
+    """TTS the whole narration once (natural prosody); None when the voice is disabled.
+
+    rate 'auto' (default): voice.fit_rate picks the slowest natural rate (-5..+15 %) whose read, with sentence
+    pauses, fits the 3.0 words/s budget; a script too long even at +15 % is read at +15 % and the overflow (words to
+    cut) is written to voice_fit.json. A fixed rate ('+8%') is raised in steps only when the read is too slow."""
     if not film.voice.enabled:
         return None
-    from .voice import synthesize
-
     from .lint import count_words
+    from .voice import VoiceFitError, add_sentence_pauses, fit_rate, split_sentences, synthesize
 
+    audio_dir.mkdir(parents=True, exist_ok=True)
+    n_words = count_words(film.narration)
+    if film.voice.rate == "auto":
+        pause = film.voice.sentence_pause
+        pause = SENTENCE_PAUSE_S.get(film.format.kind, 0.25) if pause is None else pause
+        target = max(1.0, n_words / REAL_WORDS_PER_S - 0.25)  # film = spoken span + lead/tail padding
+        info: dict[str, object] = {"target_s": round(target, 2), "sentence_pause": pause}
+        try:
+            fit = fit_rate(film.narration, target, film.voice.voice, sentence_pause=pause or None,
+                           out_path=audio_dir / "narration.wav")
+            rate, res = fit.rate, fit.result
+            info |= {"rate": rate, "span_s": round(fit.span, 2), "tried": fit.tried, "fits": True}
+        except VoiceFitError as exc:
+            rate = exc.rate
+            res = synthesize(film.narration, audio_dir / "narration_raw.wav", film.voice.voice, rate)
+            if pause:
+                res = add_sentence_pauses(res, split_sentences(film.narration), pause, audio_dir / "narration.wav")
+            else:
+                shutil.copyfile(res.wav_path, audio_dir / "narration.wav")
+            info |= {"rate": rate, "span_s": round(exc.span, 2), "fits": False, "words_to_cut": exc.words_to_cut}
+        if Path(res.wav_path).resolve() != (audio_dir / "narration.wav").resolve():
+            shutil.copyfile(res.wav_path, audio_dir / "narration.wav")
+        (audio_dir / "voice_fit.json").write_text(json.dumps(info, indent=1), "utf-8")
+        (audio_dir / "voice_rate.txt").write_text(rate, "utf-8")
+        return [Word(w.text, w.start, w.end) for w in res.words], audio_dir / "narration.wav"
     rate = film.voice.rate
     res = synthesize(film.narration, audio_dir / "narration.wav", film.voice.voice, rate)
-    n_words = count_words(film.narration)
     for _ in range(VOICE_RATE_STEPS):  # edge-tts reads slower than the script pace: raise the rate, never lower it
         span = res.words[-1].end - res.words[0].start if res.words else 0.0
         wps = n_words / span if span > 0 else math.inf
@@ -142,40 +218,71 @@ def voice_track(raw_wav: Path, timings: Sequence[ShotTiming], total: float, out_
 # ---------------------------------------------------------------- Blender
 def _fingerprint(sp: ShotPlan, film: Film) -> str:
     pd = sp.plan_dict(film, {a.id: Path(a.id) for a in sp.actors})
-    looks = [repr(film.cast[a.id].look) for a in sp.actors]
+    looks = [repr(look_of(film, a)) for a in sp.actors]
     blob = json.dumps(pd, sort_keys=True) + repr([a.cards for a in sp.actors]) + repr(looks)
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 
 
 def render_shot(sp: ShotPlan, film: Film, shot_dir: Path, force: bool = False,
                 timeout: float = BLENDER_TIMEOUT_S) -> tuple[list[Path], bool]:
-    """Blender frames for one shot (still_0001.png ...), reusing a cached render when the plan is unchanged.
+    """Blender frames for one shot (still_0001.png ...), reusing a cached render when the plan is unchanged and
+    resuming a crashed one (frames written under the same pending fingerprint are kept).
 
     Frames are rendered through build.py's --stills path: its animation path (render(animation=True)) segfaults in
     Blender 5.3 (deg_check_base_in_depsgraph) after frame 1 on some shots with character cards."""
     fp = _fingerprint(sp, film)
-    fp_file = shot_dir / "fingerprint.txt"
+    fp_file, pending = shot_dir / "fingerprint.txt", shot_dir / "fingerprint.pending"
     frames = sorted(shot_dir.glob("still_*.png"))
     if not force and fp_file.is_file() and fp_file.read_text("utf-8") == fp and len(frames) == sp.timing.rendered:
+        if not (shot_dir / "world_check.json").is_file():  # frames from before the check existed
+            _world_check_only(shot_dir / "plan.json", shot_dir, sp.timing.rendered, timeout)
         return frames, True
-    for f in frames:
-        f.unlink()
-    if (shot_dir / "cards").is_dir():
-        shutil.rmtree(shot_dir / "cards")
-    plan_path = write_shot(sp, film, shot_dir)
-    todo = list(range(1, sp.timing.rendered + 1))
-    try:
-        run_blender(plan_path, shot_dir, stills=todo, timeout=timeout, log=shot_dir / "blender.log")
-    except BlenderError:  # EEVEE crashes now and then mid-shot (render_read_result): resume once from the gap
-        left = [k for k in todo if not (shot_dir / f"still_{k:04d}.png").is_file()]
-        run_blender(plan_path, shot_dir, stills=left, timeout=timeout, log=shot_dir / "blender_retry.log")
-    frames = [shot_dir / f"still_{k:04d}.png" for k in todo]
+    resume = not force and pending.is_file() and pending.read_text("utf-8") == fp
+    if not resume:
+        for f in frames:
+            f.unlink()
+        for name in ("world_check.json", "fingerprint.txt"):
+            (shot_dir / name).unlink(missing_ok=True)
+        if (shot_dir / "cards").is_dir():
+            shutil.rmtree(shot_dir / "cards")
+        shot_dir.mkdir(parents=True, exist_ok=True)
+        plan_path = write_shot(sp, film, shot_dir)
+        pending.write_text(fp, "utf-8")
+    else:
+        plan_path = shot_dir / "plan.json"
+        for f in frames:  # a frame cut off mid-write by the crash or a kill is rendered again
+            try:
+                with Image.open(f) as im:
+                    im.verify()
+            except (OSError, SyntaxError):
+                f.unlink()
+    todo =[k for k in range(1, sp.timing.rendered + 1) if not (shot_dir / f"still_{k:04d}.png").is_file()]
+    for attempt in range(RENDER_ATTEMPTS):  # EEVEE crashes now and then (render_read_result): resume from the gap
+        if not todo:
+            break
+        try:
+            run_blender(plan_path, shot_dir, stills=todo, timeout=timeout,
+                        log=shot_dir / ("blender.log" if attempt == 0 else f"blender_retry{attempt}.log"))
+        except BlenderError:
+            if attempt == RENDER_ATTEMPTS - 1:
+                raise
+        todo = [k for k in todo if not (shot_dir / f"still_{k:04d}.png").is_file()]
+    frames = [shot_dir / f"still_{k:04d}.png" for k in range(1, sp.timing.rendered + 1)]
     frames = [f for f in frames if f.is_file()]
     if len(frames) != sp.timing.rendered:
         raise RuntimeError(f"shot {sp.timing.index}: Blender wrote {len(frames)} frames, expected "
                            f"{sp.timing.rendered} in {shot_dir}")
+    if not (shot_dir / "world_check.json").is_file():  # the last attempt crashed after its frames, in the ray check
+        _world_check_only(plan_path, shot_dir, sp.timing.rendered, timeout)
     fp_file.write_text(fp, "utf-8")
+    pending.unlink(missing_ok=True)
     return frames, False
+
+
+def _world_check_only(plan_path: Path, shot_dir: Path, n: int, timeout: float) -> None:
+    ks = list(range(1, n + 1))
+    run_blender(plan_path, shot_dir, stills=sorted({*ks[::15], ks[-1]}), timeout=timeout,
+                log=shot_dir / "blender_check.log", check_only=True)
 
 
 def render_stills(film: Film, plans: Sequence[ShotPlan], out_dir: Path, workers: int = BLENDER_WORKERS,
@@ -187,11 +294,48 @@ def render_stills(film: Film, plans: Sequence[ShotPlan], out_dir: Path, workers:
         if d.is_dir():
             shutil.rmtree(d)
         plan_path = write_shot(sp, film, d, frames=[sp.timing.frames // 2])
-        still = run_blender(plan_path, d, stills=[1], timeout=timeout, log=d / "blender.log")[0]
+        try:
+            still = run_blender(plan_path, d, stills=[1], timeout=timeout, log=d / "blender.log")[0]
+        except BlenderError:  # EEVEE's rare render_read_result crash: one retry, a second failure is real
+            still = run_blender(plan_path, d, stills=[1], timeout=timeout, log=d / "blender_retry.log")[0]
         return still.replace(out_dir / f"shot_{sp.timing.index:02d}.png")
 
     with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:  # each job is a Blender subprocess
         return list(pool.map(one, plans))
+
+
+def world_gates(checks: dict[int, dict[str, list[float]]]) -> list[dict[str, object]]:
+    """closed_world (no hole below the horizon in any checked frame) and ground_visible (no shot that shows only
+    sky), from build.py's per-frame ray-cast check [void, ground, sky, cam_z]."""
+    worst_void, worst_shot = 0.0, None
+    sky_shots: list[str] = []
+    rows = 0
+    for i, frames in sorted(checks.items()):
+        vals = list(frames.values())
+        rows += len(vals)
+        if not vals:
+            continue
+        v = max(r[0] for r in vals)
+        if v > worst_void:
+            worst_void, worst_shot = v, i
+        only_sky = sum(1 for r in vals if r[1] < SKY_ONLY[0] and r[2] > SKY_ONLY[1]) / len(vals)
+        if only_sky > 0.5:
+            sky_shots.append(f"{i} ({only_sky:.0%} frames)")
+    return [
+        {"name": "closed_world", "passed": worst_void <= VOID_MAX and rows > 0,
+         "detail": (f"max {worst_void:.2%} of camera rays see a hole below the horizon (<= {VOID_MAX:.1%})"
+                    + (f", worst shot {worst_shot}" if worst_shot is not None else "") + f"; {rows} frames checked")},
+        {"name": "ground_visible", "passed": not sky_shots,
+         "detail": "every shot shows land" if not sky_shots else f"sky-only framing in shot {', '.join(sky_shots)}"},
+    ]
+
+
+def _world_checks(dirs: dict[int, Path]) -> dict[int, dict[str, list[float]]]:
+    out: dict[int, dict[str, list[float]]] = {}
+    for i, d in dirs.items():
+        f = d / "world_check.json"
+        out[i] = json.loads(f.read_text("utf-8")) if f.is_file() else {}
+    return out
 
 
 # ---------------------------------------------------------------- post
@@ -226,8 +370,33 @@ def _overlay(film: Film, sp: ShotPlan, k: int) -> Image.Image | None:
     return cv.finish()
 
 
+def chapter_card(img: Image.Image, number: int, title: str, age: float, style: CaptionStyle) -> Image.Image:
+    """Burn 'CHAPTER n' + the title as a pill near the top for CARD_S seconds (fade in 0.2 s, out 0.3 s)."""
+    a = min(1.0, age / 0.2, max(0.0, (CARD_S - age) / 0.3))
+    if a <= 0:
+        return img
+    w, h = img.size
+    path, _ = resolve_font(style)
+    big = ImageFont.truetype(str(path), max(12, round(w * 0.075)))
+    small = ImageFont.truetype(str(path), max(10, round(w * 0.038)))
+    layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    head = f"CHAPTER {number}"
+    tw = max(d.textlength(title.upper(), font=big), d.textlength(head, font=small))
+    pad = round(w * 0.04)
+    y0 = round(h * 0.12)
+    bh = round(w * 0.075 + w * 0.038 + pad * 1.8)
+    d.rounded_rectangle((w / 2 - tw / 2 - pad, y0, w / 2 + tw / 2 + pad, y0 + bh), radius=round(pad * 0.8),
+                        fill=(24, 20, 30, round(215 * a)))
+    d.text((w / 2, y0 + pad * 0.6), head, font=small, anchor="mt", fill=(242, 194, 48, round(255 * a)))
+    d.text((w / 2, y0 + pad * 0.9 + w * 0.038), title.upper(), font=big, anchor="mt", fill=(255, 255, 255, round(255 * a)),
+           stroke_width=max(1, round(w * 0.004)), stroke_fill=(10, 8, 12, round(255 * a)))
+    return Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB")
+
+
 def _post_frame(film: Film, plans: Sequence[ShotPlan], frames: Sequence[Sequence[Path]], i: int, k: int,
-                captions: Sequence[Caption], style: CaptionStyle) -> Image.Image:
+                captions: Sequence[Caption], style: CaptionStyle,
+                chapter_no: dict[int, int] | None = None) -> Image.Image:
     sp = plans[i]
     img = Image.open(frames[i][k]).convert("RGB")
     n_tr = round(TRANSITION_S[sp.shot.transition] * film.format.fps) if i > 0 else 0
@@ -240,30 +409,37 @@ def _post_frame(film: Film, plans: Sequence[ShotPlan], frames: Sequence[Sequence
         img = Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB")
     if sp.shot.camera.type == "pov":
         img = fxmod.vignette(img, 0.45)
+    ch = sp.shot.chapter
+    if ch is not None and ch.card and k / film.format.fps < CARD_S:
+        img = chapter_card(img, (chapter_no or {}).get(sp.timing.index, 1), ch.title, k / film.format.fps, style)
     if film.captions.enabled:
         img = burn(img, captions, sp.timing.start + k / film.format.fps, style)
     return img
 
 
 def encode(film: Film, plans: Sequence[ShotPlan], frames: Sequence[Sequence[Path]], out_mp4: Path,
-           timeout: float = FFMPEG_TIMEOUT_S) -> Path:
+           timeout: float = FFMPEG_TIMEOUT_S, shots: range | None = None) -> Path:
+    """H.264 of the shots in `shots` (default all) with every post effect."""
     w, h, fps = film.format.width, film.format.height, film.format.fps
     captions = film_captions(film, [p.timing for p in plans]) if film.captions.enabled else []
     style = CaptionStyle(fps=float(fps))
+    chapter_no = {i: n for n, (i, _) in enumerate(film.chapters, 1)}
     log = out_mp4.with_suffix(".ffmpeg.log")
     cmd = ["ffmpeg", "-y", "-hide_banner", "-nostdin", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
            "-s", f"{w}x{h}", "-r", str(fps), "-i", "-", "-an", "-c:v", "libx264", "-preset", "medium", "-crf", "17",
            "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out_mp4)]
+    rng = shots if shots is not None else range(len(plans))
     t0 = time.monotonic()
     with log.open("wb") as err:
         proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=err)
         assert proc.stdin is not None
         try:
-            for i, sp in enumerate(plans):
+            for i in rng:
+                sp = plans[i]
                 for k in range(sp.timing.frames):
                     if time.monotonic() - t0 > timeout:
                         raise EncodeError(f"encoding {out_mp4.name} exceeded {timeout:.0f}s at shot {i} frame {k}")
-                    img = _post_frame(film, plans, frames, i, k, captions, style)
+                    img = _post_frame(film, plans, frames, i, k, captions, style, chapter_no)
                     if img.size != (w, h):
                         raise EncodeError(f"shot {i} frame {k}: {img.size} != {w}x{h}")
                     proc.stdin.write(img.tobytes())
@@ -282,28 +458,274 @@ def encode(film: Film, plans: Sequence[ShotPlan], frames: Sequence[Sequence[Path
     return out_mp4
 
 
+def segments(film: Film) -> list[range]:
+    """Shot ranges encoded (and premixed) separately: one per chapter for long-form, the whole film otherwise."""
+    n = len(film.shots)
+    starts = [i for i, _ in film.chapters] if film.format.kind == "long" else []
+    starts = sorted({0, *starts})
+    return [range(a, b) for a, b in zip(starts, [*starts[1:], n])]
+
+
+def encode_segments(film: Film, plans: Sequence[ShotPlan], frames: Sequence[Sequence[Path]], seg_dir: Path,
+                    out_mp4: Path, fingerprints: Sequence[str]) -> tuple[Path, list[dict[str, object]]]:
+    """Encode each segment once (cached by its shots' fingerprints, captions and chapter cards) and concatenate them
+    losslessly; a crash or a change re-encodes only the affected segments."""
+    seg_dir.mkdir(parents=True, exist_ok=True)
+    caps = film_captions(film, [p.timing for p in plans]) if film.captions.enabled else []
+    rows: list[dict[str, object]] = []
+    files: list[Path] = []
+    for n, rng in enumerate(segments(film)):
+        a = plans[rng.start].timing.start
+        b = plans[rng.stop - 1].timing.start + plans[rng.stop - 1].timing.duration
+        key = hashlib.sha256(json.dumps({
+            "fp": [fingerprints[i] for i in range(max(0, rng.start - 1), rng.stop)],
+            "caps": [(c.text, round(c.start, 3), round(c.end, 3)) for c in caps if c.end > a and c.start < b],
+            "fmt": [film.format.width, film.format.height, film.format.fps],
+            "ch": [repr(plans[i].shot.chapter) for i in rng], "tr": [plans[i].shot.transition for i in rng]},
+            sort_keys=True, default=str).encode()).hexdigest()
+        mp4, keyf = seg_dir / f"seg_{n:02d}.mp4", seg_dir / f"seg_{n:02d}.key"
+        cached = mp4.is_file() and keyf.is_file() and keyf.read_text("utf-8") == key
+        if not cached:
+            keyf.unlink(missing_ok=True)
+            encode(film, plans, frames, mp4, shots=rng)
+            keyf.write_text(key, "utf-8")
+        rows.append({"segment": n, "shots": [rng.start, rng.stop - 1], "cached": cached})
+        files.append(mp4)
+    if len(files) == 1:
+        shutil.copyfile(files[0], out_mp4)
+        return out_mp4, rows
+    lst = seg_dir / "concat.txt"
+    lst.write_text("".join(f"file '{f.resolve().as_posix()}'\n" for f in files), "utf-8")
+    proc = subprocess.run(["ffmpeg", "-y", "-hide_banner", "-nostdin", "-loglevel", "error", "-f", "concat", "-safe",
+                           "0", "-i", str(lst), "-c", "copy", "-movflags", "+faststart", str(out_mp4)],
+                          capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=FFMPEG_TIMEOUT_S)
+    if proc.returncode != 0:
+        raise EncodeError(f"concat of {len(files)} segments failed: {proc.stderr[-1500:]}")
+    return out_mp4, rows
+
+
 # ---------------------------------------------------------------- audio
-def mix_audio(film: Film, timings: Sequence[ShotTiming], audio_dir: Path, voice_wav: Path | None) -> Path | None:
-    """Voice (re-timed) + music bed + word-anchored SFX, loudness-normalised; None when there is nothing to mix."""
-    from .mix import Cue, mix, write_wav
+def set_surface(film: Film, set_id: str) -> str:
+    """Footstep surface of a set: authored `surface`, else from its ground kind / room / water."""
+    st = film.sets[set_id]
+    if st.surface:
+        return st.surface
+    for it in st.items:
+        if it.get("type") == "room":
+            return "wood"
+        if it.get("type") == "ground":
+            return SURFACE_OF_GROUND.get(str(it.get("kind", "grass")), "grass")
+    return "water" if any(it.get("type") == "water" for it in st.items) else "grass"
+
+
+def _pan(x01: float) -> float:
+    return max(-0.6, min(0.6, (x01 - 0.5) * 1.2))
+
+
+def spec_cues(film: Film, plans: Sequence[ShotPlan]) -> list[tuple[float, str, float, int, float]]:
+    """(film t, sfx name, gain dB, seed, pan) for every spec/director SFX. A cue on the word of a pose key lands on
+    the take's contact frame (the overshoot), not on its start; pan follows the subject's screen x."""
+    from .actions import take_timing
+    from .spec import word_key
+
+    w, h, fps = film.format.width, film.format.height, film.format.fps
+    out = []
+    for sp in plans:
+        s, tm = sp.shot, sp.timing
+        for j, c in enumerate(s.sfx):
+            t = resolve_time(c.at, tm, s.text)
+            if isinstance(c.at, str):
+                for a in s.actors:
+                    k = next((k for k in a.keys if k.pose is not None and isinstance(k.at, str)
+                              and word_key(k.at.removeprefix("word:")) == word_key(c.at.removeprefix("word:"))), None)
+                    if k is not None:
+                        tt = take_timing(k.take, fps)
+                        t += tt["settle"] - tt["action"]
+                        break
+            kf = min(tm.rendered - 1, max(0, round(t * fps)))
+            pan = 0.0 if c.name in NO_PAN else _pan(sp.subject_px(kf, w, h)[0] / w)
+            out.append((tm.start + t, c.name, c.gain_db, 31 * s.index + j, pan))
+        authored = [resolve_time(c.at, tm, s.text) for c in s.sfx]
+        types = {it.get("id"): it.get("type") for it in film.sets[s.set].items}
+        for j, ch in enumerate(s.changes):  # a story prop changing state is an action: it gets its own hit
+            t = resolve_time(ch.at, tm, s.text)
+            cue = next((CHANGE_SFX[(types.get(ch.id), k)] for k, _ in ch.to if (types.get(ch.id), k) in CHANGE_SFX),
+                       None)
+            if cue is None or any(abs(t - u) < CHANGE_SFX_CLEAR_S for u in authored):
+                continue
+            out.append((tm.start + t, cue[0], cue[1], 31 * s.index + 17 + j, 0.0))
+    return out
+
+
+def foley(film: Film, plans: Sequence[ShotPlan]) -> list[object]:
+    """Auto foley (footsteps, swishes, falls, landings) of the cast per shot, on the set's surface."""
+    from .foley import foley_cues, tracks_from_plan
+
+    out: list[object] = []
+    w, h, fps = film.format.width, film.format.height, film.format.fps
+    for sp in plans:
+        tracks = [t for t, a in zip(tracks_from_plan(sp, w, h), sp.actors) if not a.extra]
+        end = sp.timing.start + sp.timing.duration
+        out += [c for c in foley_cues(tracks, fps, set_surface(film, sp.shot.set), start=sp.timing.start)
+                if c.t < end]
+    return out
+
+
+def music_plan(film: Film, timings: Sequence[ShotTiming]) -> dict[str, object]:
+    """Music decisions: chapter beds, stop at the reveal, stingers on escalation peaks, gaps around punchlines."""
+    texts = [s.text for s in film.shots]
+    reveal = reveal_index(texts)
+    stop = film.music.stop_at_shot
+    stop_at = timings[stop].start if stop is not None and timings[stop].start > 0 else None
+    chapters = film.chapters if film.chapters else []
+    bounds = sorted({0, *[i for i, _ in chapters]})
+    beds = []
+    mood, seed = film.music.mood, film.music.seed
+    by_start = {i: c for i, c in chapters}
+    for a, b in zip(bounds, [*bounds[1:], len(film.shots)]):
+        ch = by_start.get(a)
+        if ch is not None:
+            mood = ch.mood or mood
+            seed = ch.seed if ch.seed is not None else seed
+        beds.append({"start": timings[a].start, "end": timings[b - 1].start + timings[b - 1].duration,
+                     "mood": mood, "seed": seed})
+    stingers = []
+    for a, b in zip(bounds, [*bounds[1:], len(film.shots)]):  # one hit per chapter: its last escalation shot
+        last = reveal if reveal is not None and a <= reveal < b else b
+        cand = [i for i in range(max(a, 1), last) if ESC_SHOT_WORDS.search(texts[i])]
+        if cand:
+            tm = timings[cand[-1]]
+            stingers.append(round(tm.start + (tm.words[0].start if tm.words else 0.1), 3))
+    gaps = []
+    for s, tm in zip(film.shots, timings):
+        if QUOTED_RE.search(s.text) and tm.words:
+            from .plan import quote_windows
+
+            for _, q_end in quote_windows(s, tm.words)[-1:]:
+                gaps.append((round(tm.start + q_end, 3), round(tm.start + q_end + GAP_AFTER_QUOTE_S, 3)))
+    last_s, last_tm = film.shots[-1], timings[-1]
+    hit = next((c for c in reversed(last_s.sfx) if c.name in ("impact", "ding", "low_hit")), None)
+    if hit is not None and len(film.shots) > 1:
+        t = last_tm.start + resolve_time(hit.at, last_tm, last_s.text)
+        gaps.append((round(max(0.0, t - GAP_BEFORE_HIT_S), 3), round(t, 3)))
+    return {"beds": beds, "stop_at": stop_at, "stingers": stingers, "gaps": gaps}
+
+
+def music_bed(film: Film, timings: Sequence[ShotTiming], mp: dict[str, object]) -> object:
+    """Stereo bed: per-chapter moods with 2 s equal-power crossfades, stop at the reveal, stingers, gaps."""
+    import numpy as np
+
     from .music import render as render_music
+    from .sfx import SR, n_samples
 
     total = sum(t.duration for t in timings)
-    cues = [Cue(c.name, tm.start + resolve_time(c.at, tm, s.text), c.gain_db, seed=31 * s.index + j)
-            for s, tm in zip(film.shots, timings) for j, c in enumerate(s.sfx)]
-    cues = [c for c in cues if c.t < total]
+    n = n_samples(total)
+    out = np.zeros((n, 2))
+    beds = mp["beds"]  # type: ignore[assignment]
+    stop_at = mp["stop_at"]
+    for i, bed in enumerate(beds):  # type: ignore[arg-type]
+        a, b = float(bed["start"]), float(bed["end"])
+        last = i == len(beds) - 1  # type: ignore[arg-type]
+        length = (b - a) + (0.0 if last else MUSIC_XFADE_S)
+        length = min(length, total - a)
+        rel = [t - a for t in mp["stingers"] if a <= t < a + length]  # type: ignore[union-attr]
+        gaps = [(max(0.0, g0 - a), g1 - a) for g0, g1 in mp["gaps"] if g1 > a and g0 < a + length]  # type: ignore[misc]
+        stop = float(stop_at) - a if stop_at is not None and a <= float(stop_at) < a + length else None  # type: ignore[arg-type]
+        if stop_at is not None and float(stop_at) < a:  # type: ignore[arg-type]
+            stop = 0.0  # after the reveal: the drone continues through later chapters
+        y = render_music(str(bed["mood"]), length, seed=int(bed["seed"]), stop_at=stop if stop is None or stop > 0 else None,
+                         stereo=True, fade_out=MUSIC_TAIL_FADE_S if last else 0.0, stingers=rel, gaps=gaps).astype(np.float64)
+        if stop == 0.0:
+            from .music import drone
+
+            lvl = float(np.sqrt(np.mean(y ** 2))) or 1.0
+            y = np.stack([drone(str(bed["mood"]), length, int(bed["seed"])),
+                          drone(str(bed["mood"]), length, int(bed["seed"]) + 1)], axis=1)[: len(y)] * lvl * 10 ** (-10 / 20)
+        k0 = round(a * SR)
+        m = min(len(y), n - k0)
+        y = y[:m]
+        if i > 0:  # fade in over the crossfade (equal power)
+            xf = min(m, round(MUSIC_XFADE_S * SR))
+            y[:xf] *= np.sin(np.linspace(0, math.pi / 2, xf))[:, None]
+        if not last:
+            xf = min(m, round(MUSIC_XFADE_S * SR))
+            y[m - xf:] *= np.cos(np.linspace(0, math.pi / 2, xf))[:, None]
+        out[k0:k0 + m] += y
+    return out
+
+
+def mix_audio(film: Film, timings: Sequence[ShotTiming], audio_dir: Path, voice_wav: Path | None,
+              plans: Sequence[ShotPlan] | None = None) -> tuple[Path | None, dict[str, object]]:
+    """Voice (re-timed) + music bed + spec SFX + foley, loudness-normalised; (None, info) when nothing to mix.
+
+    Long-form: one unmastered premix per chapter (cached by its inputs), concatenated, mastered once."""
+    import numpy as np
+
+    from .mix import Cue, decode_audio, master_to, mix, premix, write_wav
+    from .sfx import SR, n_samples
+
+    total = sum(t.duration for t in timings)
+    info: dict[str, object] = {}
+    if plans is not None:
+        sc = spec_cues(film, plans)
+        cues = [Cue(name, t, g, seed=seed, pan=pan) for t, name, g, seed, pan in sc]
+        fol = foley(film, plans)
+        cues += fol  # type: ignore[arg-type]
+        info["foley_cues"] = len(fol)
+    else:
+        cues = [Cue(c.name, tm.start + resolve_time(c.at, tm, s.text), c.gain_db, seed=31 * s.index + j)
+                for s, tm in zip(film.shots, timings) for j, c in enumerate(s.sfx)]
+    cues = [c for c in cues if 0 <= c.t < total]
+    info["sfx_cues"] = len(cues) - int(info.get("foley_cues", 0))  # type: ignore[call-overload]
     music = None
     if film.music.enabled:
-        stop = film.music.stop_at_shot
-        stop_at = timings[stop].start if stop is not None and timings[stop].start > 0 else None
-        music = render_music(film.music.mood, total, seed=film.music.seed, stop_at=stop_at)
+        mp = music_plan(film, timings)
+        info["music"] = mp
+        music = music_bed(film, timings, mp)
     out = audio_dir / "mix.wav"
-    if voice_wav is not None:
-        return mix(voice_wav, music, cues, out, total).path
-    if music is not None:  # no narration: the bed takes the voice's role as level reference
+    if voice_wav is None:
+        if music is None:
+            return None, info
         bed = write_wav(audio_dir / "music.wav", music)
-        return mix(bed, None, cues, out, total).path
-    return None
+        res = mix(bed, None, cues, out, total)
+        info |= {"lufs": res.lufs, "true_peak": res.true_peak}
+        return res.path, info
+    segs = segments(film)
+    if len(segs) == 1:
+        res = mix(voice_wav, music, cues, out, total)
+        info |= {"lufs": round(res.lufs, 2), "true_peak": round(res.true_peak, 2),
+                 "voice_over_music_db": None if res.voice_music_db is None else round(res.voice_music_db, 2)}
+        return res.path, info
+    voice = decode_audio(voice_wav)
+    n_total = n_samples(total)
+    parts: list[object] = []
+    rows = []
+    for k, rng in enumerate(segs):
+        a = timings[rng.start].start
+        b = total if rng.stop == len(timings) else timings[rng.stop].start
+        ka, kb = round(a * SR), min(n_total, round(b * SR))
+        v = np.zeros(kb - ka)
+        vs = voice[ka:kb]
+        v[:len(vs)] = vs
+        m = None if music is None else music[ka:kb]  # type: ignore[index]
+        seg_cues = [Cue(c.sound, c.t - a, c.gain_db, c.seed, c.dur, c.pan) for c in cues if a <= c.t < b]
+        key = hashlib.sha256(np.ascontiguousarray(v).tobytes() + (b"" if m is None else np.ascontiguousarray(m).tobytes())
+                             + repr([(c.sound if isinstance(c.sound, str) else "arr", round(c.t, 4), c.gain_db, c.seed,
+                                      round(c.pan, 3)) for c in seg_cues]).encode()).hexdigest()
+        f, keyf = audio_dir / f"premix_{k:02d}.npy", audio_dir / f"premix_{k:02d}.key"
+        cached = f.is_file() and keyf.is_file() and keyf.read_text("utf-8") == key
+        if cached:
+            bus = np.load(f)
+        else:
+            bus, _ = premix(v, m, seg_cues, kb - ka, what=f"segment {k}")
+            np.save(f, bus.astype(np.float32))
+            keyf.write_text(key, "utf-8")
+        parts.append(bus)
+        rows.append({"segment": k, "start": round(a, 2), "cached": cached})
+    whole = np.concatenate(parts, axis=0)  # type: ignore[arg-type]
+    res = master_to(whole, out)
+    info |= {"segments": rows, "lufs": round(res.lufs, 2), "true_peak": round(res.true_peak, 2)}
+    return res.path, info
 
 
 # ---------------------------------------------------------------- entry points
@@ -332,6 +754,19 @@ def directed(spec_path: str | Path) -> tuple[Film, dict[str, object], list[str]]
     return parse(spec_dict), spec_dict, changes
 
 
+def real_timing(film: Film, timings: Sequence[ShotTiming], cues: Sequence[tuple[float, str, float, int, float]]
+                ) -> retention.SpecTiming:
+    """The pacing gate's timeline from the real voice timing (the spec estimate drifts on long films)."""
+    reveal = reveal_index([s.text for s in film.shots])
+    speech = tuple((tm.start + tm.words[0].start, tm.start + tm.words[-1].end) for tm in timings if tm.words)
+    rv = None
+    if reveal is not None:
+        tm = timings[reveal]
+        rv = tm.start + (tm.words[min(1, len(tm.words) - 1)].start if tm.words else 0.3)
+    total = sum(t.duration for t in timings)
+    return retention.SpecTiming(total, speech, tuple(sorted((t, n) for t, n, *_ in cues)), (), rv)
+
+
 def make(spec_path: str | Path, out_dir: str | Path, stills_only: bool = False, shots: Sequence[int] | None = None,
          force: bool = False, words: Sequence[Word] | None = None, workers: int | None = None) -> Result:
     """Render a film spec to OUT_DIR/<slug>.mp4 (or per-shot stills) and write OUT_DIR/report.json.
@@ -356,20 +791,25 @@ def make(spec_path: str | Path, out_dir: str | Path, stills_only: bool = False, 
     total = sum(t.duration for t in timings)
     script_rep, shot_rep = lint_film(film, timings)
     lint_ok = script_rep.ok and shot_rep.ok
-    score = retention.score_script(film.narration, total)
+    score = retention.score_script(film.narration, total, film.format.kind)
     report: dict[str, object] = {
         "title": film.title, "spec": str(Path(spec_path).resolve()),
-        "format": {"width": film.format.width, "height": film.format.height, "fps": film.format.fps},
+        "format": {"kind": film.format.kind, "width": film.format.width, "height": film.format.height,
+                   "fps": film.format.fps},
         "duration": round(total, 3),
+        "chapters": [{"shot": i, "title": c.title, "start": round(timings[i].start, 2)} for i, c in film.chapters],
         "lint": {"ok": lint_ok, "script": _findings(script_rep), "shots": _findings(shot_rep)},
         "retention": {"script": {"verdict": score.verdict, "passed": score.passed, "total": score.total,
                                  "hook": score.hook.total, "parts": score.parts, "words_per_s": score.words_per_s,
                                  "fixes": score.fixes},
                       "director_changes": changes},
     }
+    fit_file = out / "audio" / "voice_fit.json"
     rate_file = out / "audio" / "voice_rate.txt"
     if words is None and film.voice.enabled and rate_file.is_file():
-        report["voice_rate"] = rate_file.read_text("utf-8")  # may be above the spec's rate (auto-raised)
+        report["voice_rate"] = rate_file.read_text("utf-8")
+        if fit_file.is_file():
+            report["voice_fit"] = json.loads(fit_file.read_text("utf-8"))
     report_path = out / "report.json"
     if (not lint_ok or not score.passed) and not force:
         report["error"] = "lint errors or retention gate failed; pass force=True to render anyway"
@@ -387,6 +827,7 @@ def make(spec_path: str | Path, out_dir: str | Path, stills_only: bool = False, 
     if stills_only:
         t0 = time.monotonic()
         result.stills = render_stills(film, [plans[i] for i in picked], out / "stills", workers or BLENDER_WORKERS)
+        report["world_check"] = world_gates(_world_checks({i: out / "stills" / f"{i:02d}" for i in picked}))
         clock.lap("blender", t0)
     else:
         t0 = time.monotonic()
@@ -397,12 +838,16 @@ def make(spec_path: str | Path, out_dir: str | Path, stills_only: bool = False, 
         frames = [fr for fr, _ in done]
         for row, (_, cached) in zip(shot_rows, done):
             row["cached"] = cached
+        wgates = world_gates(_world_checks({p.timing.index: out / "shots" / f"{p.timing.index:02d}" for p in plans}))
         slug = re.sub(r"[^a-z0-9]+", "-", film.title.lower()).strip("-") or "film"
         t0 = time.monotonic()
-        silent = encode(film, plans, frames, out / f"{slug}.video.mp4")
+        fps_ = [(out / "shots" / f"{p.timing.index:02d}" / "fingerprint.txt").read_text("utf-8") for p in plans]
+        silent, seg_rows = encode_segments(film, plans, frames, out / "segments", out / f"{slug}.video.mp4", fps_)
+        report["segments"] = seg_rows
         clock.lap("encode", t0)
         t0 = time.monotonic()
-        mixed = mix_audio(film, timings, out / "audio", voice_wav)
+        mixed, audio_info = mix_audio(film, timings, out / "audio", voice_wav, plans)
+        report["audio_mix"] = audio_info
         final = out / f"{slug}.mp4"
         if mixed is not None:
             from .mix import mux
@@ -419,13 +864,20 @@ def make(spec_path: str | Path, out_dir: str | Path, stills_only: bool = False, 
         try:
             qa = run_gates(final, {"width": film.format.width, "height": film.format.height,
                                    "fps": float(film.format.fps), "duration": round(total, 3)})
-            report["qa"] = {"passed": qa.passed, "gates": [{"name": g.name, "passed": g.passed, "detail": g.detail}
-                                                           for g in qa.gates]}
-            pace = retention.pacing(final, retention.spec_timing(spec_dict))
+            gates = [{"name": g.name, "passed": g.passed, "detail": g.detail} for g in qa.gates] + wgates
+            pace = retention.pacing(final, real_timing(film, timings, spec_cues(film, plans)), film.format.kind)
+            if film.format.kind == "long":
+                gates += [
+                    {"name": "long_min_duration", "passed": total >= 480.0, "detail": f"{total:.1f} s (>= 480 s)"},
+                    {"name": "chapters", "passed": len(film.chapters) >= 1, "detail": f"{len(film.chapters)} chapters"},
+                    {"name": "no_dead_over_2s", "passed": pace.longest_dead_s <= 2.0,
+                     "detail": f"longest dead span {pace.longest_dead_s:.1f} s"}]
+            qa_ok = all(bool(g["passed"]) for g in gates)
+            report["qa"] = {"passed": qa_ok, "gates": gates}
             report["pacing"] = {"passed": pace.passed, "dead_pct": pace.dead_pct, "overload_pct": pace.overload_pct,
-                                "longest_dead_s": pace.longest_dead_s,
+                                "longest_dead_s": pace.longest_dead_s, "events_per_10s": pace.events_per_10s,
                                 "gates": [{"name": g.name, "passed": g.passed, "detail": g.detail} for g in pace.gates]}
-            result.qa_passed = qa.passed and pace.passed
+            result.qa_passed = qa_ok and pace.passed
             result.contact = contact_sheet(final, out / "contact.png")
         except QAError as exc:
             report["qa_error"] = str(exc)
@@ -435,7 +887,7 @@ def make(spec_path: str | Path, out_dir: str | Path, stills_only: bool = False, 
         report["audio"] = str(mixed) if mixed else None
     report["stills"] = [str(s) for s in result.stills]
     report["timings_s"] = clock.timings
-    report_path.write_text(json.dumps(report, indent=2), "utf-8")
+    report_path.write_text(json.dumps(report, indent=2, default=str), "utf-8")
     return result
 
 
@@ -455,8 +907,10 @@ def _fit(draw: ImageDraw.ImageDraw, text: str, fnt: ImageFont.FreeTypeFont | Ima
 
 
 def storyboard(spec_path: str | Path, out_png: str | Path, words: Sequence[Word] | None = None,
-               work_dir: str | Path | None = None) -> Path:
-    """Middle frame of every shot at preview resolution in a 7-column labelled grid, for review before rendering."""
+               work_dir: str | Path | None = None, shots: Sequence[int] | None = None,
+               estimate: bool = False) -> Path:
+    """Middle frame of every shot (or of `shots`) at preview resolution in a 7-column labelled grid, for review
+    before rendering. estimate=True times shots at the script estimate instead of a TTS read (long-form chapters)."""
     from dataclasses import replace
 
     film, _, _ = directed(spec_path)
@@ -465,9 +919,17 @@ def storyboard(spec_path: str | Path, out_png: str | Path, words: Sequence[Word]
     film = replace(film, quality="preview", format=replace(film.format, width=w, height=h))
     out = Path(out_png).resolve()
     work = Path(work_dir).resolve() if work_dir else out.with_suffix("")
-    timings, _, envelope = prepare(film, work, words)
+    if estimate and words is None:
+        timings, envelope = shot_timings(film, None), None
+    else:
+        timings, _, envelope = prepare(film, work, words)
     plans = plan_film(film, timings, envelope)
+    if shots is not None:
+        keep = set(shots)
+        plans = [p for p in plans if p.timing.index in keep]
     stills = render_stills(film, plans, work / "stills")
+    gates = world_gates(_world_checks({p.timing.index: work / "stills" / f"{p.timing.index:02d}" for p in plans}))
+    (work / "world_check.json").write_text(json.dumps(gates, indent=1), "utf-8")
     tw = w // 2
     th = h // 2
     size = max(10, tw // 14)  # 2 label lines that fit the thumbnail width, never the neighbour's
@@ -480,7 +942,7 @@ def storyboard(spec_path: str | Path, out_png: str | Path, words: Sequence[Word]
     for i, (sp, still) in enumerate(zip(plans, stills)):
         x, y = (i % cols) * (tw + 4), (i // cols) * (th + label_h)
         sheet.paste(Image.open(still).convert("RGB").resize((tw, th), Image.Resampling.LANCZOS), (x, y))
-        head = f"{i:02d} {sp.shot.camera.type} · {_keyword(sp.shot.text)}"
+        head = f"{sp.timing.index:02d} {sp.shot.camera.type} · {_keyword(sp.shot.text)}"
         draw.text((x + 4, y + th + 3), _fit(draw, head, head_f, tw - 8), fill=(250, 214, 90), font=head_f)
         draw.text((x + 4, y + th + 6 + size + 2), _fit(draw, sp.shot.text, text_f, tw - 8), fill=(225, 225, 225),
                   font=text_f)

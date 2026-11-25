@@ -65,6 +65,12 @@ class CardFrame:
     ik: dict[str, Vec] | None = None
     light: Vec | None = (-0.55, -0.83)  # screen-space direction toward the key light
     shade: float = 0.45
+    sway: float = 0.0  # secondary motion -1..1 (hair, tie, hat, flag follow-through)
+    smear_from: Pose | None = None  # previous frame's pose when this frame smears
+    smear: float = 0.0
+    t: float = 0.0  # film seconds (prop cycles: flame flicker, flag wave)
+    prop: str | None = None  # per-shot held prop ("none" = empty hands); None = the look's prop
+    prop_text: str | None = None
 
 
 def card_size(card_px: int) -> tuple[int, int]:
@@ -79,7 +85,9 @@ def render_card(look: Look, fr: CardFrame, card_px: int, ss: int = 2) -> "Canvas
     x0, _, z0, _ = CARD_BOX
     ground_y = h + z0 * card_px  # z0 < 0: ground sits a little above the bottom edge
     draw_figure(cv, look, FigureState(-x0 * card_px, ground_y, card_px, fr.pose, facing=fr.facing, face=fr.face,
-                                      ik=fr.ik, light=fr.light, shade=fr.shade))
+                                      ik=fr.ik, light=fr.light, shade=fr.shade, sway=fr.sway,
+                                      smear_from=fr.smear_from, smear=fr.smear, t=fr.t, prop=fr.prop,
+                                      prop_text=fr.prop_text))
     return cv
 
 
@@ -136,7 +144,7 @@ def write_plan(plan: dict[str, object], path: Path) -> Path:
 
 
 GPU_PREFER = (re.compile(r"nvidia|geforce|rtx|quadro", re.IGNORECASE),  # best first
-              re.compile(r"radeon rx|radeon pro|arc", re.IGNORECASE))
+              re.compile(r"radeon rx|radeon pro|\barc\b", re.IGNORECASE))
 _GPU_ROW = re.compile(r"^\s*(\d+)\s+([0-9a-f]+/[0-9a-f]+/[0-9a-f]+)\s+(.+?)\s*$", re.IGNORECASE)
 
 
@@ -167,8 +175,10 @@ def gpu_device() -> tuple[str | None, str] | None:
 
 
 def run_blender(plan_path: Path, out_dir: Path, stills: Sequence[int] | None = None, blend: Path | None = None,
-                timeout: float = 3600.0, log: Path | None = None) -> list[Path]:
-    """Render stills (1-based frame numbers) or the full animation. Returns the written PNG paths."""
+                timeout: float = 3600.0, log: Path | None = None, check_only: bool = False) -> list[Path]:
+    """Render stills (1-based frame numbers) or the full animation. Returns the written PNG paths.
+
+    check_only: no rendering, only build.py's closed-world ray check of `stills` (-> OUT_DIR/world_check.json)."""
     exe = find_blender()
     out_dir = Path(out_dir).resolve()  # Blender resolves relative paths against its own cwd
     plan_path = Path(plan_path).resolve()
@@ -181,6 +191,8 @@ def run_blender(plan_path: Path, out_dir: Path, stills: Sequence[int] | None = N
         cmd += ["--stills", ",".join(str(int(s)) for s in stills)]
     if blend:
         cmd += ["--blend", str(blend)]
+    if check_only:
+        cmd += ["--check"]
     try:
         proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout)
     except subprocess.TimeoutExpired as exc:
@@ -191,6 +203,8 @@ def run_blender(plan_path: Path, out_dir: Path, stills: Sequence[int] | None = N
     if proc.returncode != 0 or "[build] done" not in proc.stdout:
         tail = "\n".join(line for line in out.splitlines() if line.strip())[-2500:]
         raise BlenderError(f"Blender failed (exit {proc.returncode}) for {plan_path}:\n{tail}")
+    if check_only:
+        return []
     if stills:
         files = [out_dir / f"still_{int(s):04d}.png" for s in stills]
     else:

@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
 from stickstudio import retention  # noqa: E402
 from stickstudio import spec as film_spec  # noqa: E402
-from stickstudio.retention import (AMBIENT_GAIN_DB, AMBIENT_SFX, MIN_INTERRUPT_GAP_S, REVEAL_ROLL_DEG,  # noqa: E402
+from stickstudio.retention import (hook_family, ladder_steps, AMBIENT_GAIN_DB, AMBIENT_SFX, MIN_INTERRUPT_GAP_S, REVEAL_ROLL_DEG,  # noqa: E402
                                    TRANSITION_SFX, SpecTiming, boredom, direct, direct_with_changes, pacing,
                                    score_hook, score_script, spec_timing, strip_hints)
 
@@ -72,8 +72,29 @@ def test_hook_strong_vs_weak() -> None:
     assert year.parts["year"] < 0 and year.parts["filler"] < 0 and year.total < 70, year
     assert any("year" in f for f in year.fixes)
     rounded = score_hook("A pilot lands 400 planes but never leaves the airport.")
-    assert rounded.parts["number"] == 10 and any("odd" in f for f in rounded.fixes), rounded
+    assert rounded.parts["number"] == 3 and rounded.parts["family"] == 10, rounded  # numbers are a bonus now
     assert score_hook("").total == 0 and score_hook("").fixes
+    # the three hook classes that reached 11-35M views (viral-playbook section 2) all pass without a number
+    for hook, fam in (("He put a bronze ball in a dragon's mouth and warned the emperor.", "odd_act"),
+                      ("If you plant a tree beside an empty road, cars steer right into it.", "if_you"),
+                      ("Gambling is illegal in Japan. Yet there's a gambling hall on every street.", "rule_yet")):
+        sc = score_hook(hook)
+        assert hook_family(hook) == fam and sc.parts["family"] == 10 and sc.passed, (hook, sc)
+    assert hook_family("Things happen sometimes.") is None
+
+
+def test_ladder_bridge_and_karma() -> None:
+    from stickstudio.lint import bridge_index, reveal_index
+
+    sents = ["A farmer paints 39 signs but never sells one.", "You see, the road is empty.",
+             "In May one car stops.", "By June three cars stop.", "Then nine cars stop at once.",
+             "His neighbour laughs, \"Paint is cheap!\"", "Then the whole town comes.",
+             "You see, signs make drivers slow down.", "So the neighbour's barn falls over."]
+    assert bridge_index(sents) == 1 and reveal_index(sents) == 7
+    assert ladder_steps(sents) >= 3
+    sc = score_script(" ".join(sents), 30)
+    assert sc.parts["ladder"] == 10 and sc.parts["payoff"] == 10, sc.parts  # rising ladder + karma ending
+    assert reveal_index(["A b c d e.", "You see, x y."]) == 1  # too short for a bridge: it is the reveal
 
 
 def test_script_scores_and_gate() -> None:
@@ -86,7 +107,7 @@ def test_script_scores_and_gate() -> None:
     assert 1 <= len(bad.fixes) <= 5
     no_reveal = score_script(GOOD_SCRIPT.replace("You see, polished", "Polished"), 30)
     assert no_reveal.parts["reveal"] == 0 and no_reveal.total < good.total
-    slow = score_script(GOOD_SCRIPT, 60)
+    slow = score_script(GOOD_SCRIPT, 90)  # 1.2 words/s: far under the 2.8-3.8 band
     assert slow.parts["pacing"] == 0 and any("Pacing" in f for f in slow.fixes), slow.parts
     long_sentence = GOOD_SCRIPT.replace("Then the escalator grabs his boot.",
                                         "Then the long shiny escalator grabs his left boot and drags him all the way "

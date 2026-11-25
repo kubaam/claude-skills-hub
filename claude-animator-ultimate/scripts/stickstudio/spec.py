@@ -36,18 +36,23 @@ class SpecError(ValueError):
         super().__init__("; ".join(f"{p or '<root>'}: {m}" for p, m in errors))
 
 
+KINDS: tuple[str, ...] = ("short", "long")
+
+
 @dataclass(frozen=True)
 class Format:
     width: int = 1080
     height: int = 1920
     fps: int = 30
+    kind: str = "short"  # short: <= 60 s vertical Short; long: >= 8 min vertical long-form in chapters
 
 
 @dataclass(frozen=True)
 class VoiceSpec:
     enabled: bool = True
     voice: str = "en-US-AndrewMultilingualNeural"
-    rate: str = "+8%"
+    rate: str = "auto"  # auto = voice.fit_rate; "+8%" = that rate (raised only when the read is too slow)
+    sentence_pause: float | None = None  # min silence between sentences (s); None = per format kind
 
 
 @dataclass(frozen=True)
@@ -69,6 +74,7 @@ class CastMember:
     id: str
     look: Look
     height: float = 1.8
+    gait: str | None = None  # actions.GAIT_STYLES name
 
 
 @dataclass(frozen=True)
@@ -76,6 +82,9 @@ class SetSpec:
     id: str
     world: Json
     items: tuple[Json, ...]
+    surface: str | None = None  # sfx.SURFACES name for auto foley; None = from the ground / room
+    dress: str | None = None  # dress.LOCATIONS palette; None = inferred
+    density: float = 1.0
 
 
 @dataclass(frozen=True)
@@ -83,6 +92,8 @@ class Key:
     at: Time
     pose: PoseRef | None = None
     expr: str | None = None
+    mix: tuple[tuple[str, float], ...] | None = None  # blended expression, overrides expr
+    take: str = "snap"  # actions.TAKES timing of the pose change
 
 
 @dataclass(frozen=True)
@@ -95,6 +106,11 @@ class ActorShot:
     action: str = "none"
     to: Vec2 | None = None
     keys: tuple[Key, ...] = ()
+    mix: tuple[tuple[str, float], ...] | None = None
+    gait: str | None = None  # overrides the cast member's gait style
+    prop: str | None = None  # figure.PROPS name or "none"; None = the look's prop
+    prop_text: str | None = None
+    speaks: bool | None = None  # lip-sync to the shot's quoted words; None = auto (see plan.speaker_ids)
 
 
 @dataclass(frozen=True)
@@ -125,6 +141,26 @@ class FxCue:
 
 
 @dataclass(frozen=True)
+class Change:
+    id: str  # an item id of the shot's set
+    at: Time
+    dur: float
+    to: tuple[tuple[str, object], ...]  # (channel, value): value / crack_len / rip / at / yaw
+
+
+CHANGE_CHANNELS: dict[str, tuple[str, ...]] = {  # item type -> story-state channels (plus at/yaw for every item)
+    "airliner": ("crack_len", "rip"), "gauge": ("value",), "counter": ("value",), "hand_pump": ("value",)}
+
+
+@dataclass(frozen=True)
+class ChapterInfo:
+    title: str
+    card: bool = False
+    mood: str | None = None  # music mood from this chapter on (None = keep the film's)
+    seed: int | None = None
+
+
+@dataclass(frozen=True)
 class Shot:
     index: int
     text: str
@@ -137,6 +173,9 @@ class Shot:
     transition: str = "cut"
     duration: float | None = None
     split_at_word: str | None = None  # director hint; plan.py cuts in (lens x1.35) on this word in long shots
+    beat: str | None = None
+    chapter: ChapterInfo | None = None  # set on the first shot of each chapter
+    changes: tuple[Change, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -155,6 +194,11 @@ class Film:
     @property
     def narration(self) -> str:
         return " ".join(s.text.strip() for s in self.shots)
+
+    @property
+    def chapters(self) -> list[tuple[int, ChapterInfo]]:
+        """(first shot index, chapter) in order; empty for a film without chapters."""
+        return [(s.index, s.chapter) for s in self.shots if s.chapter is not None]
 
 
 # ---------------------------------------------------------------- schema validation
@@ -207,6 +251,8 @@ def _mini_validate(v: object, s: Json, root: Json, path: list[str | int]) -> Ite
         if not any(_is_type(v, str(t)) for t in types):
             yield p, f"{v!r} is not of type {' or '.join(map(repr, types))}"
             return
+    if "const" in s and v != s["const"]:
+        yield p, f"{v!r} is not {s['const']!r}"
     if "enum" in s:
         allowed = s["enum"]
         assert isinstance(allowed, list)
@@ -215,6 +261,8 @@ def _mini_validate(v: object, s: Json, root: Json, path: list[str | int]) -> Ite
     if isinstance(v, str):
         if "minLength" in s and len(v) < int(s["minLength"]):  # type: ignore[call-overload]
             yield p, f"{v!r} is too short"
+        if "maxLength" in s and len(v) > int(s["maxLength"]):  # type: ignore[call-overload]
+            yield p, f"{v!r} is too long"
         if "pattern" in s and not re.search(str(s["pattern"]), v):
             yield p, f"{v!r} does not match {s['pattern']!r}"
     if isinstance(v, (int, float)) and not isinstance(v, bool):
@@ -264,6 +312,48 @@ def schema_errors(data: object) -> list[tuple[str, str]]:
     return sorted({(_fmt_path(list(e.absolute_path)), e.message) for e in validator.iter_errors(data)})
 
 
+# ---------------------------------------------------------------- chapters
+CHAPTER_KEYS: tuple[str, ...] = ("title", "card", "music")
+
+
+def flatten(d: Json) -> tuple[Json, list[str]]:
+    """A spec with 'chapters' as the equivalent flat spec: every chapter's shots in order, the first one carrying a
+    'chapter' marker ({title, card, music}). Also returns each flat shot's path in the input ('chapters[1].shots[0]'),
+    so errors can point at what the author wrote. A spec without 'chapters' comes back unchanged (same object)."""
+    chapters = d.get("chapters")
+    if chapters is None:
+        shots = d.get("shots")
+        return d, [f"shots[{i}]" for i in range(len(shots))] if isinstance(shots, list) else []
+    if "shots" in d:
+        raise SpecError([("chapters", "give either 'shots' or 'chapters', not both")])
+    if not isinstance(chapters, list):
+        raise SpecError([("chapters", f"{chapters!r} is not of type 'array'")])
+    flat: list[object] = []
+    paths: list[str] = []
+    for i, ch in enumerate(chapters):
+        if not isinstance(ch, dict) or not isinstance(ch.get("shots"), list):
+            raise SpecError([(f"chapters[{i}]", "a chapter needs 'title' and a 'shots' list")])
+        for j, shot in enumerate(ch["shots"]):
+            if j == 0 and isinstance(shot, dict):
+                shot = dict(shot)
+                shot["chapter"] = {k: ch[k] for k in CHAPTER_KEYS if k in ch}
+            flat.append(shot)
+            paths.append(f"chapters[{i}].shots[{j}]")
+    out = {k: v for k, v in d.items() if k != "chapters"}
+    out["shots"] = flat
+    return out, paths
+
+
+def _repath(errs: list[tuple[str, str]], paths: list[str]) -> list[tuple[str, str]]:
+    out = []
+    for path, msg in errs:
+        m = re.match(r"shots\[(\d+)\]", path)
+        if m and int(m.group(1)) < len(paths):
+            path = paths[int(m.group(1))] + path[m.end():]
+        out.append((path, msg))
+    return out
+
+
 # ---------------------------------------------------------------- reference checks + resolution
 def word_key(text: str) -> str:
     """Normalised word for anchor matching: lowercase letters/digits only."""
@@ -311,6 +401,11 @@ def _check_expr(e: object, path: str, errs: list[tuple[str, str]]) -> None:
         errs.append((path, f"unknown expression {e!r}; known: {', '.join(EXPRESSIONS)}"))
 
 
+def _check_mix(m: object, path: str, errs: list[tuple[str, str]]) -> None:
+    for name in m if isinstance(m, dict) else ():
+        _check_expr(name, f"{path}.{name}", errs)
+
+
 def reference_errors(d: Json) -> list[tuple[str, str]]:
     """Cross-reference checks the schema cannot express (ids, names, anchors)."""
     errs: list[tuple[str, str]] = []
@@ -341,6 +436,7 @@ def reference_errors(d: Json) -> list[tuple[str, str]]:
             if "pose" in actor:
                 _check_pose(actor["pose"], f"{ap}.pose", errs)
             _check_expr(actor.get("expr"), f"{ap}.expr", errs)
+            _check_mix(actor.get("mix"), f"{ap}.mix", errs)
             if actor.get("action", "none") in MOVING_ACTIONS and "to" not in actor:
                 errs.append((f"{ap}.to", f"action {actor['action']!r} needs a 'to' destination"))
             for k, key in enumerate(actor.get("keys", [])):
@@ -349,6 +445,7 @@ def reference_errors(d: Json) -> list[tuple[str, str]]:
                 if "pose" in key:
                     _check_pose(key["pose"], f"{kp}.pose", errs)
                 _check_expr(key.get("expr"), f"{kp}.expr", errs)
+                _check_mix(key.get("mix"), f"{kp}.mix", errs)
         cam = shot["camera"]
         look_at = cam.get("look_at")
         if isinstance(look_at, str) and look_at not in ids:
@@ -365,6 +462,23 @@ def reference_errors(d: Json) -> list[tuple[str, str]]:
             _check_time(cue["at"], words, f"{sp}.sfx[{k}].at", errs)
         for k, cue in enumerate(shot.get("fx", [])):
             _check_time(cue["at"], words, f"{sp}.fx[{k}].at", errs)
+        set_items = {str(it["id"]): it for it in sets.get(shot["set"], {}).get("items", []) if "id" in it}
+        for k, ch in enumerate(shot.get("changes", [])):
+            cp = f"{sp}.changes[{k}]"
+            _check_time(ch["at"], words, f"{cp}.at", errs)
+            item = set_items.get(str(ch["id"]))
+            if item is None:
+                errs.append((f"{cp}.id", f"no item with id {ch['id']!r} in set {shot['set']!r}; ids: "
+                                         f"{', '.join(set_items) or '(none)'}"))
+                continue
+            allowed = CHANGE_CHANNELS.get(str(item["type"]), ()) + ("at", "yaw")
+            for chan in ch["to"]:
+                if chan not in allowed:
+                    errs.append((f"{cp}.to.{chan}", f"{item['type']} {ch['id']!r} has no state {chan!r}; "
+                                                    f"it has: {', '.join(allowed)}"))
+                elif chan in ("crack_len", "rip") and "crack" not in item:
+                    errs.append((f"{cp}.to.{chan}", f"airliner {ch['id']!r} needs 'crack' (the window index) "
+                                                    f"for {chan}"))
     music = d.get("music", {})
     assert isinstance(music, dict)
     stop = music.get("stop_at_shot")
@@ -377,14 +491,30 @@ def _time(v: object) -> Time:
     return float(v) if isinstance(v, (int, float)) else str(v)  # type: ignore[arg-type]
 
 
+def _mix(v: object) -> tuple[tuple[str, float], ...] | None:
+    return tuple((str(k), float(w)) for k, w in v.items()) if isinstance(v, dict) and v else None  # type: ignore[arg-type]
+
+
+def _chapter(v: object) -> ChapterInfo | None:
+    if not isinstance(v, dict):
+        return None
+    music = v.get("music") if isinstance(v.get("music"), dict) else {}
+    assert isinstance(music, dict)
+    return ChapterInfo(str(v["title"]), bool(v.get("card", False)),
+                       str(music["mood"]) if "mood" in music else None,
+                       int(music["seed"]) if "seed" in music else None)
+
+
 def _resolve(d: Json) -> Film:
     fmt = dict(d.get("format", {}))  # type: ignore[call-overload]
     voice = dict(d.get("voice", {}))  # type: ignore[call-overload]
     music = dict(d.get("music", {}))  # type: ignore[call-overload]
     caps = dict(d.get("captions", {}))  # type: ignore[call-overload]
-    cast = {cid: CastMember(cid, Look.from_spec({"style": "cartoon"} | dict(m["look"])), float(m.get("height", 1.8)))
+    cast = {cid: CastMember(cid, Look.from_spec({"style": "cartoon"} | dict(m["look"])), float(m.get("height", 1.8)),
+                            m.get("gait"))
             for cid, m in d["cast"].items()}  # type: ignore[attr-defined]
-    sets = {sid: SetSpec(sid, dict(s.get("world", {})), tuple(dict(it) for it in s["items"]))
+    sets = {sid: SetSpec(sid, dict(s.get("world", {})), tuple(dict(it) for it in s["items"]), s.get("surface"),
+                         s.get("dress"), float(s.get("density", 1.0)))
             for sid, s in d["sets"].items()}  # type: ignore[attr-defined]
     shots: list[Shot] = []
     for i, s in enumerate(d["shots"]):  # type: ignore[arg-type]
@@ -395,7 +525,10 @@ def _resolve(d: Json) -> Film:
                 id=a["id"], at=_vec2(a["at"]), facing=a.get("facing", "auto"), pose=a.get("pose", "stand"),
                 expr=a.get("expr", "neutral"), action=a.get("action", "none"),
                 to=_vec2(a["to"]) if "to" in a else None,
-                keys=tuple(Key(_time(k["at"]), k.get("pose"), k.get("expr")) for k in a.get("keys", [])))
+                keys=tuple(Key(_time(k["at"]), k.get("pose"), k.get("expr"), _mix(k.get("mix")), k.get("take", "snap"))
+                           for k in a.get("keys", [])),
+                mix=_mix(a.get("mix")), gait=a.get("gait"), prop=a.get("prop"), prop_text=a.get("prop_text"),
+                speaks=a.get("speaks"))
             for a in s.get("actors", []))
         shots.append(Shot(
             index=i, text=str(s["text"]).strip(), set=s["set"], light=s.get("light"),
@@ -412,14 +545,19 @@ def _resolve(d: Json) -> Film:
             sfx=tuple(SfxCue(c["name"], _time(c["at"]), float(c.get("gain_db", 0.0))) for c in s.get("sfx", [])),
             fx=tuple(FxCue(c["type"], _time(c["at"])) for c in s.get("fx", [])),
             transition=s.get("transition", "cut"),
-            duration=float(s["duration"]) if "duration" in s else None, split_at_word=s.get("split_at_word")))
+            duration=float(s["duration"]) if "duration" in s else None, split_at_word=s.get("split_at_word"),
+            beat=s.get("beat"), chapter=_chapter(s.get("chapter")),
+            changes=tuple(Change(str(c["id"]), _time(c["at"]), float(c.get("dur", 0.3)),
+                                 tuple((str(k), v) for k, v in c["to"].items())) for c in s.get("changes", []))))
     stop = music.get("stop_at_shot")
     return Film(
         title=str(d["title"]),
-        format=Format(int(fmt.get("width", 1080)), int(fmt.get("height", 1920)), int(fmt.get("fps", 30))),
+        format=Format(int(fmt.get("width", 1080)), int(fmt.get("height", 1920)), int(fmt.get("fps", 30)),
+                      str(fmt.get("kind", "short"))),
         quality=str(d.get("quality", "preview")), style=str(d.get("style", "story")),
         voice=VoiceSpec(bool(voice.get("enabled", True)), str(voice.get("voice", VoiceSpec.voice)),
-                        str(voice.get("rate", VoiceSpec.rate))),
+                        str(voice.get("rate", VoiceSpec.rate)),
+                        float(voice["sentence_pause"]) if "sentence_pause" in voice else None),
         music=MusicSpec(bool(music.get("enabled", True)), str(music.get("mood", "curious")),
                         int(stop) if stop is not None else None, int(music.get("seed", 0))),
         captions=CaptionSpec(bool(caps.get("enabled", True)), tuple(str(k) for k in caps.get("keywords", []))),
@@ -427,15 +565,18 @@ def _resolve(d: Json) -> Film:
 
 
 def parse(data: object) -> Film:
-    """Validate a decoded spec and resolve it; raises SpecError listing every problem with its path."""
+    """Validate a decoded spec and resolve it; raises SpecError listing every problem with its path.
+
+    A spec with 'chapters' is flattened first (see flatten); errors keep the author's chapter paths."""
     errs = schema_errors(data)
     if errs:
         raise SpecError(errs)
     assert isinstance(data, dict)
-    errs = reference_errors(data)
+    flat, paths = flatten(data)
+    errs = _repath(reference_errors(flat), paths)
     if errs:
         raise SpecError(errs)
-    return _resolve(data)
+    return _resolve(flat)
 
 
 def read(path: str | Path) -> Json:

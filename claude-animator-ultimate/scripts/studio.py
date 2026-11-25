@@ -44,7 +44,8 @@ EXAMPLES = ROOT / "examples"
 OUT_ROOT = EXAMPLES / "_out"
 BUILD_PY = SCRIPTS / "blender" / "build.py"
 LEGACY_CLI = SCRIPTS / "animator-ultimate.py"
-TEMPLATES: dict[str, str] = {"story": "story-30s.json", "explainer": "explainer-45s.json", "whatif": "whatif-30s.json"}
+TEMPLATES: dict[str, str] = {"story": "story-30s.json", "explainer": "explainer-45s.json", "whatif": "whatif-30s.json",
+                             "long": "long-8min.json"}
 DELEGATED: tuple[str, ...] = ("search", "read", "ship")
 TOOL_TIMEOUT_S = 30.0
 BLENDER_VERSION_TIMEOUT_S = 180.0
@@ -278,7 +279,8 @@ def cmd_new(a: argparse.Namespace) -> int:
     except ValueError:  # different drive on Windows
         data["$schema"] = SCHEMA_PATH.as_uri()
     out.write_text(dump_spec(data), "utf-8")
-    print(f"wrote {out} (template {a.template}: {data['title']!r}, {len(data['shots'])} shots)")
+    n_shots = len(data["shots"]) if "shots" in data else sum(len(c["shots"]) for c in data.get("chapters", []))
+    print(f"wrote {out} (template {a.template}: {data['title']!r}, {n_shots} shots)")
     print(f"next: python -X utf8 {_rel(Path(__file__))} validate {out}")
     return 0
 
@@ -312,10 +314,14 @@ def validate_spec(spec_path: Path, voice: bool = False) -> Validation:
         how = f"timed by TTS voice {film.voice.voice} {film.voice.rate}"
     else:
         timings = shot_timings(film, None)
-        how = f"estimated at {WORDS_PER_S:g} words/s; real TTS timing is checked again by make (or use --voice)"
+        from stickstudio.plan import EST_WORDS_PER_S
+
+        how = (f"estimated at {EST_WORDS_PER_S.get(film.format.kind, WORDS_PER_S):g} words/s; real TTS timing is "
+               "checked again by make (or use --voice)")
     total = sum(t.duration for t in timings)
     words = len(film.narration.split())
-    lines.append(f"SPEC   PASS {spec_path} ({len(film.shots)} shots, {words} words, {total:.1f} s {how})")
+    lines.append(f"SPEC   PASS {spec_path} ({film.format.kind}, {len(film.shots)} shots, {len(film.chapters)} chapters, "
+                 f"{words} words, {total:.1f} s {how})")
     script_rep, shot_rep = lint_film(film, timings)
 
     def lint_lines(name: str, rep: LintReport) -> list[str]:
@@ -325,7 +331,10 @@ def validate_spec(spec_path: Path, voice: bool = False) -> Validation:
         return [head, *body]
 
     lines += lint_lines("script", script_rep) + lint_lines("shots (after director pass)", shot_rep)
-    score = retention.score_script(film.narration, total)
+    from stickstudio.render import predicted_duration
+
+    score = retention.score_script(film.narration, predicted_duration(film, timings) if film.format.kind == "long"
+                                   else total, film.format.kind)
     hook_parts = " ".join(f"{k}={v}" for k, v in score.hook.parts.items())
     parts = " ".join(f"{k}={v}" for k, v in score.parts.items())
     lines.append(f"HOOK   {'PASS' if score.hook.passed else 'FAIL'} {score.hook.total}/100 (gate {retention.HOOK_GATE}) "
@@ -384,13 +393,33 @@ def cmd_storyboard(a: argparse.Namespace) -> int:
     from stickstudio.render import storyboard
     from stickstudio.spec import SpecError
 
+    shots: list[int] | None = a.shots
+    if a.chapters is not None:
+        from stickstudio.spec import SpecError as _SE, load
+
+        try:
+            film = load(Path(a.spec))
+        except _SE as exc:
+            raise CliError(f"{a.spec} is not a valid spec: {_spec_error_text(exc)}") from exc
+        starts = [i for i, _ in film.chapters]
+        if not starts:
+            raise CliError(f"{a.spec} has no chapters")
+        bad = [c for c in a.chapters if not 0 <= c < len(starts)]
+        if bad:
+            raise CliError(f"chapter indices {bad} outside 0..{len(starts) - 1}")
+        ends = [*starts[1:], len(film.shots)]
+        shots = [i for c in a.chapters for i in range(starts[c], ends[c])]
     try:
-        out = storyboard(Path(a.spec), Path(a.out))
+        out = storyboard(Path(a.spec), Path(a.out), shots=shots, estimate=a.chapters is not None)
     except SpecError as exc:
         raise CliError(f"{a.spec} is not a valid spec:\n{_spec_error_text(exc)}") from exc
     except _render_errors() as exc:
         raise CliError(f"storyboard failed: {exc}") from exc
     print(f"storyboard: {out}")
+    wc = out.with_suffix("") / "world_check.json"
+    if wc.is_file():
+        for g in json.loads(wc.read_text("utf-8")):
+            print(f"{'PASS' if g['passed'] else 'FAIL'} {g['name']}: {g['detail']}")
     print("review: hook frame readable? one idea per shot? characters framed, not cut by props? no repeated angle?")
     return 0
 
@@ -506,11 +535,63 @@ def cmd_package(a: argparse.Namespace) -> int:
 
 
 # ---------------------------------------------------------------- vocabularies
-def set_builders() -> dict[str, list[str]]:
-    """Set item types from build.py BUILDERS with the item fields each builder reads (field=default, field! = required).
+KIT_PY = SCRIPTS / "blender" / "kit_props.py"
+KIT_ROOT_FIELDS = ("at!", "z=0.0", "yaw=0.0", "scale=1.0", "id")  # read by kit_props._root for every kit prop
 
-    shortcut: reads `item.get("k", default)` / `item["k"]` calls in build.py's builder functions; a builder that reads
-    fields another way will list fewer fields (upgrade: an explicit field table in build.py)."""
+
+def _constants(tree: ast.Module) -> dict[str, str]:
+    """Module-level string constants (kit colour names such as WOOD = "#a8774a"), for readable defaults."""
+    out: dict[str, str] = {}
+    for n in tree.body:
+        if isinstance(n, ast.Assign) and len(n.targets) == 1:
+            t, v = n.targets[0], n.value
+            pairs = (zip(t.elts, v.elts) if isinstance(t, ast.Tuple) and isinstance(v, ast.Tuple)
+                     else [(t, v)])
+            for name, val in pairs:
+                if isinstance(name, ast.Name) and isinstance(val, ast.Constant) and isinstance(val.value, str):
+                    out[name.id] = repr(val.value)
+    return out
+
+
+def _item_fields(fn: ast.FunctionDef | None, consts: dict[str, str] | None = None) -> dict[str, str]:
+    """Fields a builder reads: item.get("k", d) / item["k"] / kit helpers _f(item, "k", d) and _c(item, "k", d).
+    A key read as item["k"] behind an `if "k" in item` guard or also read with .get() stays optional."""
+    consts = consts or {}
+    fields: dict[str, str] = {}
+    subs: list[str] = []
+    guarded = {str(n.left.value) for n in ast.walk(fn) if fn and isinstance(n, ast.Compare)
+               and isinstance(n.left, ast.Constant) and any(isinstance(op, ast.In) for op in n.ops)
+               and any(isinstance(c, ast.Name) and c.id == "item" for c in n.comparators)} if fn else set()
+
+    def default(node: ast.expr) -> str:
+        return consts.get(node.id, node.id) if isinstance(node, ast.Name) else ast.unparse(node)
+
+    for n in ast.walk(fn) if fn else []:
+        if (isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "get"
+                and isinstance(n.func.value, ast.Name) and n.func.value.id == "item"
+                and n.args and isinstance(n.args[0], ast.Constant)):
+            key = str(n.args[0].value)
+            fields.setdefault(key, f"{key}={default(n.args[1])}" if len(n.args) > 1 else key)
+        elif (isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in ("_f", "_c")
+              and len(n.args) >= 3 and isinstance(n.args[0], ast.Name) and n.args[0].id == "item"
+              and isinstance(n.args[1], ast.Constant)):
+            key = str(n.args[1].value)
+            fields.setdefault(key, f"{key}={default(n.args[2])}")
+        elif (isinstance(n, ast.Subscript) and isinstance(n.value, ast.Name) and n.value.id == "item"
+              and isinstance(n.slice, ast.Constant)):
+            subs.append(str(n.slice.value))
+    for key in subs:  # item["k"] is required unless it is also read with .get() or behind an `in` guard
+        if key not in fields:
+            fields[key] = key if key in guarded else f"{key}!"
+    return fields
+
+
+def set_builders() -> dict[str, list[str]]:
+    """Set item types from build.py BUILDERS and kit_props.py BUILDERS with the item fields each builder reads
+    (field=default, field! = required); kit props also take at!, z, yaw, scale, id.
+
+    shortcut: reads `item.get("k", default)` / `item["k"]` / `_f|_c(item, "k", default)` calls in the builder
+    functions; a builder that reads fields another way will list fewer fields (upgrade: an explicit field table)."""
     tree = ast.parse(BUILD_PY.read_text("utf-8"), filename=str(BUILD_PY))
     names: tuple[str, ...] = ()
     funcs: dict[str, ast.FunctionDef] = {}
@@ -524,21 +605,19 @@ def set_builders() -> dict[str, list[str]]:
             funcs[node.name] = node
     if not names:
         raise CliError(f"{BUILD_PY}: BUILDERS not found")
-    out: dict[str, list[str]] = {}
-    for name in names:
-        fields: dict[str, str] = {}
-        fn = funcs.get(name)
-        for n in ast.walk(fn) if fn else []:
-            if (isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "get"
-                    and isinstance(n.func.value, ast.Name) and n.func.value.id == "item"
-                    and n.args and isinstance(n.args[0], ast.Constant)):
-                key = str(n.args[0].value)
-                fields.setdefault(key, f"{key}={ast.unparse(n.args[1])}" if len(n.args) > 1 else key)
-            elif (isinstance(n, ast.Subscript) and isinstance(n.value, ast.Name) and n.value.id == "item"
-                  and isinstance(n.slice, ast.Constant)):
-                key = str(n.slice.value)
-                fields[key] = f"{key}!"
-        out[name] = list(fields.values())
+    out: dict[str, list[str]] = {name: list(_item_fields(funcs.get(name)).values()) for name in names}
+    kit = ast.parse(KIT_PY.read_text("utf-8"), filename=str(KIT_PY))
+    kit_funcs = {n.name: n for n in kit.body if isinstance(n, ast.FunctionDef)}
+    consts = _constants(kit)
+    table = next((n.value for n in kit.body if isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name)
+                  and n.target.id == "BUILDERS" and isinstance(n.value, ast.Dict)), None)
+    if table is None:
+        raise CliError(f"{KIT_PY}: BUILDERS dict not found")
+    for k, v in zip(table.keys, table.values):
+        if isinstance(k, ast.Constant) and isinstance(v, ast.Name):
+            fields = _item_fields(kit_funcs.get(v.id), consts)
+            root = [f for f in KIT_ROOT_FIELDS if f.split("=")[0].rstrip("!") not in fields]
+            out.setdefault(str(k.value), root + list(fields.values()))
     return out
 
 
@@ -557,7 +636,8 @@ def cmd_vocab(a: argparse.Namespace) -> int:
 
         print("\n".join(ACCESSORIES))
     elif kind == "sets":
-        print("# set item types (scripts/blender/build.py); field! = required, field=default; metres, Z up")
+        print("# set item types (scripts/blender/build.py + kit_props.py); field! = required, field=default; "
+              "metres, Z up")
         for name, fields in set_builders().items():
             print(f"{name}: {', '.join(fields) or '(no fields)'}")
     elif kind == "sfx":
@@ -614,6 +694,9 @@ def build_parser() -> argparse.ArgumentParser:
     p = add("storyboard", cmd_storyboard, "render the middle frame of every shot into one sheet")
     p.add_argument("spec")
     p.add_argument("out", help="output .png")
+    p.add_argument("--chapters", type=_parse_shots, help="long form: only these chapter indices (e.g. 0,3), "
+                                                          "timed at the script estimate (no TTS)")
+    p.add_argument("--shots", type=_parse_shots, help="only these shot indices")
     p = add("make", cmd_make, "render the film: voice, Blender, captions, mix, encode, QA + pacing")
     p.add_argument("spec")
     p.add_argument("--out", help=f"output dir (default {_rel(OUT_ROOT)}/<spec name>)")

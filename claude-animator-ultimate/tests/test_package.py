@@ -61,10 +61,10 @@ def test_title_problems_rules() -> None:
 def test_slots_from_demo() -> None:
     _, s = _demo()
     assert s.hook.startswith("An engineer sinks")
-    assert s.hook_objects == ("airliner", "tank")  # "sinks" after the role is a verb, not a kitchen sink
-    assert s.place == "tank" and s.every == "plane window" and s.small == "crack"
-    assert s.verb == "pumps" and s.number == "3,057" and s.count_word == "times"
-    assert s.role == "engineer" and s.mocked and s.reveal and s.reveal.startswith("You see")
+    assert s.hook_objects == ("airliner", "tank", "balloon")  # "sinks" after the role is a verb, not a sink
+    assert s.place == "tank" and s.every == "plane window" and s.small == "point"
+    assert s.verb is None and s.number is None  # the hook family needs no number (numbers live in the ladder)
+    assert s.role == "engineer" and s.mocked and s.reveal and s.reveal.startswith("You see, sharp")
     assert s.keywords == ("square", "round")
     assert cover_text(s) == "SQUARE VS ROUND"
 

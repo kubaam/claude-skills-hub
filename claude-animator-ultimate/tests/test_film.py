@@ -18,7 +18,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 from PIL import Image  # noqa: E402
 
 from stickstudio import plan, render, spec  # noqa: E402
-from stickstudio.actions import pose_at  # noqa: E402
 from stickstudio.captions import Word  # noqa: E402
 from stickstudio.poses import get_pose  # noqa: E402
 
@@ -187,7 +186,7 @@ def test_camera_presets_frame_actor() -> None:
     film = spec.parse(d)
     sp = plan.plan_shot(film, plan.shot_timings(film)[0])
     for k in range(sp.timing.frames):
-        for a in sp.actors:  # both actors fully in frame
+        for a in (a for a in sp.actors if not a.extra):  # both actors fully in frame (extras may be cut)
             x, y, z = a.track[k][:3]
             for zz in (z, z + 1.8):
                 u, v, _ = plan.project(sp.camera.rows[k], (x, y, zz), W, H)
@@ -291,27 +290,29 @@ def test_facing_follows_movement() -> None:
 
 
 def test_snap_timing() -> None:
+    # a pose key is an actions.take(): anticipation before the key word, overshoot, settle, then a moving hold
+    from stickstudio.actions import take_timing
+
     d = _base()
     film = spec.parse(d)
     tm = plan.shot_timings(film)[0]
     a = film.shots[0].actors[0]
-    keys, exprs = plan._pose_track(a, tm, film.shots[0].text)
+    track, faces = plan._pose_track(a, tm, film.shots[0].text)
     tk = plan.resolve_time("word:signs", tm, film.shots[0].text)
-    snap = plan.SNAP_FRAMES / film.format.fps
+    tt = take_timing("snap", film.format.fps)
     old, new = get_pose("explain"), get_pose("point_viewer")
-    fps = film.format.fps
-    antic, settle = plan.ANTIC_FRAMES / fps, plan.SETTLE_FRAMES / fps
-    d_old, d_new = old["sh_f"], new["sh_f"]
-    move = d_new - d_old
-    assert pose_at(keys, tk - antic - 0.01) == old  # holds until the wind-up starts
-    wind = pose_at(keys, tk)["sh_f"]  # anticipation: moved slightly against the snap
-    assert abs((wind - d_old) / move + plan.ANTIC_AMOUNT) < 1e-6, wind
-    over = pose_at(keys, tk + snap)["sh_f"]  # overshoot past the target
-    assert abs((over - d_old) / move - (1 + plan.OVERSHOOT)) < 1e-6, over
-    half = pose_at(keys, tk + snap * 0.4)["sh_f"]
-    assert abs(half - d_new) < abs(move) * 0.5  # fast out: past halfway at 40 %
-    assert pose_at(keys, tk + snap + settle + 0.01) == new  # settled into the hold
-    assert exprs == [(0.0, "happy"), (tk, "joy")]
+    move = new["sh_f"] - old["sh_f"]
+    t0 = tk - tt["action"]
+    assert track.takes[0].t0 == t0 and track.at(t0 - 0.01, drift=False) == old  # holds until the wind-up
+    wind = track.at(tk, drift=False)["sh_f"]  # anticipation: moved slightly against the snap
+    assert (wind - old["sh_f"]) / move < -0.05, wind
+    over = track.at(t0 + tt["settle"], drift=False)["sh_f"]  # overshoot past the target on the contact frame
+    assert (over - old["sh_f"]) / move > 1.05, over
+    assert track.at(t0 + tt["hold"] + 0.01, drift=False) == new  # settled into the hold
+    held = [track.at(t0 + tt["hold"] + 0.5 + k / 30)["sh_f"] for k in range(10)]
+    assert max(held) - min(held) > 1e-4  # moving hold: never a frozen pose
+    lead = plan.EXPR_LEAD_FRAMES / film.format.fps
+    assert [(round(t, 4), e) for t, (e, _) in faces] == [(0.0, "happy"), (round(tk - lead, 4), "joy")]
 
 
 def test_camera_avoids_solids() -> None:

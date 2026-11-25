@@ -1,34 +1,39 @@
 ---
 name: claude-animator-ultimate
-description: "Use for making narrated cartoon / stickman Shorts entirely from code (RicksClips-style story, explainer or what-if video, 'make a video', 'animate this', 'stickman short', 'cartoon short'). One CLI (scripts/studio.py) turns a JSON spec into a vertical MP4: Python-drawn 2D characters in a Blender toon world, edge-tts narration, synthesized music and SFX, burned captions, script/retention lint, QA and pacing gates. Works from any coding agent."
+description: "Use for making narrated cartoon / stickman videos entirely from code: vertical Shorts (<= 60 s) and vertical long-form (>= 8 min, chapters) - RicksClips-style story, explainer or what-if ('make a video', 'animate this', 'stickman short', 'cartoon short', 'long cartoon video'). One CLI (scripts/studio.py) turns a JSON spec into an MP4: Python-drawn 2D characters with outfits, props and cartoon acting in a closed, auto-dressed Blender toon world (92 set pieces), fitted edge-tts narration, stereo music with chapter moods, SFX and auto foley, burned captions, script/retention lint, closed-world, QA and pacing gates. Works from any coding agent."
 ---
 
-# claude-animator-ultimate: narrated cartoon Shorts from code
+# claude-animator-ultimate: narrated cartoon videos from code
 
-What it is: a deterministic studio. You write one JSON film spec (cast, sets, one shot per narration sentence).
-`scripts/studio.py` validates it, runs a retention director pass, narrates it with edge-tts, plans every shot in
-Python (character motion, poses, faces, camera paths), renders the toon-shaded 3D world with Blender (built from
-code in `scripts/blender/build.py`), composites flat 2D character cards drawn in Pillow, adds synthesized music and
-SFX, burns captions, encodes H.264 and runs QA + pacing gates. No asset packs, no image or video models. The only
-network use is edge-tts (narration text only).
+What it is: a deterministic studio. You write one JSON film spec (cast, sets, one shot per narration sentence; long
+form groups the shots into chapters). `scripts/studio.py` validates it, runs a retention director pass, narrates it
+with edge-tts at a fitted rate, plans every shot in Python (cameras, cartoon takes, faces, lip-sync, story-prop
+states), closes and dresses every set (ground to the horizon, location props, background extras, living motion),
+renders the toon-shaded 3D world with Blender (`scripts/blender/build.py` + 72 kit props in `kit_props.py`),
+composites 2D character cards drawn in Pillow, adds stereo music (chapter moods, stingers on beats, silence before
+punchlines), word-timed SFX and auto foley, burns captions, encodes H.264 and runs closed-world, QA and pacing gates.
+No asset packs, no image or video models. The only network use is edge-tts (narration text only).
 
-Default output: 1080x1920, 30 fps, English narration (`en-US-AndrewMultilingualNeural`). The user writes Czech;
-videos stay English unless asked otherwise.
+Formats (`format.kind`, user rule 2026-11-25): `short` = vertical 1080x1920, hard max 60 s, ideal 25-45 s, default
+~35 s (~105 words); `long` = vertical 1080x1920, hard min 8 minutes (~1,500 words), chapters, a re-hook every 60-90 s.
+30 fps, English narration (`en-US-AndrewMultilingualNeural`). The user writes Czech; videos stay English unless
+asked otherwise.
 
 ## Quick start
 
 ```bash
 cd ~/.claude/skills/claude-animator-ultimate
 python -X utf8 scripts/studio.py doctor                       # deps, ffmpeg, Blender, GPU, fonts, write access
-python -X utf8 scripts/studio.py new work/my-short.json --template story   # or explainer | whatif
+python -X utf8 scripts/studio.py new work/my-short.json --template story   # or explainer | whatif | long
 python -X utf8 scripts/studio.py validate work/my-short.json  # schema + lint + hook/script scores
 python -X utf8 scripts/studio.py validate work/my-short.json --voice       # same, timed by the real TTS voice
 python -X utf8 scripts/studio.py storyboard work/my-short.json work/my-short.png
 python -X utf8 scripts/studio.py make work/my-short.json --final           # MP4 + report.json + contact sheet
 ```
 
-`new` copies a finished, fact-checked example (`examples/story-30s.json`, `explainer-45s.json`, `whatif-30s.json`)
-that already passes every pre-render gate; replace its script, cast, sets and shots.
+`new` copies a finished, fact-checked example (`examples/story-30s.json`, `explainer-45s.json`, `whatif-30s.json`,
+`long-8min.json`) that already passes every pre-render gate; replace its script, cast, sets and shots.
+`examples/demo-short.json` is the reference Short with every feature on (outfits, takes, story states, dressing).
 
 ## Commands (`python -X utf8 scripts/studio.py <cmd>`)
 
@@ -39,10 +44,11 @@ that already passes every pre-render gate; replace its script, cast, sets and sh
 | `new OUT.json [--template story\|explainer\|whatif] [--overwrite]` | write a gate-passing starter spec | 1 if OUT exists |
 | `validate SPEC [--voice]` | schema + reference errors with field paths, script lint, shot lint (after the director pass), hook and script scores, top 5 fixes; `--voice` times shots with real TTS | 1 on any error or score < 70 |
 | `direct SPEC [-o OUT]` | write the director-pass spec (`<spec>.directed.json`) and list every change | 1 on spec errors |
-| `storyboard SPEC OUT.png` | middle frame of each shot (Blender, preview size) in one labelled sheet | 1 on failure |
-| `make SPEC [--out DIR] [--final] [--force] [--shots 0,2]` | full render to `DIR/<title-slug>.mp4` (default `examples/_out/<spec name>/`), `report.json`, `contact.png`; prints QA and pacing gates. Blender shots are cached; `--shots` re-renders those indices | 1 lint/render error, 2 QA or pacing FAIL |
+| `storyboard SPEC OUT.png [--chapters 0,2] [--shots 0,3]` | middle frame of each shot (Blender, preview size) in one labelled sheet + closed-world check; `--chapters` = only those long-form chapters, timed without TTS | 1 on failure |
+| `make SPEC [--out DIR] [--final] [--force] [--shots 0,2]` | full render to `DIR/<title-slug>.mp4` (default `examples/_out/<spec name>/`), `report.json`, `contact.png`; prints QA and pacing gates. Blender shots are cached and resume after a crash; long form encodes and premixes one segment per chapter; `--shots` re-renders those indices | 1 lint/render error, 2 QA or pacing FAIL |
+| `package SPEC OUT_DIR [--video MP4]` | titles from the viral templates, description (+ fact source), hashtags, tags, cover 1080x1920 and thumbnail 1280x720 from the best frame | 1 on failure |
 | `qa MP4 [--spec SPEC]` | QA gates + pacing gate + `<mp4>.contact.png` on any rendered video | 1 on FAIL |
-| `poses`, `expressions`, `accessories`, `sets`, `sfx`, `moods` | the vocabularies a spec may use (`sets` lists every item type with its fields and defaults) | 0 |
+| `poses`, `expressions`, `accessories`, `sets`, `sfx`, `moods` | the vocabularies a spec may use (`sets` lists all 92 item types, build.py + kit props, with their fields and defaults) | 0 |
 | `search`, `read`, `ship` | passed unchanged to `scripts/animator-ultimate.py` (kit/doc knowledge base search, read a doc, ship an MP4 to the noter2 bot) | its exit code |
 
 ## Production workflow (follow in order; every step is a command)
@@ -51,14 +57,17 @@ that already passes every pre-render gate; replace its script, cast, sets and sh
    hypothetical with real physics (whatif).
 2. **Fact check.** Confirm every fact in two independent sources; keep the URLs. Dramatised lines only for unnamed
    characters; never invent a quote for a named real person.
-3. **Script by beat rules** (`references/authoring-guide.md` section 9): HOOK -> SETUP -> DOUBT -> ESCALATE ->
-   REVEAL ("You see, ...") -> PAYOFF. 30 s ~ 100-112 words / 8 shots, 45 s ~ 135-150 / 10, 60 s ~ 185-200 / 13-14.
+3. **Script by beat rules** (`references/authoring-guide.md` section 9): HOOK (one of three proven shapes) ->
+   optional "You see," BRIDGE -> SETUP -> DOUBT -> ESCALATE with a number ladder -> REVEAL ("You see," at 65-88 %) ->
+   karma PAYOFF that ends on impact. Short ~35 s ~ 105 words / 8-9 shots; long >= 8 min ~ 1,500 words in 5-8
+   chapters of 60-90 s (section 13).
 4. **Spec.** `new` from the closest template, then write cast, sets and shots (authoring guide sections 2-8).
-5. **Validate** until `=> PASS` with hook >= 70 and script >= 70; then `validate --voice` until PASS (raise
-   `voice.rate`, cut commas, merge short sentences when `word_count` fails).
+5. **Validate** until `=> PASS` with hook and script >= 85 (gate 70); then `validate --voice` (real fitted read;
+   cut words when `audio/voice_fit.json` says the script does not fit at +15 %).
 6. **Direct.** Read `direct` output; resolve every `warn:`; if it swapped a camera type, choose the rotation yourself.
 7. **Storyboard review.** Every frame readable in half a second: hook shows the person and the object, subjects
-   framed (not cut, not tiny, not inside a wall), reveal lit night/golden, no repeated angle.
+   framed (not cut, not tiny, not inside a wall), the hero props in frame, land under anything flying, reveal lit
+   night/golden, no repeated angle; `closed_world` and `ground_visible` print PASS.
 8. **Make** with `--final`. Must print `=> PASS` (QA + pacing). On FAIL fix the spec and re-run; cached shots are
    reused.
 9. **Deliver** the MP4, `report.json`, the contact sheet, title, description and the fact list with sources. Ship to
@@ -75,8 +84,11 @@ Any AI can run this loop: paste `references/any-ai-prompt.md` into Claude, Codex
 | shot lint | `stickstudio/lint.py` | shot <= 6 s, known camera, no camera twice in a row, >= 4 types over 8+ shots |
 | hook + script score | `stickstudio/retention.py` | hook >= 70 and script >= 70 (visual, escalation, doubter, reveal, payoff, curiosity, pacing, sentence length) |
 | director pass | `retention.direct_with_changes` | fills camera moves, continuity glides, reveal sting + roll + music stop, payoff ding, whoosh on real cuts, one punch/accent per shot, caption keywords; min 1.5 s between interrupts |
+| format | `lint.lint_format` | short <= 60 s (warn outside 25-45 s); long >= 480 s, chapters, a re-hook every <= 90 s, final reveal after 65 %, >= 4 sets, a 2.6-3.5 words/s read |
 | QA | `stickstudio/qa.py` | resolution, fps, duration, audio present, -14 +-1 LUFS, true peak <= -1 dBTP, no black > 0.1 s, no frozen >= 0.4 s, no flicker stride |
-| pacing | `retention.pacing` | dead < 5 %, overload < 3 %, 4-9 events per 10 s, longest dead <= 1.5 s, the hook second moves, a >= 1 s breath after the reveal |
+| closed world | `build.world_check` -> `render.world_gates` | every rendered frame ray-cast: <= 0.4 % of camera rays may look into a hole below the horizon; no shot that shows only sky |
+| long QA | `render.make` | duration >= 480 s, chapters present, no dead span > 2 s |
+| pacing | `retention.pacing` | short: dead < 5 %, 4-9 events per 10 s, longest dead <= 1.5 s; long: dead < 8 %, 2.5-9 events, <= 2 s; the hook second moves, a >= 1 s breath after the reveal; overload measured, warn-only |
 
 ## Hard rules
 
@@ -108,17 +120,21 @@ Any AI can run this loop: paste `references/any-ai-prompt.md` into Claude, Codex
 | PACING dead_time / longest_dead | give that shot an action (walk/run/jump), a key pose on a word, or split the sentence |
 | PACING overload / event_rate high | remove authored SFX, fx and shakes; let `direct` budget them |
 | QA loudness / true_peak | re-run `make`; if it repeats, check `audio/mix.wav` and report a bug in `mix.py` |
-| render killed or slow | `make --shots 3` re-renders one shot; previews use `quality: preview`; Blender runs up to 4 shots in parallel |
+| render killed or slow | re-run `make`: finished frames, segments and premixes are reused; `make --shots 3` re-renders one shot; previews use `quality: preview`; one Blender process at a time (two on one GPU crash EEVEE) |
+| Blender exits 0xC0000005 in `eevee::Instance::render_read_result` | known Blender 5.3 crash: EEVEE motion blur with a dressed set (it is off by default; `STICKSTUDIO_MOTION_BLUR=0.35` opts in at that risk) or two Blenders on one GPU (`STICKSTUDIO_STILL_WORKERS` stays 1); `make` retries 4x and resumes from the last frame |
+| `edge-tts failed ... TimeoutError` on long form | the service streams at ~real time: long narrations are read in 260-word blocks, 4 at a time, timeout 0.6 s/word; re-run (finished blocks are cached) |
+| QA closed_world / ground_visible FAIL | keep the auto ground (`dress` not `none` on outdoor sets) and frame flying subjects from above (no `from` below them) |
+| a frame looks empty | put the story's hero props (with `id`) where the storyboard camera sees them; `density` 1.5 for more dressing |
 
 ## File map
 
 | path | what |
 |---|---|
 | `scripts/studio.py` | the CLI above (single entry point) |
-| `scripts/stickstudio/` | engine: `spec.py` (schema + references), `lint.py`, `retention.py` (scores, director, pacing), `plan.py` (timing, camera, actor paths), `render.py` (make, storyboard), `blender.py` (cards, Blender subprocess), `figure.py`/`rig.py`/`poses.py`/`pose3d.py`/`actions.py` (characters and motion), `captions.py`, `fx.py`, `voice.py` (edge-tts), `music.py`, `sfx.py`, `mix.py`, `qa.py`, `draw.py`, `ease.py` |
-| `scripts/blender/build.py` | runs inside Blender: builds sets, toon materials, ink, lights, camera, character cards from a plan JSON |
+| `scripts/stickstudio/` | engine: `spec.py` (schema + references + chapter flattening), `lint.py` (script, shots, format lengths), `retention.py` (hook families, scores, director, pacing), `plan.py` (timing, camera, takes, faces, story states), `dress.py` (closed world, set dressing, extras), `render.py` (make, segments, audio decisions, storyboard), `blender.py` (cards, Blender subprocess), `figure.py`/`rig.py`/`poses.py`/`pose3d.py`/`actions.py` (characters and motion), `captions.py`, `fx.py`, `voice.py` (edge-tts, fit_rate), `music.py`, `sfx.py`, `foley.py`, `mix.py`, `qa.py`, `package.py`, `draw.py`, `ease.py` |
+| `scripts/blender/build.py`, `kit_props.py` | run inside Blender: sets, 72 kit props (story states, motion), toon materials, ink, lights, camera, cards, closed-world ray check |
 | `schema/film.schema.json` | the spec contract |
-| `examples/` | `story-30s.json`, `explainer-45s.json`, `whatif-30s.json` (templates), `test-2shot.json` (test fixture); renders go to `examples/_out/` |
+| `examples/` | `story-30s.json`, `explainer-45s.json`, `whatif-30s.json`, `long-8min.json` (templates), `demo-short.json` (reference Short), `test-2shot.json` (test fixture); renders go to `examples/_out/` |
 | `references/authoring-guide.md` | field-by-field spec guide, cameras, sets catalogue, beats, word budgets, worked examples, gate messages |
 | `references/any-ai-prompt.md` | copy-paste master prompt for any coding agent |
 | `references/retention-rules.md` | retention scoring, director budget, pacing gate thresholds |
@@ -126,4 +142,4 @@ Any AI can run this loop: paste `references/any-ai-prompt.md` into Claude, Codex
 | `scripts/animator-ultimate.py` | knowledge-base CLI over the animator kits (`search`, `read`, `ship`, ...) used via delegation |
 | `scripts/qa/flicker.py`, `scripts/audio/`, `scripts/reverse/` | flicker gate, SFX decision/gain helpers, reference-video teardown |
 | `scripts/ricks3d_*`, `references/ANY-AI-RICKS3D-PROMPT.md` | a separate pipeline maintained elsewhere; not part of `studio.py` |
-| `tests/` | `python -X utf8 tests/test_<name>.py` each; `test_blender.py` and `test_film.py` need Blender |
+| `tests/` | `python -X utf8 tests/test_<name>.py` each; `test_blender.py`, `test_film.py`, `test_kit.py` and the last test of `test_integration.py` need Blender |

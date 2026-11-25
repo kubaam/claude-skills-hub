@@ -15,6 +15,14 @@ source of truth when this guide and the code disagree.
 - A director pass (`studio.py direct`) runs before every render. It fills what you left unset (camera moves,
   continuity glides, SFX, zoom punches, caption keywords, music stop) under a restraint budget. Leave those fields
   unset unless you have a reason; author the story, the places, the acting and the camera type.
+- The planner closes and dresses every set (`stickstudio/dress.py`): ground to the horizon, hills and drifting clouds
+  outdoors, a floor under rooms, then props from a location palette, background extras, living motion (birds,
+  windsock, flags, steam, blinking lights, a vehicle crossing) and a foreground parallax prop in every third shot.
+  You author the hero props the story needs (the counter, the gauge, the truck); the dresser fills the rest.
+- Story props change state on a word (`changes`: a gauge needle rises, counter digits roll, a crack grows, a cabin
+  rips open, a truck drives off) and keep that state in later shots of the same set. Each change is heard on its
+  frame without authoring a cue: rip = crash, crack = metal creak, counter = click, gauge = air hiss (skipped when
+  an authored `sfx` sits within 0.3 s).
 
 ## 2. World conventions
 
@@ -36,14 +44,16 @@ source of truth when this guide and the code disagree.
 | `$schema` | string | - | path to the schema; `studio.py new` sets it |
 | `title` | string | required | also the output file name (slug) |
 | `style` | `story` \| `explainer` | `story` | `story` requires a "You see," reveal (lint error otherwise) |
-| `format` | `{width, height, fps}` | 1080 x 1920, 30 | vertical Short; QA checks the MP4 against it |
+| `format` | `{kind, width, height, fps}` | short, 1080 x 1920, 30 | `kind`: `short` (max 60 s hard, ideal 25-45 s, default ~35 s) or `long` (min 8 min hard, chapters, section 13) |
+| `fact_source` | string | - | the two sources; copied into the package description |
 | `quality` | `preview` \| `final` | `preview` | `make --final` overrides to final (full Blender samples) |
-| `voice` | `{enabled, voice, rate}` | on, `en-US-AndrewMultilingualNeural`, `+8%` | edge-tts. Use `+15%` to `+30%` (see section 10) |
+| `voice` | `{enabled, voice, rate, sentence_pause}` | on, `en-US-AndrewMultilingualNeural`, `auto`, 0.25 s (long 0.4) | `auto` fits the slowest natural rate (-5..+15 %) to the 3.0 words/s budget (section 10) |
 | `music` | `{enabled, mood, stop_at_shot, seed}` | on, `curious` | moods: `studio.py moods`; director sets `stop_at_shot` to the reveal |
 | `captions` | `{enabled, keywords}` | on, `[]` | keywords are highlighted words; director adds one per sentence |
 | `cast` | `{id: castMember}` | required | ids match `^[A-Za-z][A-Za-z0-9_-]{0,39}$` |
 | `sets` | `{id: set}` | required | the places |
-| `shots` | `[shot]` | required | in narration order |
+| `shots` | `[shot]` | `shots` or `chapters` | in narration order |
+| `chapters` | `[{title, card, music, shots}]` | - | long form: each chapter's shots in order (flattened with a `chapter` marker) |
 
 Videos default to English. Another language needs a matching edge-tts voice (e.g. `cs-CZ-AntoninNeural`), but the
 script lint and hook scoring word lists are English, so non-English scripts score low.
@@ -59,8 +69,15 @@ script lint and hook scoring word lists are English, so non-English scripts scor
 `accent` (accessory colour), `color` (ink), `head_fill`, `rim` (all `#rrggbb`), `head` (`outline`|`solid`),
 `thickness` (0-0.2), `hands`, `feet`, `proportions` (`classic`, `chibi`, `tall`, `kid`, `cartoon`), `label`,
 `accessories` (`studio.py accessories`: cap, tophat, crown, hair_spiky, hair_long, bow, glasses, sunglasses, tie, scarf,
-cape, beard, mustache, headband, helmet, backpack, skirt, hood), `seed` (head wobble). Give every character a
-distinct shirt colour and one accessory so viewers tell them apart in 0.5 s. Kids: `proportions: kid`, `height` ~1.2.
+cape, beard, mustache, headband, helmet, backpack, skirt, hood), `seed` (head wobble), and the wardrobe:
+`outfit` (tunic, tshirt, suit, dress, lab_coat, hoodie, vest_hivis, uniform, robe, overalls, armor; `shirt` recolours
+it), `palette` (up to 3 colours: main, second, third), `hair` (short, spiky, bob, ponytail, bald, curly) +
+`hair_color`, `headwear` (cap, hardhat, beanie, tophat, crown, helmet, chef_hat, cowboy, headband, samurai_kabuto) +
+`headwear_color`, `prop` held in every shot (phone, sign, sword, wrench, bucket, umbrella, coffee_mug, briefcase,
+magnifier, pointer_stick, torch, money_bag, book, flag, box) + `prop_hand` (`f` near, `b` far) + `prop_text` (on a
+`sign`) + `prop_color`. Cast `gait` (normal, bouncy, proud, heavy, sneaky, scared) gives every walk a personality.
+Give every character a distinct outfit colour and one silhouette feature (hat, hair, prop) so viewers tell them
+apart in 0.5 s. Kids: `proportions: kid`, `height` ~1.2.
 
 ### set
 
@@ -71,7 +88,10 @@ distinct shirt colour and one accessory so viewers tell them apart in 0.5 s. Kid
 ```
 
 `world`: `preset` (`day`, `golden`, `overcast`, `night`, `studio`), `sun_azimuth`, `sun_elevation` (-10..90),
-`sun_strength`, `fog` `[near, far]` metres, `exposure` (-5..5). `items`: section 6.
+`sun_strength`, `fog` `[near, far]` metres, `exposure` (-5..5). `items`: section 7. `dress`: the location palette
+(airfield, test_facility, office, home, town, road, nature, beach, farm; inferred from the items when unset; `none`
+turns dressing off), `density` (0-2, default 1; 0 = closed world only), `surface` (floor, grass, stone, wood, metal,
+water: the footstep sound; default from the ground or room).
 
 ### shot
 
@@ -93,7 +113,10 @@ Author at most one interrupt (a shake, an SFX hit or an fx) per shot. The direct
 | `light` | per-shot light preset override (section 8) |
 | `camera` | section 4 |
 | `actors` | section 5; may be empty for pure environment shots (camera `look_at` a point) |
-| `sfx` | `[{name, at, gain_db}]`, names from `studio.py sfx`, gain -40..12 dB. Usually leave to the director |
+| `sfx` | `[{name, at, gain_db}]`, names from `studio.py sfx`, gain -40..12 dB. Usually leave to the director. A cue on the word of a pose key lands on the take's contact frame |
+| `changes` | `[{id, at, dur, to}]`: a story prop changes state. `to`: `value` (gauge 0..1, counter number, hand_pump 0..1), `crack_len` 0..1 and `rip` 0/1 (airliner with `crack`), `at` [x, y] and `yaw` (move any item with an `id`). `dur` 0 = on the frame of the word |
+| `beat` | hook, bridge, setup, doubt, escalate, rehook, reveal, payoff (a label; `rehook` counts for the long-form re-hook rule) |
+| `chapter` | `{title, card, music}`: this shot opens a chapter (or use top-level `chapters`) |
 | `fx` | `[{type, at}]`: `flash` (0.18 s), `impact` (0.28 s burst at the subject), `confetti` (2.5 s), `speed_lines` (0.6 s) |
 | `transition` | how this shot is entered: `cut`, `fade` (0.4 s), `flash` (0.2 s, time jump), `wipe_left` (0.35 s), `iris` (0.45 s) |
 | `duration` | seconds, overrides voice timing (only for shots without narration needs; avoid) |
@@ -142,8 +165,14 @@ a type you chose for a reason. With 8+ shots use at least 4 types.
 - `at` ground position; `to` destination for `walk`, `run`, `sneak` (required for those). Speed adapts so the actor
   arrives at ~85 % of the shot, within 0.6-1.6x the gait speed (walk 0.75 H/s, run 2 H/s, sneak 0.4 H/s per
   character height). For a 4 s shot that is 2.8-7.3 m of walking, 7-18 m of running.
-- `action`: `none`, `walk`, `run`, `sneak`, `jump`, `wave`, `talk` (gesturing while speaking), `fall`, `nod`.
-  The hook actor must be mid-action (the director sets `talk`, or `walk` when `to` is set).
+- `action`: `none`, `walk`, `run`, `sneak`, `jump`, `wave`, `talk` (gesturing while speaking), `fall`, `nod`,
+  `pump` (both arms work a lever, 1.1 strokes/s: put a `hand_pump` with `rate` 1.1 beside the actor), `work` (one arm
+  hammers or turns). The hook actor must be mid-action (the director sets `talk`, or `walk` when `to` is set).
+- `gait` overrides the cast member's walk style; `prop` (`none` = empty hands) and `prop_text` override the look's
+  held prop for this shot.
+- `mix`: a blended face `{"determined": 0.6, "angry": 0.4}` (overrides `expr`).
+- `speaks`: lip-sync this actor (visemes A/E/O/M from the voice, mouth 2 frames ahead of the audio) during the shot's
+  quoted words. Default: every `talk` actor, else the first actor of a shot whose text has a quote.
 - `pose`: a name from `studio.py poses` (stand, front_stand, tpose, hands_hips, arms_crossed, confident, explain,
   present, point, point_up, point_viewer, wave, think, shrug, facepalm, phone, cheer, fist_pump, surprised, scared,
   sad, angry, bow, dejected, crouch, jump_air, star_jump, land, sit, sit_type, sit_floor, lie, knocked_out, fall_back,
@@ -152,8 +181,12 @@ a type you chose for a reason. With 8+ shots use at least 4 types.
 - `expr`: `studio.py expressions` (neutral, happy, joy, laugh, sad, cry, angry, furious, surprised, shocked, scared,
   nervous, thinking, smirk, confident, bored, tired, love, embarrassed, dizzy, dead, determined, evil, sleep).
 - `facing`: `auto` (faces its movement, else toward the shot's other actor), `left`, `right`, `camera`.
-- `keys`: pose/expression changes at a time; characters snap into the new pose and hold it (breath and blinks only).
-  One or two keys per shot, on the word that motivates them.
+- `keys`: `{at, pose, expr, mix, take}`. A pose key is a cartoon take whose main move starts on `at`: `snap`
+  (3 f anticipation, 5 f move to a 12 % overshoot, 8 f settle), `heavy` (7/9/12 f, squash on arrival), `double_take`
+  (glance, stare, back, then the snap). Expressions change 2 frames before the word. After every take the pose is a
+  moving hold (it never freezes). One or two keys per shot, on the word that motivates them.
+- Automatic acting (no fields): blinks, eye darts every ~1.6 s during holds, a brow raise on caption keywords and
+  numbers, spring follow-through of hair/tie/hat/flag on starts, stops and takes, one-frame smears on fast moves.
 
 Acting rule: one readable pose per beat, changed on the key word. Two characters in a shot should face each other
 (`facing` left/right) unless one addresses the viewer.
@@ -167,9 +200,10 @@ first word of THIS shot's text whose letters/digits match, case-insensitive, pun
 
 ## 7. Sets catalogue
 
-`studio.py sets` prints every item type with the fields its builder reads (`field!` = required, `field=default`).
-Common fields from the schema: `at`, `start`, `end`, `center` (`[x, y]`), `size` (1-3 positive numbers), `yaw`, `z`,
-`seed`, `text`, `color`, `id`. Extra fields are passed to the builder.
+`studio.py sets` prints all 92 item types with the fields their builders read (`field!` = required,
+`field=default`). Common fields from the schema: `at`, `start`, `end`, `center` (`[x, y]`), `size` (1-3 positive
+numbers), `yaw`, `z`, `scale` (kit props), `seed`, `text`, `color`, `id`. Extra fields are passed to the builder.
+Give an item an `id` when a shot's `changes` animates it.
 
 | type | key fields (defaults) | notes |
 |---|---|---|
@@ -194,8 +228,23 @@ Common fields from the schema: `at`, `start`, `end`, `center` (`[x, y]`), `size`
 | `airliner` | `at!`, `z`, `length` 28, `windows` round/square, `window_count` 14, `crack` (window index), `color`, `stripe`, `yaw`, `id` | |
 | `tank` | `at!`, `size` [36,10,5] (inner w, d, wall height), `level`, `color` | open concrete water tank |
 
+Kit props (scripts/blender/kit_props.py; every one takes `at!`, `z`, `yaw`, `scale`, `id`, `color`):
+
+| group | types (story states / motion) |
+|---|---|
+| indoor | table, chair, sofa, bed, desk_lamp, shelf, cabinet, door (`open`), window, rug, tv, laptop, phone_prop, mug, bucket, crate (`text`), barrel, ladder, toolbox, potted_plant, poster (`text`) |
+| street | street_lamp, traffic_light, bench, mailbox, fire_hydrant, trash_bin, crosswalk, bus_stop, signpost (`arrows`), billboard (`text`), traffic_cone, warning_sign (`text`) |
+| vehicles | truck, bus, train_car, locomotive, boat, sailboat, bicycle, rocket, baggage_cart (move them with `changes` `at`) |
+| nature | bush, flowers, rock_big, river (`path`), bridge, pond, palm_tree, pine_tree, snowman, emus (`count`, `radius`: a strutting mob) |
+| special | podium, trophy (`text`), bank_vault (`open`), cannon, castle_wall, tent, campfire (flicker), tower_crane, wind_turbine (spins), hangar, control_tower (blinking beacon) |
+| industry | pipes, gauge (state `value` 0..1 = needle), counter (state `value` = rolling digits, `label`), hand_pump (`rate` strokes/s, or state `value`), worker_lamp (blinks), steam (rises) |
+| life | birds (circling flock, `z`), windsock (swings), flagpole (waves) |
+
 Set recipe: a ground, one or two mid-ground anchors behind the actors (building, tree, sign, car), a horizon layer
-(hills, mountains, city), clouds outdoors. Two to eight items read better than twenty.
+(hills, mountains, city), clouds outdoors, and the hero props of the story with an `id`. The dresser adds the rest;
+put a hero prop where the shot's camera sees it (check the storyboard). A flying subject is framed from above so land
+fills the frame under it; the `closed_world` and `ground_visible` gates fail a hole below the horizon or a sky-only
+frame.
 
 ## 8. Light per beat
 
@@ -211,39 +260,52 @@ Set the set's `world.preset` for its normal look and override per shot with `lig
 
 ## 9. Story beats and word budgets
 
-Beat template (story and what-if; explainers use the same skeleton with facts as escalation):
+Beat template (story and what-if; explainers use the same skeleton with facts as escalation), from
+`references/viral-playbook.md` (10 RicksClips scripts with 11-35M views):
 
-1. HOOK (shot 0): 5-18 words, a statement: person by role + strange visible action + odd specific number + concrete
-   object + tension word (but, never, only, without, whole, until). Never starts with How/What/Why/Did you/Imagine/
-   Ever/So/Today/Here's; no question, no year, no filler, no "thing/stuff/amazing".
-2. SETUP: who vs whom, where, what is at stake. Every sentence names something visible (an object, a role, a number).
-3. DOUBT: a mocking quote in quotation marks (<= 14 words), plus a second joke (another quote, or laughs, smirks,
-   scoffs, mocks, jokes). At least 2 open loops before the reveal (a quote, but, until, nobody, only, never, secret).
-4. ESCALATE: 2-3 rising steps that start with escalation words (then, so, now, again, finally, even, faster).
-5. REVEAL: `You see, <one plain true sentence>.` in the second half, never the last sentence.
-6. PAYOFF: last sentence <= 25 words, a visible image, ideally the hook's object again (loopable), no moral, no CTA.
+1. HOOK (shot 0): 5-18 words, a statement in one of three proven shapes (`score_hook` gives them the family points):
+   `A <role> <odd act on an object>` / `He <did an odd act>` ("He put a bronze ball in a dragon's mouth..."),
+   `If you <ordinary act>, <extreme consequence>`, or `<Rule>. Yet <contradiction>.` (two sentences, the second opens
+   with Yet/But). A tension word (but, never, only, without, whole, until). A number is a +5 bonus, not a rule. Never
+   starts with How/What/Why/Did you/Imagine/Ever/So/Today/Here's; no question, no year, no filler.
+2. BRIDGE (optional, sentence 2): `You see, <the world in one line>` takes the viewer from the hook into the setup.
+3. SETUP: who vs whom, where, what is at stake. Every sentence names something visible (an object, a role, a number).
+4. DOUBT: a mocking quote in quotation marks (<= 14 words), plus a second joke (another quote, or laughs, smirks,
+   scoffs, mocks). At least 2 open loops before the reveal (a quote, but, until, nobody, only, never, secret).
+5. ESCALATE: 2-3 rising steps that start with escalation words (then, so, now, again, finally, even), carrying a
+   number ladder: the same object with rising numbers or months over 3 steps ("a thousand... then two thousand...
+   3,057"), worth 10 script points.
+6. REVEAL: `You see, <one plain true sentence>` (or `Well, ...`) opening at 65-88 % of the words, never the last
+   sentence; an everyday comparison beats an explanation.
+7. PAYOFF: last sentence <= 25 words, a visible image; the karma ending (the doubter suffers the failure the hero
+   avoided, or the hook object falls, cracks, crashes) earns the payoff points and the director ends the video on that
+   impact (hit on the word, cut 6 frames later). No moral, no CTA.
 
-| length | words | shots | voice rate that passes with real TTS |
+| format | length | words (3.0 words/s fitted voice) | shots |
 |---|---|---|---|
-| 30 s | 100-112 | 8 | `+15%` to `+25%` |
-| 45 s | 135-150 | 10 | `+25%` to `+30%` |
-| 60 s | 185-200 | 13-14 | `+20%` to `+30%` (extrapolated, no 60 s example yet: confirm with `--voice`) |
+| short (default) | ~35 s | ~105 | 8-9 |
+| short (range) | 25-45 s ideal, 60 s hard max | 75-135 | 7-12 |
+| long | >= 8 min (480 s) hard min | >= 1,500 | ~110 in 5-8 chapters |
 
-Hard script rules (lint errors): word count 3.15-4.07 words per second of video; hook number present; no viewer
-question, year (say "back then"), CTA, channel intro, moral, banned word or AI-slop phrase; last sentence <= 25 words;
->= 2 specific numbers; `story` style needs "You see,". Scoring gates (`retention.py`): hook >= 70 and script >= 70.
+Hard script rules (lint errors): word rate (estimate 3.15-4.07 words/s for shorts; the real read 2.6-3.9; long
+2.7-3.3 estimated, 2.6-3.5 read); no viewer question, year (say "back then"), CTA, channel intro, moral, banned word
+or AI-slop phrase; last sentence <= 25 words; >= 2 specific numbers; `story` style needs a "You see," reveal (a
+bridge alone does not count); the format length rules (section 13). Scoring gates (`retention.py`): hook >= 70 and
+script >= 70 (aim >= 85).
 
-Truth rule: every fact is true and checked against two independent sources before the script is written. Dialogue
-lines may be dramatised for unnamed characters but must not invent facts; never put invented words in the mouth of a
-named real person. Write numbers the TTS reads fast: one long number ("3,057") per sentence at most.
+Truth rule: every fact is true and checked against two independent sources before the script is written (put them in
+`fact_source`). Dialogue lines may be dramatised for unnamed characters but must not invent facts; never put invented
+words in the mouth of a named real person (quote their real words or paraphrase without quotes). Write numbers the
+TTS reads fast: one long number ("3,057") per sentence at most.
 
-## 10. Timing reality (read this before choosing `voice.rate`)
+## 10. Timing reality (the voice)
 
-`validate` estimates timing at 3.6 words/s. Real edge-tts speech is slower, especially with commas, quotes and
-long numbers, and every shot adds ~0.35 s of padding. The make() gate re-lints with the real timing, so a spec that
-passes the estimate can still fail `word_count` at render time. Always run `studio.py validate SPEC --voice` once the
-script is final (uses edge-tts and the network; cached per text). If it reports `word_count`, raise `voice.rate`
-(+5 % steps, max ~+30 %), remove commas, merge two short sentences, or write a long number in fewer syllables.
+`voice.rate: "auto"` (the default) runs `voice.fit_rate`: real edge-tts reads at -5..+15 % until the narration (with
+`sentence_pause` gaps) fits `words / 3.0` seconds; the slowest rate that fits wins, so the read sounds natural. A
+script too long even at +15 % is read at +15 % and `audio/voice_fit.json` says how many words to cut. Measured
+here: Andrew reads 2.5 words/s at +0 % and 2.9-3.4 at +15 %. `validate` estimates shorts at 3.6 words/s (the script
+pace) and long form at 3.0; `validate --voice` and `make` use the real read. A fixed rate ("+8%") is kept and only
+raised (max +15 %) when the read is too slow.
 
 ## 11. Worked examples (all three pass `validate` and `validate --voice`)
 
@@ -812,3 +874,30 @@ The heat shield is labelled "magic" in the script because no such material exist
 | too busy | PACING `overload` / `event_rate` | `11.2 events/10 s (need 4-9)` | remove fx, shakes and authored SFX |
 | hook frame does not move | PACING `hook_motion` | `first second ... vs median ...` | hook actor walks/runs/jumps |
 | loudness / frozen / black frames | QA gates | `loudness: -17.2 LUFS, want -14 +-1` | re-render; report a bug if it repeats |
+| short over 60 s / long under 8 min | LINT `length` | `short runs 63.0 s; max 60 s` | cut sentences, or `format.kind: long` and write >= 1,500 words |
+| long form without chapters / a long stretch | LINT `chapters` / `rehook` | `no re-hook between 90 s and 200 s` | open a chapter or set `beat: rehook` on a shot every 60-90 s |
+| hole under a floor, sky under a plane | QA `closed_world` / `ground_visible` | `max 1.20 % of camera rays see a hole` | leave the auto ground on; frame flying things from above |
+| `changes` on a missing item | validate (SPEC) | `no item with id 'gauge1' in set 'lab'` | give the set item that `id` |
+
+## 13. Long form (`format.kind: long`)
+
+Vertical 1080x1920 like a Short, but >= 480 s (hard lint error below; `make` adds QA gates `long_min_duration`,
+`chapters` and `no_dead_over_2s`). Structure:
+
+- `chapters`: 5-8 chapters of 60-90 s (~200 words each), each `{title, card, music, shots}`. `card: true` burns a
+  "CHAPTER n / TITLE" pill for 1.6 s; `music` `{mood, seed}` switches the bed with a 2 s crossfade.
+- A re-hook at every chapter start (a hook-shaped sentence: role + odd act + tension) and at least every 90 s
+  (`beat: rehook` on a shot inside a long chapter). Lint fails a gap > 90 s.
+- Acts: setup chapters, an escalation ladder across chapters, the final `You see,` reveal in the last act (after 65 %),
+  a karma payoff. Use >= 4 sets (lint warns below).
+- Pacing (`retention.pacing(kind="long")`): dead < 8 %, 2.5-9 events per 10 s, no dead span > 2 s.
+- Rendering: shots are cached and resume after a crash; video is encoded one segment per chapter (`segments/`) and
+  concatenated; audio is premixed per chapter (`audio/premix_NN.npy`) and mastered once (-14 LUFS, -1 dBTP).
+- Review cheaply: `studio.py storyboard SPEC OUT.png --chapters 0,3` renders only those chapters' middle frames, timed
+  at the script estimate (no TTS).
+
+`studio.py new OUT.json --template long` writes `examples/long-8min.json` ("The War That Birds Won", the true 1932 Emu
+War: 7 chapters, 109 shots, ~1,500 words, sources in `fact_source`). Its real fitted read (`validate --voice`,
+measured 2026-11-25) is 499 s at 3.00 words/s; the first `--voice` run of a long script takes ~25 min (the service
+streams at about real time; blocks and rates are cached after that).
+

@@ -8,19 +8,23 @@ A Short ships only when the hook, the script and the rendered video pass. Each g
 |---|---|---|
 | 5-18 words | 15 | a viewer decides in ~1.5 s; longer hooks lose the swipe |
 | statement, not a question | 10 | questions read as ads ("Have you ever...") |
-| person by role (farmer, janitor) | 20 | a role is a picture; "someone" is not |
-| strange action verb after the role | 15 | the odd act is the curiosity gap (weak verbs is/has/goes: 5) |
-| odd specific number (39, not 40) | 15 | odd numbers read as true facts; round digits or words: 10 |
+| person: a role, or "He" in the odd-act shape, "you" in "If you...", the rule's noun in "Rule. Yet..." | 20 | a role is a picture; "someone" is not |
+| strange action after the person (past tense after He, base verb after you, the contradiction in Rule-Yet) | 15 | the odd act is the curiosity gap (weak verbs is/has/goes: 5) |
+| a proven hook family (`hook_family`: odd_act, if_you, rule_yet) | 10 | 10/10 of the 11-35M RicksClips hooks fit one (viral-playbook section 2) |
 | concrete visible object | 15 | it must be drawable in frame 1 |
-| tension word (but, never, only, without, bets) | 10 | opens the loop the reveal closes |
+| tension word (but, never, only, without, bets, whole, yet) | 10 | opens the loop the reveal closes |
+| odd specific number (bonus) | 5 (round: 3) | numbers belong in the escalation ladder; only 1/10 top hooks has one |
 Penalties: question -20, generic opener (How/What/Why/Did you/Imagine/Ever/So/Today/Here's) -20, year -15,
 abstract words (thing, stuff, amazing, story) -5 each (max -15), filler (just, really, actually) -5 each (max -15).
+The hook is sentence 1, plus sentence 2 when it opens with Yet/But (the rule_yet shape).
 
 ## 2. Script gate (`score_script`, pass >= 70/100 AND hook >= 70; else "not viral enough")
-visual 20 (share of sentences naming a concrete object, person or number), escalation 10 (2-3 rising steps
-before the reveal), doubter 15 (a mocking quote <= 14 words + >= 2 jokes/smirks), reveal 10 ("You see," in the
-second half, not last), payoff 10 (last sentence <= 25 words, visible, no moral/CTA), curiosity 10 (>= 2 open
-loops before the reveal), pacing 15 (3.3-3.8 words/s, 0 at +-30 % outside), sentences 10 (none > 17 words).
+visual 15 (share of sentences naming a concrete object, person or number), escalation 10 (2-3 rising steps before
+the reveal), number ladder 10 (>= 3 rising numbers, or months, across >= 2 sentences in the middle 20-80 %), doubter
+15 (a mocking quote <= 14 words + >= 2 jokes/smirks), reveal 10 (the last "You see," / "Well," marker after the
+sentence-2 bridge, opening at 65-88 % of the words; 6 elsewhere in the second half), payoff 10 (<= 25 words, visible,
+a karma / impact word, no moral/CTA), curiosity 10 (>= 2 open loops before the reveal), pacing 10 (2.8-3.8 words/s
+for shorts, 2.8-3.3 long; 0 at +-30 % outside), sentences 10 (none > 17 words).
 The top 5 fixes are ranked by points lost; hook fixes come first while the hook fails.
 
 ## 3. Director pass (`direct(spec)` / `direct_with_changes(spec)`)
@@ -34,7 +38,12 @@ and a camera type equal to the previous shot's (or a third close/medium/wide in 
 - Hook shot: a close type (mcu), lead actor mid-action (talk, or walk when it has `to`); the caption must show
   from frame 0 (renderer side: no spec field yet).
 - Reveal shot ("You see,"): `sting` at word "see", roll 4.5 deg, `music.stop_at_shot`, push_in, no punch.
-- Payoff shot: pull_out, `ding` button on the last word; a `hint:` asks to show the hook's object (loopable end).
+- Payoff shot: pull_out; the karma ending gets an `impact` on its failure/impact word (falls, cracks, rips,
+  crashes...), else a `ding` on the last word; the film cuts 6 frames after the last word (cut on impact). The music
+  keeps playing under the cut (4-frame tail, no fade). A `hint:` asks to show the hook's object (loopable end).
+- Music decisions at render time (`render.music_plan`): the bed stops at the reveal (a low drone continues), one
+  stinger per chapter on the last escalation shot snapped to the beat, 0.5 s of silence after each doubter quote and
+  0.45 s before the payoff hit; long form switches moods per chapter with 2 s crossfades.
 - Shots > 3 s (estimate) get `split_at_word` (nearest comma/and/but/then to the middle). plan.py turns it into a
   cut-in (lens x1.35) when the real shot is > 3.5 s and the word is >= 1.2 s from both ends: a second beat, so no
   span goes > 3.5 s without an event.
@@ -66,6 +75,7 @@ Samples the MP4 at 12 fps, 108 px wide grey frames, 8 kHz mono audio; judges 0.5
   than 3.5 s since the last event.
 - OVERLOAD window: two events < 1.2 s apart, > 9 events per 10 s around it, energy > 0.08 for > 1.5 s (strobe,
   chaos), caption + spike + onset + flash in the same 0.3 s, or > 2 planned SFX starting within 0.3 s.
+- Long form (`pacing(kind="long")`): dead < 8 %, 2.5-9 events per 10 s, longest dead <= 2 s, max event gap 4.5 s.
 - PASS: dead < 5 %, overload < 3 % (warn-only while `OVERLOAD_BLOCKS = False`, deferred by the user 2026-11-25), 4-9 events per 10 s, longest dead span <= 1.5 s, first-second energy above
   the median window (the hook frame moves), and, when the reveal time is known, one >= 1 s event-free hold after it.
 
