@@ -132,7 +132,7 @@ PALETTES: dict[str, dict[str, object]] = {
 }
 # footprint radius (m) used for keep-clear and spacing; unknown types default to 0.8
 RADIUS: dict[str, float] = {
-    "hangar": 16.0, "control_tower": 3.5, "building": 8.0, "tower_crane": 4.0, "truck": 4.0, "bus": 6.0,
+    "hangar": 16.0, "storage_tank": 9.5, "control_tower": 3.5, "building": 8.0, "tower_crane": 4.0, "truck": 4.0, "bus": 6.0,
     "train_car": 6.5, "locomotive": 4.6, "tree": 2.5, "pine_tree": 2.0, "palm_tree": 2.0, "wind_turbine": 3.0,
     "tent": 1.6, "emus": 6.0, "pond": 3.0, "sofa": 1.2, "table": 1.0, "bed": 1.4, "shelf": 0.8, "baggage_cart": 1.6, "billboard": 3.2,
     "bus_stop": 1.8, "pipes": 4.8, "fence": 8.0, "sailboat": 3.5, "boat": 2.2, "rug": 1.4, "airliner": 16.0,
@@ -267,6 +267,9 @@ def _footprints(items: Sequence[Item]) -> list[tuple[float, float, float]]:
         at = it.get("at") or it.get("center")
         if isinstance(at, (list, tuple)) and len(at) == 2:
             r = RADIUS.get(t, 0.8)
+            hint = it.get("footprint")
+            if isinstance(hint, (int, float)) and not isinstance(hint, bool):
+                r = float(hint)
             if t in ("building", "box", "tank") and isinstance(it.get("size"), list) and it["size"]:
                 r = max(float(v) for v in it["size"][:2]) / 2 + 0.5  # type: ignore[index, union-attr]
             out.append((float(at[0]), float(at[1]), r * float(it.get("scale", 1.0))))  # type: ignore[arg-type]

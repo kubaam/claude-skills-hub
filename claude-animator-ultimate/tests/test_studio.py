@@ -115,7 +115,7 @@ def test_vocab_commands_print_lists() -> None:
         assert len(lines) >= 5, (cmd, r.stdout)
         assert any(ln.startswith(needle) for ln in lines), (cmd, needle, r.stdout)
     sets = studio.set_builders()
-    assert len(sets) == 20 + 72, len(sets)  # build.py + kit_props.py
+    assert len(sets) == 20 + 74, len(sets)  # build.py + kit_props.py
     assert sets["gauge"][:2] == ["at!", "z=0.0"] and "value=0.15" in sets["gauge"]  # kit root fields + its own
     assert "text" in sets["crate"] and "text!" not in sets["crate"]  # guarded item["text"] stays optional
     # every set type a spec may use is buildable, and every builder is allowed by the schema

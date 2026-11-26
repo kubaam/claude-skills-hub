@@ -17,6 +17,7 @@ from dataclasses import replace
 
 from .brief import ROLES, Beat, Brief, Prop
 from .dress import GROUND_SIZE, RADIUS
+from .plan import custom_extent
 
 Json = dict[str, object]
 
@@ -62,6 +63,14 @@ INSERT_LENS: dict[str, float] = {"counter": 35.0, "gauge": 40.0, "sign": 35.0, "
 PUMP_SPOT = (0.75, 0.05)
 OTHER_AT = (2.2, 0.3)
 OBJECT_X = (0.0, -15.0, 15.0)
+# height (m) of the tall catalogue objects: a tall object stands far enough back to be seen whole
+OBJECT_HEIGHT: dict[str, float] = {"storage_tank": 15.0, "hangar": 10.0, "control_tower": 14.0, "tower_crane": 22.0,
+                                   "building": 9.0, "wind_turbine": 30.0, "rocket": 14.0, "castle_wall": 6.5,
+                                   "billboard": 7.0, "bridge": 6.0, "forest": 8.0, "palm_tree": 7.0, "pine_tree": 8.0}
+TALL_M = 6.0  # objects taller than this get the stand-off and an establishing camera
+STANDOFF_PER_M = 0.9  # gap between the stage and a tall object's near edge, per metre of its height
+ESTABLISH_LENS = 24.0
+ESTABLISH_FILL = 1.7  # frame height at the object / object height (the whole silhouette plus headroom)
 
 
 def _look(role: str, index: int) -> Json:
@@ -88,7 +97,34 @@ def _cast(brief: Brief) -> Json:
     return cast
 
 
-def _object_items(place: str, objects: tuple[str, ...], crack_ids: dict[str, str]) -> list[Json]:
+def object_height(obj: str, custom: dict[str, tuple[dict[str, object], ...]] | None) -> float:
+    parts = (custom or {}).get(obj)
+    return custom_extent(list(parts))[1] if parts else OBJECT_HEIGHT.get(obj, 0.0)
+
+
+def establishing(brief: Brief, place: str) -> Json | None:
+    """A camera that shows the place's tallest object whole, the stage in the foreground; None without one."""
+    best: tuple[float, list[float], float] | None = None
+    for item in _object_items(place, brief.objects.get(place, ()), {}, brief.custom):
+        name = str(item.get("id") if item["type"] == "custom" else item["type"])
+        h = object_height(name, brief.custom)
+        at = item.get("at")
+        if h > TALL_M and isinstance(at, list) and (best is None or h > best[0]):
+            parts = brief.custom.get(name)
+            r = custom_extent(list(parts))[0] if parts else RADIUS.get(name, 2.0)
+            best = (h, [float(at[0]), float(at[1])], r)
+    if best is None:
+        return None
+    h, (ox, oy), r = best
+    depth = ESTABLISH_FILL * h * ESTABLISH_LENS / 24.0  # portrait frame height at depth d = d * 24 / lens
+    face = oy - r  # aim at the near face: a target inside the object reads as "hidden" to the visibility gate
+    return {"type": "wide", "look_at": [ox, round(face, 2), round(h * 0.45, 2)],
+            "from": [round(ox + 0.25 * depth, 2), round(face - depth, 2), 1.7], "lens": ESTABLISH_LENS,
+            "move": "push_in"}
+
+
+def _object_items(place: str, objects: tuple[str, ...], crack_ids: dict[str, str],
+                  custom: dict[str, tuple[dict[str, object], ...]] | None = None) -> list[Json]:
     """Big story objects behind the stage (+y), spread left/right; an airliner sits in a tank when both are listed."""
     items: list[Json] = []
     tank_at: tuple[float, float] | None = None
@@ -96,8 +132,12 @@ def _object_items(place: str, objects: tuple[str, ...], crack_ids: dict[str, str
     jet_at: tuple[float, float] | None = None
     objects = tuple("tank" if o == "test_pool" else o for o in objects)  # brief name -> set item type
     for obj in sorted(objects, key=lambda o: o != "tank"):  # the tank first: an airliner goes inside it
-        r = RADIUS.get(obj, 2.0)
+        parts = (custom or {}).get(obj)
+        r = custom_extent(list(parts))[0] if parts else RADIUS.get(obj, 2.0)
+        tall = object_height(obj, custom)
         at = (OBJECT_X[slot % len(OBJECT_X)], round(3.5 + r * (0.6 if obj in ("airliner", "tank") else 1.0), 2))
+        if tall > TALL_M:  # demo: a 15 m tank 3.5 m behind the actors was a brown wall in every frame
+            at = (at[0], round(max(3.5, STANDOFF_PER_M * tall) + r, 2))
         if obj == "airliner":
             if jet_at is None and tank_at is None:
                 jet_at = at
@@ -105,6 +145,9 @@ def _object_items(place: str, objects: tuple[str, ...], crack_ids: dict[str, str
             continue  # added below, inside the tank when there is one
         slot += 1
         item: Json = {"type": obj, "at": list(at)}
+        if parts:  # a writer-designed object: the kit has no model for it
+            item = {"type": "custom", "id": obj, "at": list(at), "parts": [dict(p) for p in parts],
+                    "footprint": round(max(0.8, r), 2)}
         if obj == "tank":
             item.update({"size": [36, 18, 1.6], "level": 1.45})
             tank_at = at
@@ -136,7 +179,7 @@ def _sets(brief: Brief) -> Json:
             # the closed-world size: a smaller authored ground stops close_world from adding its own (a hole far out)
             items.append({"type": "ground", "kind": GROUND.get(kind, "grass"), "size": [GROUND_SIZE],
                           "blades": kind in ("nature", "farm")})
-        items += _object_items(pid, brief.objects.get(pid, ()), crack_ids)
+        items += _object_items(pid, brief.objects.get(pid, ()), crack_ids, brief.custom)
         for n, (prop_id, prop) in enumerate(props.get(pid, {}).items()):
             x, y = PROP_SPOT[prop.kind]
             x += n * 0.4 if prop.kind == "counter" else 0.0
@@ -235,6 +278,7 @@ def _change(b: Beat) -> list[Json]:
 def compose(brief: Brief) -> Json:
     """The full film spec (a dict that spec.parse accepts) for a validated brief."""
     shots: list[Json] = []
+    established: set[str] = set()
     prev: str | None = None
     last_hero = next((b.who[0] for b in brief.beats if b.who), next(iter(brief.cast), None))
     for b in brief.beats:
@@ -260,9 +304,13 @@ def compose(brief: Brief) -> Json:
                 other_at = (-OTHER_AT[0], OTHER_AT[1]) if cam_type == "insert" else OTHER_AT
                 actors.append(_actor(b.who[1], b.other_do, b.other_feel, other_at,
                                      "right" if cam_type == "insert" else "left"))
-        shot: Json = {"text": b.text, "set": b.place, "beat": b.beat,
-                      "camera": _camera(b, cam_type, _prop_point(brief, b), brief.objects.get(b.place, ())),
-                      "actors": actors}
+        camera = _camera(b, cam_type, _prop_point(brief, b), brief.objects.get(b.place, ()))
+        if cam_type == "wide" and b.place not in established:
+            wide = establishing(brief, b.place)  # the first wide of a place shows its big story object whole
+            if wide is not None:
+                camera = wide
+                established.add(b.place)
+        shot: Json = {"text": b.text, "set": b.place, "beat": b.beat, "camera": camera, "actors": actors}
         light = _light(b)
         if light is not None:
             shot["light"] = light

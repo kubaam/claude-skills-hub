@@ -567,6 +567,90 @@ def write_brief(topic: str, proven: Sequence[brief_mod.Fact], llm: Llm, fmt: str
     raise AutoError(f"no brief passed the gates in {rounds} rounds; last findings:\n- " + "\n- ".join(feedback[:12]))
 
 
+DESIGN_MIN_PARTS = 18  # a story object is the star of its shots: a few plain blocks do not read
+DESIGN_MIN_COLORS = 4
+DESIGN_ROUNDS = 3
+DESIGN_EXAMPLE = (
+    '{"parts": ['
+    '{"shape": "cylinder", "size": [4, 4, 9], "at": [0, 0, 0], "color": "#d9c8a4"}, '
+    '{"shape": "cylinder", "size": [4.3, 4.3, 0.5], "at": [0, 0, 0], "color": "#8f8472"}, '
+    '{"shape": "cylinder", "size": [4.15, 4.15, 0.25], "at": [0, 0, 4.4], "color": "#b9a988"}, '
+    '{"shape": "cone", "size": [4.8, 4.8, 2.6], "at": [0, 0, 9], "color": "#8a3b2e"}, '
+    '{"shape": "sphere", "size": [0.5, 0.5, 0.5], "at": [0, 0, 11.5], "color": "#d9a441"}, '
+    '{"shape": "box", "size": [1.1, 0.2, 2.1], "at": [0, -2.0, 0], "color": "#5a3b25"}, '
+    '{"shape": "sphere", "size": [0.12, 0.12, 0.12], "at": [0.35, -2.12, 1.0], "color": "#d9a441"}, '
+    '{"shape": "box", "size": [0.8, 0.15, 0.9], "at": [0, -2.0, 5.6], "color": "#7fb6d9"}, '
+    '{"shape": "box", "size": [1.0, 0.1, 0.12], "at": [0, -2.05, 5.5], "color": "#f1ead8"}, '
+    '{"shape": "cylinder", "size": [0.5, 0.5, 1.0], "at": [0, -2.6, 8.2], "color": "#3b3f45", "rot": [90, 0, 0]}, '
+    '{"shape": "box", "size": [0.35, 0.2, 11], "at": [0, -2.8, 3.2], "color": "#5a4636", "rot": [0, 45, 0]}, '
+    '{"shape": "box", "size": [0.35, 0.2, 11], "at": [0, -2.8, 3.2], "color": "#5a4636", "rot": [0, -45, 0]}, '
+    '{"shape": "box", "size": [1.6, 0.06, 4.2], "at": [2.3, -2.9, 9.4], "color": "#efe3c8", "rot": [0, 45, 0]}, '
+    '{"shape": "box", "size": [1.6, 0.06, 4.2], "at": [-2.3, -2.9, 9.4], "color": "#efe3c8", "rot": [0, -45, 0]}'
+    ']}'
+)
+
+
+def design_prompt(name: str, story: str, feedback: Sequence[str]) -> str:
+    fb = ("\nYour previous design had these problems; fix every one:\n- " + "\n- ".join(feedback)) if feedback else ""
+    return (
+        f"Design a detailed 3D cartoon model of: {name.replace('_', ' ')}\n"
+        f"It is the star object of this story: {story}\n\n"
+        "Build it from 20-50 simple parts at REAL size in metres. Rules:\n"
+        "- shapes: box, cylinder, cone, sphere.\n"
+        "- size [x, y, z] = full width, depth, height. A cylinder or cone uses x as its diameter and z as its"
+        " height; rot [90, 0, 0] lays it on its side.\n"
+        "- at [x, y, z] = the part's base centre. z is up, the ground is z = 0. The viewer stands on the -y side,"
+        " so put the face, door, label and details on -y.\n"
+        "- colour every part \"#rrggbb\"; use at least 5 different colours (body, trim, dark details, highlights).\n"
+        "- make it recognisable at a glance: the big silhouette first, then the details that identify it (doors,"
+        " windows, wheels, pipes, rivet bands, handles, signs, roofs, legs, lids). No floating parts: every part"
+        " touches another.\n"
+        f"Example of the format (a windmill):\n{DESIGN_EXAMPLE}\n"
+        "Output JSON only: {\"parts\": [...]}" + fb)
+
+
+def design_objects(brief_path: Path, llm: Llm, log: list[str]) -> None:
+    """Redesign every writer-made custom object in detail with a dedicated model call (the brief's own design is
+    a rough sketch written while the model was busy with the story). The brief file is updated in place; an
+    object whose detailed design never validates keeps its sketch."""
+    raw = json.loads(brief_path.read_text("utf-8"))
+    custom = raw.get("custom")
+    if not isinstance(custom, dict) or not custom:
+        return
+    story = " ".join(str(b.get("text", "")) for b in raw.get("beats", []) if isinstance(b, dict))[:900]
+    for name in list(custom):
+        feedback: list[str] = []
+        for r in range(DESIGN_ROUNDS):
+            try:
+                got = json_block(llm(design_prompt(str(name), story, feedback)), ("parts",))
+            except (ValueError, AutoError) as exc:
+                feedback = [f"no usable JSON ({str(exc).splitlines()[-1][:100]}); output only the JSON object"]
+                continue
+            errs: list[str] = []
+            parts = got.get("parts") if isinstance(got, dict) else None
+            try:
+                probe = dict(raw)
+                probe["custom"] = {**custom, name: {"parts": parts}}
+                parsed = brief_mod.parse(probe, repair=True)
+                good = parsed.custom.get(str(name), ())
+            except brief_mod.BriefErrors as exc:
+                errs = [e for e in exc.errors if e.startswith(f"custom.{name}")] or exc.errors[:3]
+                good = ()
+            colours = {str(p["color"]).lower() for p in good}
+            if good and len(good) < DESIGN_MIN_PARTS:
+                errs.append(f"only {len(good)} parts; add detail until there are at least {DESIGN_MIN_PARTS}")
+            if good and len(colours) < DESIGN_MIN_COLORS:
+                errs.append(f"only {len(colours)} colours; use at least {DESIGN_MIN_COLORS}")
+            if not errs and good:
+                custom[name] = {"parts": [dict(p) for p in good]}
+                log.append(f"design {name}: {len(good)} parts, {len(colours)} colours (round {r + 1})")
+                break
+            feedback = [e.replace(f"custom.{name}.", "") for e in errs][:6]
+        else:
+            log.append(f"design {name}: no detailed design passed; keeping the brief's sketch")
+    brief_path.write_text(json.dumps(raw, indent=2, ensure_ascii=False), "utf-8")
+
+
 def run(work: Path, *, topic: str | None = None, brief_path: Path | None = None, llm: Llm | None = None,
         fmt: str = "short", style: str = "story", rounds: int = 4, validate: Gate,
         storyboard: Gate | None = None, make: Gate | None = None, factcheck: bool = True,
@@ -586,6 +670,7 @@ def run(work: Path, *, topic: str | None = None, brief_path: Path | None = None,
         except AutoError as exc:
             return AutoResult(False, None, None, log + [f"=> FAIL {exc}"])
         factcheck = False  # every fact was proven during research
+        design_objects(brief_path, llm, log)
     try:
         b = brief_mod.load(brief_path, repair=True)
     except brief_mod.BriefErrors as exc:

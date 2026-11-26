@@ -177,7 +177,7 @@
       "required": ["type"],
       "properties": {
         "type": {"enum": ["ground", "road", "tree", "forest", "building", "city", "water", "mountains", "hills",
-                          "fence", "sign", "box", "car", "rail", "room", "lamp_post", "rocks", "clouds", "airliner", "tank",
+                          "fence", "sign", "box", "car", "rail", "room", "lamp_post", "rocks", "clouds", "airliner", "tank", "storage_tank", "custom",
                           "table", "chair", "sofa", "bed", "desk_lamp", "shelf", "cabinet", "door", "window", "rug", "tv",
                           "laptop", "phone_prop", "mug", "bucket", "crate", "barrel", "ladder", "toolbox",
                           "street_lamp", "traffic_light", "bench", "mailbox", "fire_hydrant", "trash_bin", "crosswalk",

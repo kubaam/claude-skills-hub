@@ -61,8 +61,11 @@ OBJECTS: tuple[str, ...] = ("airliner", "car", "truck", "bus", "boat", "sailboat
                             "emus", "trophy", "snowman", "campfire", "bicycle", "baggage_cart", "traffic_light",
                             "flagpole", "windsock", "pipes", "barrel", "crate", "ladder", "bench", "tv", "laptop",
                             "sofa", "bed", "palm_tree", "pine_tree", "forest",
-                            "test_pool", "hangar", "control_tower", "tower_crane", "building", "castle_wall", "bank_vault",
+                            "storage_tank", "test_pool", "hangar", "control_tower", "tower_crane", "building", "castle_wall", "bank_vault",
                             "wind_turbine", "bridge", "tent", "cannon", "podium", "billboard", "pond", "river")
+CUSTOM_SHAPES: tuple[str, ...] = ("box", "cylinder", "cone", "sphere")
+CUSTOM_MAX_PARTS = 60
+CUSTOM_MAX_SIZE_M = 40.0
 LIGHTS: tuple[str, ...] = ("auto", "day", "golden", "overcast", "night", "studio")
 ID_RE = re.compile(r"^[a-z][a-z0-9_]{0,23}$")
 # repair mode: what small models write instead of the allowed word -> the allowed word
@@ -148,10 +151,11 @@ class Brief:
     facts: tuple[Fact, ...]
     cast: dict[str, str]  # id -> role
     places: dict[str, str]  # id -> place kind
-    objects: dict[str, tuple[str, ...]]  # place id -> big story objects
+    objects: dict[str, tuple[str, ...]]  # place id -> big story objects (catalogue types or custom names)
     beats: tuple[Beat, ...]
     voice: str = "en-US-AndrewMultilingualNeural"
     repairs: tuple[str, ...] = ()
+    custom: dict[str, tuple[dict[str, object], ...]] = field(default_factory=dict)  # name -> parts
 
 
 # shortcut: module state set by parse(repair=True) (enum misses are mapped, not errors); not thread-safe, pass a context object if briefs are ever parsed concurrently
@@ -252,6 +256,65 @@ def _facts(raw: object, errs: list[str]) -> tuple[Fact, ...]:
     return tuple(out)
 
 
+def _custom(raw: object, errs: list[str]) -> dict[str, tuple[dict[str, object], ...]]:
+    """Writer-designed objects: name -> validated parts (shape, size, at, color, rot)."""
+    if raw is None:
+        return {}
+    if not isinstance(raw, dict):
+        errs.append("custom: must map an object name to {\"parts\": [...]}")
+        return {}
+    out: dict[str, tuple[dict[str, object], ...]] = {}
+    for name, spec in raw.items():
+        p = f"custom.{name}"
+        if not ID_RE.match(str(name)) or name in OBJECTS:
+            errs.append(f"{p}: name must be lower_snake_case and not a catalogue object")
+            continue
+        parts = spec.get("parts") if isinstance(spec, dict) else None
+        if not isinstance(parts, list) or not 1 <= len(parts) <= CUSTOM_MAX_PARTS:
+            errs.append(f"{p}.parts: a list of 1-{CUSTOM_MAX_PARTS} parts")
+            continue
+        good: list[dict[str, object]] = []
+        for i, part in enumerate(parts):
+            pp = f"{p}.parts[{i}]"
+            if not isinstance(part, dict):
+                errs.append(f"{pp}: must be an object with shape, size, at, color")
+                continue
+            shape = part.get("shape")
+            if shape not in CUSTOM_SHAPES:
+                if _REPAIRS is not None and isinstance(shape, str):
+                    fixed = nearest({"cube": "box", "cuboid": "box", "rectangle": "box", "tube": "cylinder",
+                                     "pipe": "cylinder", "disc": "cylinder", "ball": "sphere", "dome": "sphere",
+                                     "pyramid": "cone", "roof": "cone"}.get(shape.lower(), shape), CUSTOM_SHAPES)
+                    _REPAIRS.append(f"{pp}.shape: {shape!r} -> {fixed!r}")
+                    shape = fixed
+                else:
+                    errs.append(f"{pp}.shape: {shape!r} is not allowed; use one of: {', '.join(CUSTOM_SHAPES)}")
+                    continue
+            vecs: dict[str, list[float]] = {}
+            for key, default in (("size", None), ("at", [0.0, 0.0, 0.0]), ("rot", [0.0, 0.0, 0.0])):
+                v = part.get(key, default)
+                if (not isinstance(v, list) or len(v) != 3
+                        or any(isinstance(x, bool) or not isinstance(x, (int, float)) for x in v)):
+                    errs.append(f"{pp}.{key}: three numbers [x, y, z]")
+                    v = [1.0, 1.0, 1.0]
+                vecs[key] = [float(x) for x in v]
+            if any(not 0.02 <= x <= CUSTOM_MAX_SIZE_M for x in vecs["size"]):
+                errs.append(f"{pp}.size: each side is 0.02-{CUSTOM_MAX_SIZE_M:g} metres, got {vecs['size']}")
+            if any(abs(x) > CUSTOM_MAX_SIZE_M for x in vecs["at"]) or vecs["at"][2] < -0.5:
+                errs.append(f"{pp}.at: metres from the object's base centre (z >= 0), got {vecs['at']}")
+            color = part.get("color", "#b8ab94")
+            if not isinstance(color, str) or not re.match(r"^#[0-9a-fA-F]{6}$", color):
+                errs.append(f"{pp}.color: a hex colour like \"#8a5a3c\"")
+                color = "#b8ab94"
+            good.append({"shape": shape, "size": vecs["size"], "at": vecs["at"], "rot": vecs["rot"], "color": color})
+        if good:
+            top = max(float(g["at"][2]) + float(g["size"][2]) for g in good)  # type: ignore[index]
+            if top < 0.3:
+                errs.append(f"{p}: the object is {top:.2f} m tall; build it at real size in metres")
+            out[str(name)] = tuple(good)
+    return out
+
+
 def _prop(raw: object, path: str, text: str, errs: list[str]) -> Prop | None:
     if raw is None:
         return None
@@ -316,6 +379,7 @@ def _parse(raw: object) -> Brief:
     style = _enum(raw, "style", "brief", STYLES, errs, "story")
     facts = _facts(raw.get("facts"), errs)
 
+    custom = _custom(raw.get("custom"), errs)
     cast_raw = raw.get("cast")
     cast: dict[str, str] = {}
     if not isinstance(cast_raw, dict) or not cast_raw:
@@ -357,12 +421,12 @@ def _parse(raw: object) -> Brief:
             if not isinstance(objs, list) or len(objs) > 4:
                 errs.append(f"{p}.objects: a list of 0-4 big story objects; use: {', '.join(OBJECTS)}")
                 objs = []
-            bad = [o for o in objs if o not in OBJECTS]
+            bad = [o for o in objs if o not in OBJECTS and o not in custom]
             if bad and _REPAIRS is not None:
                 _REPAIRS.append(f"{p}.objects: dropped {bad}")
             elif bad:
                 errs.append(f"{p}.objects: {bad} not allowed; use: {', '.join(OBJECTS)}")
-            objects[str(pid)] = tuple(str(o) for o in objs if o in OBJECTS)
+            objects[str(pid)] = tuple(str(o) for o in objs if o in OBJECTS or o in custom)
 
     beats_raw = raw.get("beats")
     beats: list[Beat] = []
@@ -415,6 +479,10 @@ def _parse(raw: object) -> Brief:
             errs.append(f"{p}.chapter: a long video opens a chapter on its first beat; add \"chapter\": \"<title>\"")
         beats.append(Beat(beat, text, place, who, do, feel, other_do, other_feel,
                           _prop(b.get("prop"), f"{p}.prop", text, errs), light, chapter))
+    if beats and beats[0].place in places and not objects.get(beats[0].place):
+        errs.append(f"places.{beats[0].place}.objects: the hook's place shows nothing; add the object the story is "
+                    f"about (the thing the hook names): one of {', '.join(OBJECTS)}; or design it under "
+                    "\"custom\" and list its name here")
     if beats and beats[0].beat != "hook":
         errs.append("beats[0].beat: the first beat must be \"hook\"")
     if style == "story" and beats and not any(b.beat == "reveal" for b in beats):
@@ -449,7 +517,7 @@ def _parse(raw: object) -> Brief:
         voice = "en-US-AndrewMultilingualNeural"
     if errs:
         raise BriefErrors(errs)
-    return Brief(title, fmt, style, facts, cast, places, objects, tuple(beats), voice)
+    return Brief(title, fmt, style, facts, cast, places, objects, tuple(beats), voice, custom=custom)
 
 
 def load(path: str | Path, repair: bool = False) -> Brief:
@@ -472,6 +540,10 @@ def form() -> str:
         ' copied from that page"}, {"url": "https://other-site", "quote": "..."}]}],',
         f'  "cast": {{"<id>": "<role>"}}  roles: {", ".join(ROLES)},',
         f'  "places": {{"<id>": {{"kind": "<kind>", "objects": [0-4 of: {", ".join(OBJECTS)}]}}}}  kinds: {", ".join(PLACES)},',
+        '  "custom": {"<name>": {"parts": [{"shape": "box|cylinder|cone|sphere", "size": [x, y, z], "at": [x, y, z],'
+        ' "color": "#rrggbb"}]}}  (ONLY when the story needs an object the list above lacks: build it from 3-15'
+        ' parts at real size in metres; size = full width, depth, height; a cylinder/cone uses x as its diameter;'
+        ' "at" = the part\'s base centre, z up; then put <name> into a place\'s objects),',
         '  "beats": [{',
         f'     "beat": {" | ".join(BEATS)},',
         f'     "text": "ONE spoken sentence, 8-{MAX_WORDS} words (a 3-6 word punch is fine)",',

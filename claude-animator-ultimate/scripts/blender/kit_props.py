@@ -812,6 +812,79 @@ def crate(item: dict, idx: int) -> bpy.types.Object:
     return root
 
 
+CUSTOM_SHAPES = ("box", "cylinder", "cone", "sphere")
+CUSTOM_MAX_PARTS = 60
+
+
+def custom(item: dict, idx: int) -> bpy.types.Object:
+    """Any object, described as parts: the answer to "the kit has no model for this story".
+
+    parts: [{"shape": box|cylinder|cone|sphere, "size": [x, y, z] metres (full extents; a cylinder/cone uses x as
+    its diameter and z as its height), "at": [x, y, z] of the part's base centre (y < 0 faces the camera),
+    "color": "#rrggbb", "rot": [rx, ry, rz] degrees}]. The writer model designs it; brief.py validates it."""
+    root = _root(item, idx, "custom")
+    parts = item.get("parts", [{"shape": "box", "size": [1, 1, 1], "at": [0, 0, 0]}])  # default: a plain block
+    if not isinstance(parts, list) or not 1 <= len(parts) <= CUSTOM_MAX_PARTS:
+        A.die(f"custom item {idx} needs 1-{CUSTOM_MAX_PARTS} parts")
+    k = Kit()
+    for n, p in enumerate(parts):
+        shape = p.get("shape")
+        sx, sy, sz = (max(0.02, float(v)) for v in p.get("size", [1, 1, 1]))
+        at = tuple(float(v) for v in p.get("at", [0, 0, 0]))
+        rot = tuple(float(v) for v in p.get("rot", [0, 0, 0]))
+        c = _c(p, "color", "#b8ab94")
+        m = P(c, tone(c, 1.1), 1.5)
+        if shape == "box":
+            k.box(m, (sx, sy, sz), at, rot, base=True)
+        elif shape == "cylinder":
+            k.cyl(m, sx / 2, sx / 2, sz, at, rot, seg=24)
+        elif shape == "cone":
+            k.cyl(m, sx / 2, 0.0, sz, at, rot, seg=24)
+        elif shape == "sphere":
+            k.sphere(m, 0.5, (at[0], at[1], at[2] + sz / 2), (sx, sy, sz), rot)
+        else:
+            A.die(f"custom item {idx} part {n}: shape {shape!r} is not one of {', '.join(CUSTOM_SHAPES)}")
+    k.obj(root, f"{root.name}_parts")
+    return root
+
+
+def storage_tank(item: dict, idx: int) -> bpy.types.Object:
+    """Giant riveted steel storage tank (oil, molasses, water, grain): plate rings, a domed roof, a ladder and an
+    outlet pipe. `leak` 0..1 paints dark streaks running down from the seams."""
+    root = _root(item, idx, "storage_tank")
+    h, r = _f(item, "height", 15.0), _f(item, "radius", 9.0)
+    c = _c(item, "color", "#8a5a3c")
+    leak = _f(item, "leak", 0.0)
+    k = Kit()
+    k.cyl(P(c, tone(c, 1.12), 0.35), r, r, h, (0, 0, 0), seg=40, smooth=True)
+    rings = max(3, round(h / 2.4))
+    for i in range(1, rings):  # plate seams with rivet bands
+        z = h * i / rings
+        k.cyl(M(tone(c, 0.72), 0.5), r + 0.06, r + 0.06, 0.16, (0, 0, z - 0.08), seg=40, smooth=True)
+    k.cyl(M(tone(c, 0.6), 0.5), r + 0.14, r + 0.14, 0.3, (0, 0, 0), seg=40, smooth=True)
+    k.cyl(M(tone(c, 0.8)), r + 0.1, r * 0.25, h * 0.09, (0, 0, h), seg=40, smooth=True)
+    k.obj(root, f"{root.name}_shell")
+    d = Kit()
+    for side in (-0.35, 0.35):  # ladder on the camera side (-y)
+        d.tube(M(IRON, 0.5), (side, -r - 0.12, 0), (side, -r - 0.12, h + 0.6), 0.05, 6)
+    for i in range(int(h / 0.6)):
+        d.tube(M(IRON, 0.5), (-0.35, -r - 0.12, 0.4 + i * 0.6), (0.35, -r - 0.12, 0.4 + i * 0.6), 0.035, 6)
+    d.tube(M(IRON, 0.5), (r * 0.55, -r * 0.83, 0.7), (r * 0.55, -r - 1.6, 0.7), 0.3, 12)
+    d.torus(M(RED, 0.4), 0.42, 0.06, (r * 0.55, -r - 0.9, 1.25), (0, 0, 0), seg=16, tube_seg=6)
+    d.obj(root, f"{root.name}_fittings")
+    if leak > 0:
+        s = Kit()
+        dark = M(tone(c, 0.32), 0.6)
+        rnd = random.Random(idx)
+        for _ in range(max(1, round(9 * leak))):
+            a = math.radians(rnd.uniform(-150, 150))
+            z0 = h * rnd.uniform(0.3, 0.9)
+            x, y = math.sin(a) * (r + 0.07), -abs(math.cos(a)) * (r + 0.07)
+            s.box(dark, (0.22 + 0.3 * leak, 0.04, z0), (x, y, 0), base=True)
+        s.obj(root, f"{root.name}_leaks", "noink")
+    return root
+
+
 def barrel(item: dict, idx: int) -> bpy.types.Object:
     root = _root(item, idx, "barrel")
     h = _f(item, "height", 0.9)
@@ -2499,7 +2572,7 @@ BUILDERS: dict[str, Builder] = {
     # furniture / indoor
     "table": table, "chair": chair, "sofa": sofa, "bed": bed, "desk_lamp": desk_lamp, "shelf": shelf,
     "cabinet": cabinet, "door": door, "window": window, "rug": rug, "tv": tv, "laptop": laptop,
-    "phone_prop": phone_prop, "mug": mug, "bucket": bucket, "crate": crate, "barrel": barrel, "ladder": ladder,
+    "phone_prop": phone_prop, "mug": mug, "bucket": bucket, "crate": crate, "barrel": barrel, "storage_tank": storage_tank, "custom": custom, "ladder": ladder,
     "toolbox": toolbox,
     # street
     "street_lamp": street_lamp, "traffic_light": traffic_light, "bench": bench, "mailbox": mailbox,

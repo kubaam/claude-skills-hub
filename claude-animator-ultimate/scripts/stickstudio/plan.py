@@ -409,6 +409,24 @@ def _yawed_box(item: dict[str, object], lo: Sequence[float], hi: Sequence[float]
     return (min(xs), min(ys), z + lo[2]), (max(xs), max(ys), z + hi[2])
 
 
+def custom_extent(parts: object) -> tuple[float, float]:
+    """(footprint radius, height) in metres of a custom object's parts list (0, 0 when it has none)."""
+    radius = top = 0.0
+    for part in parts if isinstance(parts, list) else []:
+        if not isinstance(part, dict):
+            continue
+        size = part.get("size", [1, 1, 1])
+        at = part.get("at", [0, 0, 0])
+        try:
+            sx, sy, sz = (float(v) for v in size)
+            x, y, z = (float(v) for v in at)
+        except (TypeError, ValueError):
+            continue
+        radius = max(radius, abs(x) + sx / 2, abs(y) + sy / 2)
+        top = max(top, z + sz)
+    return radius, top
+
+
 def _kit_box(item: dict[str, object]) -> tuple[Vec, Vec] | None:
     """Local bounding box of the big solid kit props (scripts/blender/kit_props.py geometry), before `scale`.
 
@@ -419,6 +437,12 @@ def _kit_box(item: dict[str, object]) -> tuple[Vec, Vec] | None:
         v = item.get(key, default)
         return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else default
 
+    if kind == "storage_tank":
+        r = f("radius", 9.0)
+        return (-r, -r, 0.0), (r, r, f("height", 15.0))
+    if kind == "custom":
+        ext = custom_extent(item.get("parts"))
+        return ((-ext[0], -ext[0], 0.0), (ext[0], ext[0], ext[1])) if ext[0] > 0.6 else None
     if kind == "truck":
         return (-3.6, -1.2, 0.0), (3.45, 1.2, 3.45)
     if kind in ("bus", "train_car"):

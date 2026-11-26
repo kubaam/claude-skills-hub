@@ -104,7 +104,7 @@ def test_compose_is_a_valid_film() -> None:
 def test_compose_handles_roles_places_and_long() -> None:
     raw = _raw()
     raw["cast"] = {"hero": "kid", "rival": "king"}
-    raw["places"] = {"park": "nature", "hall": {"kind": "home"}}
+    raw["places"] = {"park": {"kind": "nature", "objects": ["tent"]}, "hall": {"kind": "home"}}
     for i, bt in enumerate(raw["beats"]):  # type: ignore[union-attr]
         bt["place"] = "park" if i % 2 == 0 else "hall"
         bt["who"] = ["hero", "rival"][: len(bt["who"])]
@@ -180,6 +180,47 @@ def test_fact_gate() -> None:
                                 " uncertain[citation needed]: about 50.</p>")
     assert facts.norm("2,500 rounds had been fired. The number of birds killed is uncertain: about 50") \
         in facts.norm(html_text)
+
+WINDMILL = {"parts": [
+    {"shape": "cylinder", "size": [4, 4, 9], "at": [0, 0, 0], "color": "#d9c8a4"},
+    {"shape": "cone", "size": [4.6, 4.6, 2.5], "at": [0, 0, 9], "color": "#8a3b2e"},
+    {"shape": "box", "size": [0.4, 0.3, 10], "at": [0, -2.3, 4.5], "color": "#5a4636", "rot": [0, 45, 0]},
+    {"shape": "box", "size": [0.4, 0.3, 10], "at": [0, -2.3, 4.5], "color": "#5a4636", "rot": [0, -45, 0]},
+    {"shape": "ball", "size": [0.8, 0.8, 0.8], "at": [0, -2.4, 9.1], "color": "#3b3f45"},
+]}
+
+
+def test_custom_objects_cover_any_story() -> None:
+    # user rule 2026-11-26: a story about anything must show its object; the writer designs what the kit lacks
+    raw = _raw()
+    raw["custom"] = {"windmill": WINDMILL}
+    raw["places"]["gate"]["objects"] = ["windmill"]  # type: ignore[index]
+    assert any("shape: 'ball' is not allowed" in e for e in _errors(raw))  # strict mode names the fix
+    b = brief.parse(raw, repair=True)
+    assert b.custom["windmill"][4]["shape"] == "sphere" and b.objects["gate"] == ("windmill",)
+    d = compose.compose(b)
+    item = next(i for i in d["sets"]["gate"]["items"] if i["type"] == "custom")  # type: ignore[index]
+    assert item["id"] == "windmill" and len(item["parts"]) == 5 and item["footprint"] >= 2.3
+    assert item["at"][1] >= 3.5 + item["footprint"] * 0.9  # behind the stage, clear of the actors
+    spec.parse(copy.deepcopy(d))
+    from stickstudio import plan
+
+    assert plan.custom_extent(item["parts"]) == (2.8, 14.5)
+    boxes = plan.set_obstacles([item])
+    assert boxes and boxes[0][1][2] == 14.5  # lenses stay out of it
+    bad = _raw()
+    bad["custom"] = {"tiny": {"parts": [{"shape": "box", "size": [0.1, 0.1, 0.1], "at": [0, 0, 0]}]},
+                     "huge": {"parts": [{"shape": "box", "size": [900, 1, 1], "at": [0, 0, 0]}]}}
+    errs = _errors(bad)
+    assert any("custom.tiny: the object is 0.10 m tall" in e for e in errs), errs
+    assert any("custom.huge.parts[0].size: each side is 0.02-40 metres" in e for e in errs), errs
+    # the hook's place must show something; the error offers the custom route
+    empty = _raw()
+    empty["places"]["tank"]["objects"] = []  # type: ignore[index]
+    empty["beats"][5].pop("prop")  # type: ignore[index]
+    empty["beats"][6].pop("prop")  # type: ignore[index]
+    assert any("design it under \"custom\"" in e for e in _errors(empty)), _errors(empty)
+
 
 def test_character_voices() -> None:
     # quoted lines are read by the speaking character's voice; one voice per cast member, never the narrator's
