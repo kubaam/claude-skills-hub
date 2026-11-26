@@ -136,6 +136,31 @@ def test_real_voice_read_feeds_back() -> None:
     assert "script: 107 words for 42.4 s; need 110-165" in llm.prompts[1], llm.prompts[1][-600:]  # type: ignore[attr-defined]
 
 
+def test_model_timeout_and_partial_revision_do_not_kill_the_run() -> None:
+    # live nOTERINO run: one Gemini timeout aborted the film, and revisions came back without title/cast/places
+    proven = [brief.Fact("After 3,057 flight cycles G-ALYU burst open",
+                         (brief.Source("https://en.wikipedia.org/wiki/X", "after 3,057 flight cycles"),
+                          brief.Source(REF, "After 3057 flight cycles the fuselage")))]
+    weak = _good_brief()
+    weak["beats"][0]["text"] = "How does an engineer test a plane?"  # type: ignore[index]
+    answers = [json.dumps(weak), None, json.dumps({"beats": _good_brief()["beats"]})]
+    calls = {"n": 0}
+
+    def llm(prompt: str) -> str:
+        a = answers[calls["n"]]
+        calls["n"] += 1
+        if a is None:
+            raise auto.AutoError("LLM command failed (exit 1)\nnoter_gemini: generation timed_out on acct2")
+        return a
+
+    log: list[str] = []
+    (TMP / "t").mkdir(parents=True, exist_ok=True)
+    path = auto.write_brief("comet", proven, llm, "short", "story", TMP / "t", studio._validate_gate, log, 4)
+    got = json.loads(path.read_text("utf-8"))
+    assert path.name == "brief_r3.json" and got["title"] == weak["title"] and got["cast"] == weak["cast"], log
+    assert any("model call failed" in ln and "timed_out" in ln for ln in log), log
+
+
 def test_run_from_a_brief_without_a_model() -> None:
     res = auto.run(TMP / "r", brief_path=ROOT / "examples" / "briefs" / "comet.json", validate=studio._validate_gate,
                    page_fetch=lambda u: auto.facts.page_text(

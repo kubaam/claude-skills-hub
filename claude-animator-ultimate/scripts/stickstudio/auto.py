@@ -47,7 +47,8 @@ WORDS: dict[str, tuple[int, int]] = {"short": (75, 135), "long": (1500, 100000)}
 RESEARCH_TARGET = 5  # proven facts to collect (more numbers to build the ladder from)
 EXAMPLE_BRIEF = Path(__file__).resolve().parents[2] / "examples" / "briefs" / "comet.json"
 TOP_PROBLEMS = 4  # a small model fixes a few problems per round well and drowns in fourteen
-STALL_ROUNDS = 2  # revisions without a better draft before the model gets a fresh write prompt
+LLM_FAILS_MAX = 3  # consecutive failed model calls before the run gives up
+STALL_ROUNDS = 2# revisions without a better draft before the model gets a fresh write prompt
 YEAR_RE = re.compile(r"\b(?:(?:in|by|during|of|from) )?(?:1[5-9]|20)\d\d\b")
 
 
@@ -349,6 +350,9 @@ def research(topic: str, llm: Llm, fmt: str, log: list[str], rounds: int,
         except ValueError as exc:
             feedback = [f"answer was not JSON ({exc}); output only the JSON object"]
             continue
+        except AutoError as exc:  # a model timeout costs this round only
+            log.append(f"research round {r + 1}: model call failed ({str(exc).splitlines()[-1][:120]})")
+            continue
         proven: list[brief_mod.Fact] = []
         feedback = []
         for i, it in enumerate(items if isinstance(items, list) else []):
@@ -492,6 +496,7 @@ def write_brief(topic: str, proven: Sequence[brief_mod.Fact], llm: Llm, fmt: str
     feedback: list[str] = []
     best: tuple[int, dict[str, object], list[str]] | None = None  # (score, raw brief, its problems)
     stall = 0  # rounds since the best draft last improved
+    llm_fails = 0  # consecutive failed model calls
     for r in range(rounds):
         path = work / f"brief_r{r + 1}.json"
         if best is not None and stall < STALL_ROUNDS:
@@ -504,14 +509,23 @@ def write_brief(topic: str, proven: Sequence[brief_mod.Fact], llm: Llm, fmt: str
             prompt = write_prompt(topic, proven, fmt, style, feedback[:TOP_PROBLEMS])
         prompt += f"\n(attempt {r + 1}: answer differently from earlier attempts where they failed)"  # no cache hit
         try:
-            raw = json_block(llm(prompt), ("beats", "cast", "places"))
+            raw = json_block(llm(prompt), ("beats", "cast", "places") if best is None else ("beats",))
+            llm_fails = 0
         except ValueError as exc:
             feedback = [f"the answer was not JSON ({exc}); output only the JSON object"]
             log.append(f"write round {r + 1}: no JSON")
             continue
+        except AutoError as exc:  # one model timeout or busy account costs a round, not the film
+            llm_fails += 1
+            log.append(f"write round {r + 1}: model call failed ({str(exc).splitlines()[-1][:120]})")
+            if llm_fails >= LLM_FAILS_MAX:
+                raise
+            continue
         if not isinstance(raw, dict):
             feedback = ["the answer must be one JSON object"]
             continue
+        if best is not None:  # a revision often returns only what it changed: keep the rest of the best draft
+            raw = {**best[1], **raw}
         raw["facts"] = _facts_json(proven)
         raw["format"], raw["style"] = fmt, style
         years = fix_years(raw)
