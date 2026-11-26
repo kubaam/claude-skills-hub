@@ -69,7 +69,7 @@ def fix_years(raw: dict[str, object]) -> list[str]:
             b["text"] = new
             fixed.append(f"beats[{i}].text: year -> 'back then'")
     return fixed
-MAX_REFERENCE_PAGES = 24
+MAX_REFERENCE_PAGES = 48
 FETCH_WORKERS = 4
 STOP = frozenset(["the", "a", "an", "of", "in", "on", "at", "to", "and", "or", "for", "with", "by", "from", "as", "is", "was", "were", "be", "been", "that", "this", "it", "its", "into", "after", "before", "their", "his", "her", "they", "them", "than", "then"])
 
@@ -350,8 +350,12 @@ def research_prompt(topic: str, m: Material, fmt: str, feedback: Sequence[str]) 
         f"{'35-second Short' if fmt == 'short' else 'long video'}: a person or group does something odd, others "
         "doubt it, and a number proves the point. Prefer facts with specific numbers.\n"
         "For each fact copy ONE exact sentence fragment (8-25 words) from the SOURCE TEXT that states it.\n"
+        "Quote sentences that name their subject (never one that opens with It, They, This).\n"
+        "For each fact also search the web and give 2 addresses of OTHER websites (not Wikipedia) that state the"
+        " same fact with the same number: a museum, a university, a news or science site. A program opens each"
+        " address and checks the words, so give only pages you found.\n"
         "Output JSON only: {\"facts\": [{\"claim\": \"the fact in plain words, numbers as digits\", "
-        "\"quote\": \"exact words from the source text\"}]}" + fb)
+        "\"quote\": \"exact words from the source text\", \"urls\": [\"https://...\", \"https://...\"]}]}" + fb)
 
 
 def example_beats() -> str:
@@ -1718,51 +1722,23 @@ def confirmable(m: Material, pages: dict[str, str]) -> list[tuple[str, brief_mod
     return out
 
 
-SEARCH_URL = "https://html.duckduckgo.com/html/?q="
-SEARCH_QUERIES = 6  # web searches per film for second sources
-SEARCH_RESULTS = 3  # result pages read per search
+FACT_URLS = 3  # pages read per fact from the model's own web search
 
 
-def search_pages(sentence: str, fetch: facts.Fetch, skip_domain: str) -> dict[str, str]:
-    """Pages a web search returns for a sentence's numbers and key words (no key, cached like every page)."""
-    words = sorted(_content_words(sentence), key=len, reverse=True)[:6]
-    query = " ".join([*sorted(facts.numbers(sentence)), *words])
+def fact_urls(item: dict[str, object], article_url: str) -> list[str]:
+    """The http(s) addresses a model gave for one fact, without the article's own site."""
+    urls = item.get("urls")
+    return [u for u in (urls if isinstance(urls, list) else [])
+            if isinstance(u, str) and u.startswith(("http://", "https://"))
+            and facts.domain(u) != facts.domain(article_url)][:FACT_URLS]
+
+
+def read_page(url: str, fetch: facts.Fetch) -> str | None:
     try:
-        html = raw_fetch(SEARCH_URL + urllib.parse.quote_plus(query))
-    except AutoError:
-        return {}
-    urls = [urllib.parse.unquote(u) for u in re.findall(r"uddg=([^&\"']+)", html)]
-    out: dict[str, str] = {}
-    for u in dict.fromkeys(urls):
-        if not u.startswith(("http://", "https://")) or facts.domain(u) in (skip_domain, "duckduckgo.com"):
-            continue
-        try:
-            text = fetch(u)
-        except OSError:
-            continue
-        if text and len(text) > 400:
-            out[u] = text
-        if len(out) >= SEARCH_RESULTS:
-            break
-    return out
-
-
-def widen_sources(m: Material, pages: dict[str, str], fetch: facts.Fetch, log: list[str]) -> None:
-    """Add searched pages for the article's first number sentences until enough of them are confirmed."""
-    known = {facts.norm(s) for s, _ in confirmable(m, pages)}
-    asked = 0
-    for sent in re.split(r"(?<=[.!?])\s+", re.sub(r"\s+", " ", m.text)):
-        if asked >= SEARCH_QUERIES or len(known) >= SHORTLIST_MIN + 4:
-            break
-        if not facts.numbers(sent) or not 8 <= len(sent.split()) <= 40 or facts.norm(sent) in known:
-            continue
-        asked += 1
-        found = search_pages(sent, fetch, facts.domain(m.url))
-        pages.update(found)
-        if second_source(sent, found, m.url) is not None:
-            known.add(facts.norm(sent))
-    if asked:
-        log.append(f"research: {asked} web search(es) for second sources, {len(pages)} pages in total")
+        text = fetch(url)
+    except OSError:
+        return None
+    return text if text and len(text) > 400 else None
 
 
 def shortlist_prompt(topic: str, cands: Sequence[tuple[str, brief_mod.Source]], fmt: str,
@@ -1812,9 +1788,6 @@ def research(topic: str, llm: Llm, fmt: str, log: list[str], rounds: int,
     log.append(f"research: {len(pages)} reference pages readable")
     source_norm = facts.norm(m.text)
     cands = confirmable(m, pages)
-    if len(cands) < SHORTLIST_MIN + 4 and page_fetch is None:  # live only: tests pass their own pages
-        widen_sources(m, pages, fetch, log)
-        cands = confirmable(m, pages)
     if len(cands) < SHORTLIST_MIN:
         cands = []
     dry = 0  # rounds in a row that proved nothing new
@@ -1864,6 +1837,10 @@ def research(topic: str, llm: Llm, fmt: str, log: list[str], rounds: int,
                 feedback.append(f"facts[{i}].claim has a number its quote does not state; use the quote's numbers")
                 continue
             second = second_source(claim, pages, m.url)
+            if second is None and page_fetch is None:  # live: read the pages the model found for this fact
+                named = {u: t for u, t in ((u, read_page(u, fetch)) for u in fact_urls(it, m.url)) if t}
+                pages.update(named)
+                second = second_source(claim, named, m.url)
             if second is None:
                 feedback.append(f"facts[{i}] ({claim[:60]}) is not confirmed by a second website; prefer facts "
                                 "the article states with its exact numbers")
