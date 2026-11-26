@@ -257,6 +257,19 @@ def test_long_chain_writes_one_chapter_per_prompt() -> None:
     assert "\n47. [" in rp and "\n53. [" in rp and "\n46. [" not in rp and "\n54. [" not in rp
 
 
+def test_paragraph_answers_become_one_sentence_per_line() -> None:
+    # live long run 2026-11-26 (free model): chapters came back as one 140-word line and sank the whole brief
+    para = ("The tank groaned all night while the manager slept in his warm office. Then a rivet shot out like a"
+            " bullet. \"It is only settling,\" he told the frightened workers. The wave rose higher.")
+    got = auto.one_sentence_lines([para, "A short line stays."])
+    assert got[0].startswith("The tank groaned") and got[1] == "Then a rivet shot out like a bullet."
+    assert got[2].startswith('"It is only settling,"') and got[-1] == "A short line stays." and len(got) == 5
+    long = ("The brown wave rolled down the narrow street faster than a running horse, and it lifted the wooden"
+            " firehouse off its stone base")
+    a, b = auto.one_sentence_lines([long])
+    assert a.endswith(".") and b[0].isupper() and max(len(a.split()), len(b.split())) <= 17
+
+
 def test_real_voice_read_feeds_back() -> None:
     # live Emu War run: the estimate passed, the real TTS read 107 words in 42.4 s and make refused to render
     proven = [brief.Fact("After 3,057 flight cycles G-ALYU burst open",

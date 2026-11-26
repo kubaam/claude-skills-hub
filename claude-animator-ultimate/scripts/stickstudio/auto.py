@@ -614,6 +614,7 @@ def merge_rewrites(current: dict[str, object], rows: Sequence[dict[str, object]]
 
 # ---------------------------------------------------------------- the long-form chain (one chapter per prompt)
 LONG_CHAPTERS = 9
+CHAPTER_TRIES = 4  # a chapter is rewritten alone until its form is clean; a bad one would sink the whole film
 CHAPTER_LINES = (12, 14)
 CHAPTER_WORDS = (12, 17)
 
@@ -671,6 +672,33 @@ def chapter_prompt(chapters: Sequence[dict[str, object]], c: int, proven: Sequen
         + "No years (say \"back then\"), no questions to the viewer, only visible things, simple words.\n"
         f"Facts this chapter may state (use their exact numbers; no other numbers, no invented events):\n{fl}\n"
         "Output JSON only: {\"lines\": [\"sentence\", \"sentence\"]}" + _fb(feedback))
+
+
+SENTENCE_END = re.compile(r'(?<=[.!])["\u201d]?\s+(?=["\u201c]?[A-Z])')
+CLAUSE_BREAK = re.compile(r",\s+(?:and|but|so|while|then|which|as)\s+|;\s+|,\s+|\s+(?:and|but|while)\s+")
+
+
+def one_sentence_lines(rows: Sequence[str]) -> list[str]:
+    """One spoken sentence per line, done by code: a model that answers with a paragraph (live run: 5 of 18
+    chapters came back as a single 140-word line) is split at sentence ends, and a sentence over the word limit
+    is cut at the clause break nearest its middle. Quotes are never cut."""
+    out: list[str] = []
+    for row in rows:
+        for sent in SENTENCE_END.split(row) if len(row.split()) > brief_mod.MAX_WORDS else [row]:
+            sent = sent.strip()
+            if len(sent.split()) > brief_mod.MAX_WORDS and '"' not in sent:
+                mid = len(sent) / 2
+                cuts = sorted(CLAUSE_BREAK.finditer(sent), key=lambda m: abs(m.start() - mid))
+                for m in cuts:
+                    a, b = sent[:m.start()].strip(), sent[m.end():].strip()
+                    if 5 <= len(a.split()) <= brief_mod.MAX_WORDS and 5 <= len(b.split()) <= brief_mod.MAX_WORDS:
+                        out += [a.rstrip(",;") + ".", b[0].upper() + b[1:]]
+                        break
+                else:
+                    out.append(sent)
+            elif sent:
+                out.append(sent)
+    return out
 
 
 def chapter_problems(texts: Sequence[str], allowed: set[str], hook: str | None, first: bool, last: bool) -> list[str]:
@@ -758,16 +786,16 @@ def chain_long(topic: str, proven: Sequence[brief_mod.Fact], llm: Llm, style: st
         texts: list[str] = []
         problems: list[str] = []
         best: tuple[int, list[str]] | None = None
-        for attempt in range(CHAIN_TRIES + 1):
+        for attempt in range(CHAPTER_TRIES):
             got = json_block(llm(chapter_prompt(chapters, c, proven, prev, hook, problems)), ("lines",))
             rows = got.get("lines") if isinstance(got, dict) else None
             texts = [re.sub(r"\s+", " ", (r if isinstance(r, str) else str(r.get("text", "")) if isinstance(r, dict)
                                           else "")).strip() for r in (rows if isinstance(rows, list) else [])]
-            texts = [t for t in texts if t]
+            texts = one_sentence_lines([t for t in texts if t])
             if first and hook and texts:
                 texts[0] = hook
             problems = chapter_problems(texts, everything, hook, first, last) if texts else ["no lines in the answer"]
-            if texts and not problems and attempt < CHAIN_TRIES:  # form is right: one truth check per chapter
+            if texts and not problems and attempt < CHAPTER_TRIES - 1:  # form is right: one truth check
                 raw_ch = {"beats": [{"beat": "setup", "text": t} for t in texts]}
                 problems = [re.sub(r"^beats\[(\d+)\]\.text", lambda m: f"line {int(m.group(1)) + 1}", x)
                             for x in critic(raw_ch, proven, llm)]
