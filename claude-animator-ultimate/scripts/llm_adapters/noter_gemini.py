@@ -18,7 +18,7 @@ from pathlib import Path
 
 DEFAULT_HOME = Path(r"C:/Users/jakub/Desktop/chackere/!_AI/nOTERINO")
 TIMEOUT_S = 600.0
-LEASE_TRIES = 10
+LEASE_TRIES = 40  # 30 min: other factory jobs hold the browser for whole renders
 LEASE_WAIT_S = 45.0
 CMD_LIMIT = 30000  # Windows CreateProcess caps a command line at 32,767 characters
 

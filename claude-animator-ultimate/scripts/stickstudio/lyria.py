@@ -23,7 +23,7 @@ DEFAULT_HOME = Path(r"C:/Users/jakub/Desktop/chackere/!_AI/nOTERINO")
 GENERATE_TIMEOUT_S = 420.0
 FFMPEG_TIMEOUT_S = 120.0
 LOOP_XFADE_S = 1.5
-LEASE_TRIES = 10
+LEASE_TRIES = 40  # 30 min: other factory jobs hold the browser for whole renders
 LEASE_WAIT_S = 45.0
 PROMPTS: dict[str, str] = {
     "curious": "playful curious cartoon underscore, pizzicato strings, marimba and light woodwinds, 100 bpm, major key",

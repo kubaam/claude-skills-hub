@@ -590,64 +590,187 @@ DESIGN_EXAMPLE = (
 )
 
 
-def design_prompt(name: str, story: str, feedback: Sequence[str]) -> str:
-    fb = ("\nYour previous design had these problems; fix every one:\n- " + "\n- ".join(feedback)) if feedback else ""
+OBJECT_LIBRARY = Path.home() / ".cache" / "stickstudio" / "objects"  # finished designs, reused by every film
+PLAN_MAX_OBJECTS = 4
+PLAN_MAX_PER_PLACE = 2
+DETAIL_MIN_NEW = 8  # the detail pass must add at least this many parts
+DETAIL_TARGET = "15-25"
+
+
+def plan_prompt(raw: dict[str, object]) -> str:
+    """Prompt 1 of the object chain: which physical things must the viewer see? No geometry yet (short answer)."""
+    beats = [b for b in raw.get("beats", []) if isinstance(b, dict)]  # type: ignore[union-attr]
+    lines = "\n".join(f"{i}. [{b.get('place')}] {b.get('text')}" for i, b in enumerate(beats))
+    places = ", ".join(str(k) for k in raw.get("places", {}))  # type: ignore[union-attr]
     return (
-        f"Design a detailed 3D cartoon model of: {name.replace('_', ' ')}\n"
-        f"It is the star object of this story: {story}\n\n"
-        "Build it from 20-50 simple parts at REAL size in metres. Rules:\n"
-        "- shapes: box, cylinder, cone, sphere.\n"
-        "- size [x, y, z] = full width, depth, height. A cylinder or cone uses x as its diameter and z as its"
-        " height; rot [90, 0, 0] lays it on its side.\n"
-        "- at [x, y, z] = the part's base centre. z is up, the ground is z = 0. The viewer stands on the -y side,"
-        " so put the face, door, label and details on -y.\n"
-        "- colour every part \"#rrggbb\"; use at least 5 different colours (body, trim, dark details, highlights).\n"
-        "- make it recognisable at a glance: the big silhouette first, then the details that identify it (doors,"
-        " windows, wheels, pipes, rivet bands, handles, signs, roofs, legs, lids). No floating parts: every part"
+        f"Script (one line per shot, [place] first):\n{lines}\n\nPlaces: {places}\n"
+        f"Ready-made models: {', '.join(brief_mod.OBJECTS)}\n\n"
+        f"List the {PLAN_MAX_OBJECTS} or fewer physical objects a viewer MUST see for this story to make sense (the"
+        " thing the hook names first). For each: if a ready-made model is that object, give it as \"use\"; otherwise"
+        " give a new snake_case \"name\" and describe it for a 3D modeller in one sentence (shape, material,"
+        " colours, real height in metres, what identifies it).\n"
+        "Output JSON only: {\"objects\": [{\"place\": \"<a place id>\", \"use\": \"<ready-made model>\"} or"
+        " {\"place\": \"<a place id>\", \"name\": \"snake_case\", \"describe\": \"...\", \"height_m\": 12}]}")
+
+
+def structure_prompt(name: str, describe: str, feedback: Sequence[str]) -> str:
+    """Prompt 2: the big shapes only, so the silhouette is right before any detail is spent."""
+    fb = ("\nProblems in your previous answer; fix every one:\n- " + "\n- ".join(feedback)) if feedback else ""
+    return (
+        f"Model: {name.replace('_', ' ')}. {describe}\n"
+        "Step 1 of 2: build its MAIN STRUCTURE from 10-18 parts at real size in metres (the detail comes later).\n"
+        "shapes: box, cylinder, cone, sphere. size [x, y, z] = full width, depth, height (a cylinder/cone uses x as"
+        " its diameter, z as its height; rot [90, 0, 0] lays it on its side). at [x, y, z] = the part's base"
+        " centre, z up, ground z = 0. The viewer stands on the -y side. Colour each part \"#rrggbb\". Every part"
         " touches another.\n"
-        f"Example of the format (a windmill):\n{DESIGN_EXAMPLE}\n"
+        f"Format example (a windmill): {DESIGN_EXAMPLE}\n"
         "Output JSON only: {\"parts\": [...]}" + fb)
 
 
-def design_objects(brief_path: Path, llm: Llm, log: list[str]) -> None:
-    """Redesign every writer-made custom object in detail with a dedicated model call (the brief's own design is
-    a rough sketch written while the model was busy with the story). The brief file is updated in place; an
-    object whose detailed design never validates keeps its sketch."""
-    raw = json.loads(brief_path.read_text("utf-8"))
-    custom = raw.get("custom")
-    if not isinstance(custom, dict) or not custom:
-        return
-    story = " ".join(str(b.get("text", "")) for b in raw.get("beats", []) if isinstance(b, dict))[:900]
-    for name in list(custom):
-        feedback: list[str] = []
-        for r in range(DESIGN_ROUNDS):
-            try:
-                got = json_block(llm(design_prompt(str(name), story, feedback)), ("parts",))
-            except (ValueError, AutoError) as exc:
-                feedback = [f"no usable JSON ({str(exc).splitlines()[-1][:100]}); output only the JSON object"]
-                continue
-            errs: list[str] = []
-            parts = got.get("parts") if isinstance(got, dict) else None
-            try:
-                probe = dict(raw)
-                probe["custom"] = {**custom, name: {"parts": parts}}
-                parsed = brief_mod.parse(probe, repair=True)
-                good = parsed.custom.get(str(name), ())
-            except brief_mod.BriefErrors as exc:
-                errs = [e for e in exc.errors if e.startswith(f"custom.{name}")] or exc.errors[:3]
-                good = ()
-            colours = {str(p["color"]).lower() for p in good}
-            if good and len(good) < DESIGN_MIN_PARTS:
-                errs.append(f"only {len(good)} parts; add detail until there are at least {DESIGN_MIN_PARTS}")
-            if good and len(colours) < DESIGN_MIN_COLORS:
-                errs.append(f"only {len(colours)} colours; use at least {DESIGN_MIN_COLORS}")
-            if not errs and good:
-                custom[name] = {"parts": [dict(p) for p in good]}
-                log.append(f"design {name}: {len(good)} parts, {len(colours)} colours (round {r + 1})")
-                break
-            feedback = [e.replace(f"custom.{name}.", "") for e in errs][:6]
+def detail_prompt(name: str, describe: str, parts: Sequence[dict[str, object]], feedback: Sequence[str]) -> str:
+    """Prompt 3: only NEW small parts on the existing structure (the answer stays short; nothing is rewritten)."""
+    fb = ("\nProblems in your previous answer; fix every one:\n- " + "\n- ".join(feedback)) if feedback else ""
+    compact = json.dumps([{k: p[k] for k in ("shape", "size", "at", "color")} for p in parts], separators=(",", ":"))
+    return (
+        f"Model: {name.replace('_', ' ')}. {describe}\nIts structure (metres, viewer on the -y side):\n{compact}\n"
+        f"Step 2 of 2: add {DETAIL_TARGET} SMALL detail parts that sit ON this structure and make it unmistakable and"
+        " rich: rivet bands, seams, hatches, doors, windows with frames, handles, pipes, valves, ladders, signs,"
+        " lamps, bolts, trims, stains, wheels, railings. Put most of them on the -y side where the viewer looks."
+        " Use darker and lighter tones of the body colours plus 2-3 accent colours.\n"
+        "Return ONLY the new parts, same format. Output JSON only: {\"parts\": [...]}" + fb)
+
+
+def _valid_parts(raw: dict[str, object], name: str, parts: object) -> tuple[tuple[dict[str, object], ...], list[str]]:
+    """brief.py's own validation (with repairs) applied to one object's parts."""
+    probe = dict(raw)
+    probe["custom"] = {**(raw.get("custom") or {}), name: {"parts": parts}}  # type: ignore[dict-item]
+    try:
+        return brief_mod.parse(probe, repair=True).custom.get(name, ()), []
+    except brief_mod.BriefErrors as exc:
+        errs = [e.replace(f"custom.{name}.", "") for e in exc.errors if e.startswith(f"custom.{name}")]
+        return (), errs or [e for e in exc.errors[:3]]
+
+
+def _ask_parts(llm: Llm, prompt: str) -> object:
+    got = json_block(llm(prompt), ("parts",))
+    return got.get("parts") if isinstance(got, dict) else None
+
+
+def plan_objects(raw: dict[str, object], llm: Llm, log: list[str]) -> dict[str, str]:
+    """Run the plan prompt; add its objects to the brief's places. Returns {custom name: description}."""
+    places = raw.get("places")
+    if not isinstance(places, dict):
+        return {}
+    got: object = None
+    for attempt in range(DESIGN_ROUNDS):
+        try:
+            got = json_block(llm(plan_prompt(raw)), ("objects",))
+            break
+        except (ValueError, AutoError) as exc:
+            log.append(f"object plan: attempt {attempt + 1} failed ({str(exc).splitlines()[-1][:100]})")
+    if got is None:  # without the plan the film may not show what it is about: stop, never render blind
+        raise AutoError("the object plan failed 3 times; the film would not show its story object")
+    todo: dict[str, str] = {}
+    custom = raw.setdefault("custom", {})
+    items = got.get("objects", []) if isinstance(got, dict) else []
+    for it in (items if isinstance(items, list) else [])[:PLAN_MAX_OBJECTS]:
+        if not isinstance(it, dict):
+            continue
+        place = brief_mod.nearest(it.get("place"), list(places)) if places else None
+        if place is None:
+            continue
+        spec = places[place] if isinstance(places[place], dict) else {"kind": places[place]}
+        places[place] = spec
+        objs = [o for o in spec.get("objects", []) if isinstance(o, str)]
+        use, name = it.get("use"), it.get("name")
+        if isinstance(use, str) and use in brief_mod.OBJECTS:
+            pick = use
+        elif isinstance(name, str) and brief_mod.ID_RE.match(name) and name not in brief_mod.OBJECTS:
+            pick = name
+            todo[name] = str(it.get("describe", ""))[:400]
+            if isinstance(custom, dict):
+                h = it.get("height_m")
+                tall = float(h) if isinstance(h, (int, float)) and 0.3 <= h <= 30 else 2.0
+                custom.setdefault(name, {"parts": [{"shape": "box", "size": [tall * 0.6, tall * 0.6, tall],
+                                                    "at": [0, 0, 0], "color": "#b8ab94"}]})
         else:
-            log.append(f"design {name}: no detailed design passed; keeping the brief's sketch")
+            continue
+        if pick not in objs:
+            objs = [pick, *objs]
+        planned = sum(1 for o in objs if o in todo)
+        spec["objects"] = objs[:max(PLAN_MAX_PER_PLACE, planned) + 1][:4]
+    log.append(f"object plan: {len(todo)} to design ({', '.join(todo) or 'none'})")
+    return todo
+
+
+def design_object(raw: dict[str, object], name: str, describe: str, llm: Llm, log: list[str]) -> bool:
+    """structure prompt -> detail prompt for one object; the result replaces raw['custom'][name]. Library first."""
+    lib = OBJECT_LIBRARY / f"{name}.json"
+    custom = raw["custom"]
+    assert isinstance(custom, dict)
+    if lib.is_file():
+        good, errs = _valid_parts(raw, name, json.loads(lib.read_text("utf-8")).get("parts"))
+        if good and not errs:
+            custom[name] = {"parts": [dict(p) for p in good]}
+            log.append(f"design {name}: {len(good)} parts from the library (no model call)")
+            return True
+    base: tuple[dict[str, object], ...] = ()
+    feedback: list[str] = []
+    for _ in range(DESIGN_ROUNDS):
+        try:
+            base, errs = _valid_parts(raw, name, _ask_parts(llm, structure_prompt(name, describe, feedback)))
+        except (ValueError, AutoError) as exc:
+            base, errs = (), [f"no usable JSON ({str(exc).splitlines()[-1][:100]}); output only the JSON object"]
+        if base and len(base) < 6:
+            errs = [*errs, f"only {len(base)} parts; the structure needs 10-18"]
+        if base and not errs:
+            break
+        feedback, base = errs[:6], ()
+    if not base:
+        log.append(f"design {name}: no structure passed; keeping the placeholder")
+        return False
+    final = base
+    feedback = []
+    for _ in range(DESIGN_ROUNDS):
+        room = brief_mod.CUSTOM_MAX_PARTS - len(base)
+        try:
+            extra = _ask_parts(llm, detail_prompt(name, describe, base, feedback))
+            extra = extra[:room] if isinstance(extra, list) else extra
+            merged, errs = _valid_parts(raw, name, [*[dict(p) for p in base], *(extra if isinstance(extra, list) else [])])
+        except (ValueError, AutoError) as exc:
+            merged, errs = (), [f"no usable JSON ({str(exc).splitlines()[-1][:100]}); output only the JSON object"]
+        added = len(merged) - len(base)
+        if merged and not errs and added < DETAIL_MIN_NEW:
+            errs = [f"only {max(0, added)} new parts; add {DETAIL_TARGET}"]
+        if merged and not errs:
+            final = merged
+            break
+        feedback = errs[:6]
+    colours = {str(p["color"]).lower() for p in final}
+    custom[name] = {"parts": [dict(p) for p in final]}
+    log.append(f"design {name}: {len(base)} structure + {len(final) - len(base)} detail parts, {len(colours)} colours")
+    if len(final) >= DESIGN_MIN_PARTS and len(colours) >= DESIGN_MIN_COLORS:
+        OBJECT_LIBRARY.mkdir(parents=True, exist_ok=True)
+        lib.write_text(json.dumps({"describe": describe, "parts": custom[name]["parts"]}, indent=1), "utf-8")
+    return True
+
+
+def design_objects(brief_path: Path, llm: Llm, log: list[str]) -> None:
+    """The object chain, one small job per prompt so no answer has to carry everything:
+    1 plan prompt (which objects the story needs) -> per object 1 structure prompt + 1 detail prompt (new parts
+    only). Finished designs go to a library and cost no prompt in later films. The brief is updated in place."""
+    raw = json.loads(brief_path.read_text("utf-8"))
+    todo = plan_objects(raw, llm, log)
+    custom = raw.get("custom")
+    if isinstance(custom, dict):
+        for name in list(custom):
+            todo.setdefault(str(name), "")  # objects the writer sketched itself get the same treatment
+        story = " ".join(str(b.get("text", "")) for b in raw.get("beats", []) if isinstance(b, dict))[:500]
+        for name, describe in todo.items():
+            if name in custom:
+                design_object(raw, name, describe or f"The star object of this story: {story}", llm, log)
+        if not custom:
+            raw.pop("custom", None)
     brief_path.write_text(json.dumps(raw, indent=2, ensure_ascii=False), "utf-8")
 
 
@@ -670,7 +793,10 @@ def run(work: Path, *, topic: str | None = None, brief_path: Path | None = None,
         except AutoError as exc:
             return AutoResult(False, None, None, log + [f"=> FAIL {exc}"])
         factcheck = False  # every fact was proven during research
-        design_objects(brief_path, llm, log)
+        try:
+            design_objects(brief_path, llm, log)
+        except AutoError as exc:
+            return AutoResult(False, brief_path, None, log + [f"=> FAIL {exc}"])
     try:
         b = brief_mod.load(brief_path, repair=True)
     except brief_mod.BriefErrors as exc:

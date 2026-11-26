@@ -161,26 +161,49 @@ def test_model_timeout_and_partial_revision_do_not_kill_the_run() -> None:
     assert any("model call failed" in ln and "timed_out" in ln for ln in log), log
 
 
-def test_design_step_demands_detail() -> None:
-    # user rule 2026-11-26: story objects are designed in as much detail as possible; a 3-block sketch is rejected
-    raw = _good_brief()
-    raw["facts"] = [{"claim": "c", "sources": [{"url": "https://a.org/x", "quote": "one two three four"},
-                                                {"url": "https://b.org/y", "quote": "one two three four"}]}]
-    sketch = {"parts": [{"shape": "box", "size": [2, 2, 3], "at": [0, 0, 0], "color": "#888888"}]}
-    raw["custom"] = {"molasses_tank": sketch}
-    raw["places"]["gate"]["objects"] = ["molasses_tank"]  # type: ignore[index]
-    path = TMP / "design.json"
-    path.write_text(json.dumps(raw), "utf-8")
-    detailed = {"parts": [{"shape": "cylinder" if i % 2 else "box", "size": [1 + i * 0.1, 1, 1],
-                           "at": [0, -1, i * 0.5], "color": f"#{(i * 40) % 256:02x}5a3c"} for i in range(20)]}
-    llm = scripted([json.dumps(sketch), json.dumps(detailed)])
-    log: list[str] = []
-    auto.design_objects(path, llm, log)
-    got = json.loads(path.read_text("utf-8"))["custom"]["molasses_tank"]["parts"]
-    assert len(got) == 20 and log == ["design molasses_tank: 20 parts, 20 colours (round 2)"], log
-    assert "only 1 parts; add detail until there are at least 18" in llm.prompts[1]  # type: ignore[attr-defined]
-    assert "molasses tank" in llm.prompts[0] and "sinks a whole jet airliner" in llm.prompts[0]  # type: ignore[attr-defined]
-    brief.parse(json.loads(path.read_text("utf-8")))  # the updated brief is valid
+def _parts(n: int, z0: float = 0.0) -> list[dict[str, object]]:
+    return [{"shape": "cylinder" if i % 2 else "box", "size": [1 + i * 0.1, 1, 1], "at": [0, -1, z0 + i * 0.5],
+             "color": f"#{(i * 40) % 256:02x}5a3c"} for i in range(n)]
+
+
+def test_object_chain_plan_structure_detail_library() -> None:
+    # user rule 2026-11-26: one small prompt per job (plan -> structure -> detail), every object as detailed as
+    # possible, and a finished design is never generated twice
+    old = auto.OBJECT_LIBRARY
+    auto.OBJECT_LIBRARY = TMP / "objects"
+    try:
+        raw = _good_brief()
+        raw["facts"] = [{"claim": "c", "sources": [{"url": "https://a.org/x", "quote": "one two three four"},
+                                                    {"url": "https://b.org/y", "quote": "one two three four"}]}]
+        path = TMP / "chain.json"
+        path.write_text(json.dumps(raw), "utf-8")
+        plan = {"objects": [{"place": "gate", "name": "molasses_tank", "height_m": 15,
+                             "describe": "A riveted brown steel storage tank 15 m tall."},
+                            {"place": "office", "use": "tv"}, {"place": "nowhere", "name": "Bad Name"}]}
+        llm = scripted([json.dumps(plan), json.dumps({"parts": _parts(3)}), json.dumps({"parts": _parts(12)}),
+                        json.dumps({"parts": _parts(2, 7)}), json.dumps({"parts": _parts(15, 7)})])
+        log: list[str] = []
+        auto.design_objects(path, llm, log)
+        got = json.loads(path.read_text("utf-8"))
+        parts = got["custom"]["molasses_tank"]["parts"]
+        assert len(parts) == 27, log
+        assert got["places"]["gate"]["objects"][0] == "molasses_tank" and "tv" in got["places"]["office"]["objects"]
+        p = llm.prompts  # type: ignore[attr-defined]
+        assert len(p) == 5 and "MUST see" in p[0] and "Step 1 of 2" in p[1] and "riveted brown steel" in p[1]
+        assert "only 3 parts; the structure needs 10-18" in p[2]
+        assert "Step 2 of 2" in p[3] and "Return ONLY the new parts" in p[3] and "only 2 new parts" in p[4]
+        assert log[0] == "object plan: 1 to design (molasses_tank)", log
+        assert "12 structure + 15 detail parts" in log[1], log
+        brief.parse(got)  # the updated brief is valid
+        # second film with the same object: the library answers, the model is only asked for the plan
+        path.write_text(json.dumps(raw), "utf-8")
+        llm2 = scripted([json.dumps(plan)])
+        log2: list[str] = []
+        auto.design_objects(path, llm2, log2)
+        assert len(llm2.prompts) == 1 and "from the library (no model call)" in log2[1], log2  # type: ignore[attr-defined]
+        assert len(json.loads(path.read_text("utf-8"))["custom"]["molasses_tank"]["parts"]) == 27
+    finally:
+        auto.OBJECT_LIBRARY = old
 
 
 def test_run_from_a_brief_without_a_model() -> None:
