@@ -69,6 +69,10 @@ def _good_brief() -> dict[str, object]:
 
 def test_json_block_and_feedback() -> None:
     assert auto.json_block('<think>{"x": 1}</think> Sure!\n```json\n{"a": {"b": "}"}}\n```') == {"a": {"b": "}"}}
+    # live runs: a quoted example object before the brief, and escaped quotes inside strings
+    answer = 'Like {"kind": "farm"} here: {"beats": [{"text": "He says \\"hi\\" {x}"}], "cast": {}, "places": {}}'
+    assert auto.json_block(answer, ("beats", "cast", "places"))["beats"][0]["text"] == 'He says "hi" {x}'  # type: ignore[index]
+    assert auto.json_block('{"a": 1} {"a": 1, "b": [1, 2, 3]}') == {"a": 1, "b": [1, 2, 3]}  # else the largest
     fb = auto.gate_feedback(["  ERROR hook_question #0: hook is a question; make it a statement",
                              "HOOK   FAIL 10/100 (gate 70) length=15", "  1. Add the reveal: 'You see, ...'"])
     assert fb == ["beats[0].text: hook is a question; make it a statement (hook_question)",

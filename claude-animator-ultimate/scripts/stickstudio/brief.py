@@ -273,9 +273,17 @@ def _prop(raw: object, path: str, text: str, errs: list[str]) -> Prop | None:
     on_word = raw.get("on_word")
     if on_word is not None:
         if not isinstance(on_word, str) or not _word_in(on_word, text):
-            errs.append(f"{path}.on_word: {on_word!r} is not a word of this beat's text; pick the word on which the "
-                        "prop changes (usually its number)")
-            on_word = None
+            spoken_numbers = [w.strip(".,;:!?\"'") for w in _words(text) if any(c.isdigit() for c in w)]
+            if _REPAIRS is not None and spoken_numbers:
+                _REPAIRS.append(f"{path}.on_word: {on_word!r} -> {spoken_numbers[-1]!r} (the beat's number)")
+                on_word = spoken_numbers[-1]
+            elif _REPAIRS is not None:
+                _REPAIRS.append(f"{path}.on_word: {on_word!r} dropped (not in the text): the prop changes on the cut")
+                on_word = None
+            else:
+                errs.append(f"{path}.on_word: {on_word!r} is not a word of this beat's text; pick the word on which "
+                            "the prop changes (usually its number)")
+                on_word = None
     if kind in ("gauge", "crack") and isinstance(value, (int, float)) and not 0 <= value <= 1:
         errs.append(f"{path}.value: a {kind} value is 0 to 1, got {value}")
     if kind == "sign" and not label:
@@ -415,14 +423,25 @@ def _parse(raw: object) -> Brief:
         if b.beat == "reveal" and style == "story" and not b.text.lower().startswith(("you see,", "well,")):
             errs.append(f"beats[{i}].text: a reveal starts with \"You see,\" followed by one plain true sentence")
     kinds: dict[str, str] = {}
+    counts: dict[str, float] = {}
     for i, b in enumerate(beats):
         if b.prop is None:
             continue
         if kinds.setdefault(b.prop.id, b.prop.kind) != b.prop.kind:
             errs.append(f"beats[{i}].prop: {b.prop.id!r} was a {kinds[b.prop.id]} earlier; one id = one kind")
+        if b.prop.kind == "counter" and b.prop.value is not None:
+            # a counter counts one thing up (live run: one ROUNDS counter went 10000 -> 9860 -> 986 "kills")
+            if b.prop.value < counts.get(b.prop.id, float("-inf")):
+                errs.append(f"beats[{i}].prop.value: counter {b.prop.id!r} goes down to {b.prop.value:g}; a counter "
+                            "only counts up; use a new prop id and label for a different quantity")
+            counts[b.prop.id] = max(b.prop.value, counts.get(b.prop.id, float("-inf")))
         if b.prop.kind == "crack" and "airliner" not in objects.get(b.place, ()):
             errs.append(f"beats[{i}].prop: a crack grows on an airliner; add \"airliner\" to places.{b.place}.objects")
-        if b.prop.kind != "sign" and b.prop.value is not None and b.prop.on_word is None:
+        if b.prop.kind != "sign" and b.prop.value is not None and b.prop.on_word is None and _REPAIRS is not None:
+            last = _words(b.text)[-1].strip(".,;:!?\"'”")
+            beats[i] = Beat(**{**b.__dict__, "prop": Prop(**{**b.prop.__dict__, "on_word": last})})
+            _REPAIRS.append(f"beats[{i}].prop.on_word: none -> {last!r} (the last word)")
+        elif b.prop.kind != "sign" and b.prop.value is not None and b.prop.on_word is None:
             errs.append(f"beats[{i}].prop.on_word: say on which word of the text the {b.prop.kind} changes")
     voice = raw.get("voice", "en-US-AndrewMultilingualNeural")
     if not isinstance(voice, str) or not re.match(r"^[a-z]{2}-[A-Z]{2}-\w+Neural$", voice):

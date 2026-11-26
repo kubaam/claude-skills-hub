@@ -1,0 +1,72 @@
+"""--llm-cmd adapter: prompt on stdin -> the Gemini web app through nOTERINO's noter2 driver -> answer on stdout.
+
+    studio.py auto "TOPIC" --llm-cmd "python -X utf8 scripts/llm_adapters/noter_gemini.py"
+
+Uses the owner's signed-in Gemini accounts via `noter2 actions run gemini_app.generate_text` (Playwright; the
+noter2 fleet picks the account and enforces its usage ceiling). Temporary chats keep the Gemini history clean.
+NOTER_HOME overrides the nOTERINO checkout; NOTER_CHANNEL the channel key the action is billed to (default main).
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+DEFAULT_HOME = Path(r"C:/Users/jakub/Desktop/chackere/!_AI/nOTERINO")
+TIMEOUT_S = 600.0
+CMD_LIMIT = 30000  # Windows CreateProcess caps a command line at 32,767 characters
+
+
+def _last_json(text: str) -> dict[str, object]:
+    """The pretty-printed result object noter2 prints after its one-line event log."""
+    start = text.rfind("\n{\n")
+    blob = text[start + 1:] if start != -1 else text[text.find("{"):]
+    data = json.loads(blob)
+    if not isinstance(data, dict):
+        raise ValueError("noter2 result is not a JSON object")
+    return data
+
+
+def main() -> int:
+    prompt = sys.stdin.read()
+    if not prompt.strip():
+        print("noter_gemini: empty prompt on stdin", file=sys.stderr)
+        return 2
+    home = Path(os.environ.get("NOTER_HOME", str(DEFAULT_HOME)))
+    exe = home / ".venv" / "Scripts" / "noter2.exe"
+    if not exe.is_file():
+        print(f"noter_gemini: {exe} not found; set NOTER_HOME to the nOTERINO checkout", file=sys.stderr)
+        return 2
+    payload = json.dumps({"channel_key": os.environ.get("NOTER_CHANNEL", "main"), "prompt": prompt,
+                          "temporary_chat": True, "timeout_ms": int(TIMEOUT_S * 1000) - 30_000})
+    if len(payload) > CMD_LIMIT:
+        print(f"noter_gemini: prompt of {len(payload)} chars exceeds the {CMD_LIMIT}-char command line", file=sys.stderr)
+        return 2
+    try:
+        r = subprocess.run([str(exe), "actions", "run", "gemini_app.generate_text", "--payload", payload],
+                           cwd=home, capture_output=True, text=True, encoding="utf-8", timeout=TIMEOUT_S, check=False)
+    except subprocess.TimeoutExpired:
+        print(f"noter_gemini: Gemini did not answer within {TIMEOUT_S:.0f} s", file=sys.stderr)
+        return 1
+    if r.returncode != 0:
+        print(f"noter_gemini: noter2 exit {r.returncode}: {(r.stderr or r.stdout)[-800:]}", file=sys.stderr)
+        return 1
+    try:
+        res = _last_json(r.stdout)
+    except (ValueError, json.JSONDecodeError) as exc:
+        print(f"noter_gemini: unreadable noter2 output ({exc}): {r.stdout[-400:]}", file=sys.stderr)
+        return 1
+    text = res.get("text_output")
+    if res.get("status") != "completed" or not isinstance(text, str) or not text.strip():
+        print(f"noter_gemini: generation {res.get('status')} on {res.get('account_alias')}: {res.get('notes')}",
+              file=sys.stderr)
+        return 1
+    sys.stdout.write(text)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

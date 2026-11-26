@@ -29,6 +29,8 @@ that to hook >= 85 and script >= 85.
 # topic -> proven facts -> brief -> composed spec -> every gate -> storyboard -> MP4 + upload package
 python -X utf8 scripts/studio.py auto "Emu War Australia" --llm-cmd "<command that reads a prompt on stdin>"
 #   or: STICKSTUDIO_LLM_URL=http://host/v1 STICKSTUDIO_LLM_MODEL=... STICKSTUDIO_LLM_KEY=... studio.py auto "..."
+#   this machine: Gemini web app through nOTERINO (owner's accounts, ~25 s per call, NOTER_HOME to move it)
+#   --llm-cmd "python -X utf8 scripts/llm_adapters/noter_gemini.py"
 # no model in the loop: any AI (or you) fills the form, the studio does the rest
 python -X utf8 scripts/studio.py brief-form > form.txt
 python -X utf8 scripts/studio.py auto --brief my-brief.json   # prints exact fixes when the brief needs any

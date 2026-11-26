@@ -43,10 +43,25 @@ MATERIAL_CHARS = 14000
 # scrapes past 70 gets the fix list back instead of shipping a flat hook (live run: "A worker stands ... 75/100")
 HOOK_BAR = 85
 SCRIPT_BAR = 85
-WORDS: dict[str, tuple[int, int]] = {"short": (80, 135), "long": (1500, 100000)}  # short: >= ~27 s read at 3 w/s
+WORDS: dict[str, tuple[int, int]] = {"short": (75, 135), "long": (1500, 100000)}  # short: >= 25 s read at 3 w/s
 RESEARCH_TARGET = 5  # proven facts to collect (more numbers to build the ladder from)
 EXAMPLE_BRIEF = Path(__file__).resolve().parents[2] / "examples" / "briefs" / "comet.json"
 TOP_PROBLEMS = 4  # a small model fixes a few problems per round well and drowns in fourteen
+STALL_ROUNDS = 2  # revisions without a better draft before the model gets a fresh write prompt
+YEAR_RE = re.compile(r"\b(?:(?:in|by|during|of|from) )?(?:1[5-9]|20)\d\d\b")
+
+
+def fix_years(raw: dict[str, object]) -> list[str]:
+    """Mechanical text repair: a year in a beat becomes "back then" (lint bans years; models keep writing them)."""
+    fixed: list[str] = []
+    beats = raw.get("beats")
+    for i, b in enumerate(beats if isinstance(beats, list) else []):
+        text = b.get("text") if isinstance(b, dict) else None
+        if isinstance(text, str) and YEAR_RE.search(text):
+            new = re.sub(r"\s{2,}", " ", YEAR_RE.sub("back then", text))
+            b["text"] = new
+            fixed.append(f"beats[{i}].text: year -> 'back then'")
+    return fixed
 MAX_REFERENCE_PAGES = 24
 FETCH_WORKERS = 4
 STOP = frozenset(["the", "a", "an", "of", "in", "on", "at", "to", "and", "or", "for", "with", "by", "from", "as", "is", "was", "were", "be", "been", "that", "this", "it", "its", "into", "after", "before", "their", "his", "her", "they", "them", "than", "then"])
@@ -119,34 +134,29 @@ def llm_from_env(cmd: str | None = None) -> Llm:
                     "an OpenAI-compatible endpoint")
 
 
-def json_block(text: str) -> object:
-    """The first JSON object in a model answer (code fences, prose and <think> blocks around it are ignored)."""
+def json_block(text: str, keys: Sequence[str] = ()) -> object:
+    """The answer's JSON object: the first top-level one holding every key in `keys`, else the largest.
+
+    Models wrap JSON in fences, prose and <think> blocks, and often quote a small example object before the real
+    answer (live runs: 9 of 12 rounds returned a lone {"kind": ...} instead of the brief)."""
     t = re.sub(r"(?s)<think>.*?</think>", "", text)
-    start = t.find("{")
-    while start != -1:
-        depth, in_str, esc = 0, False, False
-        for i in range(start, len(t)):
-            c = t[i]
-            if in_str:
-                esc = (not esc) and c == "\\"
-                if c == '"' and not esc:
-                    in_str = False
-                if c != "\\":
-                    esc = False
-                continue
-            if c == '"':
-                in_str = True
-            elif c == "{":
-                depth += 1
-            elif c == "}":
-                depth -= 1
-                if depth == 0:
-                    try:
-                        return json.loads(t[start:i + 1])
-                    except json.JSONDecodeError:
-                        break
-        start = t.find("{", start + 1)
-    raise ValueError("the answer holds no JSON object")
+    decoder = json.JSONDecoder()
+    found: list[tuple[int, dict[str, object]]] = []
+    pos = t.find("{")
+    while pos != -1:
+        try:
+            obj, end = decoder.raw_decode(t, pos)
+        except json.JSONDecodeError:
+            pos = t.find("{", pos + 1)
+            continue
+        if isinstance(obj, dict):
+            found.append((end - pos, obj))
+            if keys and all(k in obj for k in keys):
+                return obj
+        pos = t.find("{", end)  # skip the nested objects of this one
+    if not found:
+        raise ValueError("the answer holds no JSON object")
+    return max(found, key=lambda f: f[0])[1]
 
 
 # ---------------------------------------------------------------- research material
@@ -334,7 +344,7 @@ def research(topic: str, llm: Llm, fmt: str, log: list[str], rounds: int,
     best: list[brief_mod.Fact] = []
     for r in range(rounds):
         try:
-            got = json_block(llm(research_prompt(topic, m, fmt, feedback)))
+            got = json_block(llm(research_prompt(topic, m, fmt, feedback)), ("facts",))
             items = got.get("facts", []) if isinstance(got, dict) else []
         except ValueError as exc:
             feedback = [f"answer was not JSON ({exc}); output only the JSON object"]
@@ -481,14 +491,20 @@ def write_brief(topic: str, proven: Sequence[brief_mod.Fact], llm: Llm, fmt: str
     its top few problems (hill climbing: a small model improves one draft step by step instead of restarting)."""
     feedback: list[str] = []
     best: tuple[int, dict[str, object], list[str]] | None = None  # (score, raw brief, its problems)
+    stall = 0  # rounds since the best draft last improved
     for r in range(rounds):
         path = work / f"brief_r{r + 1}.json"
-        if best is not None:
+        if best is not None and stall < STALL_ROUNDS:
             prompt = revise_prompt(best[1], proven, best[2][:TOP_PROBLEMS])
+        elif best is not None:
+            # the model keeps returning the same draft (live run: 8 identical rounds): start over, problems as rules
+            stall = 0
+            prompt = write_prompt(topic, proven, fmt, style, best[2][:TOP_PROBLEMS])
         else:
             prompt = write_prompt(topic, proven, fmt, style, feedback[:TOP_PROBLEMS])
+        prompt += f"\n(attempt {r + 1}: answer differently from earlier attempts where they failed)"  # no cache hit
         try:
-            raw = json_block(llm(prompt))
+            raw = json_block(llm(prompt), ("beats", "cast", "places"))
         except ValueError as exc:
             feedback = [f"the answer was not JSON ({exc}); output only the JSON object"]
             log.append(f"write round {r + 1}: no JSON")
@@ -498,6 +514,9 @@ def write_brief(topic: str, proven: Sequence[brief_mod.Fact], llm: Llm, fmt: str
             continue
         raw["facts"] = _facts_json(proven)
         raw["format"], raw["style"] = fmt, style
+        years = fix_years(raw)
+        if years:
+            log.append(f"write round {r + 1}: text repairs: " + "; ".join(years))
         path.write_text(json.dumps(raw, indent=2, ensure_ascii=False), "utf-8")
         try:
             b = brief_mod.parse(raw, repair=True)  # wrong choices are mapped by code, not retried by the model
@@ -526,6 +545,9 @@ def write_brief(topic: str, proven: Sequence[brief_mod.Fact], llm: Llm, fmt: str
         score = score_of(lines) - 5 * len(feedback)
         if best is None or score > best[0]:
             best = (score, raw, feedback)
+            stall = 0
+        else:
+            stall += 1
         log.append(f"write round {r + 1}: gates FAIL ({len(feedback)} finding(s), score {score}); top: "
                    + " | ".join(f[:90] for f in feedback[:2]))
     raise AutoError(f"no brief passed the gates in {rounds} rounds; last findings:\n- " + "\n- ".join(feedback[:12]))

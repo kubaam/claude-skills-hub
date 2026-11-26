@@ -163,6 +163,38 @@ def count_words(text: str) -> int:
     return len(WORD_RE.findall(text))
 
 
+def _spoken_int(n: int) -> int:
+    """Words a voice says for an integer: 57034 -> fifty seven thousand thirty four = 5."""
+    if n == 0:
+        return 1
+    words, scale = 0, 0
+    while n:
+        n, group = divmod(n, 1000)
+        if group:
+            hundreds, rest = divmod(group, 100)
+            words += 2 * (hundreds > 0) + (0 if rest == 0 else 1 if rest < 20 or rest % 10 == 0 else 2)
+            words += 1 if scale else 0  # thousand / million / billion
+        scale += 1
+    return words
+
+
+def count_spoken_words(text: str) -> int:
+    """Words as the voice reads them: digits expand ("3,057" = 4 words, "1.5" = 3, "$628,000" adds "dollars").
+
+    A real read's rate is measured in spoken words; a number-heavy script read at a normal pace otherwise looks
+    implausibly slow (live run: 111 written words in 45.6 s with 57,034, 9,860 and 2,500 in the text)."""
+    total = 0
+    for w in WORD_RE.findall(text):
+        digits = w.replace(",", "")
+        m = re.fullmatch(r"\$?(\d+)(?:\.(\d+))?%?", digits)
+        if not m:
+            total += 1
+            continue
+        total += _spoken_int(int(m.group(1))) + (1 + len(m.group(2)) if m.group(2) else 0)
+        total += 1 if digits.startswith("$") or digits.endswith("%") else 0
+    return total
+
+
 def count_numbers(text: str) -> int:
     return sum(1 for w in WORD_RE.findall(text) if any(c.isdigit() for c in w) or w.lower() in NUMBER_WORDS)
 
@@ -196,7 +228,8 @@ def lint_script(text: str, duration_s: float, style: str = "story", channel: str
         band = f"~{WORDS_PER_S_MIN}-{WORDS_PER_S_MAX} words/s +-{WORD_TOLERANCE:.0%}"
     else:  # duration measured from the voice track: only an implausible read is an error
         lo, hi = wps_band[0] * duration_s, wps_band[1] * duration_s
-        band = f"{wps_band[0]}-{wps_band[1]} words/s for a real voice read"
+        band = f"{wps_band[0]}-{wps_band[1]} spoken words/s for a real voice read"
+        words = count_spoken_words(text)
     if not lo <= words <= hi:
         rep.add("error", "word_count", f"{words} words for {duration_s:g} s; need {lo:.0f}-{hi:.0f} ({band})")
 

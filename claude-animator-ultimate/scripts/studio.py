@@ -794,7 +794,7 @@ def build_parser() -> argparse.ArgumentParser:
                                      "(default: STICKSTUDIO_LLM_CMD, or STICKSTUDIO_LLM_URL for an OpenAI-compatible API)")
     p.add_argument("--format", choices=("short", "long"), default="short")
     p.add_argument("--style", choices=("story", "explainer", "whatif"), default="story")
-    p.add_argument("--rounds", type=int, default=8, help="model retries per step with the gate feedback")
+    p.add_argument("--rounds", type=int, default=12, help="model retries per step with the gate feedback")
     p.add_argument("--out", help="work dir (default examples/_out/auto/<topic>)")
     p.add_argument("--no-storyboard", action="store_true")
     p.add_argument("--no-render", action="store_true", help="stop after the storyboard gates")

@@ -16,7 +16,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 from .brief import ROLES, Beat, Brief, Prop
-from .dress import RADIUS
+from .dress import GROUND_SIZE, RADIUS
 
 Json = dict[str, object]
 
@@ -133,7 +133,9 @@ def _sets(brief: Brief) -> Json:
         if kind in INDOOR:
             items.append({"type": "room", "size": [9, 7, 3.2]})
         else:
-            items.append({"type": "ground", "kind": GROUND.get(kind, "grass"), "blades": kind in ("nature", "farm")})
+            # the closed-world size: a smaller authored ground stops close_world from adding its own (a hole far out)
+            items.append({"type": "ground", "kind": GROUND.get(kind, "grass"), "size": [GROUND_SIZE],
+                          "blades": kind in ("nature", "farm")})
         items += _object_items(pid, brief.objects.get(pid, ()), crack_ids)
         for n, (prop_id, prop) in enumerate(props.get(pid, {}).items()):
             x, y = PROP_SPOT[prop.kind]
@@ -253,7 +255,11 @@ def compose(brief: Brief) -> Json:
                 hero["keys"] = [{"at": f"word:{b.prop.on_word}", "pose": "point", "expr": "shocked", "take": "snap"}]
             actors.append(hero)
             if two:
-                actors.append(_actor(b.who[1], b.other_do, b.other_feel, OTHER_AT, "left"))
+                # an insert looks at a prop on the +x side: the second actor stands on the other side, never on the
+                # lens-to-prop line (live Emu War run: the farmer hid the counter)
+                other_at = (-OTHER_AT[0], OTHER_AT[1]) if cam_type == "insert" else OTHER_AT
+                actors.append(_actor(b.who[1], b.other_do, b.other_feel, other_at,
+                                     "right" if cam_type == "insert" else "left"))
         shot: Json = {"text": b.text, "set": b.place, "beat": b.beat,
                       "camera": _camera(b, cam_type, _prop_point(brief, b), brief.objects.get(b.place, ())),
                       "actors": actors}

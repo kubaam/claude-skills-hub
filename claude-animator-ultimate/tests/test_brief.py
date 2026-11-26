@@ -113,6 +113,17 @@ def test_compose_handles_roles_places_and_long() -> None:
     film = spec.parse(copy.deepcopy(d))
     assert film.cast["hero"].height == 1.2 and d["cast"]["rival"]["look"]["headwear"] == "crown"  # type: ignore[index]
     assert d["sets"]["hall"]["world"]["preset"] == "studio"  # type: ignore[index]
+    # live Gemini Emu War run: a counter reused for another quantity (10000 -> 9860 -> 986), the second actor on the
+    # insert line, and a 600 m ground that left a hole far out
+    raw = _raw()
+    raw["beats"][4]["prop"]["value"] = 500  # type: ignore[index]  # 1000 -> 500
+    assert any("counter 'cycles' goes down to 500" in e for e in _errors(raw)), _errors(raw)
+    raw = _raw()
+    raw["beats"][3]["who"] = ["eng", "boss"]  # type: ignore[index]  # the counter insert, now with two actors
+    d = compose.compose(brief.parse(raw))
+    ins = d["shots"][3]  # type: ignore[index]
+    assert ins["camera"]["type"] == "insert" and ins["actors"][1]["at"][0] < 0, ins  # type: ignore[index]
+    assert d["sets"]["tank"]["items"][0]["size"] == [compose.GROUND_SIZE]  # type: ignore[index]
     # a beat with nobody in a place with no story object must not render an empty room (live Emu War run)
     raw = _raw()
     raw["beats"][1]["place"] = "office"  # type: ignore[index]
@@ -169,6 +180,17 @@ def test_fact_gate() -> None:
                                 " uncertain[citation needed]: about 50.</p>")
     assert facts.norm("2,500 rounds had been fired. The number of birds killed is uncertain: about 50") \
         in facts.norm(html_text)
+
+def test_real_read_counts_spoken_words() -> None:
+    # live Emu War run: 111 written words "read too slow" because 57,034 / 9,860 / 2,500 are 14 spoken words
+    from stickstudio import lint
+
+    assert [lint.count_spoken_words(t) for t in ("57,034", "3,057", "2,500", "1.5", "100", "1,000,000")] == \
+        [5, 4, 4, 3, 2, 2]
+    text = "So the soldiers fire 9,860 rounds. Then 57,034 bounties are paid. You see, emus run fast."
+    rep = lint.lint_script(text, duration_s=7.0, wps_band=(2.6, 3.9))
+    assert "word_count" not in rep.rule_ids(), rep.findings  # 15 written / 7 s = 2.1 w/s, but 23 spoken = 3.3
+
 
 def test_repair_maps_wrong_choices() -> None:
     # small models write "building" or "watch"; repair mode maps them instead of spending a model round
