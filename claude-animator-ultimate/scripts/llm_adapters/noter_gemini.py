@@ -50,6 +50,9 @@ def main() -> int:
         print(f"noter_gemini: {exe} not found; set NOTER_HOME to the nOTERINO checkout", file=sys.stderr)
         return 2
     mode = os.environ.get("NOTER_GEMINI_MODE", DEFAULT_MODE)
+    first, _, rest = prompt.partition("\n")
+    if first.startswith("#mode:"):  # one prompt may ask for another model (the studio's web-search prompt)
+        mode, prompt = first[len("#mode:"):].strip(), rest
     thinking = os.environ.get("NOTER_GEMINI_THINKING", "")
     if mode not in MODES or thinking not in ("", *THINKING):
         print(f"noter_gemini: NOTER_GEMINI_MODE is one of {', '.join(MODES)}; NOTER_GEMINI_THINKING one of "

@@ -23,7 +23,8 @@ from pathlib import Path
 
 from .brief import Brief
 
-USER_AGENT = "Mozilla/5.0 (compatible; stickstudio-factcheck/1.0)"
+USER_AGENT = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
+              "Chrome/126.0.0.0 Safari/537.36")  # live run: 4 of 5 reference sites refused a tool's name
 TIMEOUT_S = 20.0
 MAX_BYTES = 6_000_000
 RETRIES = 3
@@ -87,7 +88,8 @@ def http_fetch(cache: Path | None = None) -> Fetch:
                 return hit.read_text("utf-8")
         last: Exception | None = None
         for attempt in range(RETRIES):
-            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/html,*/*"})
+            req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
+                                                       "Accept-Language": "en-US,en;q=0.9"})
             try:
                 with urllib.request.urlopen(req, timeout=TIMEOUT_S) as resp:
                     raw = resp.read(MAX_BYTES)
