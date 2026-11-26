@@ -146,6 +146,27 @@ CHARACTER_VOICES: dict[str, tuple[str, ...]] = {  # free edge-tts neural voices,
                "en-IE-EmilyNeural", "en-US-MichelleNeural"),
     "kid": ("en-US-AnaNeural", "en-GB-MaisieNeural"),
 }
+# Other languages: the native voices first, then multilingual voices (they read any language, with an accent
+# that suits a character). A language without an entry uses the multilingual set alone.
+_MULTI_MALE = ("en-US-BrianMultilingualNeural", "fr-FR-RemyMultilingualNeural", "en-AU-WilliamMultilingualNeural",
+               "it-IT-GiuseppeMultilingualNeural", "en-US-AndrewMultilingualNeural")
+_MULTI_FEMALE = ("en-US-AvaMultilingualNeural", "en-US-EmmaMultilingualNeural", "fr-FR-VivienneMultilingualNeural",
+                 "pt-BR-ThalitaMultilingualNeural")
+NATIVE_VOICES: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {  # language -> (male, female)
+    "cs": (("cs-CZ-AntoninNeural",), ("cs-CZ-VlastaNeural",)),
+    "es": (("es-ES-AlvaroNeural", "es-MX-JorgeNeural"), ("es-ES-ElviraNeural", "es-MX-DaliaNeural", "es-ES-XimenaNeural")),
+    "de": (("de-DE-ChristophNeural",), ("de-DE-TanjaNeural",)),
+    "fr": (("fr-FR-HenriNeural",), ("fr-FR-DeniseNeural", "fr-FR-EloiseNeural")),
+    "pt": (("pt-BR-AntonioNeural",), ("pt-BR-FranciscaNeural",)),
+}
+
+
+def character_pools(language: str) -> dict[str, tuple[str, ...]]:
+    """Voice pools (male, female, kid) for the film's language."""
+    if language == "en":
+        return CHARACTER_VOICES
+    male, female = NATIVE_VOICES.get(language, ((), ()))
+    return {"male": (*male, *_MULTI_MALE), "female": (*female, *_MULTI_FEMALE), "kid": (*female, *_MULTI_FEMALE)}
 
 
 def set_quote_voices(mapping: dict[str, str]) -> None:

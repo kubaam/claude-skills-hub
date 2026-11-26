@@ -286,6 +286,46 @@ def test_slow_line_is_split_by_code() -> None:
     assert c["text"] == "The crew waits above." and "14 words" in auto.lines_prompt("x", [], "short", "story", [])
 
 
+def test_localize_translates_in_small_checked_prompts() -> None:
+    # user rule 2026-11-26: Czech channels publish in Czech; the film is written and gated in English first
+    spec = {"title": "Why A Ship Dove Seven Miles", "voice": {"enabled": True, "voice": "en-US-GuyNeural"},
+            "shots": [
+                {"text": "A pilot seals a steel ball and sinks 10,916 meters.", "beat": "hook", "set": "sea",
+                 "changes": [{"id": "depth", "at": "word:10,916", "dur": 1.2, "to": {"value": 10916}}]},
+                {"text": 'A skeptic scoffs, "That tank will crush like a tin can!"', "beat": "doubt", "set": "dock",
+                 "sfx": [{"name": "laugh", "at": "word:scoffs"}]},
+                {"text": "You see, gasoline is lighter than water.", "beat": "reveal", "set": "sea"}]}
+    path = TMP / "loc.json"
+    path.write_text(json.dumps(spec), "utf-8")
+    bad = {"title": "Proč loď klesla jedenáct kilometrů",
+           "lines": ["Pilot se zavře do ocelové koule a klesne hluboko.",  # the number is gone
+                     "Skeptik se směje: „Ta nádrž praskne jako plechovka!“", "Víte, benzín je lehčí než voda."]}
+    good = {**bad, "lines": ["Pilot se zavře do ocelové koule a klesne 10 916 metrů.", *bad["lines"][1:]]}
+    edited = {"lines": [good["lines"][0], good["lines"][1], "Víte, benzín je lehčí než voda."]}
+    llm = scripted([json.dumps(bad, ensure_ascii=False), json.dumps(good, ensure_ascii=False),
+                    json.dumps(edited, ensure_ascii=False)])
+    log: list[str] = []
+    out = auto.localize(path, "cs", llm, log)
+    p = llm.prompts  # type: ignore[attr-defined]
+    assert len(p) == 3 and "natural spoken Czech" in p[0] and "line 1 lost the number 10916" in p[1]
+    assert "native Czech editor" in p[2] and "EN: A pilot seals" in p[2]  # the editor pass sees both languages
+    assert auto.translation_problems(["Then Trieste lands in Challenger Deep."], ["Pak Tiřeste dosedne v Challenger Deep."])
+    got = json.loads(out.read_text("utf-8"))
+    assert out.name == "loc.cs.json" and got["language"] == "cs" and got["voice"]["voice"] == "cs-CZ-AntoninNeural"
+    assert got["title"].startswith("Proč") and got["shots"][0]["changes"][0]["at"] == "word:916"
+    assert got["shots"][1]["text"].count('"') == 2 and got["shots"][1]["sfx"][0]["at"].startswith("word:")
+    assert got["shots"][2]["text"].startswith("Víte,") and got["shots"][0]["set"] == "sea"
+    # a translated line the voice reads too slowly is cut in two shots
+    long = dict(got)
+    long["shots"] = [{"text": "Pilot se zavře do ocelové koule, a pak pomalu klesá do černé hlubiny oceánu.",
+                      "beat": "hook", "set": "sea", "chapter": {"title": "X"}}]
+    out.write_text(json.dumps(long, ensure_ascii=False), "utf-8")
+    assert not auto.split_slow_shots(out, ["  WARN  shot_duration #0: shot lasts 5.5 s; aim for 3-5 s"])
+    assert auto.split_slow_shots(out, ["  ERROR shot_duration #0: shot lasts 7.1 s; max 6 s"])
+    two = json.loads(out.read_text("utf-8"))["shots"]
+    assert len(two) == 2 and two[0]["text"].endswith("koule.") and "chapter" not in two[1] and two[1]["beat"] == "setup"
+
+
 def test_real_voice_read_feeds_back() -> None:
     # live Emu War run: the estimate passed, the real TTS read 107 words in 42.4 s and make refused to render
     proven = [brief.Fact("After 3,057 flight cycles G-ALYU burst open",

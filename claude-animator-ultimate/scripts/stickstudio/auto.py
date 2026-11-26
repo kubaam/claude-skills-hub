@@ -876,6 +876,201 @@ def merge_lines(current: dict[str, object], lines: Sequence[dict[str, object]]) 
     return {**current, "beats": beats}
 
 
+# ---------------------------------------------------------------- other languages (the film in its main language)
+# code -> (name for the prompt, narrator voice, reveal opener). The English master passes every wording gate
+# first; the translation keeps its beats, numbers, quotes and staging.
+LANGS: dict[str, tuple[str, str, str]] = {
+    "cs": ("Czech", "cs-CZ-AntoninNeural", "Víte,"),
+    "es": ("Spanish", "es-ES-AlvaroNeural", "Verás,"),
+    "de": ("German", "de-DE-ChristophNeural", "Weißt du,"),
+    "fr": ("French", "fr-FR-HenriNeural", "Tu vois,"),
+    "pt": ("Portuguese", "pt-BR-AntonioNeural", "Veja,"),
+}
+TRANSLATE_CHUNK = 15
+TRANSLATE_WORDS = 13  # most languages need more syllables than English for the same line
+
+
+def _digits(text: str) -> set[str]:
+    """Numbers written in digits, separators dropped ("10,916" = "10 916" = "10.916")."""
+    return {re.sub(r"\D", "", m) for m in re.findall(r"\d[\d.,\u00a0 ]*\d|\d", text)}
+
+
+def _plain_quotes(text: str) -> str:
+    return re.sub(r"[\u201e\u201c\u201d\u00ab\u00bb]", '"', text)
+
+
+def translate_prompt(lang: str, rows: Sequence[tuple[int, str, str]], title: str | None,
+                     feedback: Sequence[str]) -> str:
+    name, _voice, opener = LANGS[lang]
+    listed = "\n".join(f"{i}. [{beat}] {text}" for i, beat, text in rows)
+    return (
+        f"Translate this narration of a cartoon video into natural spoken {name}, the way a storyteller would say"
+        f" it aloud (not word for word).\n{listed}\n\n"
+        f"Rules: one {name} sentence per line, same number of lines, same order; at most {TRANSLATE_WORDS} words per"
+        " line (shorten, never add); keep every number in digits exactly as written; keep names; a quoted line"
+        f" stays quoted with straight quotes (\"...\"); a line that starts with \"You see,\" starts with \"{opener}\";"
+        " no questions.\n"
+        + (f"Also translate the title: {title}\n" if title else "")
+        + "Output JSON only: {" + ("\"title\": \"...\", " if title else "") + "\"lines\": [\"...\"]} with exactly "
+        f"{len(rows)} lines." + _fb(feedback))
+
+
+def polish_prompt(lang: str, src: Sequence[str], out: Sequence[str], feedback: Sequence[str]) -> str:
+    """A second small job: a native editor reads the translation next to the original and repairs it."""
+    name = LANGS[lang][0]
+    rows = "\n".join(f"{i + 1}. EN: {a}\n   {lang.upper()}: {b}" for i, (a, b) in enumerate(zip(src, out)))
+    return (
+        f"You are a native {name} editor of spoken narration. Each line below has the English original and a {name}"
+        f" translation.\n{rows}\n\n"
+        f"Rewrite every {name} line so a native speaker would say it aloud: correct grammar and word forms, real"
+        f" {name} words (no invented or half-English words), names spelled as in the original, numbers read"
+        " naturally and kept in digits, the same meaning, at most "
+        f"{TRANSLATE_WORDS} words. Keep quotes as straight quotes. A line that is already right stays as it is.\n"
+        f"Output JSON only: {{\"lines\": [\"...\"]}} with exactly {len(out)} {name} lines." + _fb(feedback))
+
+
+def _names(text: str) -> set[str]:
+    """Proper names: capitalised words that do not open the sentence or a quote."""
+    words = re.findall(r"[A-Za-z\u00c0-\u017f']+|[\".!?]", text)
+    out: set[str] = set()
+    for prev, w in zip(["."] + words, words):
+        if w[0].isupper() and prev not in ('"', ".", "!", "?") and len(w) > 3:
+            out.add(w)
+    return out
+
+
+def translation_problems(src: Sequence[str], out: Sequence[str]) -> list[str]:
+    probs: list[str] = []
+    if len(out) != len(src):
+        return [f"{len(out)} lines returned, {len(src)} were given; return exactly {len(src)}"]
+    for i, (a, b) in enumerate(zip(src, out)):
+        missing = _digits(a) - _digits(b)
+        if missing:
+            probs.append(f"line {i + 1} lost the number {', '.join(sorted(missing))}; keep it in digits")
+        lost = [n for n in _names(a) if n[:4].lower() not in b.lower()]
+        if lost:
+            probs.append(f"line {i + 1} lost or misspelled the name {', '.join(sorted(lost))}; spell it as given")
+        if ('"' in a) != ('"' in _plain_quotes(b)):
+            probs.append(f"line {i + 1}: keep the quote marks exactly where the original has a quote")
+        if len(b.split()) > brief_mod.MAX_WORDS:
+            probs.append(f"line {i + 1} has {len(b.split())} words; at most {TRANSLATE_WORDS}")
+        if "?" in re.sub(r'"[^"]*"', "", _plain_quotes(b)):
+            probs.append(f"line {i + 1} became a question; keep it a statement")
+    return probs[:6]
+
+
+def _anchor(word: str, src: str, dst: str) -> str:
+    """The word of the translated line that stands where `word` stood: the same digits, else the same position."""
+    toks = [t.strip(".,!?;:\"()") for t in dst.split()]
+    toks = [t for t in toks if t]
+    want = _digits(word)
+    for t in toks:
+        if want and want & _digits(t):
+            return t
+    src_toks = [t.strip(".,!?;:\"()").lower() for t in src.split()]
+    k = src_toks.index(word.lower()) if word.lower() in src_toks else len(src_toks) - 1
+    return toks[min(len(toks) - 1, round(k * (len(toks) - 1) / max(1, len(src_toks) - 1)))] if toks else word
+
+
+def _reanchor(node: object, src: str, dst: str) -> object:
+    if isinstance(node, dict):
+        return {k: (_anchor(v, src, dst) if k == "split_at_word" and isinstance(v, str) else _reanchor(v, src, dst))
+                for k, v in node.items()}
+    if isinstance(node, list):
+        return [_reanchor(v, src, dst) for v in node]
+    if isinstance(node, str) and node.startswith("word:"):
+        return "word:" + _anchor(node[5:], src, dst)
+    return node
+
+
+def localize(spec_path: Path, lang: str, llm: Llm, log: list[str]) -> Path:
+    """The gated English spec in another language: small translation prompts (15 lines each), checked by code;
+    word anchors of props and sound cues move to the matching translated word. Returns the new spec path."""
+    if lang not in LANGS:
+        raise AutoError(f"language {lang!r} is not one of en, {', '.join(LANGS)}")
+    spec = json.loads(spec_path.read_text("utf-8"))
+    shots = [sh for sh in spec["shots"] if isinstance(sh, dict)]
+    src = [str(sh.get("text", "")) for sh in shots]
+    out: list[str] = []
+    title = str(spec.get("title", ""))
+    new_title = title
+    for a in range(0, len(src), TRANSLATE_CHUNK):
+        rows = [(a + j, str(shots[a + j].get("beat", "")), t) for j, t in enumerate(src[a:a + TRANSLATE_CHUNK])]
+        best: tuple[int, list[str]] | None = None
+        fb: list[str] = []
+        for _ in range(CHAPTER_TRIES):
+            try:
+                got = json_block(llm(translate_prompt(lang, rows, title if a == 0 else None, fb)), ("lines",))
+            except ValueError as exc:
+                fb = [str(exc)]
+                continue
+            lines = got.get("lines") if isinstance(got, dict) else None
+            texts = [_plain_quotes(re.sub(r"\s+", " ", str(x)).strip()) for x in (lines if isinstance(lines, list) else [])]
+            fb = translation_problems([r[2] for r in rows], texts)
+            if len(texts) == len(rows) and (best is None or len(fb) < best[0]):
+                best = (len(fb), texts)
+                if a == 0 and isinstance(got, dict) and isinstance(got.get("title"), str) and got["title"].strip():
+                    new_title = got["title"].strip()[:70]
+            if not fb:
+                break
+        if best is None:
+            raise AutoError(f"translation to {lang}: lines {a}-{a + len(rows) - 1} never came back complete")
+        chunk_src = [r[2] for r in rows]
+        try:  # the editor pass; its answer is used only when it is at least as clean as the draft
+            got = json_block(llm(polish_prompt(lang, chunk_src, best[1], [])), ("lines",))
+            lines = got.get("lines") if isinstance(got, dict) else None
+            texts = [_plain_quotes(re.sub(r"\s+", " ", str(x)).strip()) for x in (lines if isinstance(lines, list) else [])]
+            left = translation_problems(chunk_src, texts)
+            if len(texts) == len(rows) and len(left) <= best[0]:
+                best = (len(left), texts)
+        except (ValueError, AutoError):
+            pass
+        if best[0]:
+            log.append(f"translate {lang}: lines {a}-{a + len(rows) - 1} kept {best[0]} open problem(s)")
+        out += best[1]
+    for sh, a_text, b_text in zip(shots, src, out):
+        fixed = _reanchor(sh, a_text, b_text)
+        assert isinstance(fixed, dict)
+        sh.clear()
+        sh.update(fixed)
+        sh["text"] = b_text
+    spec["language"] = lang
+    spec["title"] = new_title
+    spec["voice"] = {**spec.get("voice", {}), "voice": LANGS[lang][1]}
+    path = spec_path.with_name(f"{spec_path.stem}.{lang}.json")
+    path.write_text(json.dumps(spec, indent=2, ensure_ascii=False), "utf-8")
+    log.append(f"translate {lang}: {len(out)} lines, title '{new_title}', voice {LANGS[lang][1]}")
+    return path
+
+
+def split_slow_shots(spec_path: Path, lines: Sequence[str]) -> bool:
+    """A translated line the voice reads longer than a shot may last is cut in two shots by code (the second shot
+    keeps the set and the actors, loses the word-anchored changes). True when the spec was changed."""
+    slow = {int(m.group(1)) for m in re.finditer(r"ERROR\s+shot_duration #(\d+)", "\n".join(lines))}
+    if not slow:
+        return False
+    spec = json.loads(spec_path.read_text("utf-8"))
+    shots: list[dict[str, object]] = []
+    changed = False
+    for i, sh in enumerate(spec["shots"]):
+        halves = cut_clause(str(sh.get("text", ""))) if i in slow else []
+        if len(halves) != 2:
+            shots.append(sh)
+            continue
+        changed = True
+        first = _reanchor({**sh, "text": halves[0]}, str(sh["text"]), halves[0])
+        assert isinstance(first, dict)
+        second = {k: v for k, v in sh.items() if k not in ("changes", "sfx", "chapter", "split_at_word", "transition")}
+        second["text"] = halves[1]
+        if second.get("beat") in ("hook", "rehook", "reveal"):
+            second["beat"] = "setup"
+        shots += [first, second]
+    if changed:
+        spec["shots"] = shots
+        spec_path.write_text(json.dumps(spec, indent=2, ensure_ascii=False), "utf-8")
+    return changed
+
+
 # ---------------------------------------------------------------- the pipeline
 @dataclass
 class AutoResult:
@@ -1435,7 +1630,7 @@ def run(work: Path, *, topic: str | None = None, brief_path: Path | None = None,
         fmt: str = "short", style: str = "story", rounds: int = 4, validate: Gate,
         storyboard: Gate | None = None, make: Gate | None = None, factcheck: bool = True,
         fetch_raw: Callable[[str], str] = raw_fetch, page_fetch: facts.Fetch | None = None,
-        sources: Sequence[str] = (), voice: Gate | None = None) -> AutoResult:
+        sources: Sequence[str] = (), voice: Gate | None = None, lang: str = "en") -> AutoResult:
     """topic (needs llm) or brief_path -> proven, composed, gated spec -> storyboard gates -> render.
 
     voice: the validate gate timed by the real TTS read, run once the estimate passes (None = offline)."""
@@ -1478,6 +1673,21 @@ def run(work: Path, *, topic: str | None = None, brief_path: Path | None = None,
     log += lines
     if not ok:
         return AutoResult(False, brief_path, spec_path, log)
+    if lang != "en":  # the English master passed every wording gate: the film is made in its main language
+        if llm is None:
+            return AutoResult(False, brief_path, spec_path, log + [f"=> FAIL language {lang} needs a language model"])
+        try:
+            spec_path = localize(spec_path, lang, llm, log)
+        except AutoError as exc:
+            return AutoResult(False, brief_path, spec_path, log + [f"=> FAIL {exc}"])
+        log.append(f"spec: {spec_path}")
+        for _ in range(3):  # the real voice decides; a line too long for its shot is cut in two by code
+            if voice is None:
+                break
+            ok, lines = voice(spec_path)
+            if ok or not split_slow_shots(spec_path, lines):
+                break
+            log.append(f"translate {lang}: code split the line(s) the voice reads too slowly for one shot")
     for name, gate in (("voice", voice), ("storyboard", storyboard), ("make", make)):
         if gate is None:
             continue

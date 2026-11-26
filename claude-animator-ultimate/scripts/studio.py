@@ -555,7 +555,7 @@ def cmd_auto(a: argparse.Namespace) -> int:
                        fmt=a.format, style=a.style, rounds=a.rounds, validate=_validate_gate,
                        storyboard=None if a.no_storyboard else _storyboard_gate,
                        make=None if a.no_render else _make_gate(a.final), factcheck=not a.no_factcheck,
-                       sources=a.source or (), voice=None if a.no_render else _voice_gate)
+                       sources=a.source or (), voice=None if a.no_render else _voice_gate, lang=a.lang)
     except auto.AutoError as exc:
         raise CliError(str(exc)) from exc
     print("\n".join(res.log))
@@ -793,6 +793,8 @@ def build_parser() -> argparse.ArgumentParser:
     p = add("auto", cmd_auto, "one prompt -> film: proven facts, brief, compose, every gate, storyboard, render")
     p.add_argument("topic", nargs="?", help="what the video is about (needs a language model)")
     p.add_argument("--brief", help="a filled brief JSON (no language model needed)")
+    p.add_argument("--lang", default="en", choices=["en", "cs", "es", "de", "fr", "pt"],
+                   help="the film's main spoken language (written and gated in English, then translated)")
     p.add_argument("--llm-cmd", help="shell command that reads a prompt on stdin and prints the answer "
                                      "(default: STICKSTUDIO_LLM_CMD, or STICKSTUDIO_LLM_URL for an OpenAI-compatible API)")
     p.add_argument("--format", choices=("short", "long"), default="short")

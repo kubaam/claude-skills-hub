@@ -160,7 +160,9 @@ def character_voices(film: Film) -> dict[str, str]:
     else a male voice, dealt in cast order and never the narrator's."""
     if os.environ.get("STICKSTUDIO_CHARACTER_VOICES", "1") == "0":
         return {}
-    from .voice import CHARACTER_VOICES
+    from .voice import character_pools
+
+    pools = character_pools(film.language)
 
     used: dict[str, int] = {}
     voice_of: dict[str, str] = {}
@@ -169,7 +171,7 @@ def character_voices(film: Film) -> dict[str, str]:
         group = ("kid" if look.proportions == "kid" else
                  "female" if look.outfit == "dress" or look.hair in ("ponytail", "bob") or "hair_long" in look.accessories
                  or "skirt" in look.accessories else "male")
-        pool = [v for v in CHARACTER_VOICES[group] if v != film.voice.voice]
+        pool = [v for v in pools[group] if v != film.voice.voice]
         voice_of[cid] = pool[used.get(group, 0) % len(pool)]
         used[group] = used.get(group, 0) + 1
     out: dict[str, str] = {}
@@ -659,7 +661,8 @@ def encode(film: Film, plans: Sequence[ShotPlan], frames: Sequence[Sequence[Path
     """H.264 of the shots in `shots` (default all) with every post effect."""
     w, h, fps = film.format.width, film.format.height, film.format.fps
     captions = film_captions(film, [p.timing for p in plans]) if film.captions.enabled else []
-    style = CaptionStyle(fps=float(fps))
+    # Fredoka has no e-caron / c-caron / r-caron / u-ring: Czech and other non-English captions use Nunito
+    style = CaptionStyle(fps=float(fps)) if film.language == "en" else CaptionStyle(fps=float(fps), font="nunito")
     chapter_no = {i: n for n, (i, _) in enumerate(film.chapters, 1)}
     log = out_mp4.with_suffix(".ffmpeg.log")
     cmd = ["ffmpeg", "-y", "-hide_banner", "-nostdin", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
