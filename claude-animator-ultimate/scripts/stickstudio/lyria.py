@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import time
 from pathlib import Path
 
 import numpy as np
@@ -22,6 +23,8 @@ DEFAULT_HOME = Path(r"C:/Users/jakub/Desktop/chackere/!_AI/nOTERINO")
 GENERATE_TIMEOUT_S = 420.0
 FFMPEG_TIMEOUT_S = 120.0
 LOOP_XFADE_S = 1.5
+LEASE_TRIES = 10
+LEASE_WAIT_S = 45.0
 PROMPTS: dict[str, str] = {
     "curious": "playful curious cartoon underscore, pizzicato strings, marimba and light woodwinds, 100 bpm, major key",
     "march": "light comedic march, snare, tuba and piccolo, bouncy and proud, 112 bpm, major key",
@@ -29,8 +32,8 @@ PROMPTS: dict[str, str] = {
     "upbeat": "upbeat happy cartoon groove, ukulele, claps, glockenspiel and bass, 118 bpm, major key",
     "epic": "small-scale epic adventure underscore, low strings ostinato, timpani and horns, 88 bpm, minor key",
 }
-RULES = ("Instrumental only, no vocals, no lyrics, no spoken words. Steady level without a long intro or a big "
-         "ending, so it loops cleanly under a narrator. About 30 seconds.")
+RULES = ("Instrumental only, no vocals, no lyrics, no spoken words. Steady level from the first bar to the last, "
+         "so it loops cleanly under a narrator. About 30 seconds.")
 
 
 class LyriaError(RuntimeError):
@@ -58,12 +61,17 @@ def generate(mood: str) -> Path:
     payload = json.dumps({"channel_key": os.environ.get("NOTER_CHANNEL", "main"), "tool": "create_music",
                           "prompt": f"{PROMPTS[mood]}. {RULES}", "output_dir": str(work),
                           "timeout_ms": int(GENERATE_TIMEOUT_S * 1000) - 30_000})
-    try:
-        r = subprocess.run([str(exe), "actions", "run", "gemini_app.generate_media", "--payload", payload],
-                           cwd=home, capture_output=True, text=True, encoding="utf-8",
-                           timeout=GENERATE_TIMEOUT_S, check=False)
-    except subprocess.TimeoutExpired as exc:
-        raise LyriaError(f"Lyria did not finish within {GENERATE_TIMEOUT_S:.0f} s") from exc
+    for attempt in range(LEASE_TRIES):  # another factory job may hold the browser profile: wait for it
+        try:
+            r = subprocess.run([str(exe), "actions", "run", "gemini_app.generate_media", "--payload", payload],
+                               cwd=home, capture_output=True, text=True, encoding="utf-8",
+                               timeout=GENERATE_TIMEOUT_S, check=False)
+        except subprocess.TimeoutExpired as exc:
+            raise LyriaError(f"Lyria did not finish within {GENERATE_TIMEOUT_S:.0f} s") from exc
+        if r.returncode == 0 or "ProfileLeaseError" not in (r.stderr or "") + (r.stdout or ""):
+            break
+        if attempt + 1 < LEASE_TRIES:
+            time.sleep(LEASE_WAIT_S)
     if r.returncode != 0:
         raise LyriaError(f"noter2 exit {r.returncode}: {(r.stderr or r.stdout)[-500:]}")
     start = r.stdout.rfind("\n{\n")

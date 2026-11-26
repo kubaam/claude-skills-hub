@@ -13,10 +13,13 @@ import json
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 DEFAULT_HOME = Path(r"C:/Users/jakub/Desktop/chackere/!_AI/nOTERINO")
 TIMEOUT_S = 600.0
+LEASE_TRIES = 10
+LEASE_WAIT_S = 45.0
 CMD_LIMIT = 30000  # Windows CreateProcess caps a command line at 32,767 characters
 
 
@@ -45,12 +48,18 @@ def main() -> int:
     if len(payload) > CMD_LIMIT:
         print(f"noter_gemini: prompt of {len(payload)} chars exceeds the {CMD_LIMIT}-char command line", file=sys.stderr)
         return 2
-    try:
-        r = subprocess.run([str(exe), "actions", "run", "gemini_app.generate_text", "--payload", payload],
-                           cwd=home, capture_output=True, text=True, encoding="utf-8", timeout=TIMEOUT_S, check=False)
-    except subprocess.TimeoutExpired:
-        print(f"noter_gemini: Gemini did not answer within {TIMEOUT_S:.0f} s", file=sys.stderr)
-        return 1
+    for attempt in range(LEASE_TRIES):  # another factory job may hold the browser profile: wait for it
+        try:
+            r = subprocess.run([str(exe), "actions", "run", "gemini_app.generate_text", "--payload", payload],
+                               cwd=home, capture_output=True, text=True, encoding="utf-8", timeout=TIMEOUT_S,
+                               check=False)
+        except subprocess.TimeoutExpired:
+            print(f"noter_gemini: Gemini did not answer within {TIMEOUT_S:.0f} s", file=sys.stderr)
+            return 1
+        if r.returncode == 0 or "ProfileLeaseError" not in (r.stderr or "") + (r.stdout or ""):
+            break
+        if attempt + 1 < LEASE_TRIES:
+            time.sleep(LEASE_WAIT_S)
     if r.returncode != 0:
         print(f"noter_gemini: noter2 exit {r.returncode}: {(r.stderr or r.stdout)[-800:]}", file=sys.stderr)
         return 1
