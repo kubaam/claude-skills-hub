@@ -954,6 +954,7 @@ STACK_S = 0.3
 EVENTS_PER_10S = (4.0, 9.0)
 DEAD_MAX_PCT = 5.0
 OVERLOAD_MAX_PCT = 3.0
+EVENT_SLACK = 1.5  # while overload only warns, a film may run this far above the event range (a strobe still fails)
 OVERLOAD_BLOCKS = False  # user deferred overload/clutter work on 2026-11-25: measured and reported, never fails
 LONGEST_DEAD_MAX_S = 1.5
 BREATH_MIN_S = 1.0
@@ -1186,8 +1187,11 @@ def pacing(video_path: str | Path, spec_timing: SpecTiming | None = None, kind: 
         Gate("overload", overload_pct < OVERLOAD_MAX_PCT or not OVERLOAD_BLOCKS,
              f"{overload_pct:.1f} % overload (< {OVERLOAD_MAX_PCT:g} %)"
              + ("" if OVERLOAD_BLOCKS or overload_pct < OVERLOAD_MAX_PCT else "; WARN only (OVERLOAD_BLOCKS off)")),
-        Gate("event_rate", lim.events_per_10s[0] <= epm <= lim.events_per_10s[1],
-             f"{epm:.1f} events/10 s (need {lim.events_per_10s[0]:g}-{lim.events_per_10s[1]:g})"),
+        # too few events is a dead film and blocks; too many is overload, which only warns while OVERLOAD_BLOCKS is off
+        Gate("event_rate", lim.events_per_10s[0] <= epm <= lim.events_per_10s[1] * (1.0 if OVERLOAD_BLOCKS else EVENT_SLACK),
+             f"{epm:.1f} events/10 s (need {lim.events_per_10s[0]:g}-{lim.events_per_10s[1]:g})"
+             + (f"; WARN only up to {lim.events_per_10s[1] * EVENT_SLACK:g} (OVERLOAD_BLOCKS off)"
+                if lim.events_per_10s[1] < epm and not OVERLOAD_BLOCKS else "")),
         Gate("longest_dead", longest <= lim.longest_dead_max_s, f"{longest:.1f} s (<= {lim.longest_dead_max_s:g} s)"),
         Gate("hook_motion", first > median, f"first second {first:.4f} vs median {median:.4f}"),
     ]

@@ -296,7 +296,7 @@ def test_fit_rate_picks_slowest_fitting_rate() -> None:
         fit = voice_mod.fit_rate(text, 9.3, cache_dir=OUT / "fit_cache")
         assert fit.rate == "+7%", (fit, calls)  # spoken span 9.9 s / 1.07 = 9.25 s fits, +6% = 9.34 s does not
         assert len(calls) <= 6, calls
-        assert voice_mod.fit_rate(text, 12.0, cache_dir=OUT / "fit_cache").rate == "-5%"  # never slower than -5%
+        assert voice_mod.fit_rate(text, 12.0, cache_dir=OUT / "fit_cache").rate == "+0%"  # never slower than the voice's own pace
         try:
             voice_mod.fit_rate(text, 7.0, cache_dir=OUT / "fit_cache")
         except voice_mod.VoiceFitError as e:
