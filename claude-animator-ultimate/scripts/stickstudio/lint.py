@@ -92,9 +92,12 @@ FLASH_MAX_S = 0.2  # 6-frame white flash at 30 fps
 SHOT_MAX_S: dict[str, float] = {"short": 6.0, "long": 7.0}
 # format length rules (user rule 2026-11-25): short = vertical Short, hard max 60 s, ideal 25-45 s, default ~35 s;
 # long = vertical long-form, hard min 8 minutes, chapters, a re-hook every 60-90 s
-SHORT_MAX_S = 60.0
-SHORT_IDEAL_S = (25.0, 45.0)
-SHORT_DEFAULT_S = 35.0
+# owner 2026-11-26: match the most-watched cartoon Shorts, which run 56-73 s. YouTube classes any vertical or
+# square upload of up to 3 minutes as a Short (support.google.com/youtube/answer/15424877, read 2026-11-26); a
+# Short over 1 minute is blocked only when it carries a Content ID claim, and this studio's music is generated.
+SHORT_MAX_S = 75.0
+SHORT_IDEAL_S = (45.0, 70.0)
+SHORT_DEFAULT_S = 60.0
 LONG_MIN_S = 480.0
 REHOOK_MAX_GAP_S = 90.0
 REHOOK_MIN_GAP_S = 45.0  # re-hooks closer than this read as a loop, not a story

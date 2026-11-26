@@ -33,10 +33,10 @@ def _demo() -> tuple[spec.Film, list[plan.ShotTiming], list[plan.ShotPlan]]:
 
 # ---------------------------------------------------------------- formats, lengths, chapters
 def test_length_rules() -> None:
-    short = lint.lint_format("short", 61.0, [], [], 3)
-    assert "length" in {f.rule_id for f in short.errors}  # hard max 60 s
-    assert lint.lint_format("short", 35.0, [], [], 3).ok and not lint.lint_format("short", 35.0, [], [], 3).warnings
-    assert lint.lint_format("short", 50.0, [], [], 3).warnings  # outside the 25-45 s ideal: warn only
+    short = lint.lint_format("short", 76.0, [], [], 3)
+    assert "length" in {f.rule_id for f in short.errors}  # hard max 75 s
+    assert lint.lint_format("short", 60.0, [], [], 3).ok and not lint.lint_format("short", 60.0, [], [], 3).warnings
+    assert lint.lint_format("short", 35.0, [], [], 3).warnings  # outside the 45-70 s ideal: warn only
     too_short = lint.lint_format("long", 470.0, [0.0, 80.0, 160.0, 240.0, 320.0, 400.0], [], 5, reveal_at=360.0)
     assert "length" in too_short.rule_ids() and not too_short.ok  # hard min 8 minutes
     ok = lint.lint_format("long", 500.0, [0.0, 80.0, 160.0, 240.0, 320.0, 410.0], [], 5, reveal_at=400.0,

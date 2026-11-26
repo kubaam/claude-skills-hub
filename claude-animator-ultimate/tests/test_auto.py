@@ -20,7 +20,10 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import studio
 from stickstudio import auto, brief
 
-auto.SENSE_RUNS = 0  # the scripted models hold no reader's verdict; test_looks covers the sense critic
+auto.SENSE_RUNS = 0
+# the scripted answers are built on the 35 s example brief: keep the word budget it was written for
+auto.WORDS = {**auto.WORDS, "short": (75, 135)}
+auto.LINE_COUNT = {**auto.LINE_COUNT, "short": (9, 11)}  # the scripted models hold no reader's verdict; test_looks covers the sense critic
 
 TMP = Path(tempfile.mkdtemp(prefix="auto_"))
 WIKI_TEXT = (

@@ -104,7 +104,7 @@ SYNONYMS: dict[str, str] = {
     "driver": "worker", "builder": "worker", "teacher": "person", "citizen": "person", "lady": "woman",
     "guy": "man",
 }
-SHORT_BEATS = (7, 12)
+SHORT_BEATS = (7, 16)
 LONG_MIN_BEATS = 60
 MAX_CAST = 5
 MAX_WORDS = 17

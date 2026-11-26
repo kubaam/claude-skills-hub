@@ -47,7 +47,7 @@ MATERIAL_CHARS = 14000
 # scrapes past 70 gets the fix list back instead of shipping a flat hook (live run: "A worker stands ... 75/100")
 HOOK_BAR = 85
 SCRIPT_BAR = 85
-WORDS: dict[str, tuple[int, int]] = {"short": (75, 135), "long": (1500, 100000)}  # short: >= 25 s read at 3 w/s
+WORDS: dict[str, tuple[int, int]] = {"short": (115, 165), "long": (1500, 100000)}  # short: >= 25 s read at 3 w/s
 RESEARCH_TARGET: dict[str, int] = {"short": 5, "long": 12}  # proven facts to collect (numbers build the ladder)
 EXAMPLE_BRIEF = Path(__file__).resolve().parents[2] / "examples" / "briefs" / "comet.json"
 TOP_PROBLEMS = 4  # a small model fixes a few problems per round well and drowns in fourteen
@@ -521,7 +521,7 @@ def ladder_hint(proven: Sequence[brief_mod.Fact]) -> str:
             f" {a:,} -> {b:,} -> {top:,} (only {top:,} is a proven fact; the lower steps are the count-up).\n")
 
 
-LINE_COUNT = {"short": (9, 11), "long": (13, 15)}
+LINE_COUNT = {"short": (11, 14), "long": (13, 15)}
 
 
 def script_card() -> str:
@@ -1370,8 +1370,9 @@ def meaning_prompt(lines: Sequence[str]) -> str:
         "The picture is the storyboard of a narrated cartoon: one frame per shot, in reading order, each labelled"
         " with its shot number (00, 01, ...).\nThe narration, one line per shot:\n" + rows + "\n\n"
         "Judge each frame as a viewer who hears its line: does the frame SHOW what the line says? Check the place"
-        " (a deep-sea line must be under water, an office line indoors), the thing the line names (is it in the"
-        " frame and recognisable), the people (are the right ones there; is anyone there who cannot be), any number"
+        " (a deep-sea line must be under water, an office line indoors), the MAIN thing the line names (the one"
+        " object the action is done to: is it in the frame and recognisable; a line may name more things than one"
+        " frame can hold, so a missing secondary thing is not a problem), the people (are the right ones there; is anyone there who cannot be), any number"
         " on a board (does it match the line), and things that make no sense (a crane in the sea, a face filling"
         " the whole frame for a line about a machine).\n"
         "Output JSON only: {\"shots\": [{\"shot\": 0, \"ok\": true, \"sees\": \"what the frame shows, max 12 words\","

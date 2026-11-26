@@ -560,23 +560,26 @@ def split_frame(shot: Shot, timing: ShotTiming) -> int | None:
 # different lens on the same axis (a punch-in is the cheapest new view and keeps the subject large).
 CUT_EVERY_S = 1.7
 CUT_EDGE_S = 1.2  # no cut this close to the shot's end (the pacing gate's minimum event gap)
-# (lens factor, degrees the camera swings around its target) of each hold
-CUT_VIEWS: tuple[tuple[float, float], ...] = ((1.0, 0.0), (1.3, -9.0), (1.12, 8.0), (1.45, -4.0))
+# (lens factor, degrees the camera swings around its target, lift as a share of the lens distance) of each hold:
+# straight, closer from the left, from above on the right, close from below (the references change the angle,
+# not only the size)
+CUT_VIEWS: tuple[tuple[float, float, float], ...] = (
+    (1.0, 0.0, 0.0), (1.3, -9.0, 0.0), (1.12, 8.0, 0.3), (1.45, -4.0, -0.12))
 # frame-by-frame reading of two reference films (0.1 s steps, 2026-11-26): one changes view by a blurred camera
 # flight of about 1 s between sharp holds and has no hard cut in 11 s; the other mixes hard cuts with moves. So
 # the views alternate: a fast move into every odd hold (motion blur on), a hard cut into every even one.
 WHIP_S = 0.4
 
 
-def cut_view(cuts: Sequence[int], k: int, fps: float) -> tuple[float, float]:
-    """(lens factor, swing in degrees) of rendered frame k of a shot cut at `cuts`."""
+def cut_view(cuts: Sequence[int], k: int, fps: float) -> tuple[float, float, float]:
+    """(lens factor, swing in degrees, lift) of rendered frame k of a shot cut at `cuts`."""
     i = sum(1 for c in cuts if k >= c)
     now = CUT_VIEWS[i % len(CUT_VIEWS)]
     if i == 0 or i % 2 == 0:
         return now
     w = smootherstep(min(1.0, (k - cuts[i - 1]) / max(1.0, WHIP_S * fps)))
     was = CUT_VIEWS[(i - 1) % len(CUT_VIEWS)]
-    return was[0] + (now[0] - was[0]) * w, was[1] + (now[1] - was[1]) * w
+    return (was[0] + (now[0] - was[0]) * w, was[1] + (now[1] - was[1]) * w, was[2] + (now[2] - was[2]) * w)
 
 
 def cut_frames(shot: Shot, timing: ShotTiming) -> list[int]:
@@ -677,11 +680,12 @@ def camera_track(film: Film, shot: Shot, timing: ShotTiming, paths: dict[str, Ac
         t = k / fps
         s = ease(t / dur) if dur > 0 else 1.0
         p = _add(tg, _sub(p, tg), clear)
-        zoom, swing = cut_view(cuts, k, fps)
-        if swing:
+        zoom, swing, lift = cut_view(cuts, k, fps)
+        if swing or lift:
             dx, dy, dz = _sub(p, tg)
             ca, sa = math.cos(math.radians(swing)), math.sin(math.radians(swing))
-            p = (tg[0] + dx * ca - dy * sa, tg[1] + dx * sa + dy * ca, tg[2] + dz)
+            dz += lift * math.hypot(dx, dy)
+            p = (tg[0] + dx * ca - dy * sa, tg[1] + dx * sa + dy * ca, max(CAM_MIN_Z, tg[2] + dz))
         lens = lens0 * (1 + creep) ** k * zoom
         roll = roll_to * s
         if start is not None:  # continue: begin exactly on the previous camera, glide into this framing
