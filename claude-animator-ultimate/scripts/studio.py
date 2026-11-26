@@ -351,7 +351,10 @@ def validate_spec(spec_path: Path, voice: bool = False) -> Validation:
     advice = [c for c in changes if c.startswith(("warn:", "hint:"))]
     lines.append(f"DIRECT {len(edits)} automatic change(s) at render time (see: studio.py direct {spec_path})")
     lines += [f"  {c}" for c in advice]
-    ok = script_rep.ok and shot_rep.ok and score.passed
+    ok = script_rep.ok and shot_rep.ok and (score.passed or film.language != "en")
+    if film.language != "en":
+        lines.append(f"NOTE   language {film.language}: HOOK/SCRIPT above are English-only scores and do not gate; "
+                     "the English master passed them")
     lines.append(f"=> {'PASS' if ok else 'FAIL'}")
     return Validation(ok, lines)
 

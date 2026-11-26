@@ -24,6 +24,8 @@
       }
     },
     "quality": {"enum": ["preview", "final"], "default": "preview"},
+    "language": {"type": "string", "pattern": "^[a-z]{2}$", "default": "en",
+                 "description": "Spoken language. The English wording gates (hook, script score) run for en only; a translated spec is made by studio.py auto --lang and keeps every format, shot and render gate."},
     "voice": {
       "type": "object",
       "additionalProperties": false,

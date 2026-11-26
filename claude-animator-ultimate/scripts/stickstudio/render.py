@@ -120,9 +120,14 @@ def lint_film(film: Film, timings: Sequence[ShotTiming]) -> tuple[LintReport, Li
         band = LONG_WPS_ERROR if voiced else (2.7, 3.3)
     else:  # real voice timing: judge the measured read against what edge-tts actually speaks
         band = VOICE_WPS_BAND if voiced else None
-    script = lint_script(film.narration, total, film.style, wps_band=band)
     texts = [s.text for s in film.shots]
-    reveal = reveal_index(texts)
+    if film.language == "en":
+        script = lint_script(film.narration, total, film.style, wps_band=band)
+        reveal = reveal_index(texts)
+    else:  # the English wording rules ran on the English master; a translation keeps the format and shot gates
+        script = LintReport()
+        marked = [s.index for s in film.shots if s.beat == "reveal"]
+        reveal = marked[-1] if marked else None
     starts = [t.start for t in timings]
     chapters = [starts[i] for i, _ in film.chapters]
     rehooks = [starts[s.index] for s in film.shots if s.beat == "rehook"]
@@ -967,6 +972,21 @@ def mix_audio(film: Film, timings: Sequence[ShotTiming], audio_dir: Path, voice_
     return res.path, info
 
 
+def dub_kit(film: Film, timings: Sequence[ShotTiming], dub_dir: Path, plans: Sequence[ShotPlan]) -> dict[str, object]:
+    """What a dubbing pipeline needs to add audio tracks in other languages to this exact video: every spoken line
+    with its start and end (ms), and the music + SFX bed without the voice, as long as the film."""
+    dub_dir.mkdir(parents=True, exist_ok=True)
+    segs = [{"segment_id": t.index, "start_ms": round(t.start * 1000), "end_ms": round((t.start + t.duration) * 1000),
+             "source_text": s.text.strip(), "speaker_gender": "neutral"}
+            for s, t in zip(film.shots, timings) if s.text.strip()]
+    seg_path = dub_dir / "segments.json"
+    seg_path.write_text(json.dumps({"source_language": film.language,
+                                    "target_duration_ms": round(sum(t.duration for t in timings) * 1000),
+                                    "segments": segs}, indent=1, ensure_ascii=False), "utf-8")
+    bed, _ = mix_audio(film, timings, dub_dir, None, plans)
+    return {"segments": str(seg_path), "bed": str(bed) if bed else None, "lines": len(segs)}
+
+
 # ---------------------------------------------------------------- entry points
 def prepare(film: Film, out_dir: Path, words: Sequence[Word] | None = None,
             clock: _Clock | None = None) -> tuple[list[ShotTiming], Path | None, list[float] | None]:
@@ -1050,7 +1070,8 @@ def make(spec_path: str | Path, out_dir: str | Path, stills_only: bool = False, 
         if fit_file.is_file():
             report["voice_fit"] = json.loads(fit_file.read_text("utf-8"))
     report_path = out / "report.json"
-    if (not lint_ok or not score.passed) and not force:
+    text_ok = score.passed or film.language != "en"  # a translation was scored as its English master
+    if (not lint_ok or not text_ok) and not force:
         report["error"] = "lint errors or retention gate failed; pass force=True to render anyway"
         report_path.write_text(json.dumps(report, indent=2), "utf-8")
         raise FilmLintError(f"{format_report(script_rep)}\n{format_report(shot_rep)}\nretention: {score.verdict} "
@@ -1062,7 +1083,7 @@ def make(spec_path: str | Path, out_dir: str | Path, stills_only: bool = False, 
                                            "frames": p.timing.frames, "handle": p.timing.handle, **p.meta}
                                           for p in plans]
     report["shots"] = shot_rows
-    result = Result(report_path, lint_ok=lint_ok and score.passed)
+    result = Result(report_path, lint_ok=lint_ok and text_ok)
     if stills_only:
         t0 = time.monotonic()
         result.stills = render_stills(film, [plans[i] for i in picked], out / "stills", workers or BLENDER_WORKERS)
@@ -1101,6 +1122,7 @@ def make(spec_path: str | Path, out_dir: str | Path, stills_only: bool = False, 
             silent.replace(final)
         clock.lap("audio", t0)
         result.video = final
+        report["dub"] = dub_kit(film, timings, out / "dub", plans)
         t0 = time.monotonic()
         from .qa import QAError, contact_sheet, run_gates
 

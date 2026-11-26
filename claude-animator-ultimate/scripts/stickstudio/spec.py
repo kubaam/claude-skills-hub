@@ -190,6 +190,7 @@ class Film:
     cast: dict[str, CastMember]
     sets: dict[str, SetSpec]
     shots: tuple[Shot, ...]
+    language: str = "en"  # spoken language; the English wording gates apply to "en" only
 
     @property
     def narration(self) -> str:
@@ -561,7 +562,7 @@ def _resolve(d: Json) -> Film:
         music=MusicSpec(bool(music.get("enabled", True)), str(music.get("mood", "curious")),
                         int(stop) if stop is not None else None, int(music.get("seed", 0))),
         captions=CaptionSpec(bool(caps.get("enabled", True)), tuple(str(k) for k in caps.get("keywords", []))),
-        cast=cast, sets=sets, shots=tuple(shots))
+        cast=cast, sets=sets, shots=tuple(shots), language=str(d.get("language", "en")))
 
 
 def parse(data: object) -> Film:
