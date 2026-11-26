@@ -58,6 +58,9 @@ PROP_KINDS: tuple[str, ...] = ("counter", "gauge", "sign", "crack")  # crack: on
 # big story objects a place may show (set catalogue types that read at a glance)
 # test_pool = an open concrete water test tank (sets: "tank"); there is no storage tank/silo model
 OBJECTS: tuple[str, ...] = ("airliner", "car", "truck", "bus", "boat", "sailboat", "train_car", "locomotive", "rocket",
+                            "emus", "trophy", "snowman", "campfire", "bicycle", "baggage_cart", "traffic_light",
+                            "flagpole", "windsock", "pipes", "barrel", "crate", "ladder", "bench", "tv", "laptop",
+                            "sofa", "bed", "palm_tree", "pine_tree", "forest",
                             "test_pool", "hangar", "control_tower", "tower_crane", "building", "castle_wall", "bank_vault",
                             "wind_turbine", "bridge", "tent", "cannon", "podium", "billboard", "pond", "river")
 LIGHTS: tuple[str, ...] = ("auto", "day", "golden", "overcast", "night", "studio")
@@ -343,8 +346,8 @@ def _parse(raw: object) -> Brief:
                 continue
             places[str(pid)] = _enum(spec, "kind", p, PLACES, errs)
             objs = spec.get("objects", [])
-            if not isinstance(objs, list) or len(objs) > 3:
-                errs.append(f"{p}.objects: a list of 0-3 big story objects; use: {', '.join(OBJECTS)}")
+            if not isinstance(objs, list) or len(objs) > 4:
+                errs.append(f"{p}.objects: a list of 0-4 big story objects; use: {', '.join(OBJECTS)}")
                 objs = []
             bad = [o for o in objs if o not in OBJECTS]
             if bad and _REPAIRS is not None:
@@ -449,7 +452,7 @@ def form() -> str:
         '  "facts": [{"claim": "one checkable fact", "sources": [{"url": "https://page", "quote": "4+ exact words'
         ' copied from that page"}, {"url": "https://other-site", "quote": "..."}]}],',
         f'  "cast": {{"<id>": "<role>"}}  roles: {", ".join(ROLES)},',
-        f'  "places": {{"<id>": {{"kind": "<kind>", "objects": [0-3 of: {", ".join(OBJECTS)}]}}}}  kinds: {", ".join(PLACES)},',
+        f'  "places": {{"<id>": {{"kind": "<kind>", "objects": [0-4 of: {", ".join(OBJECTS)}]}}}}  kinds: {", ".join(PLACES)},',
         '  "beats": [{',
         f'     "beat": {" | ".join(BEATS)},',
         f'     "text": "ONE spoken sentence, 8-{MAX_WORDS} words (a 3-6 word punch is fine)",',
@@ -473,5 +476,7 @@ def form() -> str:
         " <= 25 words, no moral, no call to action.",
         "No years (say \"back then\"), no questions to the viewer, no channel intro, at least 2 specific numbers.",
         "Every fact in the text must appear in facts with two sources.",
+        "Show what the story is ABOUT: put it in places.objects (emus for an emu story, an airliner for a plane"
+        " story) and pick the place kind that matches the real location (a wheat farm is farm, not road).",
     ]
     return "\n".join(lines)

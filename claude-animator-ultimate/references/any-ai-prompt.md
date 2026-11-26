@@ -1,5 +1,24 @@
 # Master prompt: drive the studio from any coding agent
 
+## Small or weak model? Use one command instead
+
+The full prompt below asks the agent to write a whole film spec. A small model does that badly. Give it this
+prompt instead; the studio does the craft and gives the model only small, checked jobs:
+
+```text
+cd ~/.claude/skills/claude-animator-ultimate
+Run: python -X utf8 scripts/studio.py auto "<TOPIC>" --llm-cmd "<a command that sends stdin to you and prints your answer>"
+If it ends with "=> FAIL", read the log: a research failure means pick another topic, or pass a web page that
+states the facts with --source URL; otherwise run it again. Deliver the MP4 and package it prints.
+```
+
+No shell-callable model at all? Fill the form and let the studio check it:
+`python -X utf8 scripts/studio.py brief-form` prints the form; save your answer as `brief.json`; run
+`python -X utf8 scripts/studio.py auto --brief brief.json`; fix exactly the lines it prints and run it again until it
+renders. `examples/briefs/comet.json` is a finished brief to copy the shape from.
+
+## Full mode (strong models)
+
 Copy everything inside the fence into Claude Code, Codex, Gemini CLI, OpenCode (GLM, Qwen, DeepSeek...) or any agent
 that can run shell commands. Replace `<TOPIC>` and `<FORMAT>`: `short` (vertical Short, 25-45 s ideal, 60 s hard
 max, default ~35 s) or `long` (vertical long-form, at least 8 minutes, in chapters).

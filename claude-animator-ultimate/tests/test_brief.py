@@ -113,6 +113,11 @@ def test_compose_handles_roles_places_and_long() -> None:
     film = spec.parse(copy.deepcopy(d))
     assert film.cast["hero"].height == 1.2 and d["cast"]["rival"]["look"]["headwear"] == "crown"  # type: ignore[index]
     assert d["sets"]["hall"]["world"]["preset"] == "studio"  # type: ignore[index]
+    # a beat with nobody in a place with no story object must not render an empty room (live Emu War run)
+    raw = _raw()
+    raw["beats"][1]["place"] = "office"  # type: ignore[index]
+    shot = compose.compose(brief.parse(raw))["shots"][1]  # type: ignore[index]
+    assert [a["id"] for a in shot["actors"]] == ["eng"], shot
     raw = _raw()
     raw["format"] = "long"
     errs = _errors(raw)
@@ -159,6 +164,11 @@ def test_fact_gate() -> None:
     # two pages of one site are one website; years are not "numbers" a fact must carry
     assert facts.domain("https://de.wikipedia.org/x") == facts.domain("https://en.wikipedia.org/y") == "wikipedia.org"
     assert facts.numbers("In 1954, after 3,057 cycles and 1.5 years") == {"3057", "1 5"}
+    # Wikipedia HTML puts citation markers between sentences; the API text (used by research) has none
+    html_text = facts.page_text("<p>2,500 rounds had been fired.<sup>[ 12 ]</sup> The number of birds killed is"
+                                " uncertain[citation needed]: about 50.</p>")
+    assert facts.norm("2,500 rounds had been fired. The number of birds killed is uncertain: about 50") \
+        in facts.norm(html_text)
 
 def test_repair_maps_wrong_choices() -> None:
     # small models write "building" or "watch"; repair mode maps them instead of spending a model round

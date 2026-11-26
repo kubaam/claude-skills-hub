@@ -19,6 +19,39 @@ Formats (`format.kind`, user rule 2026-11-25): `short` = vertical 1080x1920, har
 30 fps, English narration (`en-US-AndrewMultilingualNeural`). The user writes Czech; videos stay English unless
 asked otherwise.
 
+## One prompt, any model (even a small one)
+
+The craft lives in code, so the writer only fills a small form. A weak model, a strong model or a person all get
+the same cameras, sets, acting, gates and render. Only the story text depends on the writer, and the loop holds
+that to hook >= 85 and script >= 85.
+
+```bash
+# topic -> proven facts -> brief -> composed spec -> every gate -> storyboard -> MP4 + upload package
+python -X utf8 scripts/studio.py auto "Emu War Australia" --llm-cmd "<command that reads a prompt on stdin>"
+#   or: STICKSTUDIO_LLM_URL=http://host/v1 STICKSTUDIO_LLM_MODEL=... STICKSTUDIO_LLM_KEY=... studio.py auto "..."
+# no model in the loop: any AI (or you) fills the form, the studio does the rest
+python -X utf8 scripts/studio.py brief-form > form.txt
+python -X utf8 scripts/studio.py auto --brief my-brief.json   # prints exact fixes when the brief needs any
+```
+
+1. **Research (`stickstudio/auto.py`).** The code fetches the Wikipedia article. The model picks facts and copies a
+   quote; a paraphrased quote is snapped back to the source words. Each fact is then confirmed on a second website
+   from the article's references or from `--source URL`. A topic with no fetchable second source fails loudly; it
+   never ships unproven facts.
+2. **Brief (`stickstudio/brief.py`, example `examples/briefs/comet.json`).** The model writes one sentence per beat
+   and picks place, cast role, action, feeling, story prop and story objects, all from fixed lists. Near-miss words
+   are mapped by code (`building` -> `town`, `shoot` -> `point`). The model is only re-asked about real problems.
+3. **Rewrite loop.** The best draft so far goes back to the model with its top four problems. Fix hints are stripped
+   of sample phrases, because small models paste them in as facts. The problems come from the validator, the hook
+   score parts, the word budget and a check that every spoken number comes from a proven fact. Default 8 rounds.
+4. **Compose (`stickstudio/compose.py`).** Deterministic: a camera per beat (never the same twice), insert lenses on
+   story props, role looks, the story objects behind the action, acting and takes, prop changes on the word, light
+   per beat, music mood.
+5. **Gates.** Fact gate (`stickstudio/facts.py`), then every validate gate, then the storyboard world gates, then
+   make with QA, pacing and package.
+
+Live runs with a fast free model: Emu War and Great Molasses Flood pass every gate (hook 85-88, script 87-97).
+
 ## Quick start
 
 ```bash
@@ -48,6 +81,8 @@ python -X utf8 scripts/studio.py make work/my-short.json --final           # MP4
 | `make SPEC [--out DIR] [--final] [--force] [--shots 0,2]` | full render to `DIR/<title-slug>.mp4` (default `examples/_out/<spec name>/`), `report.json`, `contact.png`; prints QA and pacing gates. Blender shots are cached and resume after a crash; long form encodes and premixes one segment per chapter; `--shots` re-renders those indices | 1 lint/render error, 2 QA or pacing FAIL |
 | `package SPEC OUT_DIR [--video MP4]` | titles from the viral templates, description (+ fact source), hashtags, tags, cover 1080x1920 and thumbnail 1280x720 from the best frame | 1 on failure |
 | `qa MP4 [--spec SPEC]` | QA gates + pacing gate + `<mp4>.contact.png` on any rendered video | 1 on FAIL |
+| `auto "TOPIC" \| --brief B.json [--llm-cmd CMD] [--format short\|long] [--style S] [--rounds 8] [--source URL] [--no-render] [--final]` | one prompt -> film: research with proven facts, brief, compose, every gate, storyboard, make, package (work dir `examples/_out/auto/<topic>/`) | 1 on any failed step (log says which and why) |
+| `brief-form` | the fill-in form a model completes for `auto --brief` | 0 |
 | `poses`, `expressions`, `accessories`, `sets`, `sfx`, `moods` | the vocabularies a spec may use (`sets` lists all 92 item types, build.py + kit props, with their fields and defaults) | 0 |
 | `search`, `read`, `ship` | passed unchanged to `scripts/animator-ultimate.py` (kit/doc knowledge base search, read a doc, ship an MP4 to the noter2 bot) | its exit code |
 
@@ -86,7 +121,9 @@ Any AI can run this loop: paste `references/any-ai-prompt.md` into Claude, Codex
 | director pass | `retention.direct_with_changes` | fills camera moves, continuity glides, reveal sting + roll + music stop, payoff ding, whoosh on real cuts, one punch/accent per shot, caption keywords; min 1.5 s between interrupts |
 | format | `lint.lint_format` | short <= 60 s (warn outside 25-45 s); long >= 480 s, chapters, a re-hook every <= 90 s, final reveal after 65 %, >= 4 sets, a 2.6-3.5 words/s read |
 | QA | `stickstudio/qa.py` | resolution, fps, duration, audio present, -14 +-1 LUFS, true peak <= -1 dBTP, no black > 0.1 s, no frozen >= 0.4 s, no flicker stride |
-| closed world | `build.world_check` -> `render.world_gates` | every rendered frame ray-cast: <= 0.4 % of camera rays may look into a hole below the horizon; no shot that shows only sky |
+| closed world | `build.world_check` -> `render.world_gates` | every rendered frame ray-cast: <= 0.4 % of camera rays may look into a hole below the horizon; no shot that shows only sky; no sky inside a room (`indoor_closed`) |
+| looks | `render.sky_lookalike`, `render.view_gates` | near surfaces below the horizon never read as sky (pale clear-sky gamut or the frame's own sky); no solid between the lens and the shot's target (`subject_visible`); no frame > 80 % one flat colour (`frame_detail`) |
+| facts | `stickstudio/facts.py` (`auto`) | every quote is on its page, the claim's numbers too, 2 different websites per fact, every spoken number backed |
 | long QA | `render.make` | duration >= 480 s, chapters present, no dead span > 2 s |
 | pacing | `retention.pacing` | short: dead < 5 %, 4-9 events per 10 s, longest dead <= 1.5 s; long: dead < 8 %, 2.5-9 events, <= 2 s; the hook second moves, a >= 1 s breath after the reveal; overload measured, warn-only |
 

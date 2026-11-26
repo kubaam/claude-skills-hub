@@ -13,6 +13,8 @@ craft-playbook.md and the authoring guide):
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from .brief import ROLES, Beat, Brief, Prop
 from .dress import RADIUS
 
@@ -232,7 +234,13 @@ def compose(brief: Brief) -> Json:
     """The full film spec (a dict that spec.parse accepts) for a validated brief."""
     shots: list[Json] = []
     prev: str | None = None
+    last_hero = next((b.who[0] for b in brief.beats if b.who), next(iter(brief.cast), None))
     for b in brief.beats:
+        if not b.who and not brief.objects.get(b.place) and (b.prop is None or b.prop.kind == "sign") and last_hero:
+            # nothing to look at (an empty room): the last hero carries the line (live run: an empty office wide)
+            b = replace(b, who=(last_hero,), do="think" if b.do == "stand" else b.do)
+        if b.who:
+            last_hero = b.who[0]
         cam_type = _pick_camera(b, prev, b.prop is not None and b.prop.kind != "sign")
         prev = cam_type
         actors: list[Json] = []

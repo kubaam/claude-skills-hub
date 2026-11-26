@@ -484,6 +484,11 @@ def _validate_gate(path: Path) -> tuple[bool, list[str]]:
     return res.ok, res.lines
 
 
+def _voice_gate(path: Path) -> tuple[bool, list[str]]:
+    res = validate_spec(path, voice=True)
+    return res.ok, res.lines
+
+
 def _storyboard_gate(path: Path) -> tuple[bool, list[str]]:
     from stickstudio.render import storyboard
 
@@ -547,7 +552,7 @@ def cmd_auto(a: argparse.Namespace) -> int:
                        fmt=a.format, style=a.style, rounds=a.rounds, validate=_validate_gate,
                        storyboard=None if a.no_storyboard else _storyboard_gate,
                        make=None if a.no_render else _make_gate(a.final), factcheck=not a.no_factcheck,
-                       sources=a.source or ())
+                       sources=a.source or (), voice=None if a.no_render else _voice_gate)
     except auto.AutoError as exc:
         raise CliError(str(exc)) from exc
     print("\n".join(res.log))

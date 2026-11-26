@@ -40,7 +40,10 @@ class FactReport:
 
 def norm(text: str) -> str:
     """Lower case, typographic quotes/dashes folded, punctuation dropped, whitespace collapsed."""
-    t = text.lower().replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"')
+    # citation markers ("[12]", "[ 12 ]", "[a]", "[citation needed]") sit between sentences on Wikipedia HTML but
+    # not in its API plain text: a quote spanning two sentences must match both
+    t = re.sub(r"\[\s*(?:\d{1,3}|[a-z]|note \d+|citation needed|nb \d+)\s*\]", " ", text, flags=re.IGNORECASE)
+    t = t.lower().replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"')
     t = re.sub(r"[‐-―]", "-", t)
     t = re.sub(r"(?<=\d)[,  ](?=\d{3}\b)", "", t)  # 3,057 -> 3057
     t = re.sub(r"[^0-9a-z]+", " ", t)

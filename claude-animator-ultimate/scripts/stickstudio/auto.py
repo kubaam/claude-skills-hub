@@ -476,7 +476,7 @@ def strip_examples(text: str) -> str:
 
 
 def write_brief(topic: str, proven: Sequence[brief_mod.Fact], llm: Llm, fmt: str, style: str, work: Path,
-                validate: Gate, log: list[str], rounds: int) -> Path:
+                validate: Gate, log: list[str], rounds: int, voice: Gate | None = None) -> Path:
     """Model fills the brief; code validates, composes and runs every gate; the best draft so far is revised with
     its top few problems (hill climbing: a small model improves one draft step by step instead of restarting)."""
     feedback: list[str] = []
@@ -511,6 +511,12 @@ def write_brief(topic: str, proven: Sequence[brief_mod.Fact], llm: Llm, fmt: str
         spec_path.write_text(json.dumps(compose.compose(b), indent=2, ensure_ascii=False), "utf-8")
         ok, lines = validate(spec_path)
         bar = quality_feedback(b, proven, lines, fmt)
+        if ok and not bar and voice is not None:
+            # the estimate (3.6 words/s) passed; the real TTS read decides (live run: 107 words took 42.4 s)
+            ok, voice_lines = voice(spec_path)
+            lines = [*lines, *voice_lines]
+            if not ok:
+                log.append(f"write round {r + 1}: real voice read FAIL")
         if ok and not bar:
             log.append(f"write round {r + 1}: PASS")
             return path
@@ -529,8 +535,10 @@ def run(work: Path, *, topic: str | None = None, brief_path: Path | None = None,
         fmt: str = "short", style: str = "story", rounds: int = 4, validate: Gate,
         storyboard: Gate | None = None, make: Gate | None = None, factcheck: bool = True,
         fetch_raw: Callable[[str], str] = raw_fetch, page_fetch: facts.Fetch | None = None,
-        sources: Sequence[str] = ()) -> AutoResult:
-    """topic (needs llm) or brief_path -> proven, composed, gated spec -> storyboard gates -> render."""
+        sources: Sequence[str] = (), voice: Gate | None = None) -> AutoResult:
+    """topic (needs llm) or brief_path -> proven, composed, gated spec -> storyboard gates -> render.
+
+    voice: the validate gate timed by the real TTS read, run once the estimate passes (None = offline)."""
     work.mkdir(parents=True, exist_ok=True)
     log: list[str] = []
     if brief_path is None:
@@ -538,7 +546,7 @@ def run(work: Path, *, topic: str | None = None, brief_path: Path | None = None,
             raise AutoError("give a topic and a language model, or --brief")
         try:
             proven = research(topic, llm, fmt, log, rounds, fetch_raw, page_fetch, sources)
-            brief_path = write_brief(topic, proven, llm, fmt, style, work, validate, log, rounds)
+            brief_path = write_brief(topic, proven, llm, fmt, style, work, validate, log, rounds, voice)
         except AutoError as exc:
             return AutoResult(False, None, None, log + [f"=> FAIL {exc}"])
         factcheck = False  # every fact was proven during research
@@ -559,7 +567,7 @@ def run(work: Path, *, topic: str | None = None, brief_path: Path | None = None,
     log += lines
     if not ok:
         return AutoResult(False, brief_path, spec_path, log)
-    for name, gate in (("storyboard", storyboard), ("make", make)):
+    for name, gate in (("voice", voice), ("storyboard", storyboard), ("make", make)):
         if gate is None:
             continue
         ok, lines = gate(spec_path)

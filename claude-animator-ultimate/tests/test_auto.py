@@ -111,6 +111,27 @@ def test_write_loop_feeds_gate_errors_back() -> None:
     assert json.loads(path.read_text("utf-8"))["facts"][0]["claim"].startswith("After 3,057")  # facts injected
 
 
+def test_real_voice_read_feeds_back() -> None:
+    # live Emu War run: the estimate passed, the real TTS read 107 words in 42.4 s and make refused to render
+    proven = [brief.Fact("After 3,057 flight cycles G-ALYU burst open",
+                         (brief.Source("https://en.wikipedia.org/wiki/X", "after 3,057 flight cycles"),
+                          brief.Source(REF, "After 3057 flight cycles the fuselage")))]
+    calls: list[Path] = []
+
+    def voice(p: Path) -> tuple[bool, list[str]]:
+        calls.append(p)
+        if len(calls) == 1:
+            return False, ["  ERROR word_count: 107 words for 42.4 s; need 110-165 (2.6-3.9 words/s for a real voice read)"]
+        return True, ["=> PASS"]
+
+    llm = scripted([json.dumps(_good_brief()), json.dumps(_good_brief())])
+    log: list[str] = []
+    (TMP / "v").mkdir(parents=True, exist_ok=True)
+    path = auto.write_brief("comet", proven, llm, "short", "story", TMP / "v", studio._validate_gate, log, 3, voice)
+    assert path.name == "brief_r2.json" and len(calls) == 2, log
+    assert "script: 107 words for 42.4 s; need 110-165" in llm.prompts[1], llm.prompts[1][-600:]  # type: ignore[attr-defined]
+
+
 def test_run_from_a_brief_without_a_model() -> None:
     res = auto.run(TMP / "r", brief_path=ROOT / "examples" / "briefs" / "comet.json", validate=studio._validate_gate,
                    page_fetch=lambda u: auto.facts.page_text(
