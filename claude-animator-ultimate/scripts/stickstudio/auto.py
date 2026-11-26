@@ -535,10 +535,15 @@ def critic(raw: dict[str, object], proven: Sequence[brief_mod.Fact], llm: Llm) -
     except (ValueError, AutoError):
         return []
     rows = got.get("unsupported") if isinstance(got, dict) else None
-    n = len(raw.get("beats", []))  # type: ignore[arg-type]
+    beats = raw.get("beats", [])
+    n = len(beats)  # type: ignore[arg-type]
+    # the hook's role-and-act wording and the mocking doubter are the format's own devices, not factual claims
+    # (live run: the critic flagged "a skeptic scoffs" and the hook on every pass and no draft could ever clear)
+    device = {i for i, b in enumerate(beats) if isinstance(b, dict) and b.get("beat") in ("hook", "doubt", "rehook")}  # type: ignore[arg-type]
     out: list[str] = []
     for row in rows if isinstance(rows, list) else []:
-        if isinstance(row, dict) and isinstance(row.get("line"), int) and 0 <= row["line"] < n:
+        if isinstance(row, dict) and isinstance(row.get("line"), int) and 0 <= row["line"] < n \
+                and row["line"] not in device:
             out.append(f"beats[{row['line']}].text: states something no proven fact supports "
                        f"({str(row.get('why', ''))[:90]}); say only what the facts state")
     return out

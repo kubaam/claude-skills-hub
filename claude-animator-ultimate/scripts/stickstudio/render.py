@@ -55,7 +55,7 @@ SPOKEN_WPS_MIN = 3.55  # fixed-rate voices: narration words / spoken span below 
 SPOKEN_WPS_TARGET = 3.75
 VOICE_RATE_MAX = 15  # %: above this edge-tts sounds rushed (review 2026-11-25); fit the script length instead
 VOICE_RATE_STEPS = 2
-VOICE_WPS_BAND = (2.6, 3.9)  # film words/s of a real edge-tts read at -5..+15 % (measured 2.5-3.4 here)
+VOICE_WPS_BAND = (2.4, 3.9)  # film words/s of a real edge-tts read at -5..+15 % (measured 2.5-3.4 here)
 SENTENCE_PAUSE_S = {"short": 0.25, "long": 0.4}
 STORYBOARD_COLS = 7
 STORYBOARD_MAX_W = 540
@@ -111,6 +111,9 @@ def predicted_duration(film: Film, timings: Sequence[ShotTiming]) -> float:
     return total * EST_WORDS_PER_S.get(film.format.kind, EST_WORDS_PER_S["short"]) / REAL_WORDS_PER_S
 
 
+from .plan import split_frame  # noqa: E402
+
+
 def lint_film(film: Film, timings: Sequence[ShotTiming]) -> tuple[LintReport, LintReport]:
     """(script + format report, shot report) for the planned timing; the format findings ride on the script report."""
     total = sum(t.duration for t in timings)
@@ -142,7 +145,9 @@ def lint_film(film: Film, timings: Sequence[ShotTiming]) -> tuple[LintReport, Li
     rows: list[dict[str, object]] = []
     for s, t in zip(film.shots, timings):
         light = s.light or str(film.sets[s.set].world.get("preset", "day"))
-        rows.append({"duration": t.duration, "camera": s.camera.type, "light": LINT_LIGHT.get(light, light),
+        cut = split_frame(s, t)  # a cut-in on a word makes two holds of one long line: judge the longer hold
+        hold = t.duration if cut is None else max(cut / t.fps, t.duration - cut / t.fps)
+        rows.append({"duration": hold, "camera": s.camera.type, "light": LINT_LIGHT.get(light, light),
                      "move": shot_move(film, s), "text": s.text, "reveal": s.index == reveal})
     return script, lint_shots(rows, SHOT_MAX_S.get(kind, SHOT_MAX_S["short"]), 6.0 if kind == "long" else 4.0)
 

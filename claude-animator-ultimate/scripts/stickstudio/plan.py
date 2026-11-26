@@ -540,8 +540,15 @@ def split_frame(shot: Shot, timing: ShotTiming) -> int | None:
         return None
     w = shot.split_at_word
     t = resolve_time(w if w.startswith(WORD_PREFIX) else WORD_PREFIX + w, timing, shot.text)
-    if not SPLIT_EDGE_S <= t <= timing.duration - SPLIT_EDGE_S:
-        return None
+    lo, hi = SPLIT_EDGE_S, timing.duration - SPLIT_EDGE_S
+    if not lo <= t <= hi:
+        # the hint named a word that also stands near an end ("the" at 0.8 s of a 6.3 s line left the whole line
+        # as one hold): cut on the spoken word nearest the middle instead
+        mid = timing.duration / 2
+        starts = [x.start for x in timing.words if lo <= x.start <= hi]
+        if not starts and not lo <= mid <= hi:
+            return None
+        t = min(starts, key=lambda v: abs(v - mid)) if starts else mid
     return round(t * timing.fps)
 
 

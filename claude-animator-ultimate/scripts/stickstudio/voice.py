@@ -338,7 +338,7 @@ def rms_envelope(wav_path: str | Path, fps: float, timeout: float = 120.0) -> li
     return [float(v) for v in env]
 
 
-RATE_MIN, RATE_MAX = -5, 15  # edge-tts rates that still sound natural for narration
+RATE_MIN, RATE_MAX = 0, 15  # never slower than the voice's own pace (a short script read at -5 % was a sleepy 2.3 words/s)
 _SENT_RE = re.compile(r"(?<=[.!?])\s+")
 
 
