@@ -20,6 +20,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import studio
 from stickstudio import auto, brief
 
+auto.SENSE_RUNS = 0  # the scripted models hold no reader's verdict; test_looks covers the sense critic
+
 TMP = Path(tempfile.mkdtemp(prefix="auto_"))
 WIKI_TEXT = (
     "The de Havilland Comet was the first jet airliner. Two Comets broke up in mid-air over the Mediterranean in "

@@ -763,6 +763,46 @@ def critic(raw: dict[str, object], proven: Sequence[brief_mod.Fact], llm: Llm) -
     return out
 
 
+SENSE_MIN = 7
+SENSE_RUNS = 3  # sense-critic calls per film
+
+
+def sense_prompt(topic: str, raw: dict[str, object], proven: Sequence[brief_mod.Fact]) -> str:
+    beats = [b for b in raw.get("beats", []) if isinstance(b, dict)]  # type: ignore[union-attr]
+    fl = "\n".join(f"- {f.claim}" for f in proven)
+    return (
+        f"A narrated cartoon video is titled: {raw.get('title') or topic}\nIts topic: {topic}\n\n"
+        f"Its narration, one line per shot:\n{_numbered(beats)}\n\nThe facts it may use:\n{fl}\n\n"
+        "Read it as a first-time viewer who knows nothing. Judge:\n"
+        "- Does every line make sense on its own and follow from the line before it?\n"
+        "- Is any number absurd for the thing it describes (a whale that weighs grams, a man 40 metres tall)?\n"
+        "- Does the script deliver what the title promises?\n"
+        "- Is a number repeated as if it were new, or used for a different thing than the facts say?\n"
+        "Output JSON only: {\"score\": <1-10, 10 = clear, true to the title, satisfying>, \"problems\":"
+        " [{\"line\": <number>, \"why\": \"what is wrong, max 16 words\", \"fix\": \"what the line should say"
+        " instead, using only the facts, max 16 words\"}]}")
+
+
+def sense(topic: str, raw: dict[str, object], proven: Sequence[brief_mod.Fact], llm: Llm) -> list[str]:
+    """Fix instructions from a reader's verdict; [] when the script reads well or the critic cannot answer."""
+    try:
+        got = json_block(llm(sense_prompt(topic, raw, proven)), ("score",))
+    except (ValueError, AutoError):
+        return []
+    score = got.get("score") if isinstance(got, dict) else None
+    if not isinstance(score, (int, float)) or isinstance(score, bool) or score >= SENSE_MIN:
+        return []
+    n = len(raw.get("beats", []))  # type: ignore[arg-type]
+    out: list[str] = []
+    rows = got.get("problems") if isinstance(got, dict) else None
+    for row in rows if isinstance(rows, list) else []:
+        if isinstance(row, dict) and isinstance(row.get("line"), int) and 0 <= row["line"] < n:
+            out.append(f"beats[{row['line']}].text: makes no sense to a viewer ({str(row.get('why', ''))[:100]});"
+                       f" say instead: {str(row.get('fix', ''))[:110]}")
+    return out or [f"script: a first-time viewer scores it {int(score)}/10 for sense; tell one clear chain of events"
+                   " that delivers what the title promises"]
+
+
 def _slug(value: object) -> str:
     t = re.sub(r"[^a-z0-9_]+", "_", str(value).lower()).strip("_")[:24] or "x"
     return t if t[0].isalpha() else ("c" + t)[:24]
@@ -932,9 +972,13 @@ def _object_where_named(raw: dict[str, object]) -> list[str]:
 
 def _nobody_under_water(raw: dict[str, object]) -> list[str]:
     places = raw.get("places") if isinstance(raw.get("places"), dict) else {}
-    wet = {pid for pid, spec in places.items()  # type: ignore[union-attr]
-           if (spec.get("kind") if isinstance(spec, dict) else spec) in ("underwater", *UNDERWATER_WORDS)
-           or (isinstance(spec, dict) and isinstance(spec.get("look"), dict) and spec["look"].get("people") is False)}
+    def nobody(spec: object) -> bool:
+        look = spec.get("look") if isinstance(spec, dict) else None
+        if isinstance(look, dict) and isinstance(look.get("people"), bool):
+            return not look["people"]
+        return (spec.get("kind") if isinstance(spec, dict) else spec) in ("underwater", *UNDERWATER_WORDS)
+
+    wet = {pid for pid, spec in places.items() if nobody(spec)}  # type: ignore[union-attr]
     notes: list[str] = []
     all_beats = [b for b in raw.get("beats", []) if isinstance(b, dict)] if isinstance(raw.get("beats"), list) else []  # type: ignore[union-attr]
     dry = next((b for b in all_beats if b.get("place") not in wet and b.get("who")), None)
@@ -1646,6 +1690,11 @@ def find_article(topic: str, llm: Llm, fetch_raw: Callable[[str], str], log: lis
     return wikipedia(topic, fetch_raw, lang)
 
 
+# a sentence that opens like this talks about something named earlier: alone it states no checkable fact (live
+# run: "It is the largest among the toothed whales, weighing about 170 g" became "the whale weighs 170 g")
+SUBJECTLESS = re.compile(r"(?:It|Its|They|Their|This|These|Those|He|She|His|Her|Such|Both|One|Some|Others?)\b")
+
+
 def confirmable(m: Material, pages: dict[str, str]) -> list[tuple[str, brief_mod.Source]]:
     """Sentences of the article that state a number and that a second website confirms, with that second source.
     The model then only chooses among facts that are already proven (it cannot pick an unconfirmable one)."""
@@ -1655,7 +1704,8 @@ def confirmable(m: Material, pages: dict[str, str]) -> list[tuple[str, brief_mod
     for sent in re.split(r"(?<=[.!?])\s+", re.sub(r"\s+", " ", m.text)):
         nums = facts.numbers(sent)
         key = facts.norm(sent)
-        if not nums or not 8 <= len(sent.split()) <= 40 or key in seen or sent.lstrip().startswith(("=", "^")):
+        if not nums or not 8 <= len(sent.split()) <= 40 or key in seen or sent.lstrip().startswith(("=", "^")) \
+                or SUBJECTLESS.match(sent.lstrip()):
             continue
         hits = {u: pages[u] for u, text in normed.items()
                 if all(re.search(rf"\b{re.escape(n)}\b", text) for n in nums)}
@@ -1724,7 +1774,8 @@ def shortlist_prompt(topic: str, cands: Sequence[tuple[str, brief_mod.Source]], 
         f"Pick the {want} that together tell the most surprising story about the topic for a "
         f"{'35-second Short' if fmt == 'short' else 'long video'}: something a viewer can picture, an obstacle or"
         " a doubt, and numbers that prove the point. Prefer sentences about the topic itself over side notes, and"
-        " sentences whose numbers can form a rising count.\n"
+        " sentences whose numbers can form a rising count. Every pick must help answer the topic; if fewer than"
+        f" {want} do, pick fewer.\n"
         "For each, write the fact as one plain sentence a ten-year-old understands, keeping its numbers exactly as"
         " digits. Add nothing the sentence does not state.\n"
         "Output JSON only: {\"facts\": [{\"n\": <sentence number>, \"claim\": \"the fact in plain words\"}]}"
@@ -1806,6 +1857,9 @@ def research(topic: str, llm: Llm, fmt: str, log: list[str], rounds: int,
             if not claim or facts.norm(quote) not in source_norm or len(quote.split()) < 4:
                 feedback.append(f"facts[{i}].quote is not an exact fragment of the SOURCE TEXT: {quote[:80]!r}")
                 continue
+            if SUBJECTLESS.match(quote):
+                feedback.append(f"facts[{i}].quote opens with a pronoun; quote a sentence that names its subject")
+                continue
             if any(not re.search(rf"\b{re.escape(n)}\b", facts.norm(quote)) for n in facts.numbers(claim)):
                 feedback.append(f"facts[{i}].claim has a number its quote does not state; use the quote's numbers")
                 continue
@@ -1815,8 +1869,13 @@ def research(topic: str, llm: Llm, fmt: str, log: list[str], rounds: int,
                                 "the article states with its exact numbers")
                 continue
             proven.append(brief_mod.Fact(claim, (brief_mod.Source(m.url, quote), second)))
-        known = {facts.norm(f.claim) for f in best}
-        fresh = [f for f in proven if facts.norm(f.claim) not in known]
+        known = {facts.norm(f.claim) for f in best} | {facts.norm(f.sources[0].quote) for f in best}
+        fresh = []
+        for f in proven:  # the same source sentence reworded is the same fact
+            keys = {facts.norm(f.claim), facts.norm(f.sources[0].quote)}
+            if not keys & known:
+                fresh.append(f)
+                known |= keys
         best += fresh  # collect across rounds
         dry = 0 if fresh else dry + 1
         log.append(f"research round {r + 1}: {len(proven)} proven fact(s), {len(feedback)} rejected, "
@@ -1994,6 +2053,7 @@ def write_brief(topic: str, proven: Sequence[brief_mod.Fact], llm: Llm, fmt: str
     best: tuple[int, dict[str, object], list[str]] | None = None  # (score, raw brief, its problems)
     stall = 0  # rounds since the best draft last improved
     critic_left = CRITIC_RUNS
+    sense_left = SENSE_RUNS
     pending: dict[str, object] | None = None  # a draft repaired by code, to be gated without a model call
     llm_fails = 0  # consecutive failed model calls
     for r in range(rounds):
@@ -2071,6 +2131,11 @@ def write_brief(topic: str, proven: Sequence[brief_mod.Fact], llm: Llm, fmt: str
             bar = critic(raw, proven, llm)
             if bar:
                 log.append(f"write round {r + 1}: fact critic: {len(bar)} unsupported line(s)")
+        if ok and not bar and sense_left > 0:  # true lines can still add up to nonsense
+            sense_left -= 1
+            bar = sense(topic, raw, proven, llm)
+            if bar:
+                log.append(f"write round {r + 1}: sense critic: {len(bar)} finding(s): {bar[0][:110]}")
         if ok and not bar:
             log.append(f"write round {r + 1}: PASS")
             return path
@@ -2166,6 +2231,7 @@ def plan_prompt(raw: dict[str, object]) -> str:
           " (bathyscaphe, steam_locomotive, lighthouse), never a story name (not trieste_vessel, not his_machine).\n\n"
         f"List the {PLAN_MAX_OBJECTS} or fewer physical objects a viewer MUST see for this story to make sense (the"
         " thing the hook names first). Objects are THINGS (a vehicle, a machine, a building, an animal), never"
+        " people (a sailor, a diver, a crowd are the cast, not objects) and never"
         " terrain: the ground, the sea, the sea floor, a trench, the sky or a mountain come with the place."
         " For each: if a ready-made model is that object, give it as \"use\"; otherwise"
         " give a new snake_case \"name\" and describe it for a 3D modeller in one sentence (shape, material,"
@@ -2264,6 +2330,11 @@ def _ask_parts(llm: Llm, prompt: str) -> object:
     return got.get("parts") if isinstance(got, dict) else None
 
 
+PERSON_WORDS = frozenset({*brief_mod.ROLES, "person", "people", "man", "woman", "boy", "girl", "child", "kid",
+                          "sailor", "captain", "diver", "crew", "crowd", "human", "viewer", "you", "narrator",
+                          "biologist", "researcher", "fisherman", "explorer", "skeptic", "doubter"})
+
+
 def plan_objects(raw: dict[str, object], llm: Llm, log: list[str]) -> dict[str, str]:
     """Run the plan prompt; add its objects to the brief's places. Returns {custom name: description}."""
     places = raw.get("places")
@@ -2294,7 +2365,7 @@ def plan_objects(raw: dict[str, object], llm: Llm, log: list[str]) -> dict[str, 
         if isinstance(use, str) and use in brief_mod.OBJECTS:
             pick = use
         elif isinstance(name, str) and brief_mod.ID_RE.match(name) and name not in brief_mod.OBJECTS \
-                and not set(name.split("_")) & TERRAIN_WORDS:
+                and not set(name.split("_")) & (TERRAIN_WORDS | PERSON_WORDS):
             words = [str(w).lower() for w in it.get("words", []) if isinstance(w, str) and len(w) >= 3][:8] \
                 if isinstance(it.get("words"), list) else []
             name = library_name(name, words, library_index(OBJECT_LIBRARY)) or name

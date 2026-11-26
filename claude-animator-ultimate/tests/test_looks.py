@@ -90,3 +90,22 @@ def test_topic_queries_fall_back_to_the_subject() -> None:
     got = auto.topic_queries("Why you could not survive inside a whale: what a sperm whale throat can")
     assert got[0].startswith("Why you could") and got[1] == "Why you could not survive inside a whale"
     assert "survive whale" in got and auto.topic_queries("Bathyscaphe Trieste")[0] == "Bathyscaphe Trieste"
+
+
+def test_sense_critic_turns_a_low_score_into_line_fixes() -> None:
+    raw = {"title": "T", "beats": [{"beat": "hook", "text": "A."}, {"beat": "setup", "text": "The whale weighs 170 g."}]}
+    low = lambda _p: '{"score": 3, "problems": [{"line": 1, "why": "a whale cannot weigh grams", "fix": "drop it"}]}'
+    got = auto.sense("whales", raw, [], low)
+    assert len(got) == 1 and got[0].startswith("beats[1].text:") and "grams" in got[0]
+    assert auto.sense("whales", raw, [], lambda _p: '{"score": 9, "problems": []}') == []
+    assert auto.sense("whales", raw, [], lambda _p: "no json") == []
+
+
+def test_a_sentence_without_its_subject_is_no_fact() -> None:
+    m = auto.Material("Sperm whale", "https://en.wikipedia.org/wiki/Sperm_whale",
+                      "It is the largest among the toothed whales, weighing about 170 g in that sample. "
+                      "The sperm whale eats around 3 percent of its body weight per day in cold water.", [])
+    page = ("Field notes say it is the largest among the toothed whales, weighing about 170 g in that sample. "
+            "A sperm whale eats around 3 percent of its body weight per day in cold water, researchers found. ") * 3
+    got = [s for s, _ in auto.confirmable(m, {"https://example.org/whales": page})]
+    assert len(got) == 1 and got[0].startswith("The sperm whale eats")
