@@ -561,7 +561,8 @@ def logic_gates(plans: Sequence[ShotPlan], width: int, height: int) -> list[dict
 
 def open_sky(film: Film, frames: dict[int, dict[str, tuple[Path, str]]]) -> dict[int, dict[str, tuple[Path, str]]]:
     """The shots that have a sky to be mistaken for: under water there is none (a pale hull there is just a hull)."""
-    wet = {s.index for s in film.shots if str(film.sets[s.set].world.get("preset", "day")) == "underwater"}
+    wet = {s.index for s in film.shots if str(film.sets[s.set].world.get("preset", "day")) == "underwater"
+           or "lit" in film.sets[s.set].world}  # a designed place: its sky colour was checked against its objects
     return {i: f for i, f in frames.items() if i not in wet}
 
 

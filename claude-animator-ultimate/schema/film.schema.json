@@ -161,6 +161,11 @@
             "sun_elevation": {"type": "number", "minimum": -10, "maximum": 90},
             "sun_strength": {"type": "number", "minimum": 0},
             "fog": {"$ref": "#/$defs/vec2"},
+            "top": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "description": "Sky colour overhead (a designed place)."},
+            "horizon": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"},
+            "lit": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+            "shade": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
+            "card": {"type": "array", "items": {"type": "number"}, "minItems": 3, "maxItems": 3},
             "exposure": {"type": "number", "minimum": -5, "maximum": 5}
           }
         },

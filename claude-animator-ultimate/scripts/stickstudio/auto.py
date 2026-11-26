@@ -51,7 +51,10 @@ EXAMPLE_BRIEF = Path(__file__).resolve().parents[2] / "examples" / "briefs" / "c
 TOP_PROBLEMS = 4  # a small model fixes a few problems per round well and drowns in fourteen
 LLM_FAILS_MAX = 3  # consecutive failed model calls before the run gives up
 STALL_ROUNDS = 2# revisions without a better draft before the model gets a fresh write prompt
-YEAR_RE = re.compile(r"\b(?:(?:in|by|during|of|from) )?(?:1[5-9]|20)\d\d\b")
+# a year, never a count: "2000 meters" stays (live risk: it became "back then meters")
+YEAR_RE = re.compile(r"\b(?:(?:in|by|during|of|from) )?(?:1[5-9]|20)\d\d\b"
+                     r"(?! ?(?:met|feet|foot|mile|ton|pound|kilo|km\b|kg\b|m\b|people|men\b|dollar|times|cycle|hour|day"
+                     r"|degree|gallon|lit|fathom|yard|inch|volt|watt|horse|rpm|percent|%))")
 
 
 def fix_years(raw: dict[str, object]) -> list[str]:
@@ -337,25 +340,47 @@ def _rules() -> str:
     return form[form.index("Beat order:"):]
 
 
+AVOID = "avoid: "  # a lesson from earlier films (not a problem of this answer)
+
+
 def _fb(feedback: Sequence[str]) -> str:
-    return ("\nProblems in your previous answer; fix every one:\n- " + "\n- ".join(feedback)) if feedback else ""
+    lessons = [f[len(AVOID):] for f in feedback if f.startswith(AVOID)]
+    problems = [f for f in feedback if not f.startswith(AVOID)]
+    return (("\nMistakes earlier scripts made most often; avoid each:\n- " + "\n- ".join(lessons)) if lessons else "") \
+        + (("\nProblems in your previous answer; fix every one:\n- " + "\n- ".join(problems)) if problems else "")
 
 
 HOOK_CANDIDATES = 6
 SPOKEN_WORDS = 14  # the real voice reads ~2.4 words/s and a shot lasts at most 6 s (live run: 17 words took 7.8 s)
 
 
+HOOK_ROLES = ("engineer, scientist, inventor, pilot, captain, sailor, diver, officer, soldier, guard, farmer, miner,"
+              " builder, mechanic, driver, doctor, professor, manager, banker, mayor, hunter, reporter, king, thief")
+
+
 def hook_prompt(topic: str, proven: Sequence[brief_mod.Fact], feedback: Sequence[str]) -> str:
     """Writer prompt 0: several first sentences; code scores them and keeps the best (a weak model rarely writes a
-    95-point hook on demand, but one of six usually is)."""
+    95-point hook on demand, but one of six usually is). The numbered rules are the scorer's own parts."""
     fl = "\n".join(f"- {f.claim}" for f in proven)
     rule = next(ln for ln in _rules().splitlines() if ln.startswith("hook:"))
     return (
         f"Topic of a cartoon video: {topic}\nProven facts:\n{fl}\n\n"
         f"Write {HOOK_CANDIDATES} different first sentences (hooks) for it.\n{rule}\n"
-        f"Each hook: 8-{SPOKEN_WORDS} words; opens on a person named by role (A manager, An engineer, A farmer); that person does"
-        " one strange, visible act on a concrete object of THIS story; then a tension word (but, never, only,"
-        " without, until) and the twist; one number from the facts; only things the facts state.\n"
+        "A program scores every hook on these points; give each hook ALL of them, in this order:\n"
+        f"1. It opens with A or An and a role (one of: {HOOK_ROLES}).\n"
+        "2. The very next word is one strange, visible action verb in the present tense (sinks, welds, buries,"
+        " paints, bolts, floods, drags, straps, chains, hangs). Never is, was, has, makes, wants, tries, decides,"
+        " builds or uses.\n"
+        "3. Then the concrete object of THIS story that the person acts on: a plain thing you can draw (a ship, a"
+        " tank, a hatch, a window, a cable), never an idea.\n"
+        "4. One number from the facts, written in digits (10,916 not ten thousand).\n"
+        "5. Then a comma, a tension word (but, until, only, never, without) and the twist that makes a viewer ask"
+        " why.\n"
+        f"6. 10-{SPOKEN_WORDS} words in total. A statement. No year, no question mark, none of the words something,"
+        " thing, amazing, incredible, crazy, story, journey, just, really, very.\n"
+        "7. Only what the facts state: no invented act, place or number.\n"
+        "Shape: \"A <role> <strange verb> <object> <number detail>, but <twist>.\"\n"
+        "Make the hooks really different from each other: another verb, another object or another twist in each.\n"
         "Output JSON only: {\"hooks\": [\"...\", \"...\"]}" + _fb(feedback))
 
 
@@ -404,6 +429,35 @@ def ladder_hint(proven: Sequence[brief_mod.Fact]) -> str:
             f" {a:,} -> {b:,} -> {top:,} (only {top:,} is a proven fact; the lower steps are the count-up).\n")
 
 
+LINE_COUNT = {"short": (9, 11), "long": (13, 15)}
+
+
+def script_card() -> str:
+    """The scorer's rules as a checklist with its own trigger words (a model cannot guess a closed word list)."""
+    return (
+        "CHECKLIST: a program scores the script on these points and rejects it when one is missing.\n"
+        "1. Every line names what a camera can film: a person by role (the engineer, a sailor), a number, or a"
+        " plain object (ship, hatch, cable, window, tank). No line of pure opinion or mood.\n"
+        "2. Beat order: hook, setup, doubt, escalate, escalate, escalate, reveal, payoff (one bridge after the hook"
+        " is allowed). The reveal is the second-to-last or third-to-last line, never the last one.\n"
+        "3. doubt: a mocking quote in \"double quotes\" of at most 12 words, plus who says it and a mocking verb:"
+        " \"It will sink like a stone,\" laughs a sailor. ONE MORE line before the reveal shows a person who"
+        " laughs, smirks, scoffs or mocks.\n"
+        "4. Three escalate lines in a row. Each starts with Then, So, Now or Finally and states a BIGGER number"
+        " than the line before, about the same object, in digits (1,000 then 5,000 then 10,916).\n"
+        "5. Two different lines before the reveal use one of: but, until, only, never, nobody, without, secret."
+        " They open the question the reveal answers.\n"
+        "6. reveal: starts with \"You see,\" then the plain cause in one sentence that names an object.\n"
+        f"7. payoff (the last line): at most {SPOKEN_WORDS} words, a visible object and one impact verb (falls,"
+        " sinks, cracks, snaps, crashes, lands, hits, breaks, drops, collapses, bursts). No moral, no lesson, no"
+        " call to action.\n"
+        "8. Forbidden in every line: years, questions, the words just, really, very, actually, literally,"
+        " basically, something, thing, stuff, amazing, incredible. Any number must be one of the facts' numbers"
+        " (only the lower steps of the count-up in the escalate lines may be round numbers below a fact's number).\n"
+        "9. Present tense, active voice, plain words a ten-year-old knows. Each line is exactly ONE sentence.\n"
+        "10. The lines tell ONE chain of events in time order: each line follows from the line before it.\n")
+
+
 def lines_prompt(topic: str, proven: Sequence[brief_mod.Fact], fmt: str, style: str, feedback: Sequence[str],
                  hook: str | None = None) -> str:
     """Writer prompt 1: only the spoken sentences (no staging, no choices to get wrong)."""
@@ -411,35 +465,81 @@ def lines_prompt(topic: str, proven: Sequence[brief_mod.Fact], fmt: str, style: 
     ex = json.loads(EXAMPLE_BRIEF.read_text("utf-8"))
     rows = "\n".join(json.dumps({"beat": b["beat"], "text": b["text"]}, ensure_ascii=False) for b in ex["beats"])
     lo, hi = WORDS[fmt]
+    n_lo, n_hi = LINE_COUNT[fmt]
     return (
         f"Write the narration of a {fmt} {style} cartoon video about: {topic}\n"
-        f"One spoken sentence per line, 8-{SPOKEN_WORDS} words each (a longer line cannot be shown in one shot),"
-        f" {lo}-{hi} words in total.\n{_rules()}\n"
+        f"{n_lo}-{n_hi} lines, one spoken sentence per line, 8-{SPOKEN_WORDS} words each (a longer line cannot be"
+        f" shown in one shot), {lo}-{hi} words in total.\n{_rules()}\n"
         + (f"Line 0, the hook, is already written; keep it word for word: {hook}\n" if hook else
            "The hook shows a person doing a strange, specific act on an object, never a mood.\n")
-        + ladder_hint(proven) +
+        + ladder_hint(proven) + script_card() +
         f"Use ONLY these proven facts and their numbers:\n{fl}\n\n"
-        f"EXAMPLE that scores 95/100 (copy its shape and energy, not its topic):\n{rows}\n\n"
+        f"EXAMPLE that scores 95/100 (copy its shape and energy, never its words or its topic):\n{rows}\n\n"
+        "Before you answer, read your lines against checklist points 1-10 and fix what fails.\n"
         "Output JSON only: {\"title\": \"<= 70 chars\", \"lines\": [{\"beat\": \"hook\", \"text\": \"...\"}, ...]}"
         + _fb(feedback))
+
+
+def script_problems(lines: Sequence[dict[str, object]], proven: Sequence[brief_mod.Fact], fmt: str) -> list[str]:
+    """The script scored by code right after it is written, before any staging prompt is spent on it: unproven
+    numbers, the word budget and the scorer's own fixes. Form that code repairs later (a long line) is not listed."""
+    texts = [str(b.get("text") or "").strip() for b in lines]
+    out: list[str] = []
+    allowed = set().union(*(facts.numbers(f.claim) for f in proven)) if proven else set()
+    top = max((float(n.replace(" ", ".")) for n in allowed), default=0.0)
+    for i, (b, t) in enumerate(zip(lines, texts)):
+        extra = {n for n in facts.numbers(t) - allowed if not (b.get("beat") == "escalate" and ladder_step(n, top))}
+        if extra:
+            out.append(f"beats[{i}].text: says {', '.join(sorted(extra))}, which no proven fact states; use only the "
+                       "facts' numbers")
+    words = sum(len(t.split()) for t in texts)
+    lo, hi = WORDS[fmt]
+    if not lo <= words <= hi:
+        out.append(f"script: {words} words; write {lo}-{hi} (add or cut lines)")
+    if not words:
+        return out
+    joined = " ".join(t if t[-1:] in ".!?\"\u201d" else t + "." for t in texts if t)
+    score = retention.score_script(joined, words / retention.WORDS_PER_S_TARGET, fmt)
+    if score.total - score.parts.get("pacing", 10) + 10 < SCRIPT_BAR + SCRIPT_MARGIN:
+        out += [_fix(f) for f in score.fixes if not f.startswith(("Pacing", "Split sentence", "Hook "))]
+    return out
+
+
+SCRIPT_MARGIN = 5  # the real gate times the voice; the early check keeps this many points in hand
+LINES_TRIES = 3  # the script alone: one draft and up to two repairs, before staging and acting are asked
 
 
 def _numbered(lines: Sequence[dict[str, object]]) -> str:
     return "\n".join(f"{i}. [{b.get('beat')}] {b.get('text')}" for i, b in enumerate(lines))
 
 
+PLACE_GUIDE = ("airfield = runway, hangar, aircraft; test_facility = laboratory, workshop, factory hall, test tank;"
+               " office = desks, meetings, headquarters; home = inside a house; town = street, shops, a crowd;"
+               " road = highway or country road; nature = forest, mountain, open land; beach = shore, harbour, dock,"
+               " a ship at the surface; farm = fields, barn, animals; underwater = below the sea surface")
+
+
 def staging_prompt(lines: Sequence[dict[str, object]], feedback: Sequence[str]) -> str:
     """Writer prompt 2: who is in the story and where each sentence happens."""
     return (
         f"Script of a cartoon video:\n{_numbered(lines)}\n\n"
-        "Choose its cast (2-4 people) and places (1-3), then give every line a place and the people on screen.\n"
+        "Choose its cast and places, then give every line a place and the people on screen. A program checks every"
+        " rule:\n"
+        "1. cast: 2-4 people, snake_case ids, each with the role that fits what the script calls that person. The"
+        " person of line 0 is the main character.\n"
+        f"2. places: one per REAL location of the script, at most 3. Pick the kind by where it happens: {PLACE_GUIDE}.\n"
+        "3. objects of a place: first the thing the lines there are about, then at most 2 more that those lines"
+        " name. Never an object the script does not name; never decoration.\n"
+        "4. Each line gets the place where its action happens. Lines in the same location share one place id. Do"
+        " not jump back and forth between places.\n"
+        "5. who = the people on screen, the one who acts first. Line 0 always shows the main character. The doubt"
+        " line shows the mocker first and the main character second.\n"
+        "6. A line only about a machine, an animal or a number has \"who\": []. Nobody stands under water or in"
+        " the sky: lines there have \"who\": [].\n"
+        "7. Never the same single person alone for more than 3 lines in a row.\n"
         f"roles: {', '.join(brief_mod.ROLES)}\nplace kinds: {', '.join(brief_mod.PLACES)}\n"
-        f"objects (0-4 per place, the things the story is ABOUT first): {', '.join(brief_mod.OBJECTS)}\n"
-        "who = 1 or 2 cast ids; the first one acts in that line.\n"
-        "Pick each place kind by where the line REALLY happens (under the sea = underwater, a shore or harbour ="
-        " beach). Give a place only objects the script names; never decorate it with unrelated things."
-        " Nobody can stand under water: lines there have \"who\": [].\n"
-
+        f"objects: {', '.join(brief_mod.OBJECTS)}\n"
+        "If the thing the story is about is not in the objects list, leave it out here (it is modelled later).\n"
         "Output JSON only: {\"cast\": {\"<id>\": \"<role>\"}, \"places\": {\"<id>\": {\"kind\": \"<kind>\","
         " \"objects\": [...]}}, \"beats\": [{\"place\": \"<place id>\", \"who\": [\"<cast id>\"]}]}"
         f" with exactly {len(lines)} beats, in line order." + _fb(feedback))
@@ -454,11 +554,24 @@ def acting_prompt(lines: Sequence[dict[str, object]], staged: Sequence[dict[str,
         f"Script of a cartoon video (who = the people on screen, the first one acts):\n{rows}\n\n"
         "For every line choose the acting.\n"
         f"do / other_do: {', '.join(brief_mod.DOES)}\nfeel / other_feel: {', '.join(brief_mod.FEELS)}\n"
-        "other_do and other_feel only when the line has a second person.\n"
-        "prop (only on lines that say a number or name a sign): {\"id\": \"snake_id\", \"kind\": "
-        f"{' | '.join(brief_mod.PROP_KINDS)}, \"label\": \"ONE WORD\", \"value\": <the number>, \"on_word\": "
-        "\"<the word of the line where it changes>\"}; lines that climb the same number share one prop id.\n"
-        "Make the acting big and different from line to line: never the same do twice in a row.\n"
+        "How to choose:\n"
+        "1. do = what the first person visibly does in THAT line. Take it from the verb of the sentence: carries or"
+        " loads = carry; runs or rushes = run; explains or shows = explain or present; points at = point; laughs ="
+        " laugh; mocks or scoffs = mock; builds, welds, repairs, tests = work; wins = celebrate or cheer; falls ="
+        " fall; hides = hide; calls = phone; waits or wonders = think.\n"
+        "2. By beat: hook = the strange act itself (work, carry, pump, present), feel determined. doubt = the"
+        " mocker does mock or laugh with feel smirk, the second person gets other_do shrug or think and other_feel"
+        " determined. escalate = another do on each line, feel rising from nervous to scared to shocked. reveal ="
+        " explain or point, feel confident. payoff = celebrate, cheer, shocked or facepalm with a strong feel.\n"
+        "3. stand and talk are the last resort: at most one line each.\n"
+        "4. Never the same do on two lines in a row. Never the same feel on three lines in a row.\n"
+        "5. other_do and other_feel only when the line has a second person. A line with who=[] gets do stand, feel"
+        " neutral.\n"
+        "6. prop: every line that states a number gets a counter: {\"id\": \"snake_id\", \"kind\": "
+        f"{' | '.join(brief_mod.PROP_KINDS)}, \"label\": \"ONE WORD\", \"value\": <the number of that line>,"
+        " \"on_word\": \"<that number exactly as the line writes it>\"}. Lines that climb the same number share"
+        " ONE prop id and ONE label (the unit: METERS, TONS, DAYS). A line that names a written sign gets kind sign."
+        " No prop on any other line.\n"
         "Output JSON only: {\"beats\": [{\"do\": \"...\", \"feel\": \"...\"}]}"
         f" with exactly {len(lines)} beats, in line order." + _fb(feedback))
 
@@ -504,8 +617,27 @@ def chain_draft(topic: str, proven: Sequence[brief_mod.Fact], llm: Llm, fmt: str
     got, lines = _step(llm, lambda fb: lines_prompt(topic, proven, fmt, style, fb, hook), "lines", None, feedback)
     if not lines:
         return got
-    if hook:
-        lines[0] = {"beat": "hook", "text": hook}  # code keeps the picked hook, whatever the model retyped
+    kept: tuple[list[dict[str, object]], list[str]] | None = None
+    for attempt in range(LINES_TRIES):
+        if hook:
+            lines[0] = {"beat": "hook", "text": hook}  # code keeps the picked hook, whatever the model retyped
+        problems = script_problems(lines, proven, fmt)
+        if kept is None or len(problems) < len(kept[1]):
+            kept = (lines, problems)
+        if not kept[1] or attempt + 1 == LINES_TRIES:
+            break
+        try:  # a repair of the best script so far: the model sees its lines and the exact findings
+            _, lines = _step(llm, lambda fb, cur=kept: revise_lines_prompt(
+                {"beats": cur[0]}, proven, [*cur[1][:TOP_PROBLEMS + 2], *fb]), "lines", None)
+        except ValueError:
+            break
+        if not lines:
+            break
+    assert kept is not None
+    lines = kept[0]
+    if log is not None:
+        log.append(f"script check: {len(kept[1])} open finding(s) before staging"
+                   + (": " + " | ".join(x[:80] for x in kept[1][:2]) if kept[1] else ""))
     n = len(lines)
     stage, staged = _step(llm, lambda fb: staging_prompt(lines, fb), "beats", n)
     _, acted = _step(llm, lambda fb: acting_prompt(lines, staged, fb), "beats", n)
@@ -740,7 +872,8 @@ def _object_where_named(raw: dict[str, object]) -> list[str]:
 def _nobody_under_water(raw: dict[str, object]) -> list[str]:
     places = raw.get("places") if isinstance(raw.get("places"), dict) else {}
     wet = {pid for pid, spec in places.items()  # type: ignore[union-attr]
-           if (spec.get("kind") if isinstance(spec, dict) else spec) in ("underwater", *UNDERWATER_WORDS)}
+           if (spec.get("kind") if isinstance(spec, dict) else spec) in ("underwater", *UNDERWATER_WORDS)
+           or (isinstance(spec, dict) and isinstance(spec.get("look"), dict) and spec["look"].get("people") is False)}
     notes: list[str] = []
     all_beats = [b for b in raw.get("beats", []) if isinstance(b, dict)] if isinstance(raw.get("beats"), list) else []  # type: ignore[union-attr]
     dry = next((b for b in all_beats if b.get("place") not in wet and b.get("who")), None)
@@ -862,6 +995,10 @@ def chapter_prompt(chapters: Sequence[dict[str, object]], c: int, proven: Sequen
         + ("The last three lines: one that starts with \"You see,\" and explains WHY in plain words, then the"
            " consequence, then a final visible image (no moral, no call to action).\n" if last else
            "The last line leaves something open for the next chapter (a statement, not a question).\n")
+        + "Every line names what a camera can film: a person by role, a number in digits, or a plain object."
+          " Present tense, active voice, one chain of events in time order. At least two lines use but, until,"
+          " only, never, nobody or without. One line shows a person who laughs, smirks or scoffs. Never the words"
+          " just, really, very, actually, something, thing, amazing, incredible.\n"
         + "No years (say \"back then\"), no questions to the viewer, only visible things, simple words.\n"
         f"Facts this chapter may state (use their exact numbers; no other numbers, no invented events):\n{fl}\n"
         "Output JSON only: {\"lines\": [\"sentence\", \"sentence\"]}" + _fb(feedback))
@@ -1050,6 +1187,7 @@ def revise_lines_prompt(current: dict[str, object], proven: Sequence[brief_mod.F
     beats = [b for b in current.get("beats", []) if isinstance(b, dict)]  # type: ignore[union-attr]
     return (
         f"Narration of a cartoon video (line number, [beat], sentence):\n{_numbered(beats)}\n\n{_rules()}\n"
+        f"{script_card()}"
         f"Proven facts (the only facts and numbers allowed):\n{fl}\n\n"
         "Fix ONLY these problems (beats[N].text = line N); keep every other line exactly as it is:\n- "
         + "\n- ".join(problems)
@@ -1586,6 +1724,50 @@ def strip_examples(text: str) -> str:
     return re.sub(r"\s+", " ", t).strip(" :;,")
 
 
+LESSONS_FILE = "learned_findings.json"  # beside the films of one channel: what its scripts fail on most
+LESSONS_MIN = 3  # a finding becomes a lesson after this many films or rounds
+LESSONS_MAX = 4
+
+
+def _lesson_key(finding: str) -> str | None:
+    """A finding without its line number, numbers and quoted samples, or None when it is not about the wording."""
+    if not TEXT_PROBLEM.match(finding) or re.match(r"^(HOOK|SCRIPT|hook|script) ", finding):
+        return None
+    t = strip_examples(re.sub(r"^(beats\[\d+\]\.text|script|fix): ?", "", finding))
+    t = re.sub(r"\d[\d,.]*%?", "N", t)
+    return t[:140] if len(t.split()) >= 4 else None
+
+
+def learn(work: Path, feedback: Sequence[str]) -> None:
+    """Count this round's wording findings in the channel's lesson file."""
+    path = work.parent / LESSONS_FILE
+    try:
+        counts = json.loads(path.read_text("utf-8")) if path.is_file() else {}
+    except (OSError, ValueError):
+        counts = {}
+    if not isinstance(counts, dict):
+        counts = {}
+    for key in {k for k in map(_lesson_key, feedback) if k}:
+        counts[key] = int(counts.get(key, 0)) + 1 if isinstance(counts.get(key, 0), int) else 1
+    try:
+        path.write_text(json.dumps(counts, indent=1, ensure_ascii=False, sort_keys=True), "utf-8")
+    except OSError:
+        return  # a lesson file that cannot be written never stops a film
+
+
+def lessons(work: Path) -> list[str]:
+    """The channel's most frequent findings, as rules for the first draft of the next film."""
+    path = work.parent / LESSONS_FILE
+    try:
+        counts = json.loads(path.read_text("utf-8")) if path.is_file() else {}
+    except (OSError, ValueError):
+        return []
+    if not isinstance(counts, dict):
+        return []
+    top = sorted(((v, k) for k, v in counts.items() if isinstance(v, int) and v >= LESSONS_MIN), reverse=True)
+    return [AVOID + k for _, k in top[:LESSONS_MAX]]
+
+
 def write_brief(topic: str, proven: Sequence[brief_mod.Fact], llm: Llm, fmt: str, style: str, work: Path,
                 validate: Gate, log: list[str], rounds: int, voice: Gate | None = None) -> Path:
     """Model fills the brief; code validates, composes and runs every gate; the best draft so far is revised with
@@ -1621,6 +1803,7 @@ def write_brief(topic: str, proven: Sequence[brief_mod.Fact], llm: Llm, fmt: str
                 # first draft, or the model keeps returning the same draft (live run: 8 identical rounds): start
                 # over through the chain, the known problems as rules
                 problems = best[2][:TOP_PROBLEMS] if best is not None else feedback[:TOP_PROBLEMS]
+                problems = [*problems, *lessons(work)]
                 stall = 0
                 raw = chain_draft(topic, proven, ask, fmt, style, problems, log)
             llm_fails = 0
@@ -1677,6 +1860,7 @@ def write_brief(topic: str, proven: Sequence[brief_mod.Fact], llm: Llm, fmt: str
         feedback = sorted(dict.fromkeys(gate_feedback(lines) + bar),
                           key=lambda f: 2 if f.startswith("fix:") else 0 if f.startswith(("beats[", "script")) else 1)
         score = score_of(lines) - 5 * len(feedback)
+        learn(work, feedback)
         pending = split_slow_beats(raw, feedback)
         if pending is not None:
             log.append(f"write round {r + 1}: code split the line(s) the voice reads too slowly for one shot")
@@ -1713,7 +1897,37 @@ DESIGN_EXAMPLE = (
 )
 
 
-OBJECT_LIBRARY = Path.home() / ".cache" / "stickstudio" / "objects"  # finished designs, reused by every film
+# the asset library: every finished design under its plain name, kept with the skill (git) and reused by every
+# film. Only assets that are not in it are ever designed.
+LIBRARY = Path(os.environ.get("STICKSTUDIO_LIBRARY") or Path(__file__).resolve().parents[2] / "library")
+OBJECT_LIBRARY = LIBRARY / "objects"
+LOOK_LIBRARY = LIBRARY / "looks"
+
+
+def library_index(folder: Path) -> dict[str, dict[str, object]]:
+    """name -> stored asset, for every readable file of one library folder."""
+    out: dict[str, dict[str, object]] = {}
+    for f in sorted(folder.glob("*.json")) if folder.is_dir() else ():
+        try:
+            data = json.loads(f.read_text("utf-8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(data, dict):
+            out[f.stem] = data
+    return out
+
+
+def library_name(name: str, words: Sequence[str], index: dict[str, dict[str, object]]) -> str | None:
+    """The library asset that is this object: the same name, or an asset one of whose words is this name (a model
+    that calls the bathyscaphe 'deep_submersible' still gets the stored bathyscaphe when the words say so)."""
+    if name in index:
+        return name
+    mine = {name, name.replace("_", " "), *words}
+    for known, data in index.items():
+        theirs = {known, known.replace("_", " "), *[str(w) for w in data.get("words", []) if isinstance(w, str)]}  # type: ignore[union-attr]
+        if {known, known.replace("_", " ")} & mine or name in theirs:
+            return known
+    return None
 PLAN_MAX_OBJECTS = 4
 PLAN_MAX_PER_PLACE = 2
 DETAIL_MIN_NEW = 8  # the detail pass must add at least this many parts
@@ -1727,7 +1941,11 @@ def plan_prompt(raw: dict[str, object]) -> str:
     places = ", ".join(str(k) for k in raw.get("places", {}))  # type: ignore[union-attr]
     return (
         f"Script (one line per shot, [place] first):\n{lines}\n\nPlaces: {places}\n"
-        f"Ready-made models: {', '.join(brief_mod.OBJECTS)}\n\n"
+        f"Ready-made models: {', '.join(brief_mod.OBJECTS)}\n"
+        + (f"Models already in the library (when the object is one of these, give exactly this \"name\"; it costs"
+           f" nothing): {', '.join(sorted(library_index(OBJECT_LIBRARY))[:120])}\n" if library_index(OBJECT_LIBRARY) else "")
+        + "A new \"name\" is the plain English noun of the thing in snake_case, the way a toy box would label it"
+          " (bathyscaphe, steam_locomotive, lighthouse), never a story name (not trieste_vessel, not his_machine).\n\n"
         f"List the {PLAN_MAX_OBJECTS} or fewer physical objects a viewer MUST see for this story to make sense (the"
         " thing the hook names first). Objects are THINGS (a vehicle, a machine, a building, an animal), never"
         " terrain: the ground, the sea, the sea floor, a trench, the sky or a mountain come with the place."
@@ -1859,10 +2077,11 @@ def plan_objects(raw: dict[str, object], llm: Llm, log: list[str]) -> dict[str, 
             pick = use
         elif isinstance(name, str) and brief_mod.ID_RE.match(name) and name not in brief_mod.OBJECTS \
                 and not set(name.split("_")) & TERRAIN_WORDS:
-            pick = name
-            todo[name] = str(it.get("describe", ""))[:400]
             words = [str(w).lower() for w in it.get("words", []) if isinstance(w, str) and len(w) >= 3][:8] \
                 if isinstance(it.get("words"), list) else []
+            name = library_name(name, words, library_index(OBJECT_LIBRARY)) or name
+            pick = name
+            todo[name] = str(it.get("describe", ""))[:400]
             stars = raw.setdefault("object_words", {})
             if isinstance(stars, dict):
                 stars[name] = sorted({*words, *[x for x in name.split("_") if len(x) >= 4]})
@@ -1938,8 +2157,121 @@ def design_object(raw: dict[str, object], name: str, describe: str, llm: Llm, lo
     log.append(f"design {name}: {len(base)} structure + {len(final) - len(base)} detail parts, {len(colours)} colours")
     if len(final) >= DESIGN_MIN_PARTS and len(colours) >= DESIGN_MIN_COLORS:
         OBJECT_LIBRARY.mkdir(parents=True, exist_ok=True)
-        lib.write_text(json.dumps({"describe": describe, "parts": custom[name]["parts"]}, indent=1), "utf-8")
+        stars = raw.get("object_words")
+        words = stars.get(name, []) if isinstance(stars, dict) else []
+        lib.write_text(json.dumps({"name": name, "describe": describe, "words": words,
+                                   "parts": custom[name]["parts"]}, indent=1), "utf-8")
+        log.append(f"design {name}: stored in the library as {lib.name}")
     return True
+
+
+LOOK_CONTRAST = 0.10  # mean channel distance two colours need to read as two things
+INDOOR_KINDS = ("office", "home")
+
+
+def _distance(a: str, b: str) -> float:
+    return sum(abs(int(a[i:i + 2], 16) - int(b[i:i + 2], 16)) for i in (1, 3, 5)) / 765
+
+
+def look_prompt(raw: dict[str, object], todo: Sequence[str], known: Sequence[str], feedback: Sequence[str]) -> str:
+    """One small job: the art direction of each outdoor place, as numbers a renderer can use."""
+    places = raw.get("places") if isinstance(raw.get("places"), dict) else {}
+    beats = [b for b in raw.get("beats", []) if isinstance(b, dict)]  # type: ignore[union-attr]
+    rows = []
+    for pid in todo:
+        spec = places.get(pid)  # type: ignore[union-attr]
+        kind = spec.get("kind") if isinstance(spec, dict) else spec
+        objs = ", ".join(spec.get("objects", [])) if isinstance(spec, dict) else ""
+        said = " / ".join(str(b.get("text", ""))[:90] for b in beats if b.get("place") == pid)[:420]
+        rows.append(f"- {pid} (kind {kind}; shows {objs or 'nothing yet'}): {said}")
+    return (
+        "You are the art director of a flat-colour cartoon. Places of the film, with the lines spoken there:\n"
+        + "\n".join(rows) + "\n\n"
+        "Design how each place LOOKS so a viewer knows in half a second where the line happens. Give every place:\n"
+        "- name: the plain name of this look in snake_case (deep_sea, open_ocean, polar_ice, desert_noon,"
+        " harbour_dawn, night_city, outer_space).\n"
+        "- sky_top, sky_horizon: the colour overhead and the colour at the horizon (deep sea: almost black blue and"
+        " dark blue; open ocean by day: blue and pale haze; night: dark navy; space: black; a cave: dark brown).\n"
+        "- ground, ground2: two close tones of what lies below the camera (sea surface: two blues; seabed: grey-green"
+        " silt; ice: two whites; lava: black and dark red; desert: two sands).\n"
+        "- light: 0.15 (almost dark) to 1.0 (noon sun). Deep water, night and caves are 0.2-0.4.\n"
+        "- haze_m: how far one can see, 15 (murky water, thick fog) to 400 (a clear day).\n"
+        "- sun_height: 5 (sunset) to 85 (noon, or light falling straight down through water).\n"
+        "- hills: true when distant land rolls at the horizon; false on water, ice, plains and in space.\n"
+        "- clouds: true only under an open sky by day or at dusk.\n"
+        "- scenery: true when the usual things of the place kind belong here (trees in nature, houses in a town,"
+        " cranes in a harbour); false when the place is empty (open sea, deep sea, ice, desert, space).\n"
+        "- people: false when no person can stand there (under water, in the air, in space, on open sea).\n"
+        "- floating: true when things move freely up and down there (in water, in the air, in space).\n"
+        "Rules a program checks: colours are \"#rrggbb\"; the ground and the horizon differ clearly; two places of"
+        " the film never look the same; the look is true to the real location of the lines.\n"
+        + (f"Looks already in the library (to reuse one, answer {{\"use\": \"<its name>\"}} for that place):"
+           f" {', '.join(known)}\n" if known else "")
+        + "Output JSON only: {\"places\": {\"<place id>\": {\"name\": \"...\", \"sky_top\": \"#rrggbb\","
+          " \"sky_horizon\": \"#rrggbb\", \"ground\": \"#rrggbb\", \"ground2\": \"#rrggbb\", \"light\": 0.8,"
+          " \"haze_m\": 200, \"sun_height\": 50, \"hills\": false, \"clouds\": true, \"scenery\": false,"
+          " \"people\": true, \"floating\": false}}}" + _fb(feedback))
+
+
+def design_looks(brief_path: Path, llm: Llm, log: list[str]) -> None:
+    """The look chain: one prompt designs every outdoor place that has no look yet; library looks cost nothing.
+    A film whose looks cannot be designed still renders with the place kinds' presets."""
+    raw = json.loads(brief_path.read_text("utf-8"))
+    places = raw.get("places")
+    if not isinstance(places, dict):
+        return
+    for pid, spec in list(places.items()):
+        if not isinstance(spec, dict):
+            places[pid] = {"kind": spec}
+    todo = [pid for pid, spec in places.items()
+            if spec.get("kind") not in INDOOR_KINDS and brief_mod.clean_look(spec.get("look")) is None]
+    if not todo:
+        return
+    index = library_index(LOOK_LIBRARY)
+    feedback: list[str] = []
+    done: dict[str, tuple[str | None, dict[str, object]]] = {}  # place -> (name to store under, look)
+    for _ in range(DESIGN_ROUNDS):
+        try:
+            got = json_block(llm(look_prompt(raw, todo, sorted(index), feedback)), ("places",))
+        except (ValueError, AutoError) as exc:
+            feedback = [f"no usable JSON ({str(exc).splitlines()[-1][:100]}); output only the JSON object"]
+            continue
+        rows = got.get("places") if isinstance(got, dict) else None
+        feedback, done = [], {}
+        for pid in todo:
+            row = rows.get(pid) if isinstance(rows, dict) else None
+            use = row.get("use") if isinstance(row, dict) else None
+            stored = brief_mod.clean_look(index[use]) if isinstance(use, str) and use in index else None
+            look = stored or brief_mod.clean_look(row)
+            if look is None:
+                feedback.append(f"places.{pid}: give all four colours as \"#rrggbb\" and every field")
+                continue
+            if _distance(str(look["ground"]), str(look["sky_horizon"])) < LOOK_CONTRAST:
+                feedback.append(f"places.{pid}: the ground and the horizon are almost the same colour; make them"
+                                " clearly different")
+                continue
+            twin = next((q for q, (_, other) in done.items()
+                         if _distance(str(look["ground"]), str(other["ground"])) < LOOK_CONTRAST / 2
+                         and _distance(str(look["sky_top"]), str(other["sky_top"])) < LOOK_CONTRAST / 2), None)
+            if twin is not None:
+                feedback.append(f"places.{pid}: looks the same as {twin}; two places must differ at a glance")
+                continue
+            name = row.get("name") if isinstance(row, dict) and stored is None else None
+            done[pid] = (name if isinstance(name, str) and brief_mod.ID_RE.match(name) else None, look)
+        if not feedback:
+            break
+    for pid, (name, look) in done.items():
+        places[pid]["look"] = look
+        if name is not None and name not in index:
+            LOOK_LIBRARY.mkdir(parents=True, exist_ok=True)
+            (LOOK_LIBRARY / f"{name}.json").write_text(json.dumps({"name": name, **look}, indent=1), "utf-8")
+            index[name] = look
+    log.append(f"place looks: {len(done)}/{len(todo)} designed"
+               + (f"; open: {' | '.join(f[:70] for f in feedback[:2])}" if feedback else ""))
+    notes = _nobody_under_water(raw)  # a look that says nobody can stand there empties those shots
+    if notes:
+        log.append("place looks: " + "; ".join(notes[:4]))
+    brief_path.write_text(json.dumps(raw, indent=2, ensure_ascii=False), "utf-8")
 
 
 def design_objects(brief_path: Path, llm: Llm, log: list[str]) -> None:
@@ -1989,6 +2321,7 @@ def run(work: Path, *, topic: str | None = None, brief_path: Path | None = None,
             return AutoResult(False, None, None, log + [f"=> FAIL {exc}"])
         factcheck = False  # every fact was proven during research
         try:
+            design_looks(brief_path, llm, log)
             design_objects(brief_path, llm, log)
         except AutoError as exc:
             return AutoResult(False, brief_path, None, log + [f"=> FAIL {exc}"])

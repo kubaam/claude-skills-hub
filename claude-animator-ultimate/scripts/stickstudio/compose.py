@@ -199,6 +199,28 @@ def _object_items(place: str, objects: tuple[str, ...], crack_ids: dict[str, str
     return items
 
 
+def _rgb(hex_colour: str) -> tuple[float, float, float]:
+    return tuple(int(hex_colour[i:i + 2], 16) / 255 for i in (1, 3, 5))  # type: ignore[return-value]
+
+
+def look_world(look: dict[str, object], preset: str) -> Json:
+    """World settings from a designed look: sky colours, haze, and toon light tinted by the horizon colour."""
+    hz = _rgb(str(look["sky_horizon"]))
+    peak = max(hz) or 1.0
+    tint = [0.6 + 0.4 * c / peak for c in hz]
+    b = float(look["light"])  # type: ignore[arg-type]
+    haze = float(look["haze_m"])  # type: ignore[arg-type]
+    lit = [round((0.35 + 1.2 * b) * t, 3) for t in tint]
+    return {"preset": preset, "top": look["sky_top"], "horizon": look["sky_horizon"],
+            "fog": [round(max(4.0, haze * 0.08), 1), haze], "lit": lit, "shade": [round(v * 0.22, 3) for v in lit],
+            "card": [round((0.5 + 0.5 * b) * t, 3) for t in tint], "sun_elevation": look["sun_height"]}
+
+
+def free_space(brief: Brief, place: str) -> bool:
+    """Things move freely up and down here (water, air, space): the place kind or its designed look says so."""
+    return brief.places.get(place) == "underwater" or bool(brief.looks.get(place, {}).get("floating"))
+
+
 def _sets(brief: Brief) -> Json:
     crack_ids = {b.place: b.prop.id for b in brief.beats if b.prop is not None and b.prop.kind == "crack"}
     props: dict[str, dict[str, Prop]] = {}
@@ -213,8 +235,15 @@ def _sets(brief: Brief) -> Json:
             items.append({"type": "room", "size": [9, 7, 3.2]})
         else:
             # the closed-world size: a smaller authored ground stops close_world from adding its own (a hole far out)
-            items.append({"type": "ground", "kind": GROUND.get(kind, "grass"), "size": [GROUND_SIZE],
-                          "blades": kind in ("nature", "farm")})
+            look = brief.looks.get(pid)
+            if look is not None:  # a designed place: its own colours, an open horizon unless it has hills
+                items.append({"type": "ground", "kind": GROUND.get(kind, "grass"), "size": [GROUND_SIZE],
+                              "blades": False, "colors": [look["ground"], look["ground2"]],
+                              "hills": 1.0 if look["hills"] else 0.0, "horizon": bool(look["hills"]),
+                              "clouds": bool(look["clouds"])})
+            else:
+                items.append({"type": "ground", "kind": GROUND.get(kind, "grass"), "size": [GROUND_SIZE],
+                              "blades": kind in ("nature", "farm")})
         items += _object_items(pid, brief.objects.get(pid, ()), crack_ids, brief.custom)
         for n, (prop_id, prop) in enumerate(props.get(pid, {}).items()):
             x, y = PROP_SPOT[prop.kind]
@@ -229,7 +258,10 @@ def _sets(brief: Brief) -> Json:
             items.append(item)
         if pid in pumps:
             items.append({"type": "hand_pump", "id": f"pump_{pid}", "at": list(PUMP_SPOT), "yaw": 40, "rate": 1.1})
-        sets[pid] = {"world": {"preset": WORLD_OF.get(kind, "day")}, "dress": kind, "items": items}
+        look = None if kind in INDOOR else brief.looks.get(pid)
+        preset = WORLD_OF.get(kind, "day")
+        sets[pid] = {"world": look_world(look, preset) if look is not None else {"preset": preset},
+                     "dress": kind if look is None or look["scenery"] else "none", "items": items}
     return sets
 
 
@@ -302,7 +334,8 @@ def _light(b: Beat) -> str | None:
 
 def _light_for(brief: Brief, b: Beat) -> str | None:
     """Under water the place's own light always wins (a day or night sky would put the sea floor in the open air)."""
-    return None if brief.places.get(b.place) == "underwater" else _light(b)
+    # under water and in a designed place the place decides the light, not the beat
+    return None if brief.places.get(b.place) == "underwater" or b.place in brief.looks else _light(b)
 
 
 def _change(b: Beat) -> list[Json]:
@@ -340,7 +373,7 @@ def motion_of(text: str, underwater: bool = True) -> str | None:
 
 def _motion(brief: Brief, b: Beat) -> list[Json]:
     """State changes that move the place's story object as the line says (a vessel sinks, a rocket rises)."""
-    kind = motion_of(b.text, brief.places.get(b.place) == "underwater")
+    kind = motion_of(b.text, free_space(brief, b.place))
     items = _object_items(b.place, brief.objects.get(b.place, ()), {}, brief.custom)
     if kind is None or not items or "id" not in items[0]:
         return []

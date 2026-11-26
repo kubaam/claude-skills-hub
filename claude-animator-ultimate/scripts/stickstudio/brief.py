@@ -159,6 +159,7 @@ class Brief:
     voice: str = "en-US-AndrewMultilingualNeural"
     repairs: tuple[str, ...] = ()
     custom: dict[str, tuple[dict[str, object], ...]] = field(default_factory=dict)  # name -> parts
+    looks: dict[str, dict[str, object]] = field(default_factory=dict)  # place id -> designed look (clean_look)
 
 
 # shortcut: module state set by parse(repair=True) (enum misses are mapped, not errors); not thread-safe, pass a context object if briefs are ever parsed concurrently
@@ -520,7 +521,12 @@ def _parse(raw: object) -> Brief:
         voice = "en-US-AndrewMultilingualNeural"
     if errs:
         raise BriefErrors(errs)
-    return Brief(title, fmt, style, facts, cast, places, objects, tuple(beats), voice, custom=custom)
+    looks: dict[str, dict[str, object]] = {}
+    for pid, spec in (raw.get("places") or {}).items() if isinstance(raw.get("places"), dict) else ():
+        look = clean_look(spec.get("look")) if isinstance(spec, dict) else None
+        if look is not None and str(pid) in places:
+            looks[str(pid)] = look
+    return Brief(title, fmt, style, facts, cast, places, objects, tuple(beats), voice, custom=custom, looks=looks)
 
 
 def load(path: str | Path, repair: bool = False) -> Brief:
@@ -529,6 +535,34 @@ def load(path: str | Path, repair: bool = False) -> Brief:
     except json.JSONDecodeError as exc:
         raise BriefErrors([f"brief: not valid JSON ({exc.msg} at line {exc.lineno} column {exc.colno})"]) from exc
     return parse(raw, repair)
+
+
+LOOK_COLORS: tuple[str, ...] = ("sky_top", "sky_horizon", "ground", "ground2")
+LOOK_NUMBERS: dict[str, tuple[float, float, float]] = {  # field -> (min, max, default)
+    "light": (0.12, 1.0, 0.8), "haze_m": (12.0, 400.0, 250.0), "sun_height": (5.0, 88.0, 50.0)}
+LOOK_FLAGS: dict[str, bool] = {"hills": False, "clouds": False, "scenery": False, "people": True, "floating": False}
+HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
+
+
+def clean_look(v: object) -> dict[str, object] | None:
+    """A place look with every field present and in range, or None when a colour is missing or malformed.
+
+    The look is what a model designs for one place: sky and ground colours, how bright and how hazy it is, and
+    what can exist there. Any setting (deep sea, open ocean, ice, desert night, space) is such a look."""
+    if not isinstance(v, dict):
+        return None
+    out: dict[str, object] = {}
+    for k in LOOK_COLORS:
+        c = v.get(k)
+        if not isinstance(c, str) or not HEX_RE.match(c):
+            return None
+        out[k] = c.lower()
+    for k, (lo, hi, default) in LOOK_NUMBERS.items():
+        n = v.get(k)
+        out[k] = min(hi, max(lo, float(n))) if isinstance(n, (int, float)) and not isinstance(n, bool) else default
+    for k, default in LOOK_FLAGS.items():
+        out[k] = v[k] if isinstance(v.get(k), bool) else default
+    return out
 
 
 def form() -> str:

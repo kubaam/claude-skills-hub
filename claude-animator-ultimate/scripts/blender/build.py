@@ -396,6 +396,8 @@ def ground_tone(items: list[dict]) -> str:
     """Colour of the set's ground (first ground kind, room floor, water, else grass) for the world below the horizon."""
     for it in items:
         if it.get("type") == "ground":
+            if it.get("colors"):
+                return str(it["colors"][0])
             return GROUND_PALETTES.get(str(it.get("kind", "grass")), GROUND_PALETTES["grass"])[0]
     types = {it.get("type") for it in items}
     if "room" in types:
@@ -414,8 +416,9 @@ def setup_world(w: dict, tone: str = "#5d8f3a") -> None:
     for k in ("top", "horizon"):
         if k in w:
             WORLD[k] = str(w[k])
-    if "fog" in w:
-        WORLD["fog"] = tuple(float(v) for v in w["fog"])
+    for k in ("fog", "lit", "shade", "card"):  # a designed place brings its own haze and toon light
+        if k in w:
+            WORLD[k] = tuple(float(v) for v in w[k])
     WORLD["preset"] = preset
     world = bpy.data.worlds.new("world")
     bpy.context.scene.world = world
@@ -479,8 +482,8 @@ def ground(item: dict, quality: float) -> None:
         h = (math.sin(v.co.x * 0.018 + ph[0]) * math.cos(v.co.y * 0.015 + ph[1]) * 14
              + math.sin(v.co.x * 0.05 + ph[2]) * math.sin(v.co.y * 0.045 + ph[3]) * 4)
         v.co.z = k * max(h, -2.0) * hills
-    c1, c2 = palettes[kind]
-    ob = mesh_obj("ground", bm, painted(f"ground_{kind}", c1, c2, 0.05), collection="noink")
+    c1, c2 = (str(c) for c in item["colors"][:2]) if item.get("colors") else palettes[kind]
+    ob = mesh_obj("ground", bm, painted(f"ground_{kind}_{c1}", c1, c2, 0.05), collection="noink")
     ob.location.z = float(item.get("z", 0.0))
     if kind in ("grass", "field") and item.get("blades", True):
         x0, y0, x1, y1 = (float(v) for v in item.get("blade_area", [-20, -20, 20, 20]))

@@ -1,0 +1,86 @@
+"""Designed place looks, the asset library and the early script check (run: python -m pytest tests/test_looks.py)."""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from stickstudio import auto, brief, compose, retention
+
+LOOK = {"sky_top": "#02060f", "sky_horizon": "#0a2a4a", "ground": "#3c5a5e", "ground2": "#4a6c70", "light": 0.3,
+        "haze_m": 40, "sun_height": 85, "hills": False, "clouds": False, "scenery": False, "people": False,
+        "floating": True}
+
+
+def _raw() -> dict[str, object]:
+    raw = json.loads((ROOT / "examples" / "briefs").glob("*.json").__next__().read_text("utf-8"))
+    assert isinstance(raw, dict)
+    return raw
+
+
+def test_clean_look_clamps_and_rejects() -> None:
+    assert brief.clean_look({**LOOK, "light": 9, "haze_m": 1})["light"] == 1.0  # type: ignore[index]
+    assert brief.clean_look({**LOOK, "haze_m": 1})["haze_m"] == 12.0  # type: ignore[index]
+    assert brief.clean_look({**LOOK, "ground": "blue"}) is None
+    assert brief.clean_look("deep sea") is None
+    partial = brief.clean_look({k: LOOK[k] for k in brief.LOOK_COLORS})
+    assert partial is not None and partial["people"] is True and partial["scenery"] is False
+
+
+def test_a_designed_place_composes_its_own_world() -> None:
+    raw = _raw()
+    places = raw["places"]
+    assert isinstance(places, dict)
+    pid = next(p for p, spec in places.items()
+               if (spec.get("kind") if isinstance(spec, dict) else spec) not in auto.INDOOR_KINDS)
+    spec = places[pid] if isinstance(places[pid], dict) else {"kind": places[pid]}
+    places[pid] = {**spec, "look": LOOK}
+    film = compose.compose(brief.parse(raw, repair=True))
+    world = film["sets"][pid]["world"]
+    assert world["top"] == LOOK["sky_top"] and world["fog"][1] == 40.0
+    assert max(world["lit"]) < 0.9  # a dark place is lit darkly
+    assert film["sets"][pid]["dress"] == "none"  # nothing the script does not name is added
+    ground = next(it for it in film["sets"][pid]["items"] if it["type"] == "ground")
+    assert ground["colors"] == [LOOK["ground"], LOOK["ground2"]] and ground["horizon"] is False
+
+
+def test_library_name_reuses_a_stored_asset(tmp_path: Path) -> None:
+    (tmp_path / "bathyscaphe.json").write_text(json.dumps({"words": ["vessel", "trieste"], "parts": []}), "utf-8")
+    index = auto.library_index(tmp_path)
+    assert auto.library_name("bathyscaphe", [], index) == "bathyscaphe"
+    assert auto.library_name("deep_vessel", ["bathyscaphe", "hull"], index) == "bathyscaphe"
+    assert auto.library_name("steam_locomotive", ["train"], index) is None
+
+
+def test_a_thousand_is_a_count_not_a_year() -> None:
+    lines = ["A diver bolts a steel ball under a tank, but nobody trusts it.",
+             "\"That tank will sink,\" laughs a sailor.", "Then the ball drops 1,000 meters.",
+             "Now it passes 5,000 meters.", "Finally it lands at 10,916 meters.",
+             "You see, the petrol in the tank floats on water.", "The window cracks."]
+    assert retention.ladder_steps(lines) == 3
+    assert auto.fix_years({"beats": [{"text": "The ball drops 2000 meters."}]}) == []
+
+
+def test_script_problems_name_the_missing_parts() -> None:
+    proven = [brief.Fact("The ball reached 10,916 meters.", ())]
+    weak = [{"beat": "hook", "text": "A diver bolts a steel ball under a tank, but nobody trusts it."},
+            {"beat": "setup", "text": "The diver wants to go deep."},
+            {"beat": "payoff", "text": "It reached 12,000 meters in the end."}]
+    found = auto.script_problems(weak, proven, "short")
+    assert any("12000" in f for f in found)  # an unproven number
+    assert any(f.startswith("script:") for f in found)  # the word budget
+    assert any("reveal" in f.lower() for f in found)  # the scorer's own fix
+
+
+def test_lessons_come_back_after_three_films(tmp_path: Path) -> None:
+    work = tmp_path / "film"
+    work.mkdir()
+    for _ in range(auto.LESSONS_MIN):
+        auto.learn(work, ["beats[3].text: names nothing visible; add a concrete object or number"])
+    got = auto.lessons(work)
+    assert len(got) == 1 and got[0].startswith(auto.AVOID) and "nothing visible" in got[0]
+    assert "Mistakes earlier scripts made" in auto._fb(got) and "previous answer" not in auto._fb(got)

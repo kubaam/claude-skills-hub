@@ -238,9 +238,10 @@ def close_world(items: Sequence[Item], preset: str = "day") -> list[Item]:
         else:
             out.insert(0, {"type": "ground", "kind": "grass", "size": [GROUND_SIZE], "flat_radius": 60,
                            "blade_area": [-1, -1, 1, 1], "density": 1})
-    if not indoor and not types & OUTDOOR_HORIZON:
+    land = next((it for it in out if it.get("type") == "ground"), {})  # a designed place sets these two flags
+    if not indoor and not types & OUTDOOR_HORIZON and land.get("horizon") is not False:
         out.append({"type": "hills", "distance": 170, "count": 8})
-    if not indoor and "clouds" not in types and preset not in NO_SKY:
+    if not indoor and "clouds" not in types and preset not in NO_SKY and land.get("clouds") is not False:
         out.append({"type": "clouds", "count": 6})
     return out
 

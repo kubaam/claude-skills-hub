@@ -51,7 +51,19 @@ CONCRETE_NOUNS: frozenset[str] = frozenset((
     "pipe wire cable battery engine wheel tire tyre hammer nail saw shovel axe paint brush scrubber mop broom ticket "
     "receipt jar can bag backpack suitcase umbrella kite balloon rocket satellite fountain statue museum castle airliner "
     "prison jail cell court gate garage hall kitchen office desk laptop screen pen pencil paper cardboard tape glue "
-    "toilet sink bathtub shower towel soap teeth tooth hair beard mustache finger hand foot leg arm eye nose"
+    "toilet sink bathtub shower towel soap teeth tooth hair beard mustache finger hand foot leg arm eye nose "
+    # things documentaries are about (a line naming the story's machine is a visible line)
+    "submarine vessel hull trench cabin hatch crane cockpit wing propeller tank valve gauge lever anchor deck mast "
+    "sail cannon sword shield crown throne bomb missile radar antenna microscope telescope robot computer chip "
+    "sphere capsule porthole float ballast pellet periscope torpedo harbour harbor dock pier lighthouse buoy raft "
+    "canoe airship blimp parachute helicopter runway hangar tractor plough plow wagon cart carriage locomotive "
+    "rail track crater volcano glacier iceberg desert jungle swamp reef whale squid octopus crab emu kangaroo lion "
+    "tiger bear wolf elephant camel monkey spider ant factory furnace chimney boiler turbine generator dam reservoir "
+    "well hose tap laboratory flask tube needle syringe pill bandage skeleton skull bone coffin grave tomb "
+    "pyramid temple church palace fort bunker trench tent cabin hut skyscraper stadium arena ring stage curtain "
+    "microphone radio television telephone telegraph typewriter printer newspaper poster banner rifle gun pistol "
+    "bullet shell grenade tank armour armor uniform medal badge handcuff safe vault gold silver diamond ruby treasure "
+    "chest crown machine motor piston gear spring bolt rivet plate beam girder scaffold crane winch pulley hook"
 ).split())
 TENSION_WORDS: frozenset[str] = frozenset((
     "but yet still only never without instead refuses refused nobody every exactly banned illegal secretly despite "
@@ -139,7 +151,9 @@ def _is_number(token: str) -> bool:
 
 
 def _is_year(token: str) -> bool:
-    return YEAR_RE.fullmatch(_key(token)) is not None
+    # the raw token decides: "1,000" is a count (its key "1000" read as a year, so a ladder 1,000 -> 2,000 -> 3,057
+    # never scored and no rewrite could fix it)
+    return YEAR_RE.fullmatch(token) is not None
 
 
 def _is_superlative(k: str) -> bool:
