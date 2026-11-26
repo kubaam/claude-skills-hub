@@ -85,3 +85,15 @@ def test_views_alternate_between_a_fast_move_and_a_hard_cut() -> None:
     assert plan.CUT_VIEWS[0][0] < mid[0] < plan.CUT_VIEWS[1][0]
     assert plan.cut_view(cuts, 50, 30) == plan.CUT_VIEWS[1]
     assert plan.cut_view(cuts, 80, 30) == plan.CUT_VIEWS[2]  # a hard cut: the new view on its first frame
+
+
+def test_the_line_picks_the_object_it_names_best() -> None:
+    raw = _raw()
+    b = brief.parse(raw, repair=True)
+    place = next(p for p, objs in b.objects.items() if objs)
+    from dataclasses import replace
+
+    b = replace(b, objects={**b.objects, place: ("crate", "barrel")})
+    beat = replace(b.beats[0], place=place, text="He rolls the barrel past a crate.")
+    item = compose.named_object(b, beat)
+    assert item is not None and item["type"] == "barrel"  # both named: the more specific match, then the first

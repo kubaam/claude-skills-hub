@@ -68,6 +68,10 @@ INSERT_LENS: dict[str, float] = {"counter": 35.0, "gauge": 40.0, "sign": 35.0, "
 PUMP_SPOT = (0.75, 0.05)
 OTHER_AT = (2.2, 0.3)
 OBJECT_X = (0.0, -15.0, 15.0)
+# story objects up to this footprint radius stand 5.5 m apart, so the hero and the named one share a frame
+# (live run: two tanks 15 m to the sides were specks behind a winch in every shot)
+NEAR_X = (0.0, -5.5, 5.5)
+NEAR_SLOT_MAX_R = 2.4
 # height (m) of the tall catalogue objects: a tall object stands far enough back to be seen whole
 OBJECT_HEIGHT: dict[str, float] = {"storage_tank": 15.0, "hangar": 10.0, "control_tower": 14.0, "tower_crane": 22.0,
                                    "building": 9.0, "wind_turbine": 30.0, "rocket": 14.0, "castle_wall": 6.5,
@@ -135,13 +139,13 @@ OBJECT_VIEWS: tuple[tuple[float, float, float, float, str], ...] = (
     (-0.2, 2.0, 24.0, 0.15, "glide_left"))
 
 
-def object_view(brief: Brief, place: str, n: int) -> Json | None:
-    """Camera on the place's first story object (its centre slot), the n-th of a cycle of outside views; None when
+def object_view(brief: Brief, place: str, n: int, item: Json | None = None) -> Json | None:
+    """Camera on `item` (default: the place's first story object), the n-th of a cycle of outside views; None when
     the place has no object. Used for every shot nobody stands in (under water, in the sky, an empty machine)."""
     items = _object_items(place, brief.objects.get(place, ()), {}, brief.custom)
     if not items:
         return None
-    item = items[0]
+    item = item or items[0]
     name = str(item.get("id") if item["type"] == "custom" else item["type"])
     at = item.get("at")
     if not isinstance(at, list):
@@ -187,7 +191,8 @@ def _object_items(place: str, objects: tuple[str, ...], crack_ids: dict[str, str
         parts = (custom or {}).get(obj)
         r = custom_extent(list(parts))[0] if parts else RADIUS.get(obj, 2.0)
         tall = object_height(obj, custom)
-        at = (OBJECT_X[slot % len(OBJECT_X)], round(3.5 + r * (0.6 if obj in ("airliner", "tank") else 1.0), 2))
+        spread = OBJECT_X if r > NEAR_SLOT_MAX_R else NEAR_X
+        at = (spread[slot % len(spread)], round(3.5 + r * (0.6 if obj in ("airliner", "tank") else 1.0), 2))
         if tall > TALL_M:  # demo: a 15 m tank 3.5 m behind the actors was a brown wall in every frame
             at = (at[0], round(max(3.5, STANDOFF_PER_M * tall) + r, 2))
         small = is_small(obj, custom)
@@ -227,13 +232,14 @@ def object_words(name: str) -> tuple[str, ...]:
 def named_object(brief: Brief, b: Beat) -> Json | None:
     """The set item of the place's object this line names (the first one named); None when it names none."""
     low = b.text.lower()
-    best: tuple[int, Json] | None = None
+    best: tuple[int, int, Json] | None = None  # (-words matched, first position, item)
     for item in _object_items(b.place, brief.objects.get(b.place, ()), {}, brief.custom):
         name = str(item.get("id") if item["type"] == "custom" else item["type"])
         hits = [m.start() for w in object_words(name) for m in [re.search(rf"\b{re.escape(w)}", low)] if m]
-        if hits and (best is None or min(hits) < best[0]):
-            best = (min(hits), item)
-    return best[1] if best else None
+        key = (-len(hits), min(hits)) if hits else None
+        if key is not None and (best is None or key < best[:2]):
+            best = (key[0], key[1], item)  # "the sealed steel tank" picks sealed_steel_tank over open_steel_tank
+    return best[2] if best else None
 
 
 SUBJECT_LENS = 24.0
@@ -501,7 +507,8 @@ def compose(brief: Brief) -> Json:
             cam_type = "wide"  # a line in which the object moves shows the object, not the counter board
             camera = _camera(b, cam_type, None, brief.objects.get(b.place, ()))
         if (not b.who or moves) and cam_type != "insert":  # the story object is the subject
-            view = object_view(brief, b.place, views.get(b.place, 0))
+            # the thing this line names, else the place's first object (live: every sea shot showed the winch)
+            view = object_view(brief, b.place, views.get(b.place, 0), named_object(brief, b))
             if view is not None:
                 view["type"] = "env_move" if prev_type == "wide" else "wide"  # never the same camera twice in a row
                 camera = view
