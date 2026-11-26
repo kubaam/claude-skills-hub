@@ -805,6 +805,13 @@ def music_bed(film: Film, timings: Sequence[ShotTiming], mp: dict[str, object]) 
             stop = 0.0  # after the reveal: the drone continues through later chapters
         y = render_music(str(bed["mood"]), length, seed=int(bed["seed"]), stop_at=stop if stop is None or stop > 0 else None,
                          stereo=True, fade_out=MUSIC_TAIL_FADE_S if last else 0.0, stingers=rel, gaps=gaps).astype(np.float64)
+        from . import lyria
+
+        if lyria.enabled() and stop != 0.0:
+            try:  # the owner's Lyria track for this mood, shaped by the synthesized bed's level and silences
+                y = lyria.shape_like(lyria.bed(str(bed["mood"]), len(y), offset_s=a), y)
+            except lyria.LyriaError as exc:
+                print(f"[music] Lyria unavailable ({exc}); using the synthesized bed", flush=True)
         if stop == 0.0:
             from .music import drone
 

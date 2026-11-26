@@ -200,6 +200,40 @@ def test_character_voices() -> None:
         voice.set_quote_voices({})
 
 
+def test_lyria_bed_loops_and_takes_the_synth_shape() -> None:
+    # optional Lyria music: a cached track loops without a hole and inherits the synth bed's level and silences
+    import math
+    import wave
+
+    import numpy as np
+
+    from stickstudio import lyria
+    from stickstudio.sfx import SR
+
+    old = lyria.CACHE
+    lyria.CACHE = TMP / "lyria"
+    lyria.CACHE.mkdir(parents=True, exist_ok=True)
+    try:
+        t = np.arange(3 * SR) / SR
+        tone = (0.3 * np.sin(2 * math.pi * 220 * t) * 32767).astype("<i2")
+        with wave.open(str(lyria.track_path("curious")), "wb") as w:
+            w.setnchannels(2), w.setsampwidth(2), w.setframerate(SR)
+            w.writeframes(np.repeat(tone, 2).tobytes())
+        n = 8 * SR  # longer than the 3 s track: it must loop
+        bed = lyria.bed("curious", n)
+        assert bed.shape == (n, 2)
+        rms = np.sqrt((bed.reshape(-1, SR // 10, 2) ** 2).mean(axis=(1, 2)))
+        assert rms.min() > 0.5 * rms.max(), (rms.min(), rms.max())  # no hole at the loop points
+        synth = np.full((n, 2), 0.1)
+        synth[3 * SR:4 * SR] = 0.0  # a gap before a punchline
+        shaped = lyria.shape_like(bed, synth)
+        assert np.abs(shaped[int(3.3 * SR):int(3.7 * SR)]).max() < 1e-3  # the gap is kept
+        assert abs(np.sqrt((shaped ** 2).mean()) / np.sqrt((synth ** 2).mean()) - 1) < 0.05  # same level
+        assert not lyria.enabled()  # off unless STICKSTUDIO_MUSIC=lyria
+    finally:
+        lyria.CACHE = old
+
+
 def test_real_read_counts_spoken_words() -> None:
     # live Emu War run: 111 written words "read too slow" because 57,034 / 9,860 / 2,500 are 14 spoken words
     from stickstudio import lint
