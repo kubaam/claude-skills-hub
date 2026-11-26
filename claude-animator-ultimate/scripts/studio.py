@@ -555,7 +555,8 @@ def cmd_auto(a: argparse.Namespace) -> int:
                        fmt=a.format, style=a.style, rounds=a.rounds, validate=_validate_gate,
                        storyboard=None if a.no_storyboard else _storyboard_gate,
                        make=None if a.no_render else _make_gate(a.final), factcheck=not a.no_factcheck,
-                       sources=a.source or (), voice=None if a.no_render else _voice_gate, lang=a.lang)
+                       sources=a.source or (), voice=None if a.no_render else _voice_gate, lang=a.lang,
+                       vision=auto.cmd_vision(a.llm_cmd) if a.llm_cmd and not a.brief else None)
     except auto.AutoError as exc:
         raise CliError(str(exc)) from exc
     print("\n".join(res.log))

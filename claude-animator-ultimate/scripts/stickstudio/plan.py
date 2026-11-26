@@ -115,7 +115,9 @@ PRESETS: dict[str, Preset] = {
     # vertical-frame sizes at the first frame (frame height = dist * 24 mm / lens, in H): MCU ~0.74 H (head to
     # belt), reaction CU ~0.5 H (head and shoulders); push-in + creep tighten both ~1.4x by the end of a 4 s hold
     "mcu": Preset(1.55, 0.86, 0.8, 50, 0.12, "push_in"),
-    "reaction": Preset(1.15, 0.88, 0.85, 55, -0.25, "push_in"),
+    # 0.77 H frame: head with its hat and the shoulders (at 1.15 H / 55 mm a hard hat was cut off and the face
+    # filled the frame, which the picture critic called senseless)
+    "reaction": Preset(1.6, 0.88, 0.85, 50, -0.25, "push_in"),
     "insert": Preset(1.0, 0.75, 0.55, 60, 0.2, "push_in"),
     "two_shot": Preset(4.0, 0.85, 0.75, 35, 0.15, "glide_left"),
     "ots": Preset(3.2, 0.95, 0.75, 40, 0.3, "glide_right"),
@@ -1021,7 +1023,7 @@ def _state_tracks(film: Film, timings: Sequence[ShotTiming],
         item = next(it for it in film.sets[sid].items if str(it.get("id")) == iid)
         default = {"value": 0.15 if item.get("type") == "gauge" else 0.0,
                    "crack_len": 1.0 if "crack" in item else 0.0, "rip": 1.0 if item.get("rip") else 0.0,
-                   "yaw": 0.0}.get(ch)
+                   "yaw": 0.0, "z": 0.0}.get(ch)
         state[(sid, iid, ch)] = list(item["at"]) if ch == "at" else float(item.get(ch, default))  # type: ignore[arg-type]
     states: dict[int, list[dict[str, object]]] = {}
     movers: dict[int, list[dict[str, object]]] = {}
@@ -1050,7 +1052,7 @@ def _state_tracks(film: Film, timings: Sequence[ShotTiming],
         rows: list[dict[str, object]] = []
         mv: dict[str, list[list[float]]] = {}
         for (iid, ch), arr in chans.items():
-            if ch in ("at", "yaw"):
+            if ch in ("at", "yaw", "z"):
                 item = next(it for it in film.sets[shot.set].items if str(it.get("id")) == iid)
                 base = mv.setdefault(iid, [[float(item["at"][0]), float(item["at"][1]),  # type: ignore[index]
                                             float(item.get("z", 0.0)), float(item.get("yaw", 0.0))]  # type: ignore[arg-type]
@@ -1058,6 +1060,8 @@ def _state_tracks(film: Film, timings: Sequence[ShotTiming],
                 for k in range(n):
                     if ch == "at":
                         base[k][0], base[k][1] = (float(v) for v in arr[k])  # type: ignore[union-attr]
+                    elif ch == "z":
+                        base[k][2] = float(arr[k])  # type: ignore[arg-type]
                     else:
                         base[k][3] = float(arr[k])  # type: ignore[arg-type]
             else:

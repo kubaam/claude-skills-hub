@@ -60,6 +60,13 @@ def main() -> int:
                                   "timeout_ms": int(TIMEOUT_S * 1000) - 30_000}
     if thinking and mode != "auto":
         request["thinking_level"] = thinking
+    files = [f for f in os.environ.get("STICKSTUDIO_LLM_FILES", "").split(os.pathsep) if f]
+    if files:  # pictures for the model to look at (the studio's storyboard critic)
+        missing = [f for f in files if not Path(f).is_file()]
+        if missing:
+            print(f"noter_gemini: no such file: {missing[0]}", file=sys.stderr)
+            return 2
+        request["upload_files"] = files
     payload = json.dumps(request)
     if len(payload) > CMD_LIMIT:
         print(f"noter_gemini: prompt of {len(payload)} chars exceeds the {CMD_LIMIT}-char command line", file=sys.stderr)

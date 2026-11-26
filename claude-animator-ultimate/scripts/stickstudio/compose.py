@@ -13,6 +13,8 @@ craft-playbook.md and the authoring guide):
 
 from __future__ import annotations
 
+import re
+
 from dataclasses import replace
 
 from .brief import ROLES, Beat, Brief, Prop
@@ -314,6 +316,48 @@ def _change(b: Beat) -> list[Json]:
     return [{"id": p.id, "at": f"word:{p.on_word}", "dur": 1.2 if p.kind == "counter" else 0.8, "to": {"value": value}}]
 
 
+# what the line says the story object does -> how it moves in the shot. Verb stems, matched at word starts.
+MOTION_VERBS: dict[str, tuple[str, ...]] = {
+    "down": ("sink", "sank", "drop", "descend", "dive", "dove", "plunge", "fall", "fell", "lower", "land", "touch",
+             "settle", "crash", "plummet", "submerge", "go down", "goes down"),
+    "up": ("rise", "rose", "rising", "lift", "ascend", "climb", "float", "surface", "launch", "take off",
+           "takes off", "soar", "pop", "bob", "shoot up", "shoots up"),
+}
+# on land or at the surface only these verbs lift or drop a thing (a submarine that "rises to the surface" in a
+# harbour must not fly); under water every motion verb applies
+OPEN_AIR_VERBS = frozenset({"launch", "take off", "takes off", "soar", "shoot up", "shoots up", "fall", "fell",
+                            "crash", "plummet", "drop", "land"})
+MOTION_LIFT = 0.55  # share of the object's size it travels in one shot (it stays inside the object view)
+
+
+def motion_of(text: str, underwater: bool = True) -> str | None:
+    """'down', 'up' or None: the movement a line gives the story object (the first motion verb wins)."""
+    low = " " + re.sub(r"[^a-z ]+", " ", text.lower()) + " "
+    hits = [(low.find(" " + stem), kind) for kind, stems in MOTION_VERBS.items() for stem in stems
+            if " " + stem in low and (underwater or stem in OPEN_AIR_VERBS)]
+    return min(hits)[1] if hits else None
+
+
+def _motion(brief: Brief, b: Beat) -> list[Json]:
+    """State changes that move the place's story object as the line says (a vessel sinks, a rocket rises)."""
+    kind = motion_of(b.text, brief.places.get(b.place) == "underwater")
+    items = _object_items(b.place, brief.objects.get(b.place, ()), {}, brief.custom)
+    if kind is None or not items or "id" not in items[0]:
+        return []
+    item = items[0]
+    name = str(item["id"])
+    parts = brief.custom.get(name)
+    if not parts:
+        return []
+    r, h = custom_extent(list(parts))
+    travel = round(MOTION_LIFT * max(h, 1.2 * r), 2)
+    if kind == "down":  # it starts high and comes down onto its place
+        return [{"id": name, "at": 0.0, "dur": 0.0, "to": {"z": travel}},
+                {"id": name, "at": 0.25, "dur": 2.6, "to": {"z": 0.0}}]
+    return [{"id": name, "at": 0.0, "dur": 0.0, "to": {"z": 0.0}},
+            {"id": name, "at": 0.25, "dur": 2.6, "to": {"z": travel}}]
+
+
 def compose(brief: Brief) -> Json:
     """The full film spec (a dict that spec.parse accepts) for a validated brief."""
     shots: list[Json] = []
@@ -353,7 +397,11 @@ def compose(brief: Brief) -> Json:
                     wide["type"] = "env_move"
                 camera = wide
                 established.add(b.place)
-        if not b.who and cam_type != "insert":  # nobody on screen: the story object is the subject
+        moves = _motion(brief, b)
+        if moves and cam_type == "insert":
+            cam_type = "wide"  # a line in which the object moves shows the object, not the counter board
+            camera = _camera(b, cam_type, None, brief.objects.get(b.place, ()))
+        if (not b.who or moves) and cam_type != "insert":  # the story object is the subject
             view = object_view(brief, b.place, views.get(b.place, 0))
             if view is not None:
                 view["type"] = "env_move" if prev_type == "wide" else "wide"  # never the same camera twice in a row
@@ -365,7 +413,7 @@ def compose(brief: Brief) -> Json:
         light = _light_for(brief, b)
         if light is not None:
             shot["light"] = light
-        changes = _change(b)
+        changes = _change(b) + moves
         if changes:
             shot["changes"] = changes
         if b.chapter:

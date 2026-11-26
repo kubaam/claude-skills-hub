@@ -816,6 +816,9 @@ CUSTOM_SHAPES = ("box", "cylinder", "cone", "sphere")
 CUSTOM_MAX_PARTS = 60
 
 
+CUSTOM_MAX_VALUE = 0.78  # brightest channel of a designed part (toon light multiplies it by up to 1.58)
+
+
 def custom(item: dict, idx: int) -> bpy.types.Object:
     """Any object, described as parts: the answer to "the kit has no model for this story".
 
@@ -833,6 +836,9 @@ def custom(item: dict, idx: int) -> bpy.types.Object:
         at = tuple(float(v) for v in p.get("at", [0, 0, 0]))
         rot = tuple(float(v) for v in p.get("rot", [0, 0, 0]))
         c = _c(p, "color", "#b8ab94")
+        peak = max(A.srgb(c))
+        if peak > CUSTOM_MAX_VALUE:  # a pure white part burns out to a blank shape under the day light
+            c = tone(c, CUSTOM_MAX_VALUE / peak)
         m = P(c, tone(c, 1.1), 1.5)
         if shape == "box":
             k.box(m, (sx, sy, sz), at, rot, base=True)

@@ -297,7 +297,8 @@
             "crack_len": {"type": "number", "minimum": 0, "maximum": 1, "description": "airliner with 'crack': share of the crack drawn."},
             "rip": {"type": "number", "minimum": 0, "maximum": 1, "description": "airliner with 'crack': 1 = cabin wall torn open."},
             "at": {"$ref": "#/$defs/vec2", "description": "Move the item (truck, cart, box, car, airliner, any kit prop) to this ground point."},
-            "yaw": {"type": "number"}
+            "yaw": {"type": "number"},
+            "z": {"type": "number", "description": "Raise or lower the item (metres above its ground point): a vessel sinks, a rocket lifts off."}
           }
         }
       }

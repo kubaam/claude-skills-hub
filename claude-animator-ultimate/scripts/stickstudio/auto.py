@@ -91,6 +91,28 @@ def cmd_llm(command: str, timeout: float = LLM_TIMEOUT_S) -> Llm:
     return ask
 
 
+Vision = Callable[[str, Sequence[Path]], str]
+FILES_ENV = "STICKSTUDIO_LLM_FILES"  # image paths for the model, joined with os.pathsep
+
+
+def cmd_vision(command: str, timeout: float = LLM_TIMEOUT_S) -> Vision:
+    """The same --llm-cmd, shown pictures: their paths go to the command in STICKSTUDIO_LLM_FILES (an adapter that
+    can upload files reads it; scripts/llm_adapters/noter_gemini.py does)."""
+
+    def ask(prompt: str, files: Sequence[Path]) -> str:
+        env = {**os.environ, FILES_ENV: os.pathsep.join(str(Path(f).resolve()) for f in files)}
+        try:
+            r = subprocess.run(command, input=prompt, capture_output=True, text=True, encoding="utf-8",
+                               shell=True, timeout=timeout, check=False, env=env)
+        except subprocess.TimeoutExpired as exc:
+            raise AutoError(f"vision command timed out after {timeout:.0f} s: {command}") from exc
+        if r.returncode != 0 or not r.stdout.strip():
+            raise AutoError(f"vision command failed (exit {r.returncode}): {command}\n{r.stderr.strip()[-600:]}")
+        return r.stdout
+
+    return ask
+
+
 def url_llm(base: str, model: str, key: str | None, timeout: float = LLM_TIMEOUT_S) -> Llm:
     """OpenAI-compatible chat completions with retries (exponential backoff + jitter, Retry-After honoured)."""
     endpoint = base.rstrip("/") + ("" if base.rstrip("/").endswith("/chat/completions") else "/chat/completions")
@@ -587,7 +609,8 @@ def tidy(raw: dict[str, object]) -> list[str]:
                 notes.append(f"beats[{i}].prop: gauge {v:g} -> counter")
             if "id" in prop and _slug(prop["id"]) != prop["id"]:
                 prop["id"] = _slug(prop["id"])
-    return notes + _props_say_the_line(raw) + _only_named_objects(raw) + _nobody_under_water(raw)
+    return (notes + _props_say_the_line(raw) + _only_named_objects(raw) + _nobody_under_water(raw)
+            + _object_where_named(raw))
 
 
 NUMBER_TOKEN = re.compile(r"\d[\d,.]*\d|\d")
@@ -686,17 +709,56 @@ def _only_named_objects(raw: dict[str, object]) -> list[str]:
     return notes
 
 
+def _object_where_named(raw: dict[str, object]) -> list[str]:
+    """A designed object stands in every place where a line names it (live film: "the vessel rises to the surface"
+    showed a harbour without the vessel). Its words come from the object plan (raw["object_words"])."""
+    stars = raw.get("object_words")
+    places = raw.get("places")
+    custom = raw.get("custom")
+    if not isinstance(stars, dict) or not isinstance(places, dict) or not isinstance(custom, dict):
+        return []
+    notes: list[str] = []
+    for b in raw.get("beats", []) if isinstance(raw.get("beats"), list) else []:  # type: ignore[union-attr]
+        if not isinstance(b, dict):
+            continue
+        words = set(re.findall(r"[a-z]+", str(b.get("text", "")).lower()))
+        pid = b.get("place")
+        for name, aliases in stars.items():
+            if name not in custom or pid not in places or not isinstance(aliases, list):
+                continue
+            if not any(w.startswith(str(a)[:5]) for a in aliases for w in words):
+                continue
+            spec = places[pid] if isinstance(places[pid], dict) else {"kind": places[pid]}
+            objs = [o for o in spec.get("objects", []) if isinstance(o, str)]
+            if name not in objs:
+                spec["objects"] = [name, *objs][:4]
+                places[pid] = spec
+                notes.append(f"places.{pid}.objects: added {name} (a line there names it)")
+    return notes
+
+
 def _nobody_under_water(raw: dict[str, object]) -> list[str]:
     places = raw.get("places") if isinstance(raw.get("places"), dict) else {}
     wet = {pid for pid, spec in places.items()  # type: ignore[union-attr]
            if (spec.get("kind") if isinstance(spec, dict) else spec) in ("underwater", *UNDERWATER_WORDS)}
     notes: list[str] = []
+    all_beats = [b for b in raw.get("beats", []) if isinstance(b, dict)] if isinstance(raw.get("beats"), list) else []  # type: ignore[union-attr]
+    dry = next((b for b in all_beats if b.get("place") not in wet and b.get("who")), None)
+    if all_beats and all_beats[0].get("place") in wet and dry is not None:
+        hook = all_beats[0]  # the first frame shows a person with the story object
+        hook["place"] = dry["place"]
+        if not hook.get("who"):
+            hook["who"] = list(dry["who"])[:1]  # type: ignore[call-overload]
+        notes.append(f"beats[0].place: the hook moved to {dry['place']} (the first frame shows a person)")
     for i, b in enumerate(raw.get("beats", []) if isinstance(raw.get("beats"), list) else []):  # type: ignore[arg-type]
         if isinstance(b, dict) and b.get("place") in wet and b.get("who"):
             b["who"] = []
             for k in ("other_do", "other_feel"):
                 b.pop(k, None)
             notes.append(f"beats[{i}].who: nobody stands under water")
+        if isinstance(b, dict) and b.get("place") in wet and isinstance(b.get("prop"), dict):
+            b.pop("prop")  # a counter board on legs on the sea floor is absurd; the caption carries the number
+            notes.append(f"beats[{i}].prop: no board under water")
     return notes
 
 
@@ -1003,6 +1065,141 @@ def merge_lines(current: dict[str, object], lines: Sequence[dict[str, object]]) 
     for i in range(len(old), len(beats)):
         beats[i].pop("prop", None)  # a copied prop would repeat its number on the new line
     return {**current, "beats": beats}
+
+
+# ---------------------------------------------------------------- meaning: does each picture show its line?
+MEANING_ROUNDS = 2  # judge -> restage -> judge again
+MEANING_MIN_OK = 0.85  # share of shots whose picture must show what the line says
+MEANING_MIN_SCORE = 7
+
+
+def meaning_prompt(lines: Sequence[str]) -> str:
+    rows = "\n".join(f"{i}. {t}" for i, t in enumerate(lines))
+    return (
+        "The picture is the storyboard of a narrated cartoon: one frame per shot, in reading order, each labelled"
+        " with its shot number (00, 01, ...).\nThe narration, one line per shot:\n" + rows + "\n\n"
+        "Judge each frame as a viewer who hears its line: does the frame SHOW what the line says? Check the place"
+        " (a deep-sea line must be under water, an office line indoors), the thing the line names (is it in the"
+        " frame and recognisable), the people (are the right ones there; is anyone there who cannot be), any number"
+        " on a board (does it match the line), and things that make no sense (a crane in the sea, a face filling"
+        " the whole frame for a line about a machine).\n"
+        "Output JSON only: {\"shots\": [{\"shot\": 0, \"ok\": true, \"sees\": \"what the frame shows, max 12 words\","
+        " \"problem\": \"what is wrong, max 16 words, empty when ok\"}], \"score\": <1-10: would the whole film make"
+        " sense to a first-time viewer>}")
+
+
+def judge_meaning(board: Path, lines: Sequence[str], vision: Vision) -> tuple[list[tuple[int, str]], int]:
+    """([(shot, problem)], score 1-10) from the picture critic; raises AutoError/ValueError when it cannot answer."""
+    got = json_block(vision(meaning_prompt(lines), [board]), ("shots",))
+    rows = got.get("shots") if isinstance(got, dict) else None
+    if not isinstance(rows, list) or not rows:
+        raise ValueError("the picture critic returned no shots")
+    bad: list[tuple[int, str]] = []
+    for row in rows:
+        if isinstance(row, dict) and row.get("ok") is False and isinstance(row.get("shot"), int) \
+                and 0 <= row["shot"] < len(lines):
+            bad.append((row["shot"], str(row.get("problem") or row.get("sees") or "does not show the line")[:160]))
+    score = got.get("score") if isinstance(got, dict) else None
+    return bad, int(score) if isinstance(score, (int, float)) and not isinstance(score, bool) else 0
+
+
+def restage_prompt(raw: dict[str, object], bad: Sequence[tuple[int, str]]) -> str:
+    """A small job: new staging for the shots whose picture did not show their line."""
+    beats = [b for b in raw.get("beats", []) if isinstance(b, dict)]  # type: ignore[union-attr]
+    places = raw.get("places") if isinstance(raw.get("places"), dict) else {}
+    cast = raw.get("cast") if isinstance(raw.get("cast"), dict) else {}
+    place_rows = "\n".join(f"- {pid}: {spec.get('kind') if isinstance(spec, dict) else spec}, shows "
+                           f"{', '.join(spec.get('objects', []) if isinstance(spec, dict) else []) or 'nothing'}"
+                           for pid, spec in places.items())  # type: ignore[union-attr]
+    rows = "\n".join(
+        f"{i}. \"{beats[i].get('text')}\"\n   now: place={beats[i].get('place')} who={json.dumps(beats[i].get('who'))}"
+        f" do={beats[i].get('do')}\n   the picture is wrong: {why}" for i, why in bad if i < len(beats))
+    return (
+        f"A cartoon film. Its places:\n{place_rows}\nIts cast: {', '.join(f'{k} ({v})' for k, v in cast.items())}\n\n"  # type: ignore[union-attr]
+        f"These shots do not show what their line says:\n{rows}\n\n"
+        "Give each of them new staging so the picture shows the line: the place where it really happens (you may"
+        " also change a place's kind), the people on screen (\"who\": [] when nobody can be there or the line is"
+        " about a thing), and the acting.\n"
+        f"place kinds: {', '.join(brief_mod.PLACES)}\ndo: {', '.join(brief_mod.DOES)}\nfeel: {', '.join(brief_mod.FEELS)}\n"
+        "Output JSON only: {\"beats\": [{\"line\": <number>, \"place\": \"<place id>\", \"who\": [], \"do\": \"...\","
+        " \"feel\": \"...\"}], \"places\": {\"<place id>\": {\"kind\": \"<kind>\"}}} (\"places\" only for kinds you change).")
+
+
+def restage(raw: dict[str, object], bad: Sequence[tuple[int, str]], llm: Llm) -> int:
+    """Apply the model's new staging for the bad shots to the brief; returns how many beats changed."""
+    got = json_block(llm(restage_prompt(raw, bad)), ("beats",))
+    beats = [b for b in raw.get("beats", []) if isinstance(b, dict)]  # type: ignore[union-attr]
+    places = raw.get("places")
+    wanted = {i for i, _ in bad}
+    changed = 0
+    kinds = got.get("places") if isinstance(got, dict) else None
+    for pid, spec in kinds.items() if isinstance(kinds, dict) else []:
+        if isinstance(places, dict) and pid in places and isinstance(spec, dict) and isinstance(spec.get("kind"), str):
+            cur = places[pid] if isinstance(places[pid], dict) else {"kind": places[pid]}
+            places[pid] = {**cur, "kind": spec["kind"]}
+    for row in got.get("beats", []) if isinstance(got, dict) and isinstance(got.get("beats"), list) else []:
+        i = row.get("line") if isinstance(row, dict) else None
+        if not isinstance(i, int) or i not in wanted or i >= len(beats):
+            continue
+        b = beats[i]
+        if isinstance(row.get("place"), str) and isinstance(places, dict) and row["place"] in places:
+            b["place"] = row["place"]
+        if isinstance(row.get("who"), list):
+            b["who"] = [w for w in row["who"] if isinstance(w, str)][:2]
+            if len(b["who"]) < 2:  # type: ignore[arg-type]
+                b.pop("other_do", None)
+                b.pop("other_feel", None)
+        for k in ("do", "feel"):
+            if isinstance(row.get(k), str):
+                b[k] = row[k]
+        changed += 1
+    return changed
+
+
+def meaning_loop(brief_path: Path, spec_path: Path, llm: Llm, vision: Vision, storyboard: Gate, validate: Gate,
+                 log: list[str]) -> tuple[bool, Path]:
+    """Storyboard -> picture critic -> new staging for the shots that do not show their line -> again. The film goes
+    on only when the pictures make sense; (False, spec) stops it before any render."""
+    for rnd in range(MEANING_ROUNDS + 1):
+        ok, lines = storyboard(spec_path)
+        if not ok:
+            log += lines
+            return False, spec_path
+        spec = json.loads(spec_path.read_text("utf-8"))
+        texts = [str(sh.get("text", "")) for sh in spec["shots"]]
+        try:
+            bad, score = judge_meaning(spec_path.with_suffix(".board.png"), texts, vision)
+        except (ValueError, AutoError) as exc:
+            log.append(f"meaning: the picture critic could not answer ({str(exc).splitlines()[-1][:120]})")
+            return False, spec_path
+        share = 1 - len(bad) / max(1, len(texts))
+        log.append(f"meaning round {rnd + 1}: {len(texts) - len(bad)}/{len(texts)} shots show their line, score {score}/10"
+                   + ("; " + " | ".join(f"shot {i}: {why[:70]}" for i, why in bad[:3]) if bad else ""))
+        if share >= MEANING_MIN_OK and score >= MEANING_MIN_SCORE:
+            return True, spec_path
+        if rnd == MEANING_ROUNDS:
+            break
+        raw = json.loads(brief_path.read_text("utf-8"))
+        try:
+            n = restage(raw, bad, llm)
+        except (ValueError, AutoError) as exc:
+            log.append(f"meaning: restaging failed ({str(exc).splitlines()[-1][:120]})")
+            return False, spec_path
+        notes = tidy(raw)
+        try:
+            b = brief_mod.parse(raw, repair=True)
+        except brief_mod.BriefErrors as exc:
+            log.append(f"meaning: the new staging broke the brief ({exc.errors[0][:120]})")
+            return False, spec_path
+        brief_path.write_text(json.dumps(raw, indent=2, ensure_ascii=False), "utf-8")
+        spec_path.write_text(json.dumps(compose.compose(b), indent=2, ensure_ascii=False), "utf-8")
+        log.append(f"meaning: restaged {n} shot(s)" + (f"; {'; '.join(notes[:3])}" if notes else ""))
+        ok, lines = validate(spec_path)
+        if not ok:
+            log += lines
+            return False, spec_path
+    log.append("=> FAIL at meaning: the pictures still do not show what the lines say")
+    return False, spec_path
 
 
 # ---------------------------------------------------------------- other languages (the film in its main language)
@@ -1538,7 +1735,8 @@ def plan_prompt(raw: dict[str, object]) -> str:
         " give a new snake_case \"name\" and describe it for a 3D modeller in one sentence (shape, material,"
         " colours, real height in metres, what identifies it).\n"
         "Output JSON only: {\"objects\": [{\"place\": \"<a place id>\", \"use\": \"<ready-made model>\"} or"
-        " {\"place\": \"<a place id>\", \"name\": \"snake_case\", \"describe\": \"...\", \"height_m\": 12}]}")
+        " {\"place\": \"<a place id>\", \"name\": \"snake_case\", \"describe\": \"...\", \"height_m\": 12,"
+        " \"words\": [\"every word the script uses for this object, e.g. vessel, ship, it is not a word\"]}]}")
 
 
 def structure_prompt(name: str, describe: str, feedback: Sequence[str]) -> str:
@@ -1663,6 +1861,11 @@ def plan_objects(raw: dict[str, object], llm: Llm, log: list[str]) -> dict[str, 
                 and not set(name.split("_")) & TERRAIN_WORDS:
             pick = name
             todo[name] = str(it.get("describe", ""))[:400]
+            words = [str(w).lower() for w in it.get("words", []) if isinstance(w, str) and len(w) >= 3][:8] \
+                if isinstance(it.get("words"), list) else []
+            stars = raw.setdefault("object_words", {})
+            if isinstance(stars, dict):
+                stars[name] = sorted({*words, *[x for x in name.split("_") if len(x) >= 4]})
             if isinstance(custom, dict):
                 h = it.get("height_m")
                 tall = float(h) if isinstance(h, (int, float)) and 0.3 <= h <= 30 else 2.0
@@ -1762,7 +1965,8 @@ def run(work: Path, *, topic: str | None = None, brief_path: Path | None = None,
         fmt: str = "short", style: str = "story", rounds: int = 4, validate: Gate,
         storyboard: Gate | None = None, make: Gate | None = None, factcheck: bool = True,
         fetch_raw: Callable[[str], str] = raw_fetch, page_fetch: facts.Fetch | None = None,
-        sources: Sequence[str] = (), voice: Gate | None = None, lang: str = "en") -> AutoResult:
+        sources: Sequence[str] = (), voice: Gate | None = None, lang: str = "en",
+        vision: Vision | None = None) -> AutoResult:
     """topic (needs llm) or brief_path -> proven, composed, gated spec -> storyboard gates -> render.
 
     voice: the validate gate timed by the real TTS read, run once the estimate passes (None = offline)."""
@@ -1805,6 +2009,14 @@ def run(work: Path, *, topic: str | None = None, brief_path: Path | None = None,
     log += lines
     if not ok:
         return AutoResult(False, brief_path, spec_path, log)
+    if storyboard is not None and llm is not None and vision is not None and b.format == "short":
+        # shortcut: a long film's board (100+ frames) is not judged yet; judge it per chapter when long films ship
+        ok, spec_path = meaning_loop(brief_path, spec_path, llm, vision, storyboard, validate, log)
+        if not ok:
+            return AutoResult(False, brief_path, spec_path, log)
+    elif storyboard is not None:
+        log.append("meaning: not judged (needs a model that can see pictures: --llm-cmd with an adapter that reads "
+                   f"{FILES_ENV}; short films only)")
     if lang != "en":  # the English master passed every wording gate: the film is made in its main language
         if llm is None:
             return AutoResult(False, brief_path, spec_path, log + [f"=> FAIL language {lang} needs a language model"])

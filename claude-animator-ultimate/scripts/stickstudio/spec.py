@@ -472,7 +472,7 @@ def reference_errors(d: Json) -> list[tuple[str, str]]:
                 errs.append((f"{cp}.id", f"no item with id {ch['id']!r} in set {shot['set']!r}; ids: "
                                          f"{', '.join(set_items) or '(none)'}"))
                 continue
-            allowed = CHANGE_CHANNELS.get(str(item["type"]), ()) + ("at", "yaw")
+            allowed = CHANGE_CHANNELS.get(str(item["type"]), ()) + ("at", "yaw", "z")
             for chan in ch["to"]:
                 if chan not in allowed:
                     errs.append((f"{cp}.to.{chan}", f"{item['type']} {ch['id']!r} has no state {chan!r}; "

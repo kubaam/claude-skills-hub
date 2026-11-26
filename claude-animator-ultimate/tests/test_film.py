@@ -132,7 +132,7 @@ def test_timing_from_fake_words() -> None:
 # shot type -> (parts that must be inside the frame, character height / frame height range)
 FRAMING: dict[str, tuple[tuple[str, ...], tuple[float, float]]] = {
     "mcu": (("head", "eyes"), (1.25, 2.0)),
-    "reaction": (("head", "eyes"), (1.6, 3.0)),
+    "reaction": (("head", "eyes"), (1.2, 3.0)),  # head with its hat and the shoulders, never a face filling the frame
     "insert": ((), (1.5, 4.0)),
     "two_shot": (("head", "eyes", "feet"), (0.25, 0.5)),
     "ots": (("head", "eyes", "feet"), (0.3, 0.7)),
