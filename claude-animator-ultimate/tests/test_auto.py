@@ -1,0 +1,159 @@
+"""auto: one prompt -> proven facts -> brief -> gated spec, with a scripted fake model (run: python tests/test_auto.py).
+
+The fake model answers badly first (a question hook, an invented quote) to prove the loop hands the exact gate
+errors back and converges, the way a weak model would.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import sys
+import tempfile
+import urllib.parse
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import studio
+from stickstudio import auto, brief
+
+TMP = Path(tempfile.mkdtemp(prefix="auto_"))
+WIKI_TEXT = (
+    "The de Havilland Comet was the first jet airliner. Two Comets broke up in mid-air over the Mediterranean in "
+    "the first months of the year. The entire fuselage was tested in a dedicated water tank built at Farnborough. "
+    "In water-tank testing, engineers subjected G-ALYU to repeated repressurisation, and after 3,057 flight cycles "
+    "G-ALYU burst open. The crack started at the corner of a square window cut-out."
+)
+REF = "https://www.aircraftinvestigation.info/comet.html"
+REF_TEXT = ("<p>G-ALYU was submerged in a special built water tank at Farnborough. After 3057 flight cycles the "
+            "fuselage of G-ALYU burst open in the water tank.</p><p>The whole fuselage was tested in a water tank "
+            "built at Farnborough for the purpose.</p><p>Two Comets broke apart in mid-air over the Mediterranean, "
+            "within months.</p><p>" + "Background on the investigation and the aircraft type. " * 8 + "</p>")
+
+
+def fake_raw(url: str) -> str:
+    q = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+    if q.get("list") == ["search"]:
+        return json.dumps({"query": {"search": [{"title": "De Havilland Comet"}]}})
+    return json.dumps({"query": {"pages": {"1": {"title": "De Havilland Comet", "extract": WIKI_TEXT,
+                                                  "extlinks": [{"*": REF}, {"*": "https://web.archive.org/x"}]}}}})
+
+
+def fake_pages(url: str) -> str:
+    if url == REF:
+        return auto.facts.page_text(REF_TEXT)
+    if "wikipedia.org" in url:
+        return WIKI_TEXT
+    raise OSError(f"404 {url}")
+
+
+def scripted(answers: list[str]) -> auto.Llm:
+    prompts: list[str] = []
+
+    def ask(prompt: str) -> str:
+        prompts.append(prompt)
+        return answers[len(prompts) - 1]
+
+    ask.prompts = prompts  # type: ignore[attr-defined]
+    return ask
+
+
+def _good_brief() -> dict[str, object]:
+    raw = json.loads((ROOT / "examples" / "briefs" / "comet.json").read_text("utf-8"))
+    raw["facts"] = []
+    return raw
+
+
+def test_json_block_and_feedback() -> None:
+    assert auto.json_block('<think>{"x": 1}</think> Sure!\n```json\n{"a": {"b": "}"}}\n```') == {"a": {"b": "}"}}
+    fb = auto.gate_feedback(["  ERROR hook_question #0: hook is a question; make it a statement",
+                             "HOOK   FAIL 10/100 (gate 70) length=15", "  1. Add the reveal: 'You see, ...'"])
+    assert fb == ["beats[0].text: hook is a question; make it a statement (hook_question)",
+                  "HOOK FAIL 10/100 (gate 70) length=15", "fix: Add the reveal: 'You see, ...'"], fb
+
+
+def test_research_proves_facts_with_a_second_site() -> None:
+    bad = {"facts": [{"claim": "The fuselage burst after 9,999 cycles", "quote": "it exploded after many cycles"}]}
+    good = {"facts": [
+        {"claim": "After 3,057 flight cycles G-ALYU burst open", "quote": "after 3,057 flight cycles G-ALYU burst open"},
+        {"claim": "The entire fuselage was tested in a water tank built at Farnborough",
+         "quote": "The entire fuselage was tested in a dedicated water tank built at Farnborough"},
+        {"claim": "Two Comets broke up in mid-air over the Mediterranean",
+         "quote": "Two Comets broke up in mid-air over the Mediterranean"}]}
+    llm = scripted([json.dumps(bad), "```json\n" + json.dumps(good) + "\n```"])
+    log: list[str] = []
+    proven = auto.research("comet airliner", llm, "short", log, 2, fake_raw, fake_pages)
+    assert len(proven) == 3, log
+    assert all(len({auto.facts.domain(s.url) for s in f.sources}) == 2 for f in proven)
+    assert "not an exact fragment of the SOURCE TEXT" in llm.prompts[1]  # type: ignore[attr-defined]
+    assert "3057" in auto.facts.norm(proven[0].sources[1].quote)
+
+
+def test_write_loop_feeds_gate_errors_back() -> None:
+    proven = [brief.Fact("After 3,057 flight cycles G-ALYU burst open",
+                         (brief.Source("https://en.wikipedia.org/wiki/X", "after 3,057 flight cycles"),
+                          brief.Source(REF, "After 3057 flight cycles the fuselage")))]
+    weak = _good_brief()
+    weak["beats"][0]["text"] = "How does an engineer test a plane?"  # type: ignore[index]
+    weak["beats"][1]["do"] = "dance"  # type: ignore[index]
+    llm = scripted(["not json at all", json.dumps(weak), json.dumps(_good_brief())])
+    log: list[str] = []
+    (TMP / "w").mkdir(parents=True, exist_ok=True)
+    path = auto.write_brief("comet", proven, llm, "short", "story", TMP / "w", studio._validate_gate, log, 4)
+    assert path.name == "brief_r3.json", log
+    p = llm.prompts  # type: ignore[attr-defined]
+    assert "was not JSON" in p[1]
+    assert any("repaired 1 choice(s): beats[1].do: 'dance' -> 'celebrate'" in ln for ln in log), log  # no retry spent
+    assert "beats[0].text: hook is a question" in p[2], p[2][-900:]
+    assert json.loads(path.read_text("utf-8"))["facts"][0]["claim"].startswith("After 3,057")  # facts injected
+
+
+def test_run_from_a_brief_without_a_model() -> None:
+    res = auto.run(TMP / "r", brief_path=ROOT / "examples" / "briefs" / "comet.json", validate=studio._validate_gate,
+                   page_fetch=lambda u: auto.facts.page_text(
+                       "the entire fuselage was tested in a dedicated water tank. submerged in a special built water"
+                       " tank. after 3,057 flight cycles. after 3057 flight cycles G-ALYU burst open. broke up in"
+                       " mid-air while operating BOAC Flight 781. two of them broke apart in mid-air over the"
+                       " Mediterranean"))
+    assert res.ok and res.spec_path is not None and res.spec_path.is_file(), "\n".join(res.log)
+    assert any(ln.startswith("FACT   PASS") for ln in res.log)
+    bad = TMP / "bad.json"
+    raw = _good_brief()
+    raw["beats"][2]["text"] = " ".join(["word"] * 20)  # type: ignore[index]
+    bad.write_text(json.dumps(raw), "utf-8")
+    res = auto.run(TMP / "b", brief_path=bad, validate=studio._validate_gate, factcheck=False)
+    assert not res.ok and any("20 words; one sentence of at most 17" in ln for ln in res.log), res.log
+
+
+def test_llm_backends() -> None:
+    for k in ("STICKSTUDIO_LLM_CMD", "STICKSTUDIO_LLM_URL"):
+        os.environ.pop(k, None)
+    try:
+        auto.llm_from_env(None)
+        raise AssertionError("expected AutoError")
+    except auto.AutoError as exc:
+        assert "--llm-cmd" in str(exc) and "STICKSTUDIO_LLM_URL" in str(exc)
+    echo = auto.cmd_llm(f'"{sys.executable}" -c "import sys; print(sys.stdin.read().upper())"')
+    assert echo("hello").strip() == "HELLO"
+    fail = auto.cmd_llm(f'"{sys.executable}" -c "import sys; sys.exit(3)"')
+    try:
+        fail("x")
+        raise AssertionError("expected AutoError")
+    except auto.AutoError as exc:
+        assert "exit 3" in str(exc)
+
+
+if __name__ == "__main__":
+    n = 0
+    try:
+        for k, fn in list(globals().items()):
+            if k.startswith("test_") and callable(fn):
+                fn()
+                n += 1
+                print("ok", k)
+    finally:
+        shutil.rmtree(TMP, ignore_errors=True)
+    print(f"{n} tests passed")

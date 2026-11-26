@@ -1,0 +1,571 @@
+"""One prompt -> finished film, with any language model, weak or strong.
+
+The model only does two small text jobs, each checked by code and retried with the exact errors:
+1. research: pick 3-6 true facts with an exact quote from the source text the code fetched (Wikipedia), which the
+   code then proves against a second website found among the article's own references;
+2. write: fill the brief form (brief.py) from those proven facts.
+Everything else is code: compose (cameras, sets, cast, acting, props, light), the script/hook/lint gates, the
+storyboard world gates and the render. A model that writes poor JSON or a weak script gets the gate output back
+until it passes or the round budget runs out; the best passing brief wins.
+
+LLM backends (pick one; no model is bundled and nothing runs locally unless you point it there):
+- cmd: any shell command that reads the prompt on stdin and prints the answer (an AI CLI, a wrapper script);
+- url: any OpenAI-compatible /chat/completions endpoint (base URL, model and key from the environment).
+"""
+
+from __future__ import annotations
+
+import difflib
+import json
+import os
+import random
+import re
+import subprocess
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from collections.abc import Callable, Sequence
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from . import brief as brief_mod
+from . import compose, facts
+
+Llm = Callable[[str], str]
+Gate = Callable[[Path], tuple[bool, list[str]]]
+
+LLM_TIMEOUT_S = 600.0
+WIKI_API = "https://en.wikipedia.org/w/api.php"
+MATERIAL_CHARS = 14000
+# auto mode holds a model's script to the authoring guide's aim, above the render gate (70): a weak model that
+# scrapes past 70 gets the fix list back instead of shipping a flat hook (live run: "A worker stands ... 75/100")
+HOOK_BAR = 85
+SCRIPT_BAR = 85
+WORDS: dict[str, tuple[int, int]] = {"short": (80, 135), "long": (1500, 100000)}  # short: >= ~27 s read at 3 w/s
+RESEARCH_TARGET = 5  # proven facts to collect (more numbers to build the ladder from)
+EXAMPLE_BRIEF = Path(__file__).resolve().parents[2] / "examples" / "briefs" / "comet.json"
+TOP_PROBLEMS = 4  # a small model fixes a few problems per round well and drowns in fourteen
+MAX_REFERENCE_PAGES = 24
+FETCH_WORKERS = 4
+STOP = frozenset(["the", "a", "an", "of", "in", "on", "at", "to", "and", "or", "for", "with", "by", "from", "as", "is", "was", "were", "be", "been", "that", "this", "it", "its", "into", "after", "before", "their", "his", "her", "they", "them", "than", "then"])
+
+
+class AutoError(RuntimeError):
+    """The pipeline stopped; the message says at which step and why."""
+
+
+# ---------------------------------------------------------------- LLM backends
+def cmd_llm(command: str, timeout: float = LLM_TIMEOUT_S) -> Llm:
+    """Prompt on stdin, answer on stdout, through the user's own shell (so aliases and wrappers work)."""
+
+    def ask(prompt: str) -> str:
+        try:
+            r = subprocess.run(command, input=prompt, capture_output=True, text=True, encoding="utf-8",
+                               shell=True, timeout=timeout, check=False)
+        except subprocess.TimeoutExpired as exc:
+            raise AutoError(f"LLM command timed out after {timeout:.0f} s: {command}") from exc
+        if r.returncode != 0 or not r.stdout.strip():
+            raise AutoError(f"LLM command failed (exit {r.returncode}): {command}\n{r.stderr.strip()[-600:]}")
+        return r.stdout
+
+    return ask
+
+
+def url_llm(base: str, model: str, key: str | None, timeout: float = LLM_TIMEOUT_S) -> Llm:
+    """OpenAI-compatible chat completions with retries (exponential backoff + jitter, Retry-After honoured)."""
+    endpoint = base.rstrip("/") + ("" if base.rstrip("/").endswith("/chat/completions") else "/chat/completions")
+
+    def ask(prompt: str) -> str:
+        body = json.dumps({"model": model, "messages": [{"role": "user", "content": prompt}],
+                           "temperature": 0.4}).encode("utf-8")
+        headers = {"Content-Type": "application/json"}
+        if key:
+            headers["Authorization"] = f"Bearer {key}"
+        last: Exception | None = None
+        for attempt in range(4):
+            req = urllib.request.Request(endpoint, data=body, headers=headers, method="POST")
+            try:
+                with urllib.request.urlopen(req, timeout=timeout) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                return str(data["choices"][0]["message"]["content"])
+            except urllib.error.HTTPError as exc:
+                last = exc
+                if exc.code not in (429, 500, 502, 503, 504):
+                    raise AutoError(f"LLM endpoint {endpoint} answered HTTP {exc.code}: "
+                                    f"{exc.read().decode('utf-8', 'replace')[:400]}") from exc
+                wait = exc.headers.get("Retry-After") if exc.headers else None
+                delay = float(wait) if wait and wait.isdigit() else 2.0 ** attempt
+            except (urllib.error.URLError, TimeoutError, ConnectionError, KeyError, ValueError) as exc:
+                last = exc
+                delay = 2.0 ** attempt
+            time.sleep(min(60.0, delay) + random.uniform(0, 0.5))
+        raise AutoError(f"LLM endpoint {endpoint} failed after retries: {last}")
+
+    return ask
+
+
+def llm_from_env(cmd: str | None = None) -> Llm:
+    """--llm-cmd, else STICKSTUDIO_LLM_CMD, else STICKSTUDIO_LLM_URL (+ _MODEL, _KEY)."""
+    command = cmd or os.environ.get("STICKSTUDIO_LLM_CMD")
+    if command:
+        return cmd_llm(command)
+    base = os.environ.get("STICKSTUDIO_LLM_URL")
+    if base:
+        return url_llm(base, os.environ.get("STICKSTUDIO_LLM_MODEL", "auto"), os.environ.get("STICKSTUDIO_LLM_KEY"))
+    raise AutoError("no language model configured: pass --llm-cmd \"<command that reads stdin>\" or set "
+                    "STICKSTUDIO_LLM_CMD, or STICKSTUDIO_LLM_URL (+ STICKSTUDIO_LLM_MODEL, STICKSTUDIO_LLM_KEY) for "
+                    "an OpenAI-compatible endpoint")
+
+
+def json_block(text: str) -> object:
+    """The first JSON object in a model answer (code fences, prose and <think> blocks around it are ignored)."""
+    t = re.sub(r"(?s)<think>.*?</think>", "", text)
+    start = t.find("{")
+    while start != -1:
+        depth, in_str, esc = 0, False, False
+        for i in range(start, len(t)):
+            c = t[i]
+            if in_str:
+                esc = (not esc) and c == "\\"
+                if c == '"' and not esc:
+                    in_str = False
+                if c != "\\":
+                    esc = False
+                continue
+            if c == '"':
+                in_str = True
+            elif c == "{":
+                depth += 1
+            elif c == "}":
+                depth -= 1
+                if depth == 0:
+                    try:
+                        return json.loads(t[start:i + 1])
+                    except json.JSONDecodeError:
+                        break
+        start = t.find("{", start + 1)
+    raise ValueError("the answer holds no JSON object")
+
+
+# ---------------------------------------------------------------- research material
+@dataclass
+class Material:
+    title: str
+    url: str
+    text: str
+    references: list[str] = field(default_factory=list)
+
+
+def _get_json(url: str, fetch_raw: Callable[[str], str]) -> object:
+    return json.loads(fetch_raw(url))
+
+
+def raw_fetch(url: str) -> str:
+    req = urllib.request.Request(url, headers={"User-Agent": facts.USER_AGENT})
+    with urllib.request.urlopen(req, timeout=facts.TIMEOUT_S) as resp:
+        raw: bytes = resp.read(facts.MAX_BYTES)
+    return raw.decode("utf-8", "replace")
+
+
+def wikipedia(topic: str, fetch_raw: Callable[[str], str] = raw_fetch) -> Material:
+    """The best-matching English Wikipedia article: plain text and its external reference links."""
+    q = urllib.parse.urlencode({"action": "query", "list": "search", "srsearch": topic, "format": "json",
+                                "srlimit": 1})
+    hits = _get_json(f"{WIKI_API}?{q}", fetch_raw)
+    try:
+        title = str(hits["query"]["search"][0]["title"])  # type: ignore[index]
+    except (KeyError, IndexError, TypeError) as exc:
+        raise AutoError(f"Wikipedia has no article for {topic!r}; pass --brief or a more specific topic") from exc
+    q = urllib.parse.urlencode({"action": "query", "prop": "extracts|extlinks", "explaintext": 1, "titles": title,
+                                "format": "json", "ellimit": 500, "redirects": 1})
+    data = _get_json(f"{WIKI_API}?{q}", fetch_raw)
+    page = next(iter(data["query"]["pages"].values()))  # type: ignore[index]
+    text = str(page.get("extract", ""))
+    links = [str(e.get("*", "")) for e in page.get("extlinks", [])]
+    refs = [u for u in links if u.startswith(("http://", "https://")) and facts.domain(u) not in
+            ("wikipedia.org", "wikimedia.org", "wikidata.org", "archive.org", "doi.org", "worldcat.org", "jstor.org",
+             "books.google.com", "google.com")]
+    url = "https://en.wikipedia.org/wiki/" + urllib.parse.quote(title.replace(" ", "_"))
+    return Material(title, url, text, list(dict.fromkeys(refs)))
+
+
+def _content_words(text: str) -> set[str]:
+    return {w for w in facts.norm(text).split() if len(w) > 3 and w not in STOP}
+
+
+def locate(quote: str, source_norm: str, min_ratio: float = 0.85) -> str | None:
+    """The source fragment a paraphrased quote was taken from (normalised words), or None when nothing is close.
+
+    Same-length token windows (+-2 words) scored with difflib; numbers must survive unchanged, so a "close" quote
+    with another number never snaps to the source."""
+    q = facts.norm(quote).split()
+    src = source_norm.split()
+    if len(q) < 4 or not src:
+        return None
+    nums = facts.numbers(quote)
+    best: tuple[float, str] | None = None
+    first = set(q[:3]) | set(q[-3:])
+    for i, tok in enumerate(src):
+        if tok not in first:
+            continue  # anchor windows on the quote's opening or closing words: fast on 2,000-word articles
+        for n in (len(q) - 2, len(q), len(q) + 2):
+            for start in (i, i - n + 1):
+                if start < 0 or start + n > len(src):
+                    continue
+                window = src[start:start + n]
+                ratio = difflib.SequenceMatcher(None, q, window).ratio()
+                text = " ".join(window)
+                if ratio >= min_ratio and all(re.search(rf"\b{re.escape(x)}\b", text) for x in nums) \
+                        and (best is None or ratio > best[0]):
+                    best = (ratio, text)
+    return best[1] if best else None
+
+
+def second_source(claim: str, pages: dict[str, str], exclude: str) -> brief_mod.Source | None:
+    """A sentence on another website that states the claim's numbers and most of its words, as a source + quote."""
+    nums = facts.numbers(claim)
+    words = _content_words(claim)
+    best: tuple[float, str, str] | None = None
+    for url, text in pages.items():
+        if facts.domain(url) == facts.domain(exclude):
+            continue
+        for sent in re.split(r"(?<=[.!?])\s+", re.sub(r"\s+", " ", text)):
+            ns = facts.norm(sent)
+            if len(ns.split()) < 6 or any(not re.search(rf"\b{re.escape(n)}\b", ns) for n in nums):
+                continue
+            share = len(words & set(ns.split())) / max(1, len(words))
+            # a distinctive number (3+ digits) on the page is strong evidence: fewer shared words are enough
+            need = 0.3 if any(len(n.replace(" ", "")) >= 3 for n in nums) else 0.45
+            if share >= need and (best is None or share > best[0]):
+                best = (share, url, sent)
+    if best is None:
+        return None
+    words_list = best[2].split()
+    # a 20-word window around the first number (page "sentences" can be whole nav blocks without full stops)
+    at = next((i for i, w in enumerate(words_list) if nums and any(n in facts.norm(w).split() for n in nums)), 0)
+    lo = max(0, at - 10)
+    quote = " ".join(words_list[lo:lo + 20])
+    return brief_mod.Source(best[1], quote.strip(" \"'“”"))
+
+
+# ---------------------------------------------------------------- prompts
+def research_prompt(topic: str, m: Material, fmt: str, feedback: Sequence[str]) -> str:
+    fb = ("\nYour previous answer had these problems; fix every one:\n- " + "\n- ".join(feedback)) if feedback else ""
+    return (
+        f"Topic: {topic}\nSource: {m.url}\n\nSOURCE TEXT:\n{m.text[:MATERIAL_CHARS]}\n\n"
+        "Pick the 4-6 most surprising TRUE facts from the SOURCE TEXT that tell one story for a "
+        f"{'35-second Short' if fmt == 'short' else 'long video'}: a person or group does something odd, others "
+        "doubt it, and a number proves the point. Prefer facts with specific numbers.\n"
+        "For each fact copy ONE exact sentence fragment (8-25 words) from the SOURCE TEXT that states it.\n"
+        "Output JSON only: {\"facts\": [{\"claim\": \"the fact in plain words, numbers as digits\", "
+        "\"quote\": \"exact words from the source text\"}]}" + fb)
+
+
+def example_beats() -> str:
+    """The worked example a small model imitates: one line per beat of the shipped Comet brief."""
+    raw = json.loads(EXAMPLE_BRIEF.read_text("utf-8"))
+    keep = ("beat", "text", "place", "who", "do", "feel", "other_do", "other_feel", "prop")
+    rows = [json.dumps({k: b[k] for k in keep if k in b}, ensure_ascii=False) for b in raw["beats"]]
+    head = json.dumps({k: raw[k] for k in ("title", "cast", "places")}, ensure_ascii=False)
+    return head + "\n" + "\n".join(rows)
+
+
+def revise_prompt(current: dict[str, object], proven: Sequence[brief_mod.Fact], problems: Sequence[str]) -> str:
+    fl = "\n".join(f"- {f.claim}" for f in proven)
+    draft = json.dumps({k: v for k, v in current.items() if k != "facts"}, ensure_ascii=False, indent=1)
+    return (
+        f"{brief_mod.form()}\n\nProven facts (the only facts and numbers allowed):\n{fl}\n\n"
+        f"CURRENT BRIEF:\n{draft}\n\nFix ONLY these problems, keep everything else exactly as it is, and return the "
+        "full corrected JSON:\n- " + "\n- ".join(problems))
+
+
+def write_prompt(topic: str, proven: Sequence[brief_mod.Fact], fmt: str, style: str, feedback: Sequence[str]) -> str:
+    fl = "\n".join(f"- {f.claim}" for f in proven)
+    fb = ("\nYour previous brief failed these checks; fix every one and return the FULL corrected JSON:\n- "
+          + "\n- ".join(feedback)) if feedback else ""
+    return (
+        f"{brief_mod.form()}\n\nEXAMPLE of a brief that scores 95/100 (copy its shape and energy, not its topic):\n"
+        f"{example_beats()}\n\nWrite the brief for a {fmt} {style} video about: {topic}\n"
+        "The hook must show a person doing a strange, specific act (\"An engineer sinks a whole jet airliner in a"
+        " giant tank\"), never a mood (\"something feels wrong\"). The doubt beat quotes a mocker. The reveal explains"
+        " WHY in plain words. Every number you say must come from the facts.\n"
+        f"Use ONLY these proven facts (do not add other facts or numbers):\n{fl}\n"
+        "Leave \"facts\" as [] (the studio inserts the proven facts).\n"
+        f"Set \"format\": \"{fmt}\" and \"style\": \"{style}\"." + fb)
+
+
+# ---------------------------------------------------------------- the pipeline
+@dataclass
+class AutoResult:
+    ok: bool
+    brief_path: Path | None
+    spec_path: Path | None
+    log: list[str]
+
+
+def research(topic: str, llm: Llm, fmt: str, log: list[str], rounds: int,
+             fetch_raw: Callable[[str], str] = raw_fetch,
+             page_fetch: facts.Fetch | None = None, sources: Sequence[str] = ()) -> list[brief_mod.Fact]:
+    """Proven facts for the topic: model-picked quotes from Wikipedia, each backed by a second website.
+
+    sources: extra pages to search for the second website (an article whose references are only books has no
+    fetchable reference; a caller with web search passes pages here)."""
+    m = wikipedia(topic, fetch_raw)
+    m.references = list(dict.fromkeys([*sources, *m.references]))
+    log.append(f"research: Wikipedia '{m.title}' ({len(m.text)} chars, {len(m.references)} reference links)")
+    fetch = page_fetch or facts.http_fetch()
+    pages: dict[str, str] = {}
+
+    def grab(u: str) -> tuple[str, str | None]:
+        try:
+            return u, fetch(u)
+        except OSError:
+            return u, None
+
+    with ThreadPoolExecutor(max_workers=FETCH_WORKERS) as pool:
+        for u, text in pool.map(grab, m.references[:MAX_REFERENCE_PAGES]):
+            if text and len(text) > 400:
+                pages[u] = text
+    log.append(f"research: {len(pages)} reference pages readable")
+    source_norm = facts.norm(m.text)
+    feedback: list[str] = []
+    best: list[brief_mod.Fact] = []
+    for r in range(rounds):
+        try:
+            got = json_block(llm(research_prompt(topic, m, fmt, feedback)))
+            items = got.get("facts", []) if isinstance(got, dict) else []
+        except ValueError as exc:
+            feedback = [f"answer was not JSON ({exc}); output only the JSON object"]
+            continue
+        proven: list[brief_mod.Fact] = []
+        feedback = []
+        for i, it in enumerate(items if isinstance(items, list) else []):
+            claim, quote = str(it.get("claim", "")).strip(), str(it.get("quote", "")).strip()
+            if claim and facts.norm(quote) not in source_norm:
+                quote = locate(quote, source_norm) or quote  # small models paraphrase; snap to the real words
+            if not claim or facts.norm(quote) not in source_norm or len(quote.split()) < 4:
+                feedback.append(f"facts[{i}].quote is not an exact fragment of the SOURCE TEXT: {quote[:80]!r}")
+                continue
+            if any(not re.search(rf"\b{re.escape(n)}\b", facts.norm(quote)) for n in facts.numbers(claim)):
+                feedback.append(f"facts[{i}].claim has a number its quote does not state; use the quote's numbers")
+                continue
+            second = second_source(claim, pages, m.url)
+            if second is None:
+                feedback.append(f"facts[{i}] ({claim[:60]}) is not confirmed by a second website; prefer facts "
+                                "the article states with its exact numbers")
+                continue
+            proven.append(brief_mod.Fact(claim, (brief_mod.Source(m.url, quote), second)))
+        known = {facts.norm(f.claim) for f in best}
+        best += [f for f in proven if facts.norm(f.claim) not in known]  # collect across rounds
+        log.append(f"research round {r + 1}: {len(proven)} proven fact(s), {len(feedback)} rejected, "
+                   f"{len(best)} in total" + (f"; e.g. {feedback[0][:110]}" if feedback else ""))
+        if len(best) >= RESEARCH_TARGET:
+            break
+        if not feedback:
+            feedback = [f"find {RESEARCH_TARGET - len(best)} MORE facts with numbers, different from: "
+                        + "; ".join(f.claim for f in best)]
+    if len(best) < 2:
+        raise AutoError("research found fewer than 2 facts confirmed by two websites; pick another topic or write "
+                        "the brief yourself (studio.py auto --brief)")
+    return best
+
+
+def _facts_json(proven: Sequence[brief_mod.Fact]) -> list[dict[str, object]]:
+    return [{"claim": f.claim, "sources": [{"url": s.url, "quote": s.quote} for s in f.sources]} for f in proven]
+
+
+# hook score part -> (its full value, what to change); parts are printed by the validator's HOOK line
+HOOK_PARTS: dict[str, tuple[int, str]] = {
+    "length": (15, "keep the hook 5-18 words"),
+    "statement": (10, "make the hook a statement, never a question"),
+    "role": (20, "open on a person by role (A farmer..., An engineer...)"),
+    "action": (15, "give that person one strange, visible action verb right after the role"),
+    "family": (10, "use the shape: A <role> <odd act on an object>, but <twist>"),
+    "number": (5, "put one proven number in the hook"),
+    "object": (15, "name the concrete object the person acts on"),
+    "tension": (10, "add a tension word: but, never, only, without, whole, until"),
+    "abstraction": (0, "replace abstract words with things you can see"),
+    "question": (0, "remove the question"),
+    "opener": (0, "do not open with How/What/Why/Imagine/So; open on the person"),
+}
+
+
+def hook_hints(lines: Sequence[str]) -> list[str]:
+    """beats[0].text instructions for every hook score part below its full value."""
+    m = re.search(r"^HOOK\s+(?:PASS|FAIL) \d+/100 \(gate \d+\) (.*)$", "\n".join(lines), re.MULTILINE)
+    if not m:
+        return []
+    out: list[str] = []
+    for part, value in re.findall(r"(\w+)=(-?\d+)", m.group(1)):
+        full, hint = HOOK_PARTS.get(part, (0, ""))
+        if hint and int(value) < full or (hint and full == 0 and int(value) < 0):
+            out.append(f"beats[0].text: {hint}")
+    return out
+
+
+def ladder_step(n: str, top: float) -> bool:
+    """A round number below a proven one is an honest step of a number ladder (counting to 3,057 passes 2,000)."""
+    if not n.isdigit():
+        return False
+    v = int(n)
+    return 0 < v < top and len(n.rstrip("0")) <= 2
+
+
+def quality_feedback(b: brief_mod.Brief, proven: Sequence[brief_mod.Fact], lines: Sequence[str], fmt: str) -> list[str]:
+    """Auto-mode bar on top of the validator: hook/script >= 85, word budget, every spoken number proven."""
+    out: list[str] = []
+    allowed = set().union(*(facts.numbers(f.claim) for f in proven)) if proven else set()
+    top = max((float(n.replace(" ", ".")) for n in allowed), default=0.0)
+    for i, beat in enumerate(b.beats):
+        extra = {n for n in facts.numbers(beat.text) - allowed
+                 if not (beat.beat == "escalate" and ladder_step(n, top))}
+        if extra:
+            out.append(f"beats[{i}].text: says {', '.join(sorted(extra))}, which no proven fact states; use only the "
+                       "facts' numbers")
+    words = sum(len(beat.text.split()) for beat in b.beats)
+    lo, hi = WORDS[fmt]
+    if not lo <= words <= hi:
+        out.append(f"script: {words} words; write {lo}-{hi} (add or cut beats)")
+    text = "\n".join(lines)
+    for name, bar in (("HOOK", HOOK_BAR), ("SCRIPT", SCRIPT_BAR)):
+        m = re.search(rf"^{name}\s+(?:PASS|FAIL) (\d+)/100", text, re.MULTILINE)
+        if m and int(m.group(1)) < bar:
+            out.append(f"{name.lower()} scores {m.group(1)}/100; the studio needs >= {bar}")
+            if name == "HOOK":
+                out += hook_hints(lines)
+    if out:
+        out += [f"fix: {strip_examples(ln.split('. ', 1)[1])}" for ln in (x.strip() for x in lines)
+                if re.match(r"^\d+\. ", ln)][:6]
+    return out
+
+
+def score_of(lines: Sequence[str]) -> int:
+    """hook + script score from validator output (0 when a score line is missing)."""
+    text = "\n".join(lines)
+    return sum(int(m.group(1)) for m in re.finditer(r"^(?:HOOK|SCRIPT)\s+(?:PASS|FAIL) (\d+)/100", text, re.MULTILINE))
+
+
+def gate_feedback(lines: Sequence[str]) -> list[str]:
+    """Validator output -> fix instructions in brief terms ("#3" = sentence 3 = beats[3].text)."""
+    out: list[str] = []
+    for ln in lines:
+        t = ln.strip()
+        m = re.match(r"^ERROR\s+(\w+)(?: #(\d+))?: (.*)$", t)
+        if m:
+            where = f"beats[{m.group(2)}].text" if m.group(2) is not None else "script"
+            out.append(f"{where}: {m.group(3)} ({m.group(1)})")
+        elif t.startswith(("HOOK   FAIL", "SCRIPT FAIL", "SPEC   FAIL")):
+            out.append(re.sub(r"\s+", " ", t))
+        elif re.match(r"^\d+\. ", t):
+            out.append("fix: " + strip_examples(t.split(". ", 1)[1]))
+    return out[:25]
+
+
+def strip_examples(text: str) -> str:
+    """Drop quoted sample phrases and parenthesised examples from a fix (a weak model pastes them in as facts)."""
+    def keep(m: re.Match[str]) -> str:  # templates stay: they carry <slots> or the "You see," reveal opener
+        q = m.group(0)
+        return q if "<" in q or re.search(r"['\"](you see|well|yet|but)\b", q, re.IGNORECASE) else ""
+
+    t = re.sub(r"\s*\((?:[^)<]*)\)", "", text)
+    t = re.sub(r"\s*[:,]?\s*'[^']{3,}'", keep, t)
+    t = re.sub(r'\s*[:,]?\s*"[^"]{3,}"', keep, t)
+    return re.sub(r"\s+", " ", t).strip(" :;,")
+
+
+def write_brief(topic: str, proven: Sequence[brief_mod.Fact], llm: Llm, fmt: str, style: str, work: Path,
+                validate: Gate, log: list[str], rounds: int) -> Path:
+    """Model fills the brief; code validates, composes and runs every gate; the best draft so far is revised with
+    its top few problems (hill climbing: a small model improves one draft step by step instead of restarting)."""
+    feedback: list[str] = []
+    best: tuple[int, dict[str, object], list[str]] | None = None  # (score, raw brief, its problems)
+    for r in range(rounds):
+        path = work / f"brief_r{r + 1}.json"
+        if best is not None:
+            prompt = revise_prompt(best[1], proven, best[2][:TOP_PROBLEMS])
+        else:
+            prompt = write_prompt(topic, proven, fmt, style, feedback[:TOP_PROBLEMS])
+        try:
+            raw = json_block(llm(prompt))
+        except ValueError as exc:
+            feedback = [f"the answer was not JSON ({exc}); output only the JSON object"]
+            log.append(f"write round {r + 1}: no JSON")
+            continue
+        if not isinstance(raw, dict):
+            feedback = ["the answer must be one JSON object"]
+            continue
+        raw["facts"] = _facts_json(proven)
+        raw["format"], raw["style"] = fmt, style
+        path.write_text(json.dumps(raw, indent=2, ensure_ascii=False), "utf-8")
+        try:
+            b = brief_mod.parse(raw, repair=True)  # wrong choices are mapped by code, not retried by the model
+        except brief_mod.BriefErrors as exc:
+            feedback = exc.errors
+            log.append(f"write round {r + 1}: brief FAIL ({len(exc.errors)} error(s)): {exc.errors[0][:120]}")
+            continue
+        if b.repairs:
+            log.append(f"write round {r + 1}: repaired {len(b.repairs)} choice(s): " + "; ".join(b.repairs[:6]))
+        spec_path = work / f"spec_r{r + 1}.json"
+        spec_path.write_text(json.dumps(compose.compose(b), indent=2, ensure_ascii=False), "utf-8")
+        ok, lines = validate(spec_path)
+        bar = quality_feedback(b, proven, lines, fmt)
+        if ok and not bar:
+            log.append(f"write round {r + 1}: PASS")
+            return path
+        # concrete errors first (a beat, the script length), then the scores, then generic fix hints
+        feedback = sorted(dict.fromkeys(gate_feedback(lines) + bar),
+                          key=lambda f: 2 if f.startswith("fix:") else 0 if f.startswith(("beats[", "script")) else 1)
+        score = score_of(lines) - 5 * len(feedback)
+        if best is None or score > best[0]:
+            best = (score, raw, feedback)
+        log.append(f"write round {r + 1}: gates FAIL ({len(feedback)} finding(s), score {score}); top: "
+                   + " | ".join(f[:90] for f in feedback[:2]))
+    raise AutoError(f"no brief passed the gates in {rounds} rounds; last findings:\n- " + "\n- ".join(feedback[:12]))
+
+
+def run(work: Path, *, topic: str | None = None, brief_path: Path | None = None, llm: Llm | None = None,
+        fmt: str = "short", style: str = "story", rounds: int = 4, validate: Gate,
+        storyboard: Gate | None = None, make: Gate | None = None, factcheck: bool = True,
+        fetch_raw: Callable[[str], str] = raw_fetch, page_fetch: facts.Fetch | None = None,
+        sources: Sequence[str] = ()) -> AutoResult:
+    """topic (needs llm) or brief_path -> proven, composed, gated spec -> storyboard gates -> render."""
+    work.mkdir(parents=True, exist_ok=True)
+    log: list[str] = []
+    if brief_path is None:
+        if topic is None or llm is None:
+            raise AutoError("give a topic and a language model, or --brief")
+        try:
+            proven = research(topic, llm, fmt, log, rounds, fetch_raw, page_fetch, sources)
+            brief_path = write_brief(topic, proven, llm, fmt, style, work, validate, log, rounds)
+        except AutoError as exc:
+            return AutoResult(False, None, None, log + [f"=> FAIL {exc}"])
+        factcheck = False  # every fact was proven during research
+    try:
+        b = brief_mod.load(brief_path, repair=True)
+    except brief_mod.BriefErrors as exc:
+        return AutoResult(False, brief_path, None, log + ["BRIEF  FAIL", *[f"  {e}" for e in exc.errors]])
+    log += [f"repaired {x}" for x in b.repairs]
+    if factcheck:
+        rep = facts.check(b, page_fetch or facts.http_fetch(work / "factcache"))
+        log += rep.lines + [f"  {e}" for e in rep.errors]
+        if not rep.ok:
+            return AutoResult(False, brief_path, None, log)
+    spec_path = work / f"{re.sub(r'[^a-z0-9]+', '-', b.title.lower()).strip('-') or 'film'}.json"
+    spec_path.write_text(json.dumps(compose.compose(b), indent=2, ensure_ascii=False), "utf-8")
+    log.append(f"spec: {spec_path}")
+    ok, lines = validate(spec_path)
+    log += lines
+    if not ok:
+        return AutoResult(False, brief_path, spec_path, log)
+    for name, gate in (("storyboard", storyboard), ("make", make)):
+        if gate is None:
+            continue
+        ok, lines = gate(spec_path)
+        log += lines
+        if not ok:
+            log.append(f"=> FAIL at {name}")
+            return AutoResult(False, brief_path, spec_path, log)
+    log.append("=> PASS")
+    return AutoResult(True, brief_path, spec_path, log)

@@ -357,6 +357,8 @@ def world_gates(checks: dict[int, dict[str, list[float]]], indoor: Collection[in
     ]
 
 
+OCCLUDED_MAX = 0.34  # share of a shot's checked frames whose subject may sit behind a solid (glides pass props)
+FLAT_MAX = 0.8  # share of non-sky cells of one colour: above it the frame is a blank wall (calibrated: demo max 0.69)
 MASK_COLS = 12  # = VOID_GRID[0] in scripts/blender/build.py (rays per row of the world-check mask)
 SKY_LOOKALIKE_RGB = 30.0  # a near surface whose colour is this close (RGB distance) to the frame's sky reads as sky
 SKY_LOOKALIKE_MAX = 0.15  # share of near downward cells that may look like sky in any checked frame
@@ -409,6 +411,44 @@ def sky_lookalike(frames: dict[int, dict[str, tuple[Path, str]]]) -> dict[str, o
     return {"name": "sky_lookalike", "passed": worst <= SKY_LOOKALIKE_MAX,
             "detail": f"max {worst:.0%} of near surfaces below the horizon share the sky colour (<= "
                       f"{SKY_LOOKALIKE_MAX:.0%})" + (f", worst {worst_at}" if worst_at else "")}
+
+
+def flat_share(still: Path, mask: str) -> float:
+    """Share of the non-sky mask cells within 12 RGB of the frame's most common non-sky colour."""
+    if not still.is_file() or not mask or len(mask) % MASK_COLS:
+        return 0.0
+    rows = len(mask) // MASK_COLS
+    with Image.open(still) as im:
+        img = im.convert("RGB")
+    cells = [_cell_rgb(img, k % MASK_COLS, k // MASK_COLS, rows) for k, c in enumerate(mask) if c != "s"]
+    if not cells:
+        return 0.0
+    return max(sum(1 for d in cells if math.dist(c, d) < 12.0) for c in cells) / len(cells)
+
+
+def view_gates(checks: dict[int, dict[str, list[float]]],
+               frames: dict[int, dict[str, tuple[Path, str]]]) -> list[dict[str, object]]:
+    """subject_visible (no prop or wall between the lens and the shot's target) and frame_detail (no blank frame:
+    demo storyboard v1 of the composer showed a pure white fuselage and a barrel in front of a counter insert)."""
+    hidden: list[str] = []
+    for i, per in sorted(checks.items()):
+        rows = [r for r in per.values() if len(r) > 4]
+        share = sum(r[4] for r in rows) / len(rows) if rows else 0.0
+        if share > OCCLUDED_MAX:
+            hidden.append(f"{i} ({share:.0%} frames)")
+    worst, worst_at = 0.0, ""
+    for i, per in sorted(frames.items()):
+        for fr, (still, mask) in sorted(per.items()):
+            f = flat_share(still, mask)
+            if f > worst:
+                worst, worst_at = f, f"shot {i} frame {fr}"
+    return [
+        {"name": "subject_visible", "passed": not hidden,
+         "detail": "every shot sees its subject" if not hidden else f"a solid hides the subject in shot {', '.join(hidden)}"},
+        {"name": "frame_detail", "passed": worst <= FLAT_MAX,
+         "detail": f"max {worst:.0%} of a frame is one flat colour (<= {FLAT_MAX:.0%})"
+                   + (f", worst {worst_at}" if worst_at else "")},
+    ]
 
 
 def _sky_frames(dirs: dict[int, Path]) -> dict[int, dict[str, tuple[Path, str]]]:
@@ -924,7 +964,8 @@ def make(spec_path: str | Path, out_dir: str | Path, stills_only: bool = False, 
         t0 = time.monotonic()
         result.stills = render_stills(film, [plans[i] for i in picked], out / "stills", workers or BLENDER_WORKERS)
         sdirs = {i: out / "stills" / f"{i:02d}" for i in picked}
-        report["world_check"] = world_gates(_world_checks(sdirs), indoor_shots(film)) + [sky_lookalike(_sky_frames(sdirs))]
+        wc, sf = _world_checks(sdirs), _sky_frames(sdirs)
+        report["world_check"] = world_gates(wc, indoor_shots(film)) + [sky_lookalike(sf)] + view_gates(wc, sf)
         clock.lap("blender", t0)
     else:
         t0 = time.monotonic()
@@ -936,7 +977,8 @@ def make(spec_path: str | Path, out_dir: str | Path, stills_only: bool = False, 
         for row, (_, cached) in zip(shot_rows, done):
             row["cached"] = cached
         sdirs = {p.timing.index: out / "shots" / f"{p.timing.index:02d}" for p in plans}
-        wgates = world_gates(_world_checks(sdirs), indoor_shots(film)) + [sky_lookalike(_sky_frames(sdirs))]
+        wc, sf = _world_checks(sdirs), _sky_frames(sdirs)
+        wgates = world_gates(wc, indoor_shots(film)) + [sky_lookalike(sf)] + view_gates(wc, sf)
         slug = re.sub(r"[^a-z0-9]+", "-", film.title.lower()).strip("-") or "film"
         t0 = time.monotonic()
         fps_ = [(out / "shots" / f"{p.timing.index:02d}" / "fingerprint.txt").read_text("utf-8") for p in plans]
@@ -1027,7 +1069,8 @@ def storyboard(spec_path: str | Path, out_png: str | Path, words: Sequence[Word]
         plans = [p for p in plans if p.timing.index in keep]
     stills = render_stills(film, plans, work / "stills")
     sdirs = {p.timing.index: work / "stills" / f"{p.timing.index:02d}" for p in plans}
-    gates = world_gates(_world_checks(sdirs), indoor_shots(film)) + [sky_lookalike(_sky_frames(sdirs))]
+    wc, sf = _world_checks(sdirs), _sky_frames(sdirs)
+    gates = world_gates(wc, indoor_shots(film)) + [sky_lookalike(sf)] + view_gates(wc, sf)
     (work / "world_check.json").write_text(json.dumps(gates, indent=1), "utf-8")
     tw = w // 2
     th = h // 2

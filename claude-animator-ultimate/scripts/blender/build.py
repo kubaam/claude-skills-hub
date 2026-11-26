@@ -1514,9 +1514,13 @@ def build(plan: dict, out_dir: Path) -> Animator:
 NEAR_HIT_M = 60.0  # downward hits closer than this get no fog: their colour must never match the sky
 
 
-def world_check(sc: bpy.types.Scene, ground_r: float) -> tuple[list[float], str]:
-    """[void, ground, sky, cam_z]: share of camera rays that look below the horizon at a spot where ground should be
-    but hit nothing (a hole in the world), that look down, and that look up into empty sky; plus a row-major cell
+OCCLUDED_SHARE = 0.7  # the aim ray hitting something before 70 % of the way: a prop stands in front of the subject
+
+
+def world_check(sc: bpy.types.Scene, ground_r: float, target: Vector | None = None) -> tuple[list[float], str]:
+    """[void, ground, sky, cam_z, occluded]: share of camera rays that look below the horizon at a spot where ground
+    should be but hit nothing (a hole in the world), that look down, and that look up into empty sky; occluded = 1
+    when the ray from the lens to the shot's target hits a solid well before the target; plus a row-major cell
     mask (top row first): 'n' a near downward hit, 's' sky, '.' anything else (for the sky-lookalike colour gate)."""
     cam = sc.camera
     dg = bpy.context.evaluated_depsgraph_get()
@@ -1547,7 +1551,13 @@ def world_check(sc: bpy.types.Scene, ground_r: float) -> tuple[list[float], str]
                 cell = "s"
             mask.append(cell)
     n = float(nx * ny)
-    return [round(void / n, 4), round(down / n, 4), round(sky / n, 4), round(org.z, 3)], "".join(mask)
+    occluded = 0.0
+    if target is not None and (target - org).length > 0.3:
+        to = target - org
+        res = sc.ray_cast(dg, org, to.normalized(), distance=to.length)
+        if res[0] and (res[1] - org).length < OCCLUDED_SHARE * to.length:
+            occluded = 1.0
+    return [round(void / n, 4), round(down / n, 4), round(sky / n, 4), round(org.z, 3), occluded], "".join(mask)
 
 
 def _ground_radius(plan: dict) -> float:
@@ -1594,7 +1604,8 @@ def main() -> None:
         for fr in checked:
             sc.frame_set(fr)
             anim(sc)
-            checks[str(fr)], masks[str(fr)] = world_check(sc, gr)
+            target = Vector(lerp_list(plan["camera"]["frames"], fr - 1)[3:6])
+            checks[str(fr)], masks[str(fr)] = world_check(sc, gr, target)
         # merged: a resumed render keeps the frames checked before the crash
         for name, new in (("world_check.json", checks), ("world_mask.json", masks)):
             wc = out_dir / name

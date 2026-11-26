@@ -1,0 +1,274 @@
+"""Compile a brief (brief.py) into a complete film spec: the craft a weak writer model cannot do.
+
+Deterministic: the same brief always gives the same spec. Rules encoded here (from look-research.md,
+craft-playbook.md and the authoring guide):
+- camera per beat (hook MCU, setup wide, doubt two-shot, escalation alternates env/insert/OTS/low, reveal MCU at
+  night, payoff wide), never the same camera type twice in a row; an insert looks at the beat's story prop;
+- every place is a set with its location palette (the set dresser and closed world fill the rest at render time),
+  its big story objects behind the action and its story props beside the hero;
+- every character gets a role look with a distinct colour and silhouette; acting = one pose or action per beat,
+  plus a take on the word where a story prop changes;
+- light per beat (studio indoors, night for the reveal), music mood per style, chapters for long form.
+"""
+
+from __future__ import annotations
+
+from .brief import ROLES, Beat, Brief, Prop
+from .dress import RADIUS
+
+Json = dict[str, object]
+
+SHIRTS: tuple[str, ...] = ("#2d6cdf", "#d9482f", "#2f9e44", "#7a3b8f", "#d9a441")
+RECOLOUR = frozenset({"tshirt", "hoodie", "dress", "robe", "tunic"})  # outfits whose main colour is the shirt
+INDOOR = frozenset({"office", "home"})
+GROUND = {"airfield": "asphalt", "test_facility": "stone", "town": "asphalt", "road": "grass", "nature": "grass",
+          "beach": "sand", "farm": "field"}
+MOOD = {"story": "curious", "explainer": "curious", "whatif": "mystery"}
+
+# do -> (pose, action)
+ACTS: dict[str, tuple[str, str]] = {
+    "stand": ("stand", "none"), "talk": ("stand", "talk"), "explain": ("explain", "talk"), "point": ("point", "none"),
+    "laugh": ("hands_hips", "none"), "mock": ("arms_crossed", "none"), "think": ("thinking_chin", "none"),
+    "walk": ("stand", "walk"), "run": ("stand", "run"), "pump": ("stand", "pump"), "work": ("stand", "work"),
+    "cheer": ("cheer", "none"), "shocked": ("surprised", "none"), "scared": ("scared", "none"),
+    "sad": ("dejected", "none"), "angry": ("angry", "none"), "shrug": ("shrug", "none"),
+    "facepalm": ("facepalm", "none"), "present": ("present", "none"), "wave": ("stand", "wave"),
+    "fall": ("stand", "fall"), "carry": ("carry_box", "none"), "sneak": ("stand", "sneak"),
+    "celebrate": ("celebrate_jump", "none"), "salute": ("salute", "none"), "phone": ("phone", "none"),
+    "kneel": ("kneel", "none"), "hide": ("hide", "none"),
+}
+MOVES: dict[str, tuple[tuple[float, float], tuple[float, float]]] = {  # do -> (from, to) on the stage
+    "walk": ((-1.6, 0.0), (1.6, 0.2)), "run": ((-6.0, 0.0), (6.0, 0.3)), "sneak": ((-0.9, 0.0), (0.9, 0.1)),
+}
+REACT_ON_CHANGE = frozenset({"stand", "talk", "explain", "think", "point", "mock", "laugh"})
+# preferred camera per beat, in order of preference; the first that differs from the previous shot wins
+CAMERAS: dict[str, tuple[str, ...]] = {
+    "hook": ("mcu", "low", "wide"),
+    "bridge": ("wide", "env_move", "low"),
+    "setup": ("wide", "two_shot", "low"),
+    "doubt": ("two_shot", "reaction", "ots", "mcu"),
+    "escalate": ("env_move", "insert", "ots", "low", "mcu"),
+    "rehook": ("mcu", "low", "wide"),
+    "reveal": ("mcu", "reaction", "low"),
+    "payoff": ("low", "wide", "env_move"),  # a low hero angle keeps the payoff character big, story object behind
+}
+PROP_SPOT: dict[str, tuple[float, float]] = {"counter": (1.6, 1.4), "gauge": (-1.4, 1.1), "sign": (-2.3, 1.8)}
+PROP_Z: dict[str, float] = {"counter": 1.75, "gauge": 1.3, "sign": 1.85}  # height of the readable face
+INSERT_FROM: dict[str, tuple[float, float, float]] = {  # lens offset from the insert target, and its lens (mm)
+    "counter": (0.5, -3.8, -0.1), "gauge": (-0.4, -3.0, 0.0), "sign": (-0.5, -4.2, -0.1), "crack": (0.4, -7.25, -0.25)}
+INSERT_LENS: dict[str, float] = {"counter": 35.0, "gauge": 40.0, "sign": 35.0, "crack": 30.0}
+PUMP_SPOT = (0.75, 0.05)
+OTHER_AT = (2.2, 0.3)
+OBJECT_X = (0.0, -15.0, 15.0)
+
+
+def _look(role: str, index: int) -> Json:
+    look: Json = {"style": "cartoon", "proportions": "cartoon", "seed": 3 + 4 * index, "accent": SHIRTS[(index + 2) % 5]}
+    preset = dict(ROLES[role])
+    height = preset.pop("height", None)
+    look.update(preset)
+    if preset.get("outfit") in RECOLOUR:
+        look["shirt"] = SHIRTS[index % len(SHIRTS)]
+    if height is not None:
+        look["height_hint"] = height
+    return look
+
+
+def _cast(brief: Brief) -> Json:
+    cast: Json = {}
+    for i, (cid, role) in enumerate(brief.cast.items()):
+        look = _look(role, i)
+        height = look.pop("height_hint", None)
+        member: Json = {"look": look}
+        if height is not None:
+            member["height"] = height
+        cast[cid] = member
+    return cast
+
+
+def _object_items(place: str, objects: tuple[str, ...], crack_ids: dict[str, str]) -> list[Json]:
+    """Big story objects behind the stage (+y), spread left/right; an airliner sits in a tank when both are listed."""
+    items: list[Json] = []
+    tank_at: tuple[float, float] | None = None
+    slot = 0
+    jet_at: tuple[float, float] | None = None
+    objects = tuple("tank" if o == "test_pool" else o for o in objects)  # brief name -> set item type
+    for obj in sorted(objects, key=lambda o: o != "tank"):  # the tank first: an airliner goes inside it
+        r = RADIUS.get(obj, 2.0)
+        at = (OBJECT_X[slot % len(OBJECT_X)], round(3.5 + r * (0.6 if obj in ("airliner", "tank") else 1.0), 2))
+        if obj == "airliner":
+            if jet_at is None and tank_at is None:
+                jet_at = at
+                slot += 1
+            continue  # added below, inside the tank when there is one
+        slot += 1
+        item: Json = {"type": obj, "at": list(at)}
+        if obj == "tank":
+            item.update({"size": [36, 18, 1.6], "level": 1.45})
+            tank_at = at
+        items.append(item)
+    if "airliner" in objects:
+        in_tank = tank_at is not None
+        spot = tank_at or jet_at or (0.0, 13.1)
+        jet: Json = {"type": "airliner", "length": 30, "yaw": 0, "windows": "square", "at": list(spot),
+                     "z": 0.25 if in_tank else 0.0}
+        if place in crack_ids:
+            jet.update({"id": crack_ids[place], "crack": 4, "crack_len": 0})
+        items.append(jet)
+    return items
+
+
+def _sets(brief: Brief) -> Json:
+    crack_ids = {b.place: b.prop.id for b in brief.beats if b.prop is not None and b.prop.kind == "crack"}
+    props: dict[str, dict[str, Prop]] = {}
+    for b in brief.beats:
+        if b.prop is not None and b.prop.kind != "crack":
+            props.setdefault(b.place, {}).setdefault(b.prop.id, b.prop)
+    pumps = {b.place for b in brief.beats if b.do == "pump" or (len(b.who) > 1 and b.other_do == "pump")}
+    sets: Json = {}
+    for pid, kind in brief.places.items():
+        items: list[Json] = []
+        if kind in INDOOR:
+            items.append({"type": "room", "size": [9, 7, 3.2]})
+        else:
+            items.append({"type": "ground", "kind": GROUND.get(kind, "grass"), "blades": kind in ("nature", "farm")})
+        items += _object_items(pid, brief.objects.get(pid, ()), crack_ids)
+        for n, (prop_id, prop) in enumerate(props.get(pid, {}).items()):
+            x, y = PROP_SPOT[prop.kind]
+            x += n * 0.4 if prop.kind == "counter" else 0.0
+            item: Json = {"type": prop.kind, "id": prop_id, "at": [x, y], "yaw": -12 if x > 0 else 12}
+            if prop.kind == "counter":
+                item.update({"label": prop.label or "COUNT", "value": 0})
+            elif prop.kind == "gauge":
+                item["value"] = 0.1
+            else:
+                item.update({"text": prop.label, "size": [1.8, 0.9]})
+            items.append(item)
+        if pid in pumps:
+            items.append({"type": "hand_pump", "id": f"pump_{pid}", "at": list(PUMP_SPOT), "yaw": 40, "rate": 1.1})
+        sets[pid] = {"world": {"preset": "studio" if kind in INDOOR else "day"}, "dress": kind, "items": items}
+    return sets
+
+
+def _actor(cid: str, do: str, feel: str, at: tuple[float, float], facing: str) -> Json:
+    pose, action = ACTS[do]
+    a: Json = {"id": cid, "at": list(at), "expr": feel}
+    if do in MOVES:
+        (fx, fy), (tx, ty) = MOVES[do]
+        a["at"], a["to"] = [at[0] + fx, at[1] + fy], [at[0] + tx, at[1] + ty]
+    else:
+        a["pose"] = pose
+        a["facing"] = facing
+    if action != "none":
+        a["action"] = action
+    return a
+
+
+def _prop_point(brief: Brief, b: Beat) -> list[float] | None:
+    """World point an insert camera looks at: the beat's story prop (or the crack on the airliner)."""
+    if b.prop is None:
+        return None
+    if b.prop.kind == "crack":
+        for item in _object_items(b.place, brief.objects.get(b.place, ()), {b.place: b.prop.id}):
+            at = item["at"]
+            if item["type"] == "airliner" and isinstance(at, list):
+                return [float(at[0]) - 2.3, float(at[1]) - 1.75, 2.95]  # crack window 4 on the near side
+        return None
+    px, py = PROP_SPOT[b.prop.kind]
+    return [px, py, PROP_Z[b.prop.kind]]
+
+
+def _camera(beat: Beat, kind: str, look: list[float] | None, place_objects: tuple[str, ...]) -> Json:
+    cam: Json = {"type": kind}
+    if kind == "insert" and look is not None and beat.prop is not None:
+        # an explicit lens a few metres in front of the readable face: a preset insert sits 1.8 m from the point,
+        # inside the tank water for a crack on a sunk plane, or behind a dressed barrel for a counter
+        ox, oy, oz = INSERT_FROM[beat.prop.kind]
+        cam.update({"look_at": look, "from": [round(look[0] + ox, 2), round(look[1] + oy, 2), round(look[2] + oz, 2)],
+                    "lens": INSERT_LENS[beat.prop.kind], "move": "push_in"})
+    elif not beat.who:
+        cam["type"] = "env_move" if kind != "wide" else "wide"
+        cam["look_at"] = [0.0, 12.0, 2.5] if place_objects else [0.0, 2.0, 1.2]
+    else:
+        cam["look_at"] = beat.who[0]
+    return cam
+
+
+def _pick_camera(b: Beat, prev: str | None, has_prop: bool) -> str:
+    prefs = list(CAMERAS[b.beat])
+    if b.beat == "escalate" and has_prop:
+        prefs.remove("insert")
+        prefs.insert(0, "insert")
+    two = len(b.who) > 1
+    usable = [c for c in prefs if (c not in ("two_shot", "ots") or two) and (c != "insert" or has_prop)
+              and (c not in ("mcu", "reaction") or b.who)]
+    for c in usable:
+        if c != prev:
+            return c
+    return usable[0] if usable else "wide"
+
+
+def _light(b: Beat) -> str | None:
+    """Per-shot light override (None = the set's preset)."""
+    if b.light != "auto":
+        return b.light
+    if b.beat == "reveal":
+        return "night"
+    return None
+
+
+def _change(b: Beat) -> list[Json]:
+    p = b.prop
+    if p is None or p.value is None or p.on_word is None or p.kind == "sign":
+        return []
+    if p.kind == "crack":
+        to: Json = {"rip": 1} if p.value >= 1 else {"crack_len": round(p.value, 3)}
+        return [{"id": p.id, "at": f"word:{p.on_word}", "dur": 0 if p.value >= 1 else 1.5, "to": to}]
+    value: float | int = int(p.value) if p.kind == "counter" else round(p.value, 3)
+    return [{"id": p.id, "at": f"word:{p.on_word}", "dur": 1.2 if p.kind == "counter" else 0.8, "to": {"value": value}}]
+
+
+def compose(brief: Brief) -> Json:
+    """The full film spec (a dict that spec.parse accepts) for a validated brief."""
+    shots: list[Json] = []
+    prev: str | None = None
+    for b in brief.beats:
+        cam_type = _pick_camera(b, prev, b.prop is not None and b.prop.kind != "sign")
+        prev = cam_type
+        actors: list[Json] = []
+        if b.who:
+            two = len(b.who) > 1
+            hero = _actor(b.who[0], b.do, b.feel, (0.0, 0.0), "right" if two else "camera")
+            if b.do == "pump":
+                hero["facing"] = "right"
+            if b.prop is not None and b.prop.on_word and b.do in REACT_ON_CHANGE:
+                hero["keys"] = [{"at": f"word:{b.prop.on_word}", "pose": "point", "expr": "shocked", "take": "snap"}]
+            actors.append(hero)
+            if two:
+                actors.append(_actor(b.who[1], b.other_do, b.other_feel, OTHER_AT, "left"))
+        shot: Json = {"text": b.text, "set": b.place, "beat": b.beat,
+                      "camera": _camera(b, cam_type, _prop_point(brief, b), brief.objects.get(b.place, ())),
+                      "actors": actors}
+        light = _light(b)
+        if light is not None:
+            shot["light"] = light
+        changes = _change(b)
+        if changes:
+            shot["changes"] = changes
+        if b.chapter:
+            shot["chapter"] = {"title": b.chapter}
+        shots.append(shot)
+    sources = "; ".join(f"{f.claim} ({', '.join(s.url for s in f.sources)})" for f in brief.facts)
+    return {
+        "title": brief.title,
+        "style": "explainer" if brief.style == "explainer" else "story",
+        "format": {"kind": brief.format, "width": 1080, "height": 1920, "fps": 30},
+        "fact_source": sources,
+        "quality": "preview",
+        "voice": {"enabled": True, "voice": brief.voice, "rate": "auto"},
+        "music": {"enabled": True, "mood": MOOD[brief.style], "seed": 4},
+        "captions": {"enabled": True, "keywords": []},
+        "cast": _cast(brief),
+        "sets": _sets(brief),
+        "shots": shots,
+    }

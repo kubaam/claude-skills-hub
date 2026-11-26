@@ -317,6 +317,14 @@ def test_sky_lookalike_gate() -> None:
         gate = render.sky_lookalike({0: {"1": (still, mask)}})
         assert gate["passed"] is (name == "good"), (name, gate)
 
+def test_continue_into_wide_keeps_a_sane_lens() -> None:
+    # regression: the framing guard judged a camera.continue glide's first frames (still on the previous MCU) and
+    # widened the long example's farm wide to a 1.9 mm lens: an empty field, the farmer a dot
+    film, _, _ = render.directed(ROOT / "examples" / "long-8min.json")
+    plans = plan.plan_film(film, plan.shot_timings(film)[:3])
+    rows = plans[1].camera.rows
+    assert min(r[6] for r in rows[len(rows) // 3:]) >= 0.6 * plan.PRESETS["wide"].lens, [round(r[6], 1) for r in rows[::10]]
+
 
 
 if __name__ == "__main__":

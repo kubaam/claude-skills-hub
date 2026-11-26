@@ -15,6 +15,9 @@ Commands
   qa MP4 [--spec SPEC]         technical QA gates + pacing gate + contact sheet on a rendered video
   package SPEC OUT_DIR [--video MP4]
                                Shorts upload package: 5 titles, description, hashtags, tags, cover + thumbnail
+  auto "TOPIC" | --brief B.json [--llm-cmd CMD] [--format short|long] [--no-render]
+                               one prompt -> film: research (proven facts), brief, compose, gates, render
+  brief-form                   print the fill-in brief form any AI (even a small one) can complete
   poses | expressions | accessories | sets | sfx | moods
                                list the vocabularies a spec may use
   search | read | ship         delegate to scripts/animator-ultimate.py (knowledge base and noter2 ship)
@@ -476,6 +479,82 @@ def cmd_make(a: argparse.Namespace) -> int:
     return 0 if res.qa_passed else 2
 
 
+def _validate_gate(path: Path) -> tuple[bool, list[str]]:
+    res = validate_spec(path)
+    return res.ok, res.lines
+
+
+def _storyboard_gate(path: Path) -> tuple[bool, list[str]]:
+    from stickstudio.render import storyboard
+
+    try:
+        out = storyboard(path, path.with_suffix(".board.png"))
+    except _render_errors() as exc:
+        return False, [f"STORYBOARD FAIL {exc}"]
+    lines = [f"storyboard: {out}"]
+    wc = out.with_suffix("") / "world_check.json"
+    gates = json.loads(wc.read_text("utf-8")) if wc.is_file() else []
+    lines += [f"{'PASS' if g['passed'] else 'FAIL'} {g['name']}: {g['detail']}" for g in gates]
+    return bool(gates) and all(g["passed"] for g in gates), lines
+
+
+def _make_gate(final: bool) -> Callable[[Path], tuple[bool, list[str]]]:
+    def gate(path: Path) -> tuple[bool, list[str]]:
+        from stickstudio.render import FilmLintError, make
+
+        spec_path = path
+        if final:
+            raw = json.loads(path.read_text("utf-8"))
+            raw["quality"] = "final"
+            spec_path = path.with_name(path.stem + ".final.json")
+            spec_path.write_text(dump_spec(raw), "utf-8")
+        out_dir = path.parent / "render"
+        try:
+            res = make(spec_path, out_dir)
+        except FilmLintError as exc:
+            return False, [f"MAKE   FAIL gates before rendering: {exc}"]
+        except _render_errors() as exc:
+            return False, [f"MAKE   FAIL render: {exc}"]
+        report = json.loads(res.report.read_text("utf-8"))
+        lines = _gate_lines("QA", report.get("qa")) + _gate_lines("PACING", report.get("pacing"))
+        lines.append(f"video: {res.video}")
+        if res.qa_passed:
+            pk = argparse.Namespace(spec=str(path), out_dir=str(out_dir / "package"), video=str(res.video),
+                                    style="story", font=None, cover_text=None)
+            cmd_package(pk)
+        return res.qa_passed, lines
+
+    return gate
+
+
+def cmd_brief_form(_: argparse.Namespace) -> int:
+    from stickstudio.brief import form
+
+    print(form())
+    return 0
+
+
+def cmd_auto(a: argparse.Namespace) -> int:
+    from stickstudio import auto
+
+    if not a.topic and not a.brief:
+        raise CliError("give a TOPIC or --brief B.json")
+    slug = "".join(c if c.isalnum() else "-" for c in (a.topic or Path(a.brief).stem).lower()).strip("-")[:48]
+    work = Path(a.out) if a.out else OUT_ROOT / "auto" / (slug or "film")
+    try:
+        llm = None if a.brief else auto.llm_from_env(a.llm_cmd)
+        res = auto.run(work, topic=a.topic, brief_path=Path(a.brief) if a.brief else None, llm=llm,
+                       fmt=a.format, style=a.style, rounds=a.rounds, validate=_validate_gate,
+                       storyboard=None if a.no_storyboard else _storyboard_gate,
+                       make=None if a.no_render else _make_gate(a.final), factcheck=not a.no_factcheck,
+                       sources=a.source or ())
+    except auto.AutoError as exc:
+        raise CliError(str(exc)) from exc
+    print("\n".join(res.log))
+    print(f"brief: {res.brief_path}\nspec: {res.spec_path}\nwork: {work}")
+    return 0 if res.ok else 1
+
+
 def cmd_qa(a: argparse.Namespace) -> int:
     from stickstudio import retention
     from stickstudio.qa import QAError, contact_sheet, run_gates
@@ -703,6 +782,22 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--final", action="store_true", help="quality final (full Blender samples) instead of the spec's")
     p.add_argument("--force", action="store_true", help="render even when lint or the retention gate fails")
     p.add_argument("--shots", type=_parse_shots, help="re-render only these shot indices (others reuse the cache)")
+    p = add("auto", cmd_auto, "one prompt -> film: proven facts, brief, compose, every gate, storyboard, render")
+    p.add_argument("topic", nargs="?", help="what the video is about (needs a language model)")
+    p.add_argument("--brief", help="a filled brief JSON (no language model needed)")
+    p.add_argument("--llm-cmd", help="shell command that reads a prompt on stdin and prints the answer "
+                                     "(default: STICKSTUDIO_LLM_CMD, or STICKSTUDIO_LLM_URL for an OpenAI-compatible API)")
+    p.add_argument("--format", choices=("short", "long"), default="short")
+    p.add_argument("--style", choices=("story", "explainer", "whatif"), default="story")
+    p.add_argument("--rounds", type=int, default=8, help="model retries per step with the gate feedback")
+    p.add_argument("--out", help="work dir (default examples/_out/auto/<topic>)")
+    p.add_argument("--no-storyboard", action="store_true")
+    p.add_argument("--no-render", action="store_true", help="stop after the storyboard gates")
+    p.add_argument("--final", action="store_true", help="final quality render")
+    p.add_argument("--no-factcheck", action="store_true", help="skip fetching the brief's sources (offline drafts)")
+    p.add_argument("--source", action="append", help="extra web page to confirm facts against (repeatable); "
+                                                     "use when the topic's Wikipedia references are books")
+    add("brief-form", cmd_brief_form, "print the brief form a model fills in for `auto --brief`")
     p = add("qa", cmd_qa, "QA gates + pacing gate + contact sheet on a rendered MP4")
     p.add_argument("mp4")
     p.add_argument("--spec", help="the spec it was rendered from (format targets + narration-aware pacing)")

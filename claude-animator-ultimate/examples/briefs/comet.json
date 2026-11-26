@@ -1,0 +1,190 @@
+{
+  "title": "Why Plane Windows Are Round",
+  "format": "short",
+  "style": "story",
+  "facts": [
+    {
+      "claim": "The whole Comet fuselage was tested in a water tank built at Farnborough",
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/De_Havilland_Comet",
+          "quote": "the entire fuselage was tested in a dedicated water tank"
+        },
+        {
+          "url": "https://www.aircraftinvestigation.info/airplanes/DH_Comet_I_accident_report.html",
+          "quote": "submerged in a special built water tank"
+        }
+      ]
+    },
+    {
+      "claim": "The test fuselage burst open after 3,057 flight cycles",
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/De_Havilland_Comet",
+          "quote": "after 3,057 flight cycles"
+        },
+        {
+          "url": "https://www.aircraftinvestigation.info/airplanes/DH_Comet_I_accident_report.html",
+          "quote": "after 3057 flight cycles G-ALYU burst open"
+        }
+      ]
+    },
+    {
+      "claim": "Two Comet jets broke apart in mid-air over the Mediterranean",
+      "sources": [
+        {
+          "url": "https://en.wikipedia.org/wiki/De_Havilland_Comet",
+          "quote": "broke up in mid-air while operating BOAC Flight 781"
+        },
+        {
+          "url": "https://travelandtannins.com/why-airplane-windows-are-round-not-square-the-1954-disasters-that-killed-56-people-and-changed-aviation-forever/",
+          "quote": "two of them broke apart in mid-air over the Mediterranean"
+        }
+      ]
+    }
+  ],
+  "cast": {
+    "eng": "engineer",
+    "boss": "boss",
+    "kid": "kid"
+  },
+  "places": {
+    "tank": {
+      "kind": "test_facility",
+      "objects": [
+        "test_pool",
+        "airliner",
+        "tower_crane"
+      ]
+    },
+    "office": {
+      "kind": "office"
+    },
+    "gate": {
+      "kind": "airfield",
+      "objects": [
+        "airliner"
+      ]
+    }
+  },
+  "beats": [
+    {
+      "beat": "hook",
+      "text": "An engineer sinks a whole jet airliner in a giant tank and pumps it like a balloon.",
+      "place": "tank",
+      "who": [
+        "eng"
+      ],
+      "do": "pump",
+      "feel": "determined"
+    },
+    {
+      "beat": "bridge",
+      "text": "You see, the first jet airliners keep breaking apart in the sky, and nobody knows why.",
+      "place": "gate",
+      "who": [],
+      "do": "stand",
+      "feel": "neutral"
+    },
+    {
+      "beat": "doubt",
+      "text": "His boss laughs, \"Planes fly in air, kid, not in bathwater!\"",
+      "place": "office",
+      "who": [
+        "boss",
+        "eng"
+      ],
+      "do": "laugh",
+      "feel": "laugh",
+      "other_do": "stand",
+      "other_feel": "determined"
+    },
+    {
+      "beat": "escalate",
+      "text": "So the pumps squeeze the cabin once per pretend flight, a thousand times.",
+      "place": "tank",
+      "who": [
+        "eng"
+      ],
+      "do": "pump",
+      "feel": "determined",
+      "prop": {
+        "id": "cycles",
+        "kind": "counter",
+        "label": "CYCLES",
+        "value": 1000,
+        "on_word": "thousand"
+      }
+    },
+    {
+      "beat": "escalate",
+      "text": "Then two thousand, while the boss still smirks.",
+      "place": "tank",
+      "who": [
+        "boss",
+        "eng"
+      ],
+      "do": "mock",
+      "feel": "smirk",
+      "other_do": "pump",
+      "other_feel": "determined",
+      "prop": {
+        "id": "cycles",
+        "kind": "counter",
+        "label": "CYCLES",
+        "value": 2000,
+        "on_word": "two"
+      }
+    },
+    {
+      "beat": "escalate",
+      "text": "On squeeze 3,057, a crack creeps from one sharp square window corner.",
+      "place": "tank",
+      "who": [],
+      "do": "stand",
+      "feel": "neutral",
+      "prop": {
+        "id": "testjet",
+        "kind": "crack",
+        "value": 0.6,
+        "on_word": "creeps"
+      }
+    },
+    {
+      "beat": "escalate",
+      "text": "Then the cabin wall rips open like wet paper.",
+      "place": "tank",
+      "who": [
+        "eng"
+      ],
+      "do": "shocked",
+      "feel": "shocked",
+      "prop": {
+        "id": "testjet",
+        "kind": "crack",
+        "value": 1,
+        "on_word": "rips"
+      }
+    },
+    {
+      "beat": "reveal",
+      "text": "You see, sharp corners pile all the stress into one tiny point.",
+      "place": "tank",
+      "who": [
+        "eng"
+      ],
+      "do": "explain",
+      "feel": "confident"
+    },
+    {
+      "beat": "payoff",
+      "text": "That is why every plane window you look through today is round.",
+      "place": "gate",
+      "who": [
+        "kid"
+      ],
+      "do": "point",
+      "feel": "joy"
+    }
+  ]
+}

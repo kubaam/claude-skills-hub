@@ -86,6 +86,7 @@ SHAKE_ROLL_DEG = 1.0  # roll kick on the first shake frame, decaying with the jo
 FULL_BODY_TYPES: tuple[str, ...] = ("two_shot", "wide")  # every acting character stays whole in these framings
 FRAME_SAFE = 0.92  # body extents must stay inside this share of the half-frame (normalised screen units)
 BODY_HALF_W = 0.28  # card half-width per character height (arms out), for the framing guard
+MIN_WIDEN = 0.6  # the framing guard never widens a lens by more than 1/0.6 (a bigger miss is a planning bug)
 DOF_FSTOP = 2.0
 HOOK_ZOOM_FROM = 0.86  # the hook opens 14 % wider and snaps in over HOOK_ZOOM_S: the first second moves
 HOOK_ZOOM_S = 0.7
@@ -631,7 +632,11 @@ def camera_track(film: Film, shot: Shot, timing: ShotTiming, paths: dict[str, Ac
         rows.append(camera_row(p, tg, lens, roll, DOF_FSTOP if dof else 0.0, focus))
         aims.append(aim)
     if cam.type in FULL_BODY_TYPES and ids:
-        widen = fit_bodies(rows, [paths[i] for i in ids], fps, width, height)
+        # judge only the shot's own framing: a camera.continue glide starts on the previous shot's lens (a long-form
+        # MCU at 87 mm sees the next wide's farmer far off-frame), which once "widened" a wide shot to a 1.9 mm lens
+        own = rows[math.ceil(glide_n):] if start is not None else rows
+        widen = max(MIN_WIDEN, fit_bodies(own or rows[-1:], [paths[i] for i in ids], fps, width, height,
+                                          k0=len(rows) - len(own or rows[-1:])))
         for k, row in enumerate(rows):
             # camera.continue starts exactly on the previous lens and eases into the widened framing
             row[6] *= widen ** (smootherstep(k / glide_n) if start is not None else 1.0)
@@ -639,7 +644,7 @@ def camera_track(film: Film, shot: Shot, timing: ShotTiming, paths: dict[str, Ac
 
 
 def fit_bodies(rows: Sequence[Sequence[float]], bodies: Sequence[ActorPath], fps: int, width: int,
-               height: int) -> float:
+               height: int, k0: int = 0) -> float:
     """Lens factor (<= 1) that keeps every body whole on every frame of a shot.
 
     One factor for the whole shot: a per-frame factor would fight the creep and the push-in (holds must still zoom)."""
@@ -647,7 +652,7 @@ def fit_bodies(rows: Sequence[Sequence[float]], bodies: Sequence[ActorPath], fps
     for k, row in enumerate(rows):
         _, right, _ = camera_basis(row)
         for body in bodies:
-            gx, gy = body.ground(k / fps)
+            gx, gy = body.ground((k0 + k) / fps)
             half = BODY_HALF_W * body.height
             for z in (0.0, body.height):
                 for side in (-half, half):
