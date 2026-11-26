@@ -30,6 +30,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
+from . import bubble
 from . import fx as fxmod
 from . import retention
 from .blender import BlenderError, run_blender
@@ -38,7 +39,7 @@ from .draw import Canvas, font
 from .lint import (ESC_SHOT_WORDS, LONG_WPS_ERROR, QUOTED_RE, SHOT_MAX_S, LintReport, format_report, lint_format,
                    lint_script, lint_shots, reveal_index)
 from .plan import (EST_WORDS_PER_S, REAL_WORDS_PER_S, TRANSITION_S, ShotPlan, ShotTiming, look_of, plan_film,
-                   resolve_time, shot_move, shot_timings, write_shot)
+                   quote_windows, resolve_time, shot_move, shot_timings, write_shot)
 from .spec import Film, parse, read
 
 BLENDER_TIMEOUT_S = 3600.0
@@ -644,6 +645,19 @@ def chapter_card(img: Image.Image, number: int, title: str, age: float, style: C
     return Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB")
 
 
+def speech_bubbles(img: Image.Image, sp: ShotPlan, t: float, style: CaptionStyle, k: int) -> Image.Image:
+    """Each quoted line of the shot in a comic bubble while it is spoken, tail toward the shot's subject."""
+    quotes = [m.group(0) for m in QUOTED_RE.finditer(sp.shot.text)]
+    if not quotes:
+        return img
+    w, h = img.size
+    for text, (q0, q1) in zip(quotes, quote_windows(sp.shot, sp.timing.words)):
+        age, alpha = bubble.alpha_at(t, q0, q1)
+        if alpha > 0:
+            img = bubble.draw(img, text, resolve_font(style)[0], sp.subject_px(k, w, h), age, alpha)
+    return img
+
+
 def _post_frame(film: Film, plans: Sequence[ShotPlan], frames: Sequence[Sequence[Path]], i: int, k: int,
                 captions: Sequence[Caption], style: CaptionStyle,
                 chapter_no: dict[int, int] | None = None) -> Image.Image:
@@ -659,6 +673,8 @@ def _post_frame(film: Film, plans: Sequence[ShotPlan], frames: Sequence[Sequence
         img = Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB")
     if sp.shot.camera.type == "pov":
         img = fxmod.vignette(img, 0.45)
+    if film.captions.enabled:
+        img = speech_bubbles(img, sp, k / film.format.fps, style, k)
     ch = sp.shot.chapter
     if ch is not None and ch.card and k / film.format.fps < CARD_S:
         img = chapter_card(img, (chapter_no or {}).get(sp.timing.index, 1), ch.title, k / film.format.fps, style)
