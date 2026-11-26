@@ -147,6 +147,37 @@ def _findings(rep: LintReport) -> list[dict[str, object]]:
             for f in rep.findings]
 
 
+def character_voices(film: Film) -> dict[str, str]:
+    """quote text -> edge-tts voice of the character who says it (STICKSTUDIO_CHARACTER_VOICES=0 turns it off).
+
+    The speaker of a quote is the shot's actor with speaks=True, else its first actor. Each cast member keeps one
+    voice for the film: a kid voice for kid proportions, a female voice for a dress/ponytail/bob/long hair look,
+    else a male voice, dealt in cast order and never the narrator's."""
+    if os.environ.get("STICKSTUDIO_CHARACTER_VOICES", "1") == "0":
+        return {}
+    from .voice import CHARACTER_VOICES
+
+    used: dict[str, int] = {}
+    voice_of: dict[str, str] = {}
+    for cid, member in film.cast.items():
+        look = member.look
+        group = ("kid" if look.proportions == "kid" else
+                 "female" if look.outfit == "dress" or look.hair in ("ponytail", "bob") or "hair_long" in look.accessories
+                 or "skirt" in look.accessories else "male")
+        pool = [v for v in CHARACTER_VOICES[group] if v != film.voice.voice]
+        voice_of[cid] = pool[used.get(group, 0) % len(pool)]
+        used[group] = used.get(group, 0) + 1
+    out: dict[str, str] = {}
+    for shot in film.shots:
+        quotes = [m.group(0).strip("\"“”") for m in QUOTED_RE.finditer(shot.text)]
+        if not quotes or not shot.actors:
+            continue
+        speaker = next((a.id for a in shot.actors if a.speaks), shot.actors[0].id)
+        for q in quotes:
+            out[q] = voice_of[speaker]
+    return out
+
+
 def narrate(film: Film, audio_dir: Path) -> tuple[list[Word], Path] | None:
     """TTS the whole narration once (natural prosody); None when the voice is disabled.
 
@@ -156,9 +187,12 @@ def narrate(film: Film, audio_dir: Path) -> tuple[list[Word], Path] | None:
     if not film.voice.enabled:
         return None
     from .lint import count_words
-    from .voice import VoiceFitError, add_sentence_pauses, fit_rate, split_sentences, synthesize
+    from .voice import VoiceFitError, add_sentence_pauses, fit_rate, set_quote_voices, split_sentences, synthesize
 
+    casting = character_voices(film)
+    set_quote_voices(casting)
     audio_dir.mkdir(parents=True, exist_ok=True)
+    (audio_dir / "character_voices.json").write_text(json.dumps(casting, indent=1, ensure_ascii=False), "utf-8")
     n_words = count_words(film.narration)
     if film.voice.rate == "auto":
         pause = film.voice.sentence_pause

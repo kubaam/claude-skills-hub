@@ -181,6 +181,25 @@ def test_fact_gate() -> None:
     assert facts.norm("2,500 rounds had been fired. The number of birds killed is uncertain: about 50") \
         in facts.norm(html_text)
 
+def test_character_voices() -> None:
+    # quoted lines are read by the speaking character's voice; one voice per cast member, never the narrator's
+    from stickstudio import render, voice
+
+    film = spec.parse(compose.compose(brief.parse(_raw())))
+    casting = render.character_voices(film)
+    assert casting == {"Planes fly in air, kid, not in bathwater!": "en-GB-RyanNeural"}, casting  # boss = 2nd male
+    assert film.voice.voice not in casting.values()
+    voice.set_quote_voices(casting)
+    try:
+        segs = voice.voice_segments('His boss laughs, "Planes fly in air, kid, not in bathwater!"', film.voice.voice)
+        assert segs == [("His boss laughs,", film.voice.voice),
+                        ("Planes fly in air, kid, not in bathwater!", "en-GB-RyanNeural")], segs
+        assert voice.voice_segments("No quote.", film.voice.voice) == [("No quote.", film.voice.voice)]
+        assert voice.voice_segments('He says "something else".', film.voice.voice)[0][1] == film.voice.voice
+    finally:
+        voice.set_quote_voices({})
+
+
 def test_real_read_counts_spoken_words() -> None:
     # live Emu War run: 111 written words "read too slow" because 57,034 / 9,860 / 2,500 are 14 spoken words
     from stickstudio import lint

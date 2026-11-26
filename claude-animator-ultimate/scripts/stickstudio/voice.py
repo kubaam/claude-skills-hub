@@ -134,6 +134,52 @@ def _chunks(text: str) -> list[str]:
     return out
 
 
+# Character voices: quoted lines are read by the speaking character's voice, the rest by the narrator.
+# shortcut: module state set once per film by render.narrate (synthesize is called from worker threads, where a
+# ContextVar would not follow); pass it as a parameter if two films are ever narrated in one process at once.
+_QUOTE_VOICES: dict[str, str] = {}
+_QUOTE_RE = re.compile(r"[\"“]([^\"”]*)[\"”]")
+CHARACTER_VOICES: dict[str, tuple[str, ...]] = {  # free edge-tts neural voices, distinct in timbre and accent
+    "male": ("en-US-GuyNeural", "en-GB-RyanNeural", "en-AU-WilliamNeural", "en-US-ChristopherNeural",
+             "en-IE-ConnorNeural", "en-US-EricNeural", "en-GB-ThomasNeural", "en-US-RogerNeural"),
+    "female": ("en-US-AriaNeural", "en-GB-SoniaNeural", "en-AU-NatashaNeural", "en-US-JennyNeural",
+               "en-IE-EmilyNeural", "en-US-MichelleNeural"),
+    "kid": ("en-US-AnaNeural", "en-GB-MaisieNeural"),
+}
+
+
+def set_quote_voices(mapping: dict[str, str]) -> None:
+    """quote text (as written between the quotation marks) -> edge-tts voice, for the next synthesize calls."""
+    _QUOTE_VOICES.clear()
+    _QUOTE_VOICES.update({_norm_quote(k): v for k, v in mapping.items()})
+
+
+def _norm_quote(s: str) -> str:
+    return "".join(ch for ch in s.lower() if ch.isalnum())
+
+
+def voice_segments(text: str, narrator: str) -> list[tuple[str, str]]:
+    """(text, voice) runs in reading order: mapped quotes go to their character voice, everything else to the
+    narrator. Quotation marks stay with the narrator's side of the cut so word tokens do not change."""
+    out: list[tuple[str, str]] = []
+    pos = 0
+    for m in _QUOTE_RE.finditer(text):
+        voice = _QUOTE_VOICES.get(_norm_quote(m.group(1)))
+        if voice is None or voice == narrator or not m.group(1).strip():
+            continue
+        before = text[pos:m.start()].strip()
+        if before:
+            out.append((before, narrator))
+        out.append((m.group(1).strip(), voice))
+        pos = m.end()
+    rest = text[pos:].strip()
+    if rest and any(ch.isalnum() for ch in rest):
+        out.append((rest, narrator))
+    elif rest and out:  # trailing punctuation only: nothing to speak
+        pass
+    return out if len(out) > 1 or (out and out[0][1] != narrator) else [(text, narrator)]
+
+
 def cache_key(text: str, voice: str, rate: str) -> str:
     return hashlib.sha256(f"{text}\x1f{voice}\x1f{rate}".encode()).hexdigest()
 
@@ -171,6 +217,27 @@ def synthesize(text: str, out_path: str | Path, voice: str = DEFAULT_VOICE, rate
             cached_all = cached_all and r.cached
         y = np.concatenate(xs)
         return VoiceResult(write_wav(out, y), words_all, len(y) / SR, cached_all)
+    segs = voice_segments(text, voice) if _QUOTE_VOICES else [(text, voice)]
+    if len(segs) > 1 or segs[0][1] != voice:  # a character speaks: read each run with its voice and join them
+        ys: list[np.ndarray] = []
+        seg_words: list[Word] = []
+        t0 = 0.0
+        all_cached = True
+        saved = dict(_QUOTE_VOICES)
+        _QUOTE_VOICES.clear()  # the runs themselves are plain reads
+        try:
+            for k, (seg_text, seg_voice) in enumerate(segs):
+                r = synthesize(seg_text, out.with_name(f"{out.stem}.seg{k:02d}.wav"), seg_voice, rate,
+                               cache_dir=cdir, timeout=timeout, tries=tries)
+                x = decode_audio(r.wav_path, timeout).astype(np.float64)
+                seg_words += [Word(w.text, w.start + t0, w.end + t0) for w in r.words]
+                ys.append(x)
+                t0 += len(x) / SR
+                all_cached = all_cached and r.cached
+        finally:
+            _QUOTE_VOICES.update(saved)
+        joined = np.concatenate(ys)
+        return VoiceResult(write_wav(out, joined), seg_words, len(joined) / SR, all_cached)
     key = cache_key(text, voice, rate)
     mp3, meta = cdir / f"{key}.mp3", cdir / f"{key}.json"
     cached = mp3.is_file() and meta.is_file()
