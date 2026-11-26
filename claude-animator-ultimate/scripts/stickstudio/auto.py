@@ -368,7 +368,7 @@ def example_beats() -> str:
 
 
 def revise_prompt(current: dict[str, object], proven: Sequence[brief_mod.Fact], problems: Sequence[str]) -> str:
-    fl = "\n".join(f"- {f.claim}" for f in proven)
+    fl = facts_text(proven)
     draft = json.dumps({k: v for k, v in current.items() if k != "facts"}, ensure_ascii=False, indent=1)
     return (
         f"{brief_mod.form()}\n\nProven facts (the only facts and numbers allowed):\n{fl}\n\n"
@@ -377,7 +377,7 @@ def revise_prompt(current: dict[str, object], proven: Sequence[brief_mod.Fact], 
 
 
 def write_prompt(topic: str, proven: Sequence[brief_mod.Fact], fmt: str, style: str, feedback: Sequence[str]) -> str:
-    fl = "\n".join(f"- {f.claim}" for f in proven)
+    fl = facts_text(proven)
     fb = ("\nYour previous brief failed these checks; fix every one and return the FULL corrected JSON:\n- "
           + "\n- ".join(feedback)) if feedback else ""
     return (
@@ -415,10 +415,41 @@ HOOK_ROLES = ("engineer, scientist, inventor, pilot, captain, sailor, diver, off
               " builder, mechanic, driver, doctor, professor, manager, banker, mayor, hunter, reporter, king, thief")
 
 
+# The shape of the most-watched narrated cartoon Shorts (6-35 million views each, 58-69 s, studied 2026-11-26):
+# an invented little drama built around ONE real mechanism. A nobody does a strange, costly act with a plain
+# object; the boss and a rival laugh; the rival does it the "perfect" way and wins at first; a test comes
+# (heat, ice, weight, time) and climbs step by step; the rival's perfect version fails; the last line states the
+# real cause in plain words. Only the mechanism is a claim about the real world.
+PARABLE = (
+    "(none) This video is an INVENTED STORY built around ONE REAL MECHANISM of physics, nature, engineering, money"
+    " or human behaviour that fits the topic (steel grows in heat, dried peas swell in water, liquid sloshes in a"
+    " half-empty tank, people copy the crowd). Choose the mechanism first; it must be true and simple.\n"
+    "The story: a nobody named only by role does a strange, costly act with a plain object, again and again; a"
+    " boss and a rival laugh at it in short spoken quotes; the rival does it the normal, perfect-looking way and"
+    " wins at first; then a test comes and climbs step by step; the rival's version fails in a visible way and"
+    " the hero's holds. The reveal names the real mechanism in plain words; the last line shows its result.\n"
+    "Every line is one visible action with the same 2-3 characters and the same 1-2 objects in one or two places."
+    " Wherever these instructions ask for a number from the facts or a proven number, use a count from your own"
+    " story in digits (5 walls, 39 feet, 300 gallons, 10,000 peas) and let it grow on the SAME thing. Wherever"
+    " they say to state only what the facts state, state only what happens in your story and the one real"
+    " mechanism. Never state a real statistic, a year, a real person, company, brand, product, study or event.")
+
+
+def story_mode() -> bool:
+    """Shorts are told as an invented story around one real mechanism unless STICKSTUDIO_STORY=0 asks for a
+    researched film (owner 2026-11-26: match the most-watched cartoon Shorts, which are exactly that)."""
+    return os.environ.get("STICKSTUDIO_STORY", "1") != "0"
+
+
+def facts_text(proven: Sequence[brief_mod.Fact]) -> str:
+    """The facts block of every writer and critic prompt; without facts, the rules of an invented story."""
+    return "\n".join(f"- {f.claim}" for f in proven) if proven else PARABLE
+
+
 def hook_prompt(topic: str, proven: Sequence[brief_mod.Fact], feedback: Sequence[str]) -> str:
     """Writer prompt 0: several first sentences; code scores them and keeps the best (a weak model rarely writes a
     95-point hook on demand, but one of six usually is). The numbered rules are the scorer's own parts."""
-    fl = "\n".join(f"- {f.claim}" for f in proven)
+    fl = facts_text(proven)
     rule = next(ln for ln in _rules().splitlines() if ln.startswith("hook:"))
     return (
         f"Topic of a cartoon video: {topic}\nProven facts:\n{fl}\n\n"
@@ -459,7 +490,7 @@ def pick_hook(topic: str, proven: Sequence[brief_mod.Fact], llm: Llm) -> tuple[s
         if not isinstance(rows, list):
             return (best[1] if best else None), got
         for h in rows:
-            if isinstance(h, str) and h.strip() and not facts.numbers(h) - allowed:
+            if isinstance(h, str) and h.strip() and (not proven or not facts.numbers(h) - allowed):
                 sc = retention.score_hook(h.strip())
                 if best is None or sc.total > best[0]:
                     best = (sc.total, h.strip())
@@ -521,7 +552,7 @@ def script_card() -> str:
 def lines_prompt(topic: str, proven: Sequence[brief_mod.Fact], fmt: str, style: str, feedback: Sequence[str],
                  hook: str | None = None) -> str:
     """Writer prompt 1: only the spoken sentences (no staging, no choices to get wrong)."""
-    fl = "\n".join(f"- {f.claim}" for f in proven)
+    fl = facts_text(proven)
     ex = json.loads(EXAMPLE_BRIEF.read_text("utf-8"))
     rows = "\n".join(json.dumps({"beat": b["beat"], "text": b["text"]}, ensure_ascii=False) for b in ex["beats"])
     lo, hi = WORDS[fmt]
@@ -549,6 +580,8 @@ def script_problems(lines: Sequence[dict[str, object]], proven: Sequence[brief_m
     top = max((float(n.replace(" ", ".")) for n in allowed), default=0.0)
     for i, (b, t) in enumerate(zip(lines, texts)):
         extra = {n for n in facts.numbers(t) - allowed if not (b.get("beat") == "escalate" and ladder_step(n, top))}
+        if not proven:
+            extra = set()  # an invented story counts its own things
         if extra:
             out.append(f"beats[{i}].text: says {', '.join(sorted(extra))}, which no proven fact states; use only the "
                        "facts' numbers")
@@ -735,8 +768,17 @@ def example_leaks(raw: dict[str, object], proven: Sequence[brief_mod.Fact]) -> l
 
 def critic_prompt(raw: dict[str, object], proven: Sequence[brief_mod.Fact]) -> str:
     """A separate small job: does every sentence say only what the proven facts state?"""
-    fl = "\n".join(f"- {f.claim}" for f in proven)
+    fl = facts_text(proven)
     beats = [b for b in raw.get("beats", []) if isinstance(b, dict)]  # type: ignore[union-attr]
+    if not proven:  # an invented story: the only lie it can tell is a claim about the real world
+        return (
+            f"Narration of an invented cartoon parable (line number, [beat], sentence):\n{_numbered(beats)}\n\n"
+            "Which lines claim something about the REAL world: a statistic, a year, a named real person, company,"
+            " brand, product, study or historical event? Events and counts inside the invented story are fine.\n"
+            "The cause the reveal gives must be a real, well-known effect of physics, nature, engineering, money"
+            " or human behaviour; list the reveal line when its cause is false or made up.\n"
+            "Output JSON only: {\"unsupported\": [{\"line\": 0, \"why\": \"max 12 words\"}]} (an empty list when"
+            " no line does).")
     return (
         f"Proven facts:\n{fl}\n\nNarration (line number, [beat], sentence):\n{_numbered(beats)}\n\n"
         "Which lines state something the facts do not support: an invented event, action, person, cause or number?\n"
@@ -768,12 +810,12 @@ def critic(raw: dict[str, object], proven: Sequence[brief_mod.Fact], llm: Llm) -
 
 
 SENSE_MIN = 7
-SENSE_RUNS = 3  # sense-critic calls per film
+SENSE_RUNS = 5  # sense-critic calls per film
 
 
 def sense_prompt(topic: str, raw: dict[str, object], proven: Sequence[brief_mod.Fact]) -> str:
     beats = [b for b in raw.get("beats", []) if isinstance(b, dict)]  # type: ignore[union-attr]
-    fl = "\n".join(f"- {f.claim}" for f in proven)
+    fl = facts_text(proven)
     return (
         f"A narrated cartoon video is titled: {raw.get('title') or topic}\nIts topic: {topic}\n\n"
         f"Its narration, one line per shot:\n{_numbered(beats)}\n\nThe facts it may use:\n{fl}\n\n"
@@ -1016,7 +1058,7 @@ LINE_PROBLEM = re.compile(r"^beats\[(\d+)\]\.text")
 
 def rewrite_prompt(current: dict[str, object], proven: Sequence[brief_mod.Fact], problems: Sequence[str]) -> str:
     """The smallest revision: the model rewrites only the named sentences and returns only those."""
-    fl = "\n".join(f"- {f.claim}" for f in proven)
+    fl = facts_text(proven)
     beats = [b for b in current.get("beats", []) if isinstance(b, dict)]  # type: ignore[union-attr]
     idx = sorted({int(m.group(1)) for m in map(LINE_PROBLEM.match, problems) if m})
     near = [i for i in range(len(beats)) if len(beats) <= 20 or any(abs(i - j) <= REWRITE_WINDOW for j in idx)]
@@ -1292,7 +1334,7 @@ TEXT_PROBLEM = re.compile(r"^(beats\[\d+\]\.text|script|hook|HOOK|SCRIPT|fix:)")
 
 def revise_lines_prompt(current: dict[str, object], proven: Sequence[brief_mod.Fact], problems: Sequence[str]) -> str:
     """Revision of the wording only: the model sees and returns just the sentences."""
-    fl = "\n".join(f"- {f.claim}" for f in proven)
+    fl = facts_text(proven)
     beats = [b for b in current.get("beats", []) if isinstance(b, dict)]  # type: ignore[union-attr]
     return (
         f"Narration of a cartoon video (line number, [beat], sentence):\n{_numbered(beats)}\n\n{_rules()}\n"
@@ -1930,6 +1972,10 @@ def research(topic: str, llm: Llm, fmt: str, log: list[str], rounds: int,
         log.append(f"research: {len(fill)} fact(s) rest on the encyclopedia article alone (exact quote, subject"
                    " named); the others have a second website")
     if len(best) < 2:
+        if fmt == "short":  # any topic gets a film: without facts it is told as an invented story (PARABLE)
+            log.append("research: fewer than 2 confirmed facts; the film is told as an invented story with no "
+                       "real-world claims")
+            return []
         raise AutoError("research found fewer than 2 facts confirmed by two websites; pick another topic or write "
                         "the brief yourself (studio.py auto --brief)")
     return best
@@ -1983,7 +2029,7 @@ def quality_feedback(b: brief_mod.Brief, proven: Sequence[brief_mod.Fact], lines
     top = max((float(n.replace(" ", ".")) for n in allowed), default=0.0)
     for i, beat in enumerate(b.beats):
         extra = {n for n in facts.numbers(beat.text) - allowed
-                 if not (beat.beat == "escalate" and ladder_step(n, top))}
+                 if not (beat.beat == "escalate" and ladder_step(n, top))} if proven else set()
         if extra:
             out.append(f"beats[{i}].text: says {', '.join(sorted(extra))}, which no proven fact states; use only the "
                        "facts' numbers")
@@ -2098,6 +2144,7 @@ def write_brief(topic: str, proven: Sequence[brief_mod.Fact], llm: Llm, fmt: str
     stall = 0  # rounds since the best draft last improved
     critic_left = CRITIC_RUNS
     sense_left = SENSE_RUNS
+    sense_ok = False  # the newest reading passed
     pending: dict[str, object] | None = None  # a draft repaired by code, to be gated without a model call
     llm_fails = 0  # consecutive failed model calls
     for r in range(rounds):
@@ -2145,6 +2192,7 @@ def write_brief(topic: str, proven: Sequence[brief_mod.Fact], llm: Llm, fmt: str
         if best is not None:  # a revision often returns only what it changed: keep the rest of the best draft
             raw = {**best[1], **raw}
         raw["facts"] = _facts_json(proven)
+        raw["fiction"] = not proven
         raw["format"], raw["style"] = fmt, style
         years = fix_years(raw) + tidy(raw)
         if years:
@@ -2178,8 +2226,12 @@ def write_brief(topic: str, proven: Sequence[brief_mod.Fact], llm: Llm, fmt: str
         if ok and not bar and sense_left > 0:  # true lines can still add up to nonsense
             sense_left -= 1
             bar = sense(topic, raw, proven, llm)
+            sense_ok = not bar
             if bar:
                 log.append(f"write round {r + 1}: sense critic: {len(bar)} finding(s): {bar[0][:110]}")
+        if ok and not bar and SENSE_RUNS and sense_left <= 0 and not sense_ok:
+            # live run: three failed readings used the budget up and the next draft passed unread (nonsense film)
+            raise AutoError(f"the script made no sense to a reader in {SENSE_RUNS} readings; another topic is tried")
         if ok and not bar:
             log.append(f"write round {r + 1}: PASS")
             return path
@@ -2656,7 +2708,11 @@ def run(work: Path, *, topic: str | None = None, brief_path: Path | None = None,
                           for f in json.loads(saved.read_text("utf-8"))]
                 log.append(f"research: {len(proven)} proven fact(s) reused from {saved.name}")
             else:
-                proven = research(topic, llm, fmt, log, rounds, fetch_raw, page_fetch, sources, lang)
+                if fmt == "short" and story_mode():
+                    proven = []
+                    log.append("story mode: an invented story around one real mechanism (no research)")
+                else:
+                    proven = research(topic, llm, fmt, log, rounds, fetch_raw, page_fetch, sources, lang)
                 saved.write_text(json.dumps(_facts_json(proven), indent=1, ensure_ascii=False), "utf-8")
             brief_path = write_brief(topic, proven, llm, fmt, style, work, validate, log, rounds, voice)
         except AutoError as exc:

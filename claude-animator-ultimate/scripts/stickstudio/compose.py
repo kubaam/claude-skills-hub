@@ -159,12 +159,28 @@ def object_view(brief: Brief, place: str, n: int) -> Json | None:
             "lens": lens, "move": move}
 
 
+SMALL_M = 1.6  # a thing smaller than this cannot be read 4 m behind the stage: it stands beside the hero
+SMALL_CATALOGUE = frozenset({"crate", "barrel", "laptop", "trophy", "tv", "podium", "snowman", "bench", "ladder",
+                             "cannon", "campfire", "bicycle", "windsock"})
+NEAR_SPOTS: tuple[tuple[float, float], ...] = ((-1.3, 0.8), (-2.3, 1.2), (-3.2, 0.9))
+
+
+def is_small(obj: str, custom: dict[str, tuple[dict[str, object], ...]] | None) -> bool:
+    parts = (custom or {}).get(obj)
+    if parts:
+        r, h = custom_extent(list(parts))
+        return max(2 * r, h) < SMALL_M
+    return obj in SMALL_CATALOGUE
+
+
 def _object_items(place: str, objects: tuple[str, ...], crack_ids: dict[str, str],
                   custom: dict[str, tuple[dict[str, object], ...]] | None = None) -> list[Json]:
-    """Big story objects behind the stage (+y), spread left/right; an airliner sits in a tank when both are listed."""
+    """Big story objects behind the stage (+y), spread left/right; an airliner sits in a tank when both are listed.
+    Small ones stand beside the hero (live run: a rifle 4 m behind the actor was not in any frame)."""
     items: list[Json] = []
     tank_at: tuple[float, float] | None = None
     slot = 0
+    near = 0
     jet_at: tuple[float, float] | None = None
     objects = tuple("tank" if o == "test_pool" else o for o in objects)  # brief name -> set item type
     for obj in sorted(objects, key=lambda o: o != "tank"):  # the tank first: an airliner goes inside it
@@ -174,6 +190,11 @@ def _object_items(place: str, objects: tuple[str, ...], crack_ids: dict[str, str
         at = (OBJECT_X[slot % len(OBJECT_X)], round(3.5 + r * (0.6 if obj in ("airliner", "tank") else 1.0), 2))
         if tall > TALL_M:  # demo: a 15 m tank 3.5 m behind the actors was a brown wall in every frame
             at = (at[0], round(max(3.5, STANDOFF_PER_M * tall) + r, 2))
+        small = is_small(obj, custom)
+        if small:
+            at = NEAR_SPOTS[near % len(NEAR_SPOTS)]
+            near += 1
+            slot -= 1  # a near thing takes no slot behind the stage
         if obj == "airliner":
             if jet_at is None and tank_at is None:
                 jet_at = at
@@ -197,6 +218,51 @@ def _object_items(place: str, objects: tuple[str, ...], crack_ids: dict[str, str
             jet.update({"id": crack_ids[place], "crack": 4, "crack_len": 0})
         items.append(jet)
     return items
+
+
+def object_words(name: str) -> tuple[str, ...]:
+    return tuple(w for w in name.lower().split("_") if len(w) >= 3)
+
+
+def named_object(brief: Brief, b: Beat) -> Json | None:
+    """The set item of the place's object this line names (the first one named); None when it names none."""
+    low = b.text.lower()
+    best: tuple[int, Json] | None = None
+    for item in _object_items(b.place, brief.objects.get(b.place, ()), {}, brief.custom):
+        name = str(item.get("id") if item["type"] == "custom" else item["type"])
+        hits = [m.start() for w in object_words(name) for m in [re.search(rf"\b{re.escape(w)}", low)] if m]
+        if hits and (best is None or min(hits) < best[0]):
+            best = (min(hits), item)
+    return best[1] if best else None
+
+
+SUBJECT_LENS = 24.0
+SUBJECT_MIN_M = 6.0  # lens to a far object: the actor in front of it stays whole in the frame
+PORTRAIT = 9 / 16  # frame width / frame height
+
+
+def subject_view(brief: Brief, item: Json) -> Json | None:
+    """A camera that shows the hero (at the stage origin) together with the object the line names: the object whole
+    behind or beside the actor (live run: 0 of 8 shots showed what their line said, a face or a bush filled them)."""
+    at = item.get("at")
+    if not isinstance(at, list):
+        return None
+    name = str(item.get("id") if item["type"] == "custom" else item["type"])
+    parts = brief.custom.get(name)
+    r = custom_extent(list(parts))[0] if parts else RADIUS.get(name, 0.6 if name in SMALL_CATALOGUE else 2.0)
+    h = max(object_height(name, brief.custom), 1.0)
+    ox, oy = float(at[0]), float(at[1])
+    if is_small(name, brief.custom):  # beside the hero: one close frame around both
+        mx = ox / 2
+        return {"type": "wide", "look_at": [round(mx, 2), round(oy / 2, 2), 1.05],
+                "from": [round(mx + 0.4, 2), -4.4, 1.45], "lens": 28.0, "move": "push_in"}
+    face = oy - r
+    need = max(SUBJECT_MIN_M, 1.3 * h, 2.3 * r / PORTRAIT)  # lens-to-object distance that shows it whole
+    cy = min(-2.6, face - need)
+    side = 0.45 if ox >= 0 else -0.45  # the actor stands a little off the lens axis, on the object's side
+    cx = side + (ox - side) * cy / face  # the axis runs through the object and just past the actor
+    return {"type": "wide", "look_at": [round(ox, 2), round(face, 2), round(max(1.2, 0.42 * h), 2)],
+            "from": [round(cx, 2), round(cy, 2), 1.55], "lens": SUBJECT_LENS, "move": "push_in"}
 
 
 def _rgb(hex_colour: str) -> tuple[float, float, float]:
@@ -440,6 +506,17 @@ def compose(brief: Brief) -> Json:
                 view["type"] = "env_move" if prev_type == "wide" else "wide"  # never the same camera twice in a row
                 camera = view
                 views[b.place] = views.get(b.place, 0) + 1
+                established.add(b.place)
+        if b.who and not moves and cam_type != "insert":
+            # the person WITH the thing the line names; the hook always shows the place's story object
+            item = named_object(brief, b)
+            if item is None and b.beat == "hook":
+                first = _object_items(b.place, brief.objects.get(b.place, ()), {}, brief.custom)
+                item = first[0] if first else None
+            view = subject_view(brief, item) if item is not None else None
+            if view is not None:
+                view["type"] = "env_move" if prev_type == "wide" else "wide"
+                camera = view
                 established.add(b.place)
         prev_type = str(camera["type"])
         shot: Json = {"text": b.text, "set": b.place, "beat": b.beat, "camera": camera, "actors": actors}

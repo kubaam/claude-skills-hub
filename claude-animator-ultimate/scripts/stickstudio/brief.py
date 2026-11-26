@@ -382,7 +382,8 @@ def _parse(raw: object) -> Brief:
         errs.append("brief.title: keep it under 70 characters")
     fmt = _enum(raw, "format", "brief", FORMATS, errs, "short")
     style = _enum(raw, "style", "brief", STYLES, errs, "story")
-    facts = _facts(raw.get("facts"), errs)
+    # an invented story (auto.PARABLE) states nothing about the real world: it has no facts to prove
+    facts = () if raw.get("fiction") is True and not raw.get("facts") else _facts(raw.get("facts"), errs)
 
     custom = _custom(raw.get("custom"), errs)
     cast_raw = raw.get("cast")

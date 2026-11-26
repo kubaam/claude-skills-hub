@@ -86,6 +86,11 @@ async def _fetch(text: str, voice: str, rate: str) -> tuple[bytes, list[Word]]:
     return bytes(audio), words
 
 
+# live run: three films read at once, the service answered "No audio was received" three times in 3 s and a film
+# that had passed every gate died. Waits of 1, 3, 9, 27 and 60 s outlast a throttle.
+VOICE_MIN_TRIES = 6
+
+
 def _fetch_with_retry(text: str, voice: str, rate: str, timeout: float, tries: int) -> tuple[bytes, list[Word]]:
     try:
         import aiohttp
@@ -96,6 +101,7 @@ def _fetch_with_retry(text: str, voice: str, rate: str, timeout: float, tries: i
                                                   OSError, TimeoutError)
     jitter = random.SystemRandom()
     last: BaseException | None = None
+    tries = max(tries, VOICE_MIN_TRIES)
     for attempt in range(tries):
         try:
             audio, words = asyncio.run(asyncio.wait_for(_fetch(text, voice, rate), timeout))
@@ -106,7 +112,7 @@ def _fetch_with_retry(text: str, voice: str, rate: str, timeout: float, tries: i
         except (*retryable, VoiceUnavailableError) as e:
             last = e
             if attempt + 1 < tries:
-                time.sleep(min(8.0, 0.8 * 2 ** attempt) + jitter.uniform(0, 0.5))
+                time.sleep(min(60.0, 1.0 * 3 ** attempt) + jitter.uniform(0, 0.5))
     raise VoiceUnavailableError(f"edge-tts failed after {tries} tries (voice {voice}, rate {rate}): {last!r}") from last
 
 
