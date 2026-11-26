@@ -305,7 +305,7 @@ def compose(brief: Brief) -> Json:
                 actors.append(_actor(b.who[1], b.other_do, b.other_feel, other_at,
                                      "right" if cam_type == "insert" else "left"))
         camera = _camera(b, cam_type, _prop_point(brief, b), brief.objects.get(b.place, ()))
-        if cam_type == "wide" and b.place not in established:
+        if cam_type not in ("mcu", "insert") and b.place not in established:  # any open shot can establish
             wide = establishing(brief, b.place)  # the first wide of a place shows its big story object whole
             if wide is not None:
                 camera = wide

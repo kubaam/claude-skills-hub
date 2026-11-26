@@ -65,8 +65,13 @@ KIT = Path(
 )
 SKILL_ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS_DIR = Path(__file__).resolve().parent
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+import ricks3d_autopilot as r3d
+
 INDEX_JSON = SKILL_ROOT / "references" / "index.json"
 PARALLEL_RENDER_JS = SCRIPTS_DIR / "parallel_render.mjs"
+RICKS3D_RENDER_JS = SCRIPTS_DIR / "ricks3d_render.mjs"
 FLICKER_PY = SCRIPTS_DIR / "qa" / "flicker.py"
 SOLVE_SFX_PY = SCRIPTS_DIR / "audio" / "solve_sfx_gains.py"
 FPS = 30
@@ -97,6 +102,7 @@ class EngineSpec:
 PROFILES: dict[str, tuple[str, str]] = {
     "STICKMAN": ("stick2d", "Stickman & 2D explainers (stick2d + stickman-director B1-B8 + 814 assets)"),
     "TOON3D": ("cartoon3d", "Toon 3D & cutaway shorts (cartoon3d bean-head + ink + DOF, riks3d, zach3d)"),
+    "RICKS3D": ("riks3d", "RicksClips 3D studio (Xbot rigs, 28 PBR props, lip-sync, word captions, procedural SFX)"),
     "MOTION": ("onetake", "Motion graphics & promos (hyperframes, onetake continuous camera, claude-video-2, gta-hud)"),
 }
 
@@ -639,6 +645,13 @@ def cmd_new(args: argparse.Namespace) -> None:
         shutil.copytree(spec.template_dir, reel)
         shutil.rmtree(reel / "audio", ignore_errors=True)
         (reel / "audio").mkdir(parents=True, exist_ok=True)
+    elif spec.id == "riks3d":
+        (reel / "audio").mkdir(parents=True, exist_ok=True)
+        if not (reel / "script.json").is_file():
+            (reel / "script.json").write_text(
+                json.dumps(["Hook sentence under twelve words.", "Payoff sentence."], indent=2) + "\n",
+                encoding="utf-8",
+            )
     else:
         reel.mkdir(parents=True, exist_ok=True)
         _copy_filtered(spec.template_dir, reel)
@@ -653,7 +666,7 @@ def cmd_new(args: argparse.Namespace) -> None:
         json.dumps(
             {
                 "engine": spec.id,
-                "profile": args.profile or ("STICKMAN" if "stick" in spec.id else "TOON3D" if "3d" in spec.id else "MOTION"),
+                "profile": args.profile or ("RICKS3D" if spec.id == "riks3d" else "STICKMAN" if "stick" in spec.id else "TOON3D" if "3d" in spec.id else "MOTION"),
                 "kit_dir": str(spec.kit_dir),
                 "tech": spec.tech,
                 "created_at": datetime.now(timezone.utc).isoformat(),
@@ -821,6 +834,7 @@ def _lint_code_dict(reel: Path) -> dict[str, object]:
                     errors.append(f"{rel}:{ln}: non-deterministic `{label}` forbidden in frame code")
 
     shots_path = reel / "web" / "shots.js"
+    spec_path = reel / "spec.json"
     shots = parse_shots_js(shots_path)
     if shots_path.is_file():
         if not shots:
@@ -857,6 +871,36 @@ def _lint_code_dict(reel: Path) -> dict[str, object]:
                     shot_end = float(shots[-1]["end"])
                     if shot_end + 0.15 < vo_end:
                         errors.append(f"shots end at {shot_end:.2f}s before voiceover ends ({vo_end:.2f}s)")
+    elif spec_path.is_file():
+        spec_obj = json.loads(spec_path.read_text("utf-8"))
+        spec_shots = spec_obj.get("shots", [])
+        shots = spec_shots if isinstance(spec_shots, list) else []
+        if not shots:
+            errors.append("spec.json: empty shots list")
+        else:
+            if len(shots) < 6:
+                warnings.append(f"spec.json: only {len(shots)} shots (recommended 7-11 for Shorts)")
+            prev_cam = ""
+            for idx, sh in enumerate(shots):
+                st = float(sh.get("t0", 0.0))
+                en = float(sh.get("t1", 0.0))
+                dur = en - st
+                cam = str(sh.get("camera", ""))
+                if dur <= 0:
+                    errors.append(f"spec.json shot {idx}: non-positive duration {dur:.2f}s")
+                elif dur > 6.5:
+                    warnings.append(f"spec.json shot {idx}: long hold {dur:.2f}s (>6.5s)")
+                if prev_cam and cam == prev_cam:
+                    warnings.append(f"spec.json shot {idx}: consecutive identical camera `{cam}`")
+                prev_cam = cam
+            words_file = reel / "audio" / "words_new.json"
+            if words_file.is_file():
+                words = json.loads(words_file.read_text("utf-8"))
+                if words:
+                    vo_end = float(words[-1]["e"])
+                    shot_end = float(shots[-1].get("t1", 0.0))
+                    if shot_end + 0.15 < vo_end:
+                        errors.append(f"spec.json ends at {shot_end:.2f}s before voiceover ends ({vo_end:.2f}s)")
 
     return {
         "reel": str(reel),
@@ -891,6 +935,21 @@ def _auto_still_times(reel: Path) -> list[float]:
                 pts.append(round((s + e) / 2.0, 2))
         pts.append(round(max(0.0, float(shots[-1]["end"]) - 0.15), 2))
         return sorted(set(pts))
+
+    spec_path = reel / "spec.json"
+    if spec_path.is_file():
+        spec = json.loads(spec_path.read_text("utf-8"))
+        spec_shots = spec.get("shots", [])
+        if isinstance(spec_shots, list) and spec_shots:
+            pts = []
+            for sh in spec_shots:
+                s, e = float(sh.get("t0", 0.0)), float(sh.get("t1", 0.0))
+                if e - s >= 0.7:
+                    pts.extend([round(s + 0.18, 2), round((s + e) / 2.0, 2)])
+                else:
+                    pts.append(round((s + e) / 2.0, 2))
+            pts.append(round(max(0.0, float(spec_shots[-1].get("t1", 1.0)) - 0.15), 2))
+            return sorted(set(pts))
 
     words_file = reel / "audio" / "words_new.json"
     if words_file.is_file():
@@ -929,12 +988,22 @@ def _make_contact_sheet(images: list[Path], out_jpg: Path, cols: int = 5) -> Non
         list_path.unlink(missing_ok=True)
 
 
+def _is_riks3d(reel: Path) -> bool:
+    return (reel / "spec.json").is_file() or detect_engine(reel).id == "riks3d"
+
+
 def _select_render_js(reel: Path) -> Path:
     if (reel / "web" / "main.js").is_file() and PARALLEL_RENDER_JS.is_file():
         return PARALLEL_RENDER_JS
     spec = detect_engine(reel)
     render_js = spec.kit_dir / "tools" / "render.js"
     return render_js if render_js.is_file() else ENGINES["stick2d"].kit_dir / "tools" / "render.js"
+
+
+def _render_node_cmd(reel: Path, mode: str, *extra: str) -> list[str]:
+    if _is_riks3d(reel):
+        return ["node", str(RICKS3D_RENDER_JS), str(ENGINES["riks3d"].template_dir), str(reel), mode, *extra]
+    return ["node", str(_select_render_js(reel)), mode, *extra]
 
 
 def cmd_stills(args: argparse.Namespace) -> None:
@@ -944,8 +1013,7 @@ def cmd_stills(args: argparse.Namespace) -> None:
         pts = _auto_still_times(reel)
         times_arg = ",".join(f"{p:.2f}" for p in pts)
 
-    render_js = _select_render_js(reel)
-    run(["node", str(render_js), "stills", times_arg], cwd=reel, timeout_s=600.0, env=node_env())
+    run(_render_node_cmd(reel, "stills", times_arg), cwd=reel, timeout_s=600.0, env=node_env())
     stills_dir = reel / "stills"
     requested = [f"s_{float(x):.2f}.jpg" for x in times_arg.split(",") if x.strip()]
     jpgs = [stills_dir / name for name in requested if (stills_dir / name).is_file()]
@@ -1157,8 +1225,7 @@ def cmd_render(args: argparse.Namespace) -> None:
             raise SystemExit(1)
 
     cmd_mix(argparse.Namespace(reel=str(reel), music_db=-14.0, sfx_db=-6.0))
-    render_js = _select_render_js(reel)
-    run(["node", str(render_js), "video", "silent.mp4"], cwd=reel, timeout_s=7200.0, env=node_env())
+    run(_render_node_cmd(reel, "video", "silent.mp4"), cwd=reel, timeout_s=7200.0, env=node_env())
 
     final = reel / f"{reel.name}.mp4"
     run(
@@ -1396,7 +1463,8 @@ def cmd_teardown(args: argparse.Namespace) -> None:
 
 def cmd_audit(args: argparse.Namespace) -> None:
     reel, media = resolve_media(args.target, args.format)
-    code_rep = _lint_code_dict(reel) if (reel / "web").is_dir() or (reel / "src").is_dir() else {"status": "SKIP", "errors": [], "warnings": []}
+    has_code = (reel / "web").is_dir() or (reel / "src").is_dir() or (reel / "spec.json").is_file()
+    code_rep = _lint_code_dict(reel) if has_code else {"status": "SKIP", "errors": [], "warnings": []}
     qa_rep = _run_qa(reel, media, args.format)
     flicker_rep = _run_flicker(media)
     teardown_rep = _run_teardown(media, reel / "teardown")
@@ -1513,6 +1581,85 @@ def cmd_run(args: argparse.Namespace) -> None:
         )
 
 
+def _prepare_riks3d_workspace(
+    reel: Path,
+    raw_spec: dict[str, object],
+    channel_key: str,
+    *,
+    render: bool = False,
+    force_voice: bool = False,
+) -> Path:
+    if channel_key not in CHANNELS:
+        raise SystemExit(f"unknown channel_key {channel_key!r}; valid: {', '.join(CHANNELS)}")
+    spec, warns, errs = r3d.validate_and_heal_spec(raw_spec, channel_key)
+    for w in warns:
+        print(f"[ricks3d heal] {w}")
+    if errs:
+        raise SystemExit("spec validation failed:\n- " + "\n- ".join(errs))
+
+    reel.mkdir(parents=True, exist_ok=True)
+    (reel / "audio").mkdir(parents=True, exist_ok=True)
+    lines = [str(sh["spoken"]) for sh in spec["shots"]]  # type: ignore[index]
+    (reel / "script.json").write_text(json.dumps(lines, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    (reel / "spec.json").write_text(json.dumps(spec, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    (reel / "engine.json").write_text(
+        json.dumps(
+            {
+                "engine": "riks3d",
+                "profile": "RICKS3D",
+                "kit_dir": str(ENGINES["riks3d"].kit_dir),
+                "tech": ENGINES["riks3d"].tech,
+                "created_at": datetime.now(timezone.utc).isoformat(),
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+    cmd_lint_script(argparse.Namespace(reel=str(reel), channel_key=channel_key, format="short"))
+    sha_file = reel / "audio" / ".script_sha1"
+    cur_sha = hashlib.sha1(" ".join(lines).encode("utf-8")).hexdigest()
+    has_voice = (
+        not force_voice
+        and (reel / "audio" / "vo.wav").is_file()
+        and (reel / "audio" / "words_new.json").is_file()
+        and sha_file.is_file()
+        and sha_file.read_text("utf-8").strip() == cur_sha
+    )
+    if not has_voice:
+        cmd_voice(argparse.Namespace(reel=str(reel), channel_key=channel_key))
+        sha_file.write_text(cur_sha, encoding="utf-8")
+
+    spec = r3d.sync_spec_to_words(spec, reel / "audio" / "words_new.json")
+    (reel / "spec.json").write_text(json.dumps(spec, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    r3d.write_ricks3d_audio_py(reel, spec)
+    cmd_mix(argparse.Namespace(reel=str(reel), music_db=-14.0, sfx_db=-6.0))
+    cmd_stills(argparse.Namespace(reel=str(reel), times=None, auto=True))
+    if render:
+        cmd_render(argparse.Namespace(reel=str(reel), format="short", skip_lint=False))
+        cmd_audit(argparse.Namespace(target=str(reel), format="short"))
+    return reel
+
+
+def cmd_build_3d(args: argparse.Namespace) -> None:
+    reel = WORK / args.slug if not Path(args.slug).is_dir() else Path(args.slug).resolve()
+    spec_file = Path(args.spec).resolve() if args.spec else (reel / "spec.json")
+    if not spec_file.is_file():
+        raise SystemExit(f"spec.json not found: {spec_file}")
+    raw = json.loads(spec_file.read_text("utf-8"))
+    out = _prepare_riks3d_workspace(reel, raw, args.channel, render=args.render, force_voice=args.force_voice)
+    print(f"build-3d complete: {out}")
+
+
+def cmd_auto_3d(args: argparse.Namespace) -> None:
+    slug = args.slug or re.sub(r"[^a-z0-9]+", "-", args.topic.lower()).strip("-")[:32] or "ricks3d-reel"
+    reel = WORK / slug
+    raw = r3d.generate_spec_via_llm(args.topic, args.channel, args.llm, args.spec)
+    out = _prepare_riks3d_workspace(reel, raw, args.channel, render=args.render, force_voice=args.force_voice)
+    print(f"auto-3d complete: {out}")
+
+
 def cmd_bot(args: argparse.Namespace) -> None:
     print(json.dumps(bot(args.action_id, json.loads(args.payload)), indent=1, default=str))
 
@@ -1540,7 +1687,7 @@ def main() -> None:
 
     p = sub.add_parser("new")
     p.add_argument("slug")
-    p.add_argument("--profile", choices=("STICKMAN", "TOON3D", "MOTION"))
+    p.add_argument("--profile", choices=("STICKMAN", "TOON3D", "RICKS3D", "MOTION"))
     p.add_argument("--engine")
     p.set_defaults(fn=cmd_new)
 
@@ -1573,7 +1720,7 @@ def main() -> None:
 
     p = sub.add_parser("render")
     p.add_argument("reel")
-    p.add_argument("--profile", choices=("STICKMAN", "TOON3D", "MOTION"))
+    p.add_argument("--profile", choices=("STICKMAN", "TOON3D", "RICKS3D", "MOTION"))
     p.add_argument("--format", choices=("short", "long"), default="short")
     p.add_argument("--skip-lint", action="store_true")
     p.set_defaults(fn=cmd_render)
@@ -1632,7 +1779,7 @@ def main() -> None:
     p = sub.add_parser("run")
     p.add_argument("--topic", required=True)
     p.add_argument("--slug")
-    p.add_argument("--profile", choices=("STICKMAN", "TOON3D", "MOTION"), default="STICKMAN")
+    p.add_argument("--profile", choices=("STICKMAN", "TOON3D", "RICKS3D", "MOTION"), default="STICKMAN")
     p.add_argument("--engine")
     p.add_argument("--channel", default="redline")
     p.add_argument("--format", choices=("short", "long"), default="short")
@@ -1640,6 +1787,24 @@ def main() -> None:
     p.add_argument("--title")
     p.add_argument("--description")
     p.set_defaults(fn=cmd_run)
+
+    p = sub.add_parser("build-3d")
+    p.add_argument("slug")
+    p.add_argument("--spec")
+    p.add_argument("--channel", default="redline")
+    p.add_argument("--render", action="store_true")
+    p.add_argument("--force-voice", action="store_true")
+    p.set_defaults(fn=cmd_build_3d)
+
+    p = sub.add_parser("auto-3d")
+    p.add_argument("--topic", required=True)
+    p.add_argument("--slug")
+    p.add_argument("--channel", default="redline")
+    p.add_argument("--llm", choices=("cheap-llm", "openai", "gemini", "spec"), default="cheap-llm")
+    p.add_argument("--spec")
+    p.add_argument("--render", action="store_true")
+    p.add_argument("--force-voice", action="store_true")
+    p.set_defaults(fn=cmd_auto_3d)
 
     p = sub.add_parser("bot")
     p.add_argument("action_id")

@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import difflib
 import json
+import math
 import os
 import random
 import re
@@ -620,7 +621,7 @@ def structure_prompt(name: str, describe: str, feedback: Sequence[str]) -> str:
         f"Model: {name.replace('_', ' ')}. {describe}\n"
         "Step 1 of 2: build its MAIN STRUCTURE from 10-18 parts at real size in metres (the detail comes later).\n"
         "shapes: box, cylinder, cone, sphere. size [x, y, z] = full width, depth, height (a cylinder/cone uses x as"
-        " its diameter, z as its height; rot [90, 0, 0] lays it on its side). at [x, y, z] = the part's base"
+        " its diameter, z as its height; rot [90, 0, 0] lays it on its side: it then runs from `at` toward the viewer). at [x, y, z] = the part's base"
         " centre, z up, ground z = 0. The viewer stands on the -y side. Colour each part \"#rrggbb\". Every part"
         " touches another.\n"
         f"Format example (a windmill): {DESIGN_EXAMPLE}\n"
@@ -636,6 +637,7 @@ def detail_prompt(name: str, describe: str, parts: Sequence[dict[str, object]], 
         f"Step 2 of 2: add {DETAIL_TARGET} SMALL detail parts that sit ON this structure and make it unmistakable and"
         " rich: rivet bands, seams, hatches, doors, windows with frames, handles, pipes, valves, ladders, signs,"
         " lamps, bolts, trims, stains, wheels, railings. Put most of them on the -y side where the viewer looks."
+        " Every new part must stick out of the surface it sits on (a part inside the structure is invisible)."
         " Use darker and lighter tones of the body colours plus 2-3 accent colours.\n"
         "Return ONLY the new parts, same format. Output JSON only: {\"parts\": [...]}" + fb)
 
@@ -649,6 +651,51 @@ def _valid_parts(raw: dict[str, object], name: str, parts: object) -> tuple[tupl
     except brief_mod.BriefErrors as exc:
         errs = [e.replace(f"custom.{name}.", "") for e in exc.errors if e.startswith(f"custom.{name}")]
         return (), errs or [e for e in exc.errors[:3]]
+
+
+def _aabb(part: dict[str, object]) -> tuple[list[float], list[float]]:
+    """World-axis bounding box of one custom part, as kit_props.custom builds it (pivot = `at`, Euler XYZ)."""
+    sx, sy, sz = (float(v) for v in part["size"])  # type: ignore[union-attr]
+    at = [float(v) for v in part["at"]]  # type: ignore[union-attr]
+    rx, ry, rz = (math.radians(float(v)) for v in part.get("rot", [0, 0, 0]))  # type: ignore[union-attr]
+    if part["shape"] != "box":
+        sy = sx  # cylinder, cone: x is the diameter (a sphere keeps its own y)
+    if part["shape"] == "sphere":
+        sy = float(part["size"][1])  # type: ignore[index]
+    lo, hi = [math.inf] * 3, [-math.inf] * 3
+    for cx in (-sx / 2, sx / 2):
+        for cy in (-sy / 2, sy / 2):
+            for cz in (0.0, sz):
+                x, y, z = cx, cy, cz
+                y, z = y * math.cos(rx) - z * math.sin(rx), y * math.sin(rx) + z * math.cos(rx)
+                x, z = x * math.cos(ry) + z * math.sin(ry), -x * math.sin(ry) + z * math.cos(ry)
+                x, y = x * math.cos(rz) - y * math.sin(rz), x * math.sin(rz) + y * math.cos(rz)
+                for i, v in enumerate((x + at[0], y + at[1], z + at[2])):
+                    lo[i], hi[i] = min(lo[i], v), max(hi[i], v)
+    return lo, hi
+
+
+ROUND_CORE = 0.7  # share of a round part's bounding box that is surely solid
+
+
+def hidden_parts(base: Sequence[dict[str, object]], extra: Sequence[dict[str, object]]) -> list[int]:
+    """Indexes of `extra` parts that lie completely inside one structure part (a viewer can never see them).
+
+    shortcut: round parts are tested as a box shrunk to ROUND_CORE, so a part near a curved edge may pass."""
+    solids = []
+    for b in base:
+        lo, hi = _aabb(b)
+        if b["shape"] != "box":
+            mid = [(a + c) / 2 for a, c in zip(lo, hi)]
+            lo = [m - (m - a) * ROUND_CORE for m, a in zip(mid, lo)]
+            hi = [m + (c - m) * ROUND_CORE for m, c in zip(mid, hi)]
+        solids.append((lo, hi))
+    out: list[int] = []
+    for n, e in enumerate(extra):
+        lo, hi = _aabb(e)
+        if any(all(sl[i] <= lo[i] and hi[i] <= sh[i] for i in range(3)) for sl, sh in solids):
+            out.append(n)
+    return out
 
 
 def _ask_parts(llm: Llm, prompt: str) -> object:
@@ -697,6 +744,7 @@ def plan_objects(raw: dict[str, object], llm: Llm, log: list[str]) -> dict[str, 
             continue
         if pick not in objs:
             objs = [pick, *objs]
+        objs.sort(key=lambda o: o not in todo)  # a designed story object takes the centre slot of its place
         planned = sum(1 for o in objs if o in todo)
         spec["objects"] = objs[:max(PLAN_MAX_PER_PLACE, planned) + 1][:4]
     log.append(f"object plan: {len(todo)} to design ({', '.join(todo) or 'none'})")
@@ -736,12 +784,20 @@ def design_object(raw: dict[str, object], name: str, describe: str, llm: Llm, lo
         try:
             extra = _ask_parts(llm, detail_prompt(name, describe, base, feedback))
             extra = extra[:room] if isinstance(extra, list) else extra
+            buried: list[int] = []
+            if isinstance(extra, list):
+                good_extra, _ = _valid_parts(raw, name, extra)
+                buried = hidden_parts(base, good_extra) if len(good_extra) == len(extra) else []
+                extra = [e for n, e in enumerate(extra) if n not in buried]
             merged, errs = _valid_parts(raw, name, [*[dict(p) for p in base], *(extra if isinstance(extra, list) else [])])
         except (ValueError, AutoError) as exc:
             merged, errs = (), [f"no usable JSON ({str(exc).splitlines()[-1][:100]}); output only the JSON object"]
         added = len(merged) - len(base)
         if merged and not errs and added < DETAIL_MIN_NEW:
             errs = [f"only {max(0, added)} new parts; add {DETAIL_TARGET}"]
+            if buried:
+                errs.append(f"{len(buried)} of your parts were completely inside the structure and invisible; put"
+                            " every part on an outer surface so it sticks out by at least 0.05 m")
         if merged and not errs:
             final = merged
             break

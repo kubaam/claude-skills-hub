@@ -206,6 +206,17 @@ def test_object_chain_plan_structure_detail_library() -> None:
         auto.OBJECT_LIBRARY = old
 
 
+def test_hidden_detail_parts_are_found() -> None:
+    # live run 2026-11-26: Gemini put 22 "foam" parts inside the wave's body; the frame showed a plain brown disc
+    base = [{"shape": "box", "size": [4, 4, 4], "at": [0, 0, 0], "color": "#000000"},
+            {"shape": "cylinder", "size": [2, 2, 6], "at": [5, 0, 1], "rot": [90, 0, 0], "color": "#000000"}]
+    extra = [{"shape": "sphere", "size": [1, 1, 1], "at": [0, 0, 1], "color": "#ffffff"},      # inside the box
+             {"shape": "box", "size": [1, 0.4, 1], "at": [0, -2.1, 1], "color": "#ffffff"},    # sticks out the front
+             {"shape": "box", "size": [0.4, 0.4, 0.4], "at": [5, -3, 0.9], "color": "#ffffff"},  # inside the laid pipe
+             {"shape": "box", "size": [0.4, 0.4, 0.4], "at": [5, 3, 0.9], "color": "#ffffff"}]   # behind its far end
+    assert auto.hidden_parts(base, extra) == [0, 2]
+
+
 def test_run_from_a_brief_without_a_model() -> None:
     res = auto.run(TMP / "r", brief_path=ROOT / "examples" / "briefs" / "comet.json", validate=studio._validate_gate,
                    page_fetch=lambda u: auto.facts.page_text(
