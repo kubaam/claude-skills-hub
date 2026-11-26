@@ -320,6 +320,7 @@ def _fb(feedback: Sequence[str]) -> str:
 
 
 HOOK_CANDIDATES = 6
+SPOKEN_WORDS = 14  # the real voice reads ~2.4 words/s and a shot lasts at most 6 s (live run: 17 words took 7.8 s)
 
 
 def hook_prompt(topic: str, proven: Sequence[brief_mod.Fact], feedback: Sequence[str]) -> str:
@@ -330,7 +331,7 @@ def hook_prompt(topic: str, proven: Sequence[brief_mod.Fact], feedback: Sequence
     return (
         f"Topic of a cartoon video: {topic}\nProven facts:\n{fl}\n\n"
         f"Write {HOOK_CANDIDATES} different first sentences (hooks) for it.\n{rule}\n"
-        "Each hook: 8-17 words; opens on a person named by role (A manager, An engineer, A farmer); that person does"
+        f"Each hook: 8-{SPOKEN_WORDS} words; opens on a person named by role (A manager, An engineer, A farmer); that person does"
         " one strange, visible act on a concrete object of THIS story; then a tension word (but, never, only,"
         " without, until) and the twist; one number from the facts; only things the facts state.\n"
         "Output JSON only: {\"hooks\": [\"...\", \"...\"]}" + _fb(feedback))
@@ -390,7 +391,8 @@ def lines_prompt(topic: str, proven: Sequence[brief_mod.Fact], fmt: str, style: 
     lo, hi = WORDS[fmt]
     return (
         f"Write the narration of a {fmt} {style} cartoon video about: {topic}\n"
-        f"One spoken sentence per line, 8-17 words each, {lo}-{hi} words in total.\n{_rules()}\n"
+        f"One spoken sentence per line, 8-{SPOKEN_WORDS} words each (a longer line cannot be shown in one shot),"
+        f" {lo}-{hi} words in total.\n{_rules()}\n"
         + (f"Line 0, the hook, is already written; keep it word for word: {hook}\n" if hook else
            "The hook shows a person doing a strange, specific act on an object, never a mood.\n")
         + ladder_hint(proven) +
@@ -595,7 +597,7 @@ def rewrite_prompt(current: dict[str, object], proven: Sequence[brief_mod.Fact],
         f"Proven facts (the only facts and numbers allowed):\n{fl}\n\n"
         f"Rewrite ONLY line(s) {', '.join(map(str, idx))} (beats[N].text = line N) so that:\n- "
         + "\n- ".join(problems)
-        + "\nEach rewritten line is ONE sentence of 8-17 words that still fits between its neighbours.\n"
+        + f"\nEach rewritten line is ONE sentence of 8-{SPOKEN_WORDS} words that still fits between its neighbours.\n"
           "Output JSON only: {\"lines\": [{\"line\": <number>, \"text\": \"...\"}]} with only the rewritten lines.")
 
 
@@ -615,8 +617,8 @@ def merge_rewrites(current: dict[str, object], rows: Sequence[dict[str, object]]
 # ---------------------------------------------------------------- the long-form chain (one chapter per prompt)
 LONG_CHAPTERS = 9
 CHAPTER_TRIES = 4  # a chapter is rewritten alone until its form is clean; a bad one would sink the whole film
-CHAPTER_LINES = (12, 14)
-CHAPTER_WORDS = (12, 17)
+CHAPTER_LINES = (13, 15)
+CHAPTER_WORDS = (10, SPOKEN_WORDS)
 
 
 def outline_prompt(topic: str, proven: Sequence[brief_mod.Fact], hook: str | None, feedback: Sequence[str]) -> str:
@@ -686,19 +688,47 @@ def one_sentence_lines(rows: Sequence[str]) -> list[str]:
     for row in rows:
         for sent in SENTENCE_END.split(row) if len(row.split()) > brief_mod.MAX_WORDS else [row]:
             sent = sent.strip()
-            if len(sent.split()) > brief_mod.MAX_WORDS and '"' not in sent:
-                mid = len(sent) / 2
-                cuts = sorted(CLAUSE_BREAK.finditer(sent), key=lambda m: abs(m.start() - mid))
-                for m in cuts:
-                    a, b = sent[:m.start()].strip(), sent[m.end():].strip()
-                    if 5 <= len(a.split()) <= brief_mod.MAX_WORDS and 5 <= len(b.split()) <= brief_mod.MAX_WORDS:
-                        out += [a.rstrip(",;") + ".", b[0].upper() + b[1:]]
-                        break
-                else:
-                    out.append(sent)
+            if len(sent.split()) > brief_mod.MAX_WORDS:
+                out += cut_clause(sent)
             elif sent:
                 out.append(sent)
     return out
+
+
+def cut_clause(sent: str, min_words: int = 4) -> list[str]:
+    """A sentence cut in two at the clause break nearest its middle; [sent] when it has none or holds a quote."""
+    if '"' in sent:
+        return [sent]
+    mid = len(sent) / 2
+    for m in sorted(CLAUSE_BREAK.finditer(sent), key=lambda m: abs(m.start() - mid)):
+        a, b = sent[:m.start()].strip(), sent[m.end():].strip()
+        if min(len(a.split()), len(b.split())) >= min_words:
+            return [a.rstrip(",;") + ".", b[0].upper() + b[1:]]
+    return [sent]
+
+
+def split_slow_beats(raw: dict[str, object], problems: Sequence[str]) -> dict[str, object] | None:
+    """The real voice read a line longer than a shot may last: code cuts that line into two beats (no model round).
+    The prop stays with the half that says its word. None when nothing could be cut."""
+    slow = {int(m.group(1)) for m in map(LINE_PROBLEM.match, problems) if m and "shot_duration" in m.string}
+    beats = [b for b in raw.get("beats", []) if isinstance(b, dict)]  # type: ignore[union-attr]
+    out: list[dict[str, object]] = []
+    changed = False
+    for i, b in enumerate(beats):
+        halves = cut_clause(str(b.get("text", ""))) if i in slow else []
+        if len(halves) != 2:
+            out.append(b)
+            continue
+        changed = True
+        first, second = {**b, "text": halves[0]}, {**b, "text": halves[1]}
+        second.pop("chapter", None)
+        if second.get("beat") in ("hook", "rehook", "reveal"):
+            second["beat"] = "bridge" if b.get("beat") != "reveal" else "payoff" if i == len(beats) - 1 else "setup"
+        prop = b.get("prop")
+        word = str(prop.get("on_word", "")) if isinstance(prop, dict) else ""
+        (first if word and word in halves[1] else second).pop("prop", None)
+        out += [first, second]
+    return {**raw, "beats": out} if changed else None
 
 
 def chapter_problems(texts: Sequence[str], allowed: set[str], hook: str | None, first: bool, last: bool) -> list[str]:
@@ -1043,6 +1073,7 @@ def write_brief(topic: str, proven: Sequence[brief_mod.Fact], llm: Llm, fmt: str
     best: tuple[int, dict[str, object], list[str]] | None = None  # (score, raw brief, its problems)
     stall = 0  # rounds since the best draft last improved
     critic_left = CRITIC_RUNS
+    pending: dict[str, object] | None = None  # a draft repaired by code, to be gated without a model call
     llm_fails = 0  # consecutive failed model calls
     for r in range(rounds):
         path = work / f"brief_r{r + 1}.json"
@@ -1052,7 +1083,9 @@ def write_brief(topic: str, proven: Sequence[brief_mod.Fact], llm: Llm, fmt: str
             return llm(prompt + tag)
 
         try:
-            if best is not None and stall < STALL_ROUNDS:
+            if pending is not None:
+                raw, pending = pending, None
+            elif best is not None and stall < STALL_ROUNDS:
                 top = best[2][:TOP_PROBLEMS]
                 if all(LINE_PROBLEM.match(t) for t in top):  # single sentences: only those are rewritten
                     got = json_block(ask(rewrite_prompt(best[1], proven, top)), ("lines",))
@@ -1123,6 +1156,9 @@ def write_brief(topic: str, proven: Sequence[brief_mod.Fact], llm: Llm, fmt: str
         feedback = sorted(dict.fromkeys(gate_feedback(lines) + bar),
                           key=lambda f: 2 if f.startswith("fix:") else 0 if f.startswith(("beats[", "script")) else 1)
         score = score_of(lines) - 5 * len(feedback)
+        pending = split_slow_beats(raw, feedback)
+        if pending is not None:
+            log.append(f"write round {r + 1}: code split the line(s) the voice reads too slowly for one shot")
         if best is None or score > best[0]:
             best = (score, raw, feedback)
             stall = 0
@@ -1409,7 +1445,14 @@ def run(work: Path, *, topic: str | None = None, brief_path: Path | None = None,
         if topic is None or llm is None:
             raise AutoError("give a topic and a language model, or --brief")
         try:
-            proven = research(topic, llm, fmt, log, rounds, fetch_raw, page_fetch, sources)
+            saved = work / "proven_facts.json"  # a rerun of the same film never pays for research twice
+            if saved.is_file():
+                proven = [brief_mod.Fact(f["claim"], tuple(brief_mod.Source(x["url"], x["quote"]) for x in f["sources"]))
+                          for f in json.loads(saved.read_text("utf-8"))]
+                log.append(f"research: {len(proven)} proven fact(s) reused from {saved.name}")
+            else:
+                proven = research(topic, llm, fmt, log, rounds, fetch_raw, page_fetch, sources)
+                saved.write_text(json.dumps(_facts_json(proven), indent=1, ensure_ascii=False), "utf-8")
             brief_path = write_brief(topic, proven, llm, fmt, style, work, validate, log, rounds, voice)
         except AutoError as exc:
             return AutoResult(False, None, None, log + [f"=> FAIL {exc}"])

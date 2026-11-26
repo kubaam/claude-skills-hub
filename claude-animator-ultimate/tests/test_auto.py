@@ -270,6 +270,22 @@ def test_paragraph_answers_become_one_sentence_per_line() -> None:
     assert a.endswith(".") and b[0].isupper() and max(len(a.split()), len(b.split())) <= 17
 
 
+def test_slow_line_is_split_by_code() -> None:
+    # live Trieste run 2026-11-26: six rounds were lost to "shot lasts 7.8 s; max 6 s" on 17-word lines
+    raw = {"beats": [
+        {"beat": "hook", "text": "A pilot seals himself inside a steel ball, but the window cracks at 9,000 metres.",
+         "place": "sea", "who": ["p"], "do": "work", "feel": "scared",
+         "prop": {"id": "depth", "kind": "counter", "label": "M", "value": 9000, "on_word": "9,000"}},
+        {"beat": "setup", "text": "The crew waits above.", "place": "sea", "who": ["p"], "do": "stand", "feel": "sad"}]}
+    assert auto.split_slow_beats(raw, ["beats[1].text: names nothing visible"]) is None
+    got = auto.split_slow_beats(raw, ["beats[0].text: shot lasts 7.76667 s; max 6 s (shot_duration)"])
+    assert got is not None
+    a, b, c = got["beats"]  # type: ignore[misc]
+    assert a["text"] == "A pilot seals himself inside a steel ball." and a["beat"] == "hook" and "prop" not in a
+    assert b["text"] == "The window cracks at 9,000 metres." and b["beat"] == "bridge" and b["prop"]["value"] == 9000
+    assert c["text"] == "The crew waits above." and "14 words" in auto.lines_prompt("x", [], "short", "story", [])
+
+
 def test_real_voice_read_feeds_back() -> None:
     # live Emu War run: the estimate passed, the real TTS read 107 words in 42.4 s and make refused to render
     proven = [brief.Fact("After 3,057 flight cycles G-ALYU burst open",
