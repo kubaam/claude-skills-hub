@@ -77,6 +77,9 @@ SYNONYMS: dict[str, str] = {
     "house": "home", "kitchen": "home", "room": "home", "bedroom": "home", "forest": "nature", "park": "nature",
     "mountain": "nature", "jungle": "nature", "desert": "nature", "field": "farm", "ranch": "farm", "sea": "beach",
     "harbor": "beach", "harbour": "beach", "port": "beach", "ocean": "beach", "coast": "beach", "highway": "road",
+    "seabed": "underwater", "seafloor": "underwater", "deep_sea": "underwater", "deepsea": "underwater",
+    "trench": "underwater", "abyss": "underwater", "ocean_floor": "underwater", "sea_floor": "underwater",
+    "reef": "underwater", "under_water": "underwater", "depths": "underwater", "deep": "underwater",
     # acting
     "watch": "stand", "look": "stand", "observe": "stand", "listen": "stand", "wait": "stand", "nod": "talk",
     "speak": "talk", "say": "talk", "tell": "talk", "ask": "talk", "argue": "angry", "yell": "angry",

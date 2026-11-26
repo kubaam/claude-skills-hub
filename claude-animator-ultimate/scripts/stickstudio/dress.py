@@ -26,7 +26,8 @@ import random
 import zlib
 
 LOCATIONS: tuple[str, ...] = ("airfield", "test_facility", "office", "home", "town", "road", "nature", "beach",
-                              "farm", "none")
+                              "farm", "underwater", "none")
+NO_SKY = frozenset({"studio", "underwater"})  # light presets without clouds
 OUTDOOR_HORIZON = frozenset({"hills", "mountains", "city"})
 GROUND_SIZE = 1600.0  # metres: rays from any preset camera meet ground long before the edge (fog hides the rest)
 WIDE_TYPES = frozenset({"wide", "env_move", "birdseye", "low", "two_shot", "ots"})
@@ -118,6 +119,14 @@ PALETTES: dict[str, dict[str, object]] = {
         "env": [("birds", {}), ("flagpole", {})],
         "vehicle": None,
         "outfits": [("tshirt", None), ("dress", None)],
+    },
+    "underwater": {  # the sea floor: rocks only (nothing that lives on land, nothing that flies)
+        "mid": [("rock_big", {}), ("rock_big", {"scale": 0.6}), ("rock_big", {"scale": 1.4}), ("rock_big", {"scale": 0.8})],
+        "bg": [("rock_big", {"scale": 3.0}), ("rock_big", {"scale": 2.2}), ("rock_big", {"scale": 4.0})],
+        "fg": [("rock_big", {"scale": 0.7})],
+        "env": [],
+        "vehicle": None,
+        "outfits": [],  # nobody stands on the sea floor
     },
     "farm": {
         "mid": [("fence", {}), ("barrel", {}), ("crate", {}), ("bucket", {}), ("ladder", {}), ("tree", {}),
@@ -231,7 +240,7 @@ def close_world(items: Sequence[Item], preset: str = "day") -> list[Item]:
                            "blade_area": [-1, -1, 1, 1], "density": 1})
     if not indoor and not types & OUTDOOR_HORIZON:
         out.append({"type": "hills", "distance": 170, "count": 8})
-    if not indoor and "clouds" not in types and preset != "studio":
+    if not indoor and "clouds" not in types and preset not in NO_SKY:
         out.append({"type": "clouds", "count": 6})
     return out
 
@@ -574,7 +583,7 @@ def dress_film(sets: dict[str, tuple[list[Item], str | None, float]], views: Seq
         for v in sviews:
             row = v.rows[len(v.rows) // 2]
             want = 0 if v.camera_type in ("insert", "pov") else (2 if v.camera_type in WIDE_TYPES else 1)
-            want = round(want * min(density, 1.5))
+            want = 0 if not outfits else round(want * min(density, 1.5))
             seen = [e for e in people if visible(row, e.at, v.width, v.height, 1.0)]
             tries = 0
             while len(seen) < want and tries < 60:

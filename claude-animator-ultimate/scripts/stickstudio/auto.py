@@ -414,6 +414,10 @@ def staging_prompt(lines: Sequence[dict[str, object]], feedback: Sequence[str]) 
         f"roles: {', '.join(brief_mod.ROLES)}\nplace kinds: {', '.join(brief_mod.PLACES)}\n"
         f"objects (0-4 per place, the things the story is ABOUT first): {', '.join(brief_mod.OBJECTS)}\n"
         "who = 1 or 2 cast ids; the first one acts in that line.\n"
+        "Pick each place kind by where the line REALLY happens (under the sea = underwater, a shore or harbour ="
+        " beach). Give a place only objects the script names; never decorate it with unrelated things."
+        " Nobody can stand under water: lines there have \"who\": [].\n"
+
         "Output JSON only: {\"cast\": {\"<id>\": \"<role>\"}, \"places\": {\"<id>\": {\"kind\": \"<kind>\","
         " \"objects\": [...]}}, \"beats\": [{\"place\": \"<place id>\", \"who\": [\"<cast id>\"]}]}"
         f" with exactly {len(lines)} beats, in line order." + _fb(feedback))
@@ -583,7 +587,123 @@ def tidy(raw: dict[str, object]) -> list[str]:
                 notes.append(f"beats[{i}].prop: gauge {v:g} -> counter")
             if "id" in prop and _slug(prop["id"]) != prop["id"]:
                 prop["id"] = _slug(prop["id"])
+    return notes + _props_say_the_line(raw) + _only_named_objects(raw) + _nobody_under_water(raw)
+
+
+NUMBER_TOKEN = re.compile(r"\d[\d,.]*\d|\d")
+
+
+def _props_say_the_line(raw: dict[str, object]) -> list[str]:
+    """A counter shows exactly the number and the unit its line speaks (live film: the board read "10,916 METERS"
+    while the voice said "35,814 feet"). One counter id keeps one unit; a new unit gets its own counter."""
+    notes: list[str] = []
+    beats_ = [b for b in raw.get("beats", []) if isinstance(b, dict)] if isinstance(raw.get("beats"), list) else []  # type: ignore[union-attr]
+    votes: dict[str, list[str]] = {}
+    for b in beats_:  # the unit most lines of a counter speak is that counter's unit
+        prop = b.get("prop")
+        if isinstance(prop, dict) and prop.get("kind") == "counter":
+            m = re.search(r"(?:\d[\d,.]*\d|\d)[-\s]+([A-Za-z]+)", str(b.get("text", "")))
+            if m:
+                votes.setdefault(str(prop.get("id", "count")), []).append(m.group(1).lower())
+    unit_of: dict[str, str] = {pid: max(dict.fromkeys(us), key=us.count) for pid, us in votes.items()}  # a tie: the first
+    # one counter per place: the one most lines there use stays, a line with another counter shows none
+    per_place: dict[str, list[str]] = {}
+    for b in beats_:
+        prop = b.get("prop")
+        if isinstance(prop, dict) and prop.get("kind") == "counter":
+            per_place.setdefault(str(b.get("place")), []).append(str(prop.get("id", "count")))
+    for i, b in enumerate(beats_):
+        prop = b.get("prop")
+        ids = per_place.get(str(b.get("place")), [])
+        if isinstance(prop, dict) and prop.get("kind") == "counter" and ids \
+                and str(prop.get("id", "count")) != max(dict.fromkeys(ids), key=ids.count):
+            b.pop("prop")
+            notes.append(f"beats[{i}].prop: dropped (one counter per place)")
+    for i, b in enumerate(beats_):
+        prop = b.get("prop") if isinstance(b, dict) else None
+        if not isinstance(prop, dict) or prop.get("kind") != "counter":
+            continue
+        text = str(b.get("text", ""))
+        tokens = NUMBER_TOKEN.findall(text)
+        if not tokens:
+            continue
+        word = str(prop.get("on_word", ""))
+        token = word if word in tokens else tokens[-1]
+        digits = token.replace(",", "")
+        value: float = float(digits) if "." in digits else int(digits)
+        after = re.search(re.escape(token) + r"[-\s]+([A-Za-z]+)", text)
+        unit = after.group(1).lower() if after else ""
+        pid = str(prop.get("id", "count"))
+        if unit and unit_of.get(pid, unit) != unit:
+            b.pop("prop")
+            notes.append(f"beats[{i}].prop: dropped ({token} {unit} on a counter that counts {unit_of[pid]})")
+            continue
+        label = unit.upper()[:10] if unit else str(prop.get("label", "COUNT"))
+        new = {**prop, "id": pid, "on_word": token, "value": value, "label": label}
+        if new != prop:
+            notes.append(f"beats[{i}].prop: shows {token} {label}")
+            b["prop"] = new
     return notes
+
+
+GENERIC_PARTS = frozenset({"big", "test", "tower", "storage", "control", "train", "wind", "traffic", "baggage", "palm",
+                           "pine", "castle", "bank"})
+
+
+def _only_named_objects(raw: dict[str, object]) -> list[str]:
+    """A place keeps a ready-made object only when the script names it (live film: a tower crane and pipes stood in
+    a deep-sea story). Designed objects stay; the hook's place keeps at least one object."""
+    beats = [b for b in raw.get("beats", []) if isinstance(b, dict)] if isinstance(raw.get("beats"), list) else []  # type: ignore[union-attr]
+    words = re.findall(r"[a-z]+", " ".join(str(b.get("text", "")) for b in beats).lower())
+    custom = raw.get("custom") if isinstance(raw.get("custom"), dict) else {}
+    assert isinstance(custom, dict)
+    for name in [n for n in custom if set(str(n).split("_")) & TERRAIN_WORDS]:
+        custom.pop(name)
+    hook_place = str(beats[0].get("place")) if beats else ""
+    notes: list[str] = []
+    if not words:
+        return notes  # no script yet (the long chain plans its places before the lines exist)
+    places = raw.get("places")
+    for pid, spec in places.items() if isinstance(places, dict) else []:
+        objs = spec.get("objects") if isinstance(spec, dict) else None
+        if not isinstance(objs, list):
+            continue
+
+        def named(obj: object) -> bool:
+            if obj in custom:
+                return True
+            if set(str(obj).split("_")) & TERRAIN_WORDS and obj not in brief_mod.OBJECTS:
+                return False
+            parts = [x for x in str(obj).lower().split("_") if len(x) >= 3 and x not in GENERIC_PARTS]
+            return any(w.startswith(x[:4]) for x in parts for w in words)
+
+        keep = [o for o in objs if named(o)]
+        if not keep and pid == hook_place and objs:
+            keep = objs[:1]
+        if keep != objs:
+            notes.append(f"places.{pid}.objects: dropped {[o for o in objs if o not in keep]} (the script never names them)")
+            spec["objects"] = keep
+    return notes
+
+
+def _nobody_under_water(raw: dict[str, object]) -> list[str]:
+    places = raw.get("places") if isinstance(raw.get("places"), dict) else {}
+    wet = {pid for pid, spec in places.items()  # type: ignore[union-attr]
+           if (spec.get("kind") if isinstance(spec, dict) else spec) in ("underwater", *UNDERWATER_WORDS)}
+    notes: list[str] = []
+    for i, b in enumerate(raw.get("beats", []) if isinstance(raw.get("beats"), list) else []):  # type: ignore[arg-type]
+        if isinstance(b, dict) and b.get("place") in wet and b.get("who"):
+            b["who"] = []
+            for k in ("other_do", "other_feel"):
+                b.pop(k, None)
+            notes.append(f"beats[{i}].who: nobody stands under water")
+    return notes
+
+
+TERRAIN_WORDS = frozenset({"seabed", "seafloor", "floor", "ground", "ocean", "sea", "trench", "sky", "terrain",
+                           "landscape", "mountain", "valley", "desert", "abyss", "water", "land", "field"})
+UNDERWATER_WORDS = ("seabed", "seafloor", "deep_sea", "deepsea", "trench", "abyss", "ocean_floor", "sea_floor", "reef",
+                    "under_water", "depths", "deep")
 
 
 REWRITE_WINDOW = 3  # neighbours shown around a line to rewrite in a long script
@@ -648,6 +768,10 @@ def world_prompt(chapters: Sequence[dict[str, object]], feedback: Sequence[str])
     return (
         f"Chapters of a cartoon documentary:\n{rows}\n\n"
         "Choose its cast (3-5 people, each with a snake_case id) and its places (4-6, snake_case ids).\n"
+        "Pick each place kind by where the line REALLY happens (under the sea = underwater, a shore or harbour ="
+        " beach). Give a place only objects the script names; never decorate it with unrelated things."
+        " Nobody can stand under water: lines there have \"who\": [].\n"
+
         f"roles: {', '.join(brief_mod.ROLES)}\nplace kinds: {', '.join(brief_mod.PLACES)}\n"
         f"objects (1-4 per place, the things the story is ABOUT first): {', '.join(brief_mod.OBJECTS)}\n"
         "Output JSON only: {\"cast\": {\"<id>\": \"<role>\"}, \"places\": {\"<id>\": {\"kind\": \"<kind>\","
@@ -1408,7 +1532,9 @@ def plan_prompt(raw: dict[str, object]) -> str:
         f"Script (one line per shot, [place] first):\n{lines}\n\nPlaces: {places}\n"
         f"Ready-made models: {', '.join(brief_mod.OBJECTS)}\n\n"
         f"List the {PLAN_MAX_OBJECTS} or fewer physical objects a viewer MUST see for this story to make sense (the"
-        " thing the hook names first). For each: if a ready-made model is that object, give it as \"use\"; otherwise"
+        " thing the hook names first). Objects are THINGS (a vehicle, a machine, a building, an animal), never"
+        " terrain: the ground, the sea, the sea floor, a trench, the sky or a mountain come with the place."
+        " For each: if a ready-made model is that object, give it as \"use\"; otherwise"
         " give a new snake_case \"name\" and describe it for a 3D modeller in one sentence (shape, material,"
         " colours, real height in metres, what identifies it).\n"
         "Output JSON only: {\"objects\": [{\"place\": \"<a place id>\", \"use\": \"<ready-made model>\"} or"
@@ -1533,7 +1659,8 @@ def plan_objects(raw: dict[str, object], llm: Llm, log: list[str]) -> dict[str, 
         use, name = it.get("use"), it.get("name")
         if isinstance(use, str) and use in brief_mod.OBJECTS:
             pick = use
-        elif isinstance(name, str) and brief_mod.ID_RE.match(name) and name not in brief_mod.OBJECTS:
+        elif isinstance(name, str) and brief_mod.ID_RE.match(name) and name not in brief_mod.OBJECTS \
+                and not set(name.split("_")) & TERRAIN_WORDS:
             pick = name
             todo[name] = str(it.get("describe", ""))[:400]
             if isinstance(custom, dict):

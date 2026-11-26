@@ -326,6 +326,34 @@ def test_localize_translates_in_small_checked_prompts() -> None:
     assert len(two) == 2 and two[0]["text"].endswith("koule.") and "chapter" not in two[1] and two[1]["beat"] == "setup"
 
 
+def test_picture_follows_the_words() -> None:
+    # owner 2026-11-26 on the first Gemini film: "why is the submarine not under water? and there is a crane",
+    # and the counter read 10,916 METERS while the voice said 35,814 feet. General rules, for every topic.
+    raw: dict[str, object] = {
+        "cast": {"pilot": "pilot"},
+        "places": {"harbor": {"kind": "beach", "objects": ["boat", "tower_crane", "pipes"]},
+                   "deep": {"kind": "trench", "objects": ["trieste"]}},
+        "custom": {"trieste": {"parts": []}},
+        "beats": [
+            {"beat": "hook", "text": "A pilot fills a boat with gasoline and dives 10,916 meters.", "place": "harbor",
+             "who": ["pilot"], "prop": {"id": "depth", "kind": "counter", "label": "DEPTH", "value": 5, "on_word": "dives"}},
+            {"beat": "escalate", "text": "Then it drops past 20,000 feet.", "place": "deep", "who": ["pilot"],
+             "other_do": "stand", "prop": {"id": "depth", "kind": "counter", "label": "METERS", "value": 10916,
+                                            "on_word": "thousand"}}]}
+    notes = auto.tidy(raw)
+    assert raw["places"]["harbor"]["objects"] == ["boat"] and raw["places"]["deep"]["objects"] == ["trieste"], notes  # type: ignore[index]
+    b0, b1 = raw["beats"]  # type: ignore[misc]
+    assert b0["prop"] == {"id": "depth", "kind": "counter", "label": "METERS", "value": 10916, "on_word": "10,916"}
+    assert "prop" not in b1  # one counter counts in one unit; the line in feet shows no counter
+    raw["custom"]["deep_seabed"] = {"parts": []}  # type: ignore[index]
+    raw["places"]["deep"]["objects"] = ["deep_seabed", "trieste"]  # type: ignore[index]
+    auto.tidy(raw)  # terrain is the place, never an object
+    assert raw["places"]["deep"]["objects"] == ["trieste"] and "deep_seabed" not in raw["custom"]  # type: ignore[index]
+    assert b1["who"] == [] and "other_do" not in b1 and b0["who"] == ["pilot"]
+    assert any("never names them" in n for n in notes) and any("nobody stands under water" in n for n in notes)
+    assert brief.nearest("trench", brief.PLACES) == "underwater" or "trench" in brief.SYNONYMS
+
+
 def test_real_voice_read_feeds_back() -> None:
     # live Emu War run: the estimate passed, the real TTS read 107 words in 42.4 s and make refused to render
     proven = [brief.Fact("After 3,057 flight cycles G-ALYU burst open",

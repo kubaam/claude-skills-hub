@@ -49,7 +49,7 @@ BLENDER_WORKERS = max(1, int(os.environ.get("STICKSTUDIO_STILL_WORKERS", "1")))
 RENDER_WORKERS = max(1, int(os.environ.get("STICKSTUDIO_RENDER_WORKERS", "1")))
 FFMPEG_TIMEOUT_S = 900.0
 RENDER_ATTEMPTS = 4  # a crash costs one Blender restart; frames already written are kept
-LINT_LIGHT = {"overcast": "day", "studio": "day"}  # lint knows day/golden/night only
+LINT_LIGHT = {"overcast": "day", "studio": "day", "underwater": "day"}  # lint knows day/golden/night only
 FX_DUR_S = {"impact": 0.28, "flash": 0.18, "confetti": 2.5, "speed_lines": 0.6}
 SPOKEN_WPS_MIN = 3.55  # fixed-rate voices: narration words / spoken span below this re-synthesizes faster
 SPOKEN_WPS_TARGET = 3.75
@@ -73,7 +73,7 @@ CHANGE_SFX: dict[tuple[object, str], tuple[str, float]] = {  # (item type, chang
 CHANGE_SFX_CLEAR_S = 0.3  # an authored cue this close to the change already covers it
 NO_PAN = frozenset({"whoosh", "swish", "sting", "wind", "water", "crowd_murmur", "fire_crackle", "bird_chirps"})
 SURFACE_OF_GROUND = {"grass": "grass", "field": "grass", "dirt": "grass", "sand": "grass", "snow": "grass",
-                     "asphalt": "stone", "stone": "stone", "floor": "wood"}
+                     "asphalt": "stone", "stone": "stone", "floor": "wood", "seabed": "grass"}
 
 
 class FilmLintError(RuntimeError):
@@ -557,6 +557,12 @@ def logic_gates(plans: Sequence[ShotPlan], width: int, height: int) -> list[dict
         {"name": "camera_clear_of_heads", "passed": not close,
          "detail": f"no lens within {CAM_HEAD_MIN_M} m of a head" if not close else f"lens too close to a head in shot {', '.join(close)}"},
     ]
+
+
+def open_sky(film: Film, frames: dict[int, dict[str, tuple[Path, str]]]) -> dict[int, dict[str, tuple[Path, str]]]:
+    """The shots that have a sky to be mistaken for: under water there is none (a pale hull there is just a hull)."""
+    wet = {s.index for s in film.shots if str(film.sets[s.set].world.get("preset", "day")) == "underwater"}
+    return {i: f for i, f in frames.items() if i not in wet}
 
 
 def _sky_frames(dirs: dict[int, Path]) -> dict[int, dict[str, tuple[Path, str]]]:
@@ -1097,7 +1103,7 @@ def make(spec_path: str | Path, out_dir: str | Path, stills_only: bool = False, 
         result.stills = render_stills(film, [plans[i] for i in picked], out / "stills", workers or BLENDER_WORKERS)
         sdirs = {i: out / "stills" / f"{i:02d}" for i in picked}
         wc, sf = _world_checks(sdirs), _sky_frames(sdirs)
-        report["world_check"] = world_gates(wc, indoor_shots(film)) + [sky_lookalike(sf)] + view_gates(wc, sf) + logic_gates([plans[i] for i in picked], film.format.width, film.format.height)
+        report["world_check"] = world_gates(wc, indoor_shots(film)) + [sky_lookalike(open_sky(film, sf))] + view_gates(wc, sf) + logic_gates([plans[i] for i in picked], film.format.width, film.format.height)
         clock.lap("blender", t0)
     else:
         t0 = time.monotonic()
@@ -1110,7 +1116,7 @@ def make(spec_path: str | Path, out_dir: str | Path, stills_only: bool = False, 
             row["cached"] = cached
         sdirs = {p.timing.index: out / "shots" / f"{p.timing.index:02d}" for p in plans}
         wc, sf = _world_checks(sdirs), _sky_frames(sdirs)
-        wgates = world_gates(wc, indoor_shots(film)) + [sky_lookalike(sf)] + view_gates(wc, sf) + logic_gates(plans, film.format.width, film.format.height)
+        wgates = world_gates(wc, indoor_shots(film)) + [sky_lookalike(open_sky(film, sf))] + view_gates(wc, sf) + logic_gates(plans, film.format.width, film.format.height)
         slug = re.sub(r"[^a-z0-9]+", "-", film.title.lower()).strip("-") or "film"
         t0 = time.monotonic()
         fps_ = [(out / "shots" / f"{p.timing.index:02d}" / "fingerprint.txt").read_text("utf-8") for p in plans]
@@ -1203,7 +1209,7 @@ def storyboard(spec_path: str | Path, out_png: str | Path, words: Sequence[Word]
     stills = render_stills(film, plans, work / "stills")
     sdirs = {p.timing.index: work / "stills" / f"{p.timing.index:02d}" for p in plans}
     wc, sf = _world_checks(sdirs), _sky_frames(sdirs)
-    gates = world_gates(wc, indoor_shots(film)) + [sky_lookalike(sf)] + view_gates(wc, sf) + logic_gates(plans, film.format.width, film.format.height)
+    gates = world_gates(wc, indoor_shots(film)) + [sky_lookalike(open_sky(film, sf))] + view_gates(wc, sf) + logic_gates(plans, film.format.width, film.format.height)
     (work / "world_check.json").write_text(json.dumps(gates, indent=1), "utf-8")
     tw = w // 2
     th = h // 2

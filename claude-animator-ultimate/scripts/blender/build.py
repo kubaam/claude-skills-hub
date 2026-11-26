@@ -40,6 +40,9 @@ PRESETS: dict[str, dict[str, object]] = {
               "az": 220.0, "el": 35.0, "fog": (15.0, 160.0), "sun": 1.2, "card": (0.62, 0.68, 0.95)},
     "studio": {"top": "#9fb7d0", "horizon": "#e8eef4", "lit": (1.45, 1.42, 1.36), "shade": (0.42, 0.42, 0.48),
                "az": 40.0, "el": 50.0, "fog": (60.0, 400.0), "sun": 3.0, "card": (1.0, 1.0, 1.0)},
+    # under the sea: no sky, blue-green water all around, light from straight above, haze a few metres out
+    "underwater": {"top": "#0c5a86", "horizon": "#0a3f63", "lit": (0.72, 1.12, 1.28), "shade": (0.14, 0.30, 0.44),
+                   "az": 75.0, "el": 80.0, "fog": (5.0, 70.0), "sun": 2.2, "card": (0.78, 0.95, 1.06)},
 }
 WORLD: dict[str, object] = {}  # resolved preset for the current build, read by the material factory
 STATES: dict[str, dict[str, object]] = {}  # object name -> {channel: setter(value)}; story props (kit_props._state)
@@ -47,7 +50,7 @@ DRIVEN: list[tuple[object, str, int, object]] = []  # kit_props._drive: (owner, 
 GROUND_PALETTES: dict[str, tuple[str, str]] = {
     "grass": ("#5d8f3a", "#77a848"), "dirt": ("#9a7a52", "#b08d60"), "sand": ("#d8bf8a", "#e8d3a2"),
     "snow": ("#e8eef5", "#f8fbff"), "asphalt": ("#55575d", "#64666c"), "floor": ("#a07c58", "#b48c64"),
-    "field": ("#c9ad62", "#dcc377"), "stone": ("#a49a8a", "#b8ae9c")}
+    "field": ("#c9ad62", "#dcc377"), "stone": ("#a49a8a", "#b8ae9c"), "seabed": ("#3c6b6e", "#4f8783")}
 VOID_GRID = (12, 21)  # camera rays per frame (x, y) for the closed-world check
 VOID_RANGE = 5000.0
 

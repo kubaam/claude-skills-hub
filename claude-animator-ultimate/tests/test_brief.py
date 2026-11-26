@@ -75,7 +75,8 @@ def test_compose_is_a_valid_film() -> None:
     assert len(film.shots) == 9 and film.format.kind == "short"
     kinds = [s["camera"]["type"] for s in d["shots"]]  # type: ignore[index]
     assert all(a != b_ for a, b_ in zip(kinds, kinds[1:])), kinds  # never the same camera twice in a row
-    assert kinds[0] == "mcu" and d["shots"][7]["light"] == "night"  # type: ignore[index]
+    # the hook opens wide on the person WITH the story object, never on a talking head (owner 2026-11-26)
+    assert kinds[0] == "wide" and d["shots"][7]["light"] == "night"  # type: ignore[index]
     for s in d["shots"]:  # type: ignore[union-attr]
         for a in s["actors"]:
             assert a.get("pose") not in (None, "stand") or a.get("action") or a.get("keys") or a.get("to") \

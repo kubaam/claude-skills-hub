@@ -57,7 +57,7 @@ SENSOR_V_MM = 24.0
 SENSOR_H_MM = 36.0
 # sun azimuth/elevation per light preset; must match PRESETS in scripts/blender/build.py
 SUN: dict[str, tuple[float, float]] = {"day": (75.0, 48.0), "golden": (6.0, 7.0), "overcast": (60.0, 60.0),
-                                       "night": (220.0, 35.0), "studio": (40.0, 50.0)}
+                                       "night": (220.0, 35.0), "studio": (40.0, 50.0), "underwater": (75.0, 80.0)}
 LEAD_S = 0.05  # the cut lands on the first spoken word, so cut + voice onset read as one beat (pacing gate)
 TAIL_S = 0.2
 END_TAIL_S = 0.2  # cut on impact: the film ends <= 6 frames after the last word (viral-playbook section 2)

@@ -25,7 +25,8 @@ SHIRTS: tuple[str, ...] = ("#2d6cdf", "#d9482f", "#2f9e44", "#7a3b8f", "#d9a441"
 RECOLOUR = frozenset({"tshirt", "hoodie", "dress", "robe", "tunic"})  # outfits whose main colour is the shirt
 INDOOR = frozenset({"office", "home"})
 GROUND = {"airfield": "asphalt", "test_facility": "stone", "town": "asphalt", "road": "grass", "nature": "grass",
-          "beach": "sand", "farm": "field"}
+          "beach": "sand", "farm": "field", "underwater": "seabed"}
+WORLD_OF: dict[str, str] = {"office": "studio", "home": "studio", "underwater": "underwater"}  # place kind -> light
 MOOD = {"story": "curious", "explainer": "curious", "whatif": "mystery"}
 
 # do -> (pose, action)
@@ -46,12 +47,14 @@ MOVES: dict[str, tuple[tuple[float, float], tuple[float, float]]] = {  # do -> (
 REACT_ON_CHANGE = frozenset({"stand", "talk", "explain", "think", "point", "mock", "laugh"})
 # preferred camera per beat, in order of preference; the first that differs from the previous shot wins
 CAMERAS: dict[str, tuple[str, ...]] = {
-    "hook": ("mcu", "low", "wide"),
+    # the first frame shows the person WITH the thing the story is about (owner 2026-11-26: "at the start there
+    # is only a character talking for a terribly long time"); the director cuts in on a word mid-line
+    "hook": ("wide", "low", "mcu"),
     "bridge": ("wide", "env_move", "low"),
     "setup": ("wide", "two_shot", "low"),
     "doubt": ("two_shot", "reaction", "ots", "mcu"),
     "escalate": ("env_move", "insert", "ots", "low", "mcu"),
-    "rehook": ("mcu", "low", "wide"),
+    "rehook": ("low", "wide", "mcu"),
     "reveal": ("mcu", "reaction", "low"),
     "payoff": ("low", "wide", "env_move"),  # a low hero angle keeps the payoff character big, story object behind
 }
@@ -121,6 +124,37 @@ def establishing(brief: Brief, place: str) -> Json | None:
     return {"type": "wide", "look_at": [ox, round(face, 2), round(h * 0.45, 2)],
             "from": [round(ox + 0.25 * depth, 2), round(face - depth, 2), 1.7], "lens": ESTABLISH_LENS,
             "move": "push_in"}
+
+
+# views of the story object for a shot without people: (side offset, fill, lens mm, camera height / object
+# height, move). The lens always stays outside the object and frames it whole or as a clear close part.
+OBJECT_VIEWS: tuple[tuple[float, float, float, float, str], ...] = (
+    (0.30, 1.7, 24.0, 0.25, "push_in"), (-0.35, 1.35, 28.0, 0.55, "glide_right"), (0.12, 1.15, 35.0, 0.35, "push_in"),
+    (-0.2, 2.0, 24.0, 0.15, "glide_left"))
+
+
+def object_view(brief: Brief, place: str, n: int) -> Json | None:
+    """Camera on the place's first story object (its centre slot), the n-th of a cycle of outside views; None when
+    the place has no object. Used for every shot nobody stands in (under water, in the sky, an empty machine)."""
+    items = _object_items(place, brief.objects.get(place, ()), {}, brief.custom)
+    if not items:
+        return None
+    item = items[0]
+    name = str(item.get("id") if item["type"] == "custom" else item["type"])
+    at = item.get("at")
+    if not isinstance(at, list):
+        return None
+    parts = brief.custom.get(name)
+    r = custom_extent(list(parts))[0] if parts else RADIUS.get(name, 2.0)
+    h = max(object_height(name, brief.custom), 2.0)
+    side, fill, lens, up, move = OBJECT_VIEWS[n % len(OBJECT_VIEWS)]
+    size = max(h, 1.2 * r)  # a long low object (a submarine) is framed by its length, a tower by its height
+    depth = fill * size * lens / 24.0
+    ox, oy = float(at[0]), float(at[1])
+    face = oy - r
+    return {"type": "wide", "look_at": [round(ox, 2), round(face, 2), round(h * 0.5, 2)],
+            "from": [round(ox + side * depth, 2), round(face - depth, 2), round(max(1.2, up * h), 2)],
+            "lens": lens, "move": move}
 
 
 def _object_items(place: str, objects: tuple[str, ...], crack_ids: dict[str, str],
@@ -193,7 +227,7 @@ def _sets(brief: Brief) -> Json:
             items.append(item)
         if pid in pumps:
             items.append({"type": "hand_pump", "id": f"pump_{pid}", "at": list(PUMP_SPOT), "yaw": 40, "rate": 1.1})
-        sets[pid] = {"world": {"preset": "studio" if kind in INDOOR else "day"}, "dress": kind, "items": items}
+        sets[pid] = {"world": {"preset": WORLD_OF.get(kind, "day")}, "dress": kind, "items": items}
     return sets
 
 
@@ -264,6 +298,11 @@ def _light(b: Beat) -> str | None:
     return None
 
 
+def _light_for(brief: Brief, b: Beat) -> str | None:
+    """Under water the place's own light always wins (a day or night sky would put the sea floor in the open air)."""
+    return None if brief.places.get(b.place) == "underwater" else _light(b)
+
+
 def _change(b: Beat) -> list[Json]:
     p = b.prop
     if p is None or p.value is None or p.on_word is None or p.kind == "sign":
@@ -279,6 +318,8 @@ def compose(brief: Brief) -> Json:
     """The full film spec (a dict that spec.parse accepts) for a validated brief."""
     shots: list[Json] = []
     established: set[str] = set()
+    views: dict[str, int] = {}  # place -> object views used so far
+    prev_type = ""  # the camera type the previous shot really got (after the overrides below)
     prev: str | None = None
     last_hero = next((b.who[0] for b in brief.beats if b.who), next(iter(brief.cast), None))
     for b in brief.beats:
@@ -287,7 +328,7 @@ def compose(brief: Brief) -> Json:
             b = replace(b, who=(last_hero,), do="think" if b.do == "stand" else b.do)
         if b.who:
             last_hero = b.who[0]
-        cam_type = _pick_camera(b, prev, b.prop is not None and b.prop.kind != "sign")
+        cam_type = _pick_camera(b, prev_type or prev, b.prop is not None and b.prop.kind != "sign")
         prev = cam_type
         actors: list[Json] = []
         if b.who:
@@ -308,10 +349,20 @@ def compose(brief: Brief) -> Json:
         if cam_type not in ("mcu", "insert") and b.place not in established:  # any open shot can establish
             wide = establishing(brief, b.place)  # the first wide of a place shows its big story object whole
             if wide is not None:
+                if prev_type == "wide":
+                    wide["type"] = "env_move"
                 camera = wide
                 established.add(b.place)
+        if not b.who and cam_type != "insert":  # nobody on screen: the story object is the subject
+            view = object_view(brief, b.place, views.get(b.place, 0))
+            if view is not None:
+                view["type"] = "env_move" if prev_type == "wide" else "wide"  # never the same camera twice in a row
+                camera = view
+                views[b.place] = views.get(b.place, 0) + 1
+                established.add(b.place)
+        prev_type = str(camera["type"])
         shot: Json = {"text": b.text, "set": b.place, "beat": b.beat, "camera": camera, "actors": actors}
-        light = _light(b)
+        light = _light_for(brief, b)
         if light is not None:
             shot["light"] = light
         changes = _change(b)
