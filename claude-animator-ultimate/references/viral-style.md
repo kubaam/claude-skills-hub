@@ -71,3 +71,37 @@ Shared by every animated winner: one themed, richly coloured set per film; the c
 frame; a macro of a hand or prop; a board, tag or document that carries the number; time of day changes to show
 time passing. The two channels with small figures on a plain stage have the lowest views per film among the
 animated ones, except where the topic alone carries it.
+
+## Measured numbers: top Short of each channel (19 films, classic CV + ffmpeg, 2026-11-26 evening)
+Measured with a script (no AI models): 10 fps histogram cuts, view change = frames 0.5 s apart differ, subject =
+saliency blobs vs a blurred background, caption = white glyph pixels with a dark outline. Median of the 17 animated
+films (Timeless_Momentz and Japanimationz left out), p25-p75 in brackets.
+
+| Metric | References | Our renders (whale, Trieste, emu; made before the 19:40 changes) |
+|---|---|---|
+| Length | 65 s (58-69) | 38-42 s |
+| Format | 1080x1920, 30 fps (shirusekaii 60), 2-5 Mbit/s | same, 2-12 Mbit/s |
+| Loudness | -14.1 LUFS, true peak -2.1 dB | -14.0, -1.6 to -2.3 |
+| Hard cuts per 10 s | 4.65 (3.4-5.7); median shot 2.1 s | 1.0-1.4; median shot 6-7.6 s |
+| View changes per 10 s | 5.7 (5.1-6.8) | 1.3-2.6 |
+| Camera motion (mean abs frame diff at 10 fps) | 15.7 (10-17.7) | 1.4-10 |
+| Saturation / brightness (HSV, 0-255) | 107 / 161 | 97-181 / 45-187 (whale: dark navy, 45) |
+| Subject centre (x, y as frame fraction) | 0.50, 0.50 | 0.50, 0.49-0.69 |
+| Subject area (largest salient blob) | 40 % median, 66 % p90 | 10-45 %, whale 10 % |
+| Distinct salient objects per frame | 4 median (3-4), 7 p90 | 1-4 |
+| Frames with a caption | 98 % | 67-81 % |
+| Caption centre | y 0.70 H, one line, about 0.36 W wide | y 0.71 H |
+| Speech rate (YouTube captions) | 3.3 words/s (3.1-3.65), no audible gap | 2.7 words/s, 17 % of the read silent |
+
+Shot mix read on 152 frames: about 35 % close-ups (head 25-60 % of the frame), 25 % inserts of a prop or a
+readable board (price tag $80 -> $40, 114 degrees, MOVE 13, INCHES LEFT 2, a newspaper, a handwritten note),
+25 % medium shots with two or three people and the prop, 15 % establishing, top-down or map views. A counter HUD
+at the top runs through the test phase in segmentzero and QuirkyShift (3/4, a route bar). Line 1 opens on the act
+itself in 15 of 15 transcripts ("He welded five walls inside his fuel truck..."); "You see," starts line 2 in 6.
+
+What this changed in the studio:
+- Speech bubble for every quoted jab (bubble.py, render.speech_bubbles): opens on the first quoted word, holds
+  0.45 s, top band, tail toward the shot's subject, far corner in close-ups.
+- Narration pauses capped (voice.cap_pauses): 0.12 s inside a sentence, 0.2 s between sentences, Shorts only.
+  The whale script at +15 % went from 37.1 s to 35.0 s. The voice itself reads about 3.1 words/s at +15 %, so
+  3.3 words/s needs a faster voice or rate; the +15 % ceiling is the owner's (2026-11-25) and stays.
