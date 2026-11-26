@@ -55,6 +55,8 @@ def scripted(answers: list[str]) -> auto.Llm:
 
     def ask(prompt: str) -> str:
         prompts.append(prompt)
+        if "Which lines state something the facts do not support" in prompt and len(prompts) > len(answers):
+            return '{"unsupported": []}'  # the fact critic, when a test scripts no answer for it
         return answers[len(prompts) - 1]
 
     ask.prompts = prompts  # type: ignore[attr-defined]
@@ -107,12 +109,81 @@ def test_write_loop_feeds_gate_errors_back() -> None:
     log: list[str] = []
     (TMP / "w").mkdir(parents=True, exist_ok=True)
     path = auto.write_brief("comet", proven, llm, "short", "story", TMP / "w", studio._validate_gate, log, 4)
-    assert path.name == "brief_r3.json", log
+    assert path.name == "brief_r2.json", log  # a non-JSON answer is retried inside its step, not a lost round
     p = llm.prompts  # type: ignore[attr-defined]
-    assert "was not JSON" in p[1]
+    assert "Write the narration" in p[1]  # the unusable hook answer costs nothing: the chain goes on
     assert any("repaired 1 choice(s): beats[1].do: 'dance' -> 'celebrate'" in ln for ln in log), log  # no retry spent
     assert "beats[0].text: hook is a question" in p[2], p[2][-900:]
+    assert "Rewrite ONLY line(s) 0" in p[2] and '"do"' not in p[2]  # a wording fix sees only the sentences
     assert json.loads(path.read_text("utf-8"))["facts"][0]["claim"].startswith("After 3,057")  # facts injected
+
+
+def test_writer_chain_three_small_prompts() -> None:
+    # user rule 2026-11-26: split the work into small prompts so a weak model gets every part right
+    proven = [brief.Fact("After 3,057 flight cycles G-ALYU burst open",
+                         (brief.Source("https://en.wikipedia.org/wiki/X", "after 3,057 flight cycles"),
+                          brief.Source(REF, "After 3057 flight cycles the fuselage")))]
+    good = _good_brief()
+    beats = good["beats"]
+    assert isinstance(beats, list)
+    lines = {"title": good["title"], "lines": [{"beat": b["beat"], "text": b["text"]} for b in beats]}
+    stage = {"cast": good["cast"], "places": good["places"],
+             "beats": [{"place": b["place"], "who": b["who"]} for b in beats]}
+    short = {**stage, "beats": stage["beats"][:-1]}
+    act = {"beats": [{k: v for k, v in b.items() if k not in ("beat", "text", "place", "who")} for b in beats]}
+    hooks = {"hooks": ["How do planes break?", "A pilot counts 9,999 rivets, but one is loose.", beats[0]["text"]]}
+    llm = scripted([json.dumps(hooks), json.dumps(lines), json.dumps(short), json.dumps(stage), json.dumps(act)])
+    log: list[str] = []
+    (TMP / "chainw").mkdir(parents=True, exist_ok=True)
+    path = auto.write_brief("comet", proven, llm, "short", "story", TMP / "chainw", studio._validate_gate, log, 2)
+    p = llm.prompts  # type: ignore[attr-defined]
+    assert path.name == "brief_r1.json" and len(p) == 6 and "Proven facts:" in p[5], log
+    assert "different first sentences" in p[0] and "roles:" not in p[0]
+    # code picked the best-scoring hook (not the question, not the one with an unproven number) and fixed line 0
+    assert "Write the narration" in p[1] and f"keep it word for word: {beats[0]['text']}" in p[1]
+    assert "1,000 -> 2,000 -> 3,057" in p[1] and "roles:" not in p[1] and "do / other_do" not in p[1]
+    assert "Choose its cast" in p[2] and "do / other_do" not in p[2]
+    assert f"the script has {len(beats)} lines" in p[3]  # the wrong row count comes back as the exact problem
+    assert "For every line choose the acting" in p[4] and "place kinds" not in p[4]
+    assert max(len(x) for x in p) < 5200, [len(x) for x in p]  # every prompt stays small
+    assert json.loads(path.read_text("utf-8"))["beats"] == beats
+
+
+def test_copied_example_phrase_and_fact_critic() -> None:
+    # live run 2026-11-26 (free fast model): every gate passed, yet the molasses script said the tank "kept
+    # breaking in the sky" (the Comet example) and that a worker "rides it like a surfer" (invented)
+    proven = [brief.Fact("A wave of molasses 25 feet high killed 21 people",
+                         (brief.Source("https://a.org/x", "a wave 25 feet high killed 21 people"),
+                          brief.Source("https://b.org/y", "a wave 25 feet high killed 21 people")))]
+    raw = _good_brief()
+    assert auto.example_leaks(raw, proven) and "copied from the example" in auto.example_leaks(raw, proven)[0]
+    comet = [brief.Fact("After 3,057 flight cycles G-ALYU burst open", proven[0].sources)]
+    assert auto.example_leaks(raw, comet) == []  # the example's own topic may use its wording
+    llm = scripted(['{"unsupported": [{"line": 1, "why": "nobody surfed"}, {"line": 99, "why": "x"}, "junk"]}'])
+    got = auto.critic(raw, proven, llm)
+    assert len(got) == 1 and got[0].startswith("beats[1].text: states something no proven fact supports (nobody")
+    assert auto.TEXT_PROBLEM.match(got[0])  # so the fix goes through the sentences-only revision
+    assert auto.critic(raw, proven, scripted(["no json"])) == []
+
+
+def test_tidy_and_single_line_rewrite() -> None:
+    # live runs 2026-11-26: cast id "1" and a gauge of 25 each cost Gemini and the free model whole rounds
+    raw = _good_brief()
+    cast = raw["cast"]
+    beats = raw["beats"]
+    assert isinstance(cast, dict) and isinstance(beats, list)
+    first = next(iter(cast))
+    raw["cast"] = {("1" if k == first else k): v for k, v in cast.items()}
+    for b in beats:
+        b["who"] = ["1" if w == first else w for w in b["who"]]
+    beats[2]["prop"] = {"id": "Wave Height", "kind": "gauge", "label": "FEET", "value": 25, "on_word": "25"}
+    notes = auto.tidy(raw)
+    assert "'1' -> 'c1'" in notes[0] and "gauge 25 -> counter" in notes[1], notes
+    assert beats[2]["prop"]["id"] == "wave_height" and all("1" not in b["who"] for b in beats)
+    got = auto.merge_rewrites(raw, [{"line": 1, "text": " New line. "}, {"line": 99, "text": "x"}])
+    assert got["beats"][1]["text"] == "New line." and got["beats"][0] == beats[0]  # type: ignore[index]
+    prompt = auto.rewrite_prompt(raw, [], ["beats[1].text: too long", "beats[4].text: a question"])
+    assert "Rewrite ONLY line(s) 1, 4" in prompt and '"do"' not in prompt
 
 
 def test_real_voice_read_feeds_back() -> None:
@@ -147,6 +218,8 @@ def test_model_timeout_and_partial_revision_do_not_kill_the_run() -> None:
     calls = {"n": 0}
 
     def llm(prompt: str) -> str:
+        if "Which lines state something" in prompt:
+            return '{"unsupported": []}'
         a = answers[calls["n"]]
         calls["n"] += 1
         if a is None:

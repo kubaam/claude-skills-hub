@@ -32,6 +32,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import brief as brief_mod
+from . import retention
 from . import compose, facts
 
 Llm = Callable[[str], str]
@@ -308,6 +309,330 @@ def write_prompt(topic: str, proven: Sequence[brief_mod.Fact], fmt: str, style: 
         f"Set \"format\": \"{fmt}\" and \"style\": \"{style}\"." + fb)
 
 
+# ---------------------------------------------------------------- the writer chain (one small job per prompt)
+def _rules() -> str:
+    form = brief_mod.form()
+    return form[form.index("Beat order:"):]
+
+
+def _fb(feedback: Sequence[str]) -> str:
+    return ("\nProblems in your previous answer; fix every one:\n- " + "\n- ".join(feedback)) if feedback else ""
+
+
+HOOK_CANDIDATES = 6
+
+
+def hook_prompt(topic: str, proven: Sequence[brief_mod.Fact], feedback: Sequence[str]) -> str:
+    """Writer prompt 0: several first sentences; code scores them and keeps the best (a weak model rarely writes a
+    95-point hook on demand, but one of six usually is)."""
+    fl = "\n".join(f"- {f.claim}" for f in proven)
+    rule = next(ln for ln in _rules().splitlines() if ln.startswith("hook:"))
+    return (
+        f"Topic of a cartoon video: {topic}\nProven facts:\n{fl}\n\n"
+        f"Write {HOOK_CANDIDATES} different first sentences (hooks) for it.\n{rule}\n"
+        "Each hook: 8-17 words; opens on a person named by role (A manager, An engineer, A farmer); that person does"
+        " one strange, visible act on a concrete object of THIS story; then a tension word (but, never, only,"
+        " without, until) and the twist; one number from the facts; only things the facts state.\n"
+        "Output JSON only: {\"hooks\": [\"...\", \"...\"]}" + _fb(feedback))
+
+
+def pick_hook(topic: str, proven: Sequence[brief_mod.Fact], llm: Llm) -> tuple[str | None, object]:
+    """(the best-scoring hook or None, the raw answer). Candidates with an unproven number are dropped."""
+    allowed = set().union(*(facts.numbers(f.claim) for f in proven)) if proven else set()
+    best: tuple[int, str] | None = None
+    fb: list[str] = []
+    got: object = None
+    for _ in range(CHAIN_TRIES):
+        try:
+            got = json_block(llm(hook_prompt(topic, proven, fb)), ("hooks",))
+        except ValueError:
+            return (best[1] if best else None), None
+        rows = got.get("hooks") if isinstance(got, dict) else None
+        if not isinstance(rows, list):
+            return (best[1] if best else None), got
+        for h in rows:
+            if isinstance(h, str) and h.strip() and not facts.numbers(h) - allowed:
+                sc = retention.score_hook(h.strip())
+                if best is None or sc.total > best[0]:
+                    best = (sc.total, h.strip())
+                    fb = [f"the best hook so far scores {sc.total}/100; " + HOOK_PARTS[k][1]
+                          for k, v in sc.parts.items() if k in HOOK_PARTS and v < HOOK_PARTS[k][0]][:4]
+        if best and best[0] >= HOOK_BAR:
+            break
+        fb = fb or ["no hook used only the facts' numbers; use one proven number and nothing invented"]
+    return (best[1] if best else None), got
+
+
+def ladder_hint(proven: Sequence[brief_mod.Fact]) -> str:
+    """A concrete count-up for the escalate lines, computed from a proven number (models skip an abstract rule)."""
+    nums = sorted({int(n) for f in proven for n in facts.numbers(f.claim) if n.isdigit() and 10 <= int(n) <= 100000})
+    if not nums:
+        return ""
+    top = nums[-1]
+
+    def step(v: float) -> int:
+        mag = 10 ** (len(str(int(v))) - 1)
+        return max(1, int(v // mag * mag))
+
+    a, b = step(top / 3), step(top * 2 / 3)
+    if not a < b < top:
+        return ""
+    return (f"The escalate lines count ONE number up on the same object, one step per line, for example"
+            f" {a:,} -> {b:,} -> {top:,} (only {top:,} is a proven fact; the lower steps are the count-up).\n")
+
+
+def lines_prompt(topic: str, proven: Sequence[brief_mod.Fact], fmt: str, style: str, feedback: Sequence[str],
+                 hook: str | None = None) -> str:
+    """Writer prompt 1: only the spoken sentences (no staging, no choices to get wrong)."""
+    fl = "\n".join(f"- {f.claim}" for f in proven)
+    ex = json.loads(EXAMPLE_BRIEF.read_text("utf-8"))
+    rows = "\n".join(json.dumps({"beat": b["beat"], "text": b["text"]}, ensure_ascii=False) for b in ex["beats"])
+    lo, hi = WORDS[fmt]
+    return (
+        f"Write the narration of a {fmt} {style} cartoon video about: {topic}\n"
+        f"One spoken sentence per line, 8-17 words each, {lo}-{hi} words in total.\n{_rules()}\n"
+        + (f"Line 0, the hook, is already written; keep it word for word: {hook}\n" if hook else
+           "The hook shows a person doing a strange, specific act on an object, never a mood.\n")
+        + ladder_hint(proven) +
+        f"Use ONLY these proven facts and their numbers:\n{fl}\n\n"
+        f"EXAMPLE that scores 95/100 (copy its shape and energy, not its topic):\n{rows}\n\n"
+        "Output JSON only: {\"title\": \"<= 70 chars\", \"lines\": [{\"beat\": \"hook\", \"text\": \"...\"}, ...]}"
+        + _fb(feedback))
+
+
+def _numbered(lines: Sequence[dict[str, object]]) -> str:
+    return "\n".join(f"{i}. [{b.get('beat')}] {b.get('text')}" for i, b in enumerate(lines))
+
+
+def staging_prompt(lines: Sequence[dict[str, object]], feedback: Sequence[str]) -> str:
+    """Writer prompt 2: who is in the story and where each sentence happens."""
+    return (
+        f"Script of a cartoon video:\n{_numbered(lines)}\n\n"
+        "Choose its cast (2-4 people) and places (1-3), then give every line a place and the people on screen.\n"
+        f"roles: {', '.join(brief_mod.ROLES)}\nplace kinds: {', '.join(brief_mod.PLACES)}\n"
+        f"objects (0-4 per place, the things the story is ABOUT first): {', '.join(brief_mod.OBJECTS)}\n"
+        "who = 1 or 2 cast ids; the first one acts in that line.\n"
+        "Output JSON only: {\"cast\": {\"<id>\": \"<role>\"}, \"places\": {\"<id>\": {\"kind\": \"<kind>\","
+        " \"objects\": [...]}}, \"beats\": [{\"place\": \"<place id>\", \"who\": [\"<cast id>\"]}]}"
+        f" with exactly {len(lines)} beats, in line order." + _fb(feedback))
+
+
+def acting_prompt(lines: Sequence[dict[str, object]], staged: Sequence[dict[str, object]],
+                  feedback: Sequence[str]) -> str:
+    """Writer prompt 3: what each person does and feels in every line, and the number props."""
+    rows = "\n".join(f"{i}. [{b.get('beat')}] who={json.dumps(st.get('who'))} {b.get('text')}"
+                     for i, (b, st) in enumerate(zip(lines, staged)))
+    return (
+        f"Script of a cartoon video (who = the people on screen, the first one acts):\n{rows}\n\n"
+        "For every line choose the acting.\n"
+        f"do / other_do: {', '.join(brief_mod.DOES)}\nfeel / other_feel: {', '.join(brief_mod.FEELS)}\n"
+        "other_do and other_feel only when the line has a second person.\n"
+        "prop (only on lines that say a number or name a sign): {\"id\": \"snake_id\", \"kind\": "
+        f"{' | '.join(brief_mod.PROP_KINDS)}, \"label\": \"ONE WORD\", \"value\": <the number>, \"on_word\": "
+        "\"<the word of the line where it changes>\"}; lines that climb the same number share one prop id.\n"
+        "Make the acting big and different from line to line: never the same do twice in a row.\n"
+        "Output JSON only: {\"beats\": [{\"do\": \"...\", \"feel\": \"...\"}]}"
+        f" with exactly {len(lines)} beats, in line order." + _fb(feedback))
+
+
+CHAIN_TRIES = 2  # attempts per chain step before the round is lost
+
+
+def _rows(got: object, key: str, n: int | None) -> list[dict[str, object]]:
+    rows = got.get(key) if isinstance(got, dict) else None
+    if not isinstance(rows, list) or not rows or not all(isinstance(r, dict) for r in rows):
+        raise ValueError(f'the answer needs a "{key}" list of objects')
+    if n is not None and len(rows) != n:
+        raise ValueError(f"the answer has {len(rows)} {key}, the script has {n} lines; give exactly {n}")
+    return rows
+
+
+def _step(llm: Llm, build: Callable[[Sequence[str]], str], key: str, n: int | None,
+          feedback: Sequence[str] = ()) -> tuple[dict[str, object], list[dict[str, object]]]:
+    """One chain step: ask, check the row count, retry once with the exact problem."""
+    fb = list(feedback)
+    for attempt in range(CHAIN_TRIES):
+        try:
+            got = json_block(llm(build(fb)), (key,))
+            assert isinstance(got, dict)
+            if key == "lines" and "lines" not in got and "beats" in got and "cast" in got:
+                return got, []  # the model wrote the whole brief at once: take it
+            return got, _rows(got, key, n)
+        except ValueError as exc:
+            if attempt + 1 == CHAIN_TRIES:
+                raise
+            fb = [str(exc)]
+    raise ValueError("unreachable")
+
+
+def chain_draft(topic: str, proven: Sequence[brief_mod.Fact], llm: Llm, fmt: str, style: str,
+                feedback: Sequence[str]) -> dict[str, object]:
+    """A first brief from three small prompts: the sentences, then cast and places, then the acting."""
+    hook, answer = pick_hook(topic, proven, llm)
+    if isinstance(answer, dict) and "beats" in answer and "cast" in answer:
+        return answer  # the model wrote the whole brief at once: take it
+    got, lines = _step(llm, lambda fb: lines_prompt(topic, proven, fmt, style, fb, hook), "lines", None, feedback)
+    if not lines:
+        return got
+    if hook:
+        lines[0] = {"beat": "hook", "text": hook}  # code keeps the picked hook, whatever the model retyped
+    n = len(lines)
+    stage, staged = _step(llm, lambda fb: staging_prompt(lines, fb), "beats", n)
+    _, acted = _step(llm, lambda fb: acting_prompt(lines, staged, fb), "beats", n)
+    beats = [{**a, **st, "beat": ln.get("beat"), "text": ln.get("text")} for ln, st, a in zip(lines, staged, acted)]
+    return {"title": got.get("title", topic)[:70] if isinstance(got.get("title", topic), str) else topic[:70],
+            "cast": stage.get("cast", {}), "places": stage.get("places", {}), "beats": beats}
+
+
+LEAK_WORDS = 5  # a run of this many words shared with the worked example is a copied phrase
+CRITIC_RUNS = 3  # fact-critic calls per film; after that the draft that passes the gates is taken
+
+
+def _runs(text: str) -> set[tuple[str, ...]]:
+    w = re.findall(r"[a-z0-9']+", text.lower())
+    return {tuple(w[i:i + LEAK_WORDS]) for i in range(len(w) - LEAK_WORDS + 1)}
+
+
+def example_leaks(raw: dict[str, object], proven: Sequence[brief_mod.Fact]) -> list[str]:
+    """Lines that reuse a phrase of the worked example (live run: a molasses story said the tank "kept breaking in
+    the sky"). Skipped when the film is about the example's own topic."""
+    ex = json.loads(EXAMPLE_BRIEF.read_text("utf-8"))
+    ex_text = " ".join(str(b.get("text", "")) for b in ex["beats"])
+    own = facts.numbers(" ".join(f.claim for f in proven))
+    if {n for n in own & facts.numbers(ex_text) if len(n) >= 3}:
+        return []
+    ex_runs = _runs(ex_text)
+    out: list[str] = []
+    for i, b in enumerate(raw.get("beats", [])):  # type: ignore[union-attr, arg-type]
+        hit = sorted(_runs(str(b.get("text", ""))) & ex_runs) if isinstance(b, dict) else []
+        if hit:
+            out.append(f"beats[{i}].text: \"{' '.join(hit[0])}\" is copied from the example about another topic; "
+                       "say what happened in THIS story")
+    return out
+
+
+def critic_prompt(raw: dict[str, object], proven: Sequence[brief_mod.Fact]) -> str:
+    """A separate small job: does every sentence say only what the proven facts state?"""
+    fl = "\n".join(f"- {f.claim}" for f in proven)
+    beats = [b for b in raw.get("beats", []) if isinstance(b, dict)]  # type: ignore[union-attr]
+    return (
+        f"Proven facts:\n{fl}\n\nNarration (line number, [beat], sentence):\n{_numbered(beats)}\n\n"
+        "Which lines state something the facts do not support: an invented event, action, person, cause or number?\n"
+        "These are fine: dramatic wording, a mocking quote, a count-up with round numbers below a proven number, a"
+        " person described only by role.\n"
+        "Output JSON only: {\"unsupported\": [{\"line\": 0, \"why\": \"max 12 words\"}]} (an empty list when every"
+        " line is supported).")
+
+
+def critic(raw: dict[str, object], proven: Sequence[brief_mod.Fact], llm: Llm) -> list[str]:
+    """Fix instructions from the fact critic; [] when it finds nothing or cannot answer (it never blocks alone)."""
+    try:
+        got = json_block(llm(critic_prompt(raw, proven)), ("unsupported",))
+    except (ValueError, AutoError):
+        return []
+    rows = got.get("unsupported") if isinstance(got, dict) else None
+    n = len(raw.get("beats", []))  # type: ignore[arg-type]
+    out: list[str] = []
+    for row in rows if isinstance(rows, list) else []:
+        if isinstance(row, dict) and isinstance(row.get("line"), int) and 0 <= row["line"] < n:
+            out.append(f"beats[{row['line']}].text: states something no proven fact supports "
+                       f"({str(row.get('why', ''))[:90]}); say only what the facts state")
+    return out
+
+
+def _slug(value: object) -> str:
+    t = re.sub(r"[^a-z0-9_]+", "_", str(value).lower()).strip("_")[:24] or "x"
+    return t if t[0].isalpha() else ("c" + t)[:24]
+
+
+def tidy(raw: dict[str, object]) -> list[str]:
+    """Mechanical repairs no model round should be spent on: ids to snake_case (cast "1" -> "c1", "Mr Jell" ->
+    "mr_jell") everywhere they are used, and a gauge holding a real number becomes a counter."""
+    notes: list[str] = []
+    rename: dict[str, dict[str, str]] = {}
+    for key in ("cast", "places"):
+        table = raw.get(key)
+        if isinstance(table, dict):
+            rename[key] = {str(k): _slug(k) for k in table if _slug(k) != k}
+            if rename[key]:
+                raw[key] = {rename[key].get(str(k), str(k)): v for k, v in table.items()}
+                notes.append(f"{key} ids: " + ", ".join(f"{a!r} -> {b!r}" for a, b in rename[key].items()))
+    for i, b in enumerate(raw.get("beats", []) if isinstance(raw.get("beats"), list) else []):  # type: ignore[arg-type]
+        if not isinstance(b, dict):
+            continue
+        if isinstance(b.get("who"), str):
+            b["who"] = [b["who"]]
+        if isinstance(b.get("who"), list):
+            b["who"] = [rename.get("cast", {}).get(str(w), w) for w in b["who"]]
+        if "place" in b:
+            b["place"] = rename.get("places", {}).get(str(b["place"]), b["place"])
+        prop = b.get("prop")
+        if isinstance(prop, dict):
+            v = prop.get("value")
+            if prop.get("kind") == "gauge" and isinstance(v, (int, float)) and not isinstance(v, bool) and v > 1:
+                prop["kind"] = "counter"
+                notes.append(f"beats[{i}].prop: gauge {v:g} -> counter")
+            if "id" in prop and _slug(prop["id"]) != prop["id"]:
+                prop["id"] = _slug(prop["id"])
+    return notes
+
+
+LINE_PROBLEM = re.compile(r"^beats\[(\d+)\]\.text")
+
+
+def rewrite_prompt(current: dict[str, object], proven: Sequence[brief_mod.Fact], problems: Sequence[str]) -> str:
+    """The smallest revision: the model rewrites only the named sentences and returns only those."""
+    fl = "\n".join(f"- {f.claim}" for f in proven)
+    beats = [b for b in current.get("beats", []) if isinstance(b, dict)]  # type: ignore[union-attr]
+    idx = sorted({int(m.group(1)) for m in map(LINE_PROBLEM.match, problems) if m})
+    return (
+        f"Narration of a cartoon video (line number, [beat], sentence):\n{_numbered(beats)}\n\n{_rules()}\n"
+        f"Proven facts (the only facts and numbers allowed):\n{fl}\n\n"
+        f"Rewrite ONLY line(s) {', '.join(map(str, idx))} (beats[N].text = line N) so that:\n- "
+        + "\n- ".join(problems)
+        + "\nEach rewritten line is ONE sentence of 8-17 words that still fits between its neighbours.\n"
+          "Output JSON only: {\"lines\": [{\"line\": <number>, \"text\": \"...\"}]} with only the rewritten lines.")
+
+
+def merge_rewrites(current: dict[str, object], rows: Sequence[dict[str, object]]) -> dict[str, object]:
+    beats = [dict(b) for b in current.get("beats", []) if isinstance(b, dict)]  # type: ignore[union-attr]
+    done = 0
+    for row in rows:
+        i, text = row.get("line"), row.get("text")
+        if isinstance(i, int) and not isinstance(i, bool) and 0 <= i < len(beats) and isinstance(text, str) and text.strip():
+            beats[i]["text"] = text.strip()
+            done += 1
+    if not done:
+        raise ValueError('no rewritten line: each row needs "line" (a listed number) and "text"')
+    return {**current, "beats": beats}
+
+
+TEXT_PROBLEM = re.compile(r"^(beats\[\d+\]\.text|script|hook|HOOK|SCRIPT|fix:)")
+
+
+def revise_lines_prompt(current: dict[str, object], proven: Sequence[brief_mod.Fact], problems: Sequence[str]) -> str:
+    """Revision of the wording only: the model sees and returns just the sentences."""
+    fl = "\n".join(f"- {f.claim}" for f in proven)
+    beats = [b for b in current.get("beats", []) if isinstance(b, dict)]  # type: ignore[union-attr]
+    return (
+        f"Narration of a cartoon video (line number, [beat], sentence):\n{_numbered(beats)}\n\n{_rules()}\n"
+        f"Proven facts (the only facts and numbers allowed):\n{fl}\n\n"
+        "Fix ONLY these problems (beats[N].text = line N); keep every other line exactly as it is:\n- "
+        + "\n- ".join(problems)
+        + f"\nOutput JSON only: {{\"lines\": [{{\"beat\": \"...\", \"text\": \"...\"}}]}} with all {len(beats)} lines"
+          " (add or remove a line only when a problem asks for it).")
+
+
+def merge_lines(current: dict[str, object], lines: Sequence[dict[str, object]]) -> dict[str, object]:
+    """New wording onto the best draft; a line keeps the staging of its position (extra lines copy the last one)."""
+    old = [b for b in current.get("beats", []) if isinstance(b, dict)]  # type: ignore[union-attr]
+    beats = [{**(old[min(i, len(old) - 1)] if old else {}), "beat": ln.get("beat"), "text": ln.get("text")}
+             for i, ln in enumerate(lines)]
+    for i in range(len(old), len(beats)):
+        beats[i].pop("prop", None)  # a copied prop would repeat its number on the new line
+    return {**current, "beats": beats}
+
+
 # ---------------------------------------------------------------- the pipeline
 @dataclass
 class AutoResult:
@@ -497,20 +822,33 @@ def write_brief(topic: str, proven: Sequence[brief_mod.Fact], llm: Llm, fmt: str
     feedback: list[str] = []
     best: tuple[int, dict[str, object], list[str]] | None = None  # (score, raw brief, its problems)
     stall = 0  # rounds since the best draft last improved
+    critic_left = CRITIC_RUNS
     llm_fails = 0  # consecutive failed model calls
     for r in range(rounds):
         path = work / f"brief_r{r + 1}.json"
-        if best is not None and stall < STALL_ROUNDS:
-            prompt = revise_prompt(best[1], proven, best[2][:TOP_PROBLEMS])
-        elif best is not None:
-            # the model keeps returning the same draft (live run: 8 identical rounds): start over, problems as rules
-            stall = 0
-            prompt = write_prompt(topic, proven, fmt, style, best[2][:TOP_PROBLEMS])
-        else:
-            prompt = write_prompt(topic, proven, fmt, style, feedback[:TOP_PROBLEMS])
-        prompt += f"\n(attempt {r + 1}: answer differently from earlier attempts where they failed)"  # no cache hit
+        tag = f"\n(attempt {r + 1}: answer differently from earlier attempts where they failed)"  # no cache hit
+
+        def ask(prompt: str) -> str:
+            return llm(prompt + tag)
+
         try:
-            raw = json_block(llm(prompt), ("beats", "cast", "places") if best is None else ("beats",))
+            if best is not None and stall < STALL_ROUNDS:
+                top = best[2][:TOP_PROBLEMS]
+                if all(LINE_PROBLEM.match(t) for t in top):  # single sentences: only those are rewritten
+                    got = json_block(ask(rewrite_prompt(best[1], proven, top)), ("lines",))
+                    raw = merge_rewrites(best[1], _rows(got, "lines", None)) if isinstance(got, dict)                         and "lines" in got else got  # a model that returns the whole brief is taken as is
+                elif all(TEXT_PROBLEM.match(t) for t in top):  # wording problems: the model gets only the sentences
+                    got = json_block(ask(revise_lines_prompt(best[1], proven, top)), ("lines",))
+                    raw = merge_lines(best[1], _rows(got, "lines", None)) if isinstance(got, dict) and "lines" in got \
+                        else got
+                else:
+                    raw = json_block(ask(revise_prompt(best[1], proven, top)), ("beats",))
+            else:
+                # first draft, or the model keeps returning the same draft (live run: 8 identical rounds): start
+                # over through the chain, the known problems as rules
+                problems = best[2][:TOP_PROBLEMS] if best is not None else feedback[:TOP_PROBLEMS]
+                stall = 0
+                raw = chain_draft(topic, proven, ask, fmt, style, problems)
             llm_fails = 0
         except ValueError as exc:
             feedback = [f"the answer was not JSON ({exc}); output only the JSON object"]
@@ -529,7 +867,7 @@ def write_brief(topic: str, proven: Sequence[brief_mod.Fact], llm: Llm, fmt: str
             raw = {**best[1], **raw}
         raw["facts"] = _facts_json(proven)
         raw["format"], raw["style"] = fmt, style
-        years = fix_years(raw)
+        years = fix_years(raw) + tidy(raw)
         if years:
             log.append(f"write round {r + 1}: text repairs: " + "; ".join(years))
         path.write_text(json.dumps(raw, indent=2, ensure_ascii=False), "utf-8")
@@ -544,13 +882,18 @@ def write_brief(topic: str, proven: Sequence[brief_mod.Fact], llm: Llm, fmt: str
         spec_path = work / f"spec_r{r + 1}.json"
         spec_path.write_text(json.dumps(compose.compose(b), indent=2, ensure_ascii=False), "utf-8")
         ok, lines = validate(spec_path)
-        bar = quality_feedback(b, proven, lines, fmt)
+        bar = quality_feedback(b, proven, lines, fmt) + example_leaks(raw, proven)
         if ok and not bar and voice is not None:
             # the estimate (3.6 words/s) passed; the real TTS read decides (live run: 107 words took 42.4 s)
             ok, voice_lines = voice(spec_path)
             lines = [*lines, *voice_lines]
             if not ok:
                 log.append(f"write round {r + 1}: real voice read FAIL")
+        if ok and not bar and critic_left > 0:  # the gates check form; a second small prompt checks the truth
+            critic_left -= 1
+            bar = critic(raw, proven, llm)
+            if bar:
+                log.append(f"write round {r + 1}: fact critic: {len(bar)} unsupported line(s)")
         if ok and not bar:
             log.append(f"write round {r + 1}: PASS")
             return path
