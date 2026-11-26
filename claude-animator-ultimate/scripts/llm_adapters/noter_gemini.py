@@ -5,6 +5,9 @@
 Uses the owner's signed-in Gemini accounts via `noter2 actions run gemini_app.generate_text` (Playwright; the
 noter2 fleet picks the account and enforces its usage ceiling). Temporary chats keep the Gemini history clean.
 NOTER_HOME overrides the nOTERINO checkout; NOTER_CHANNEL the channel key the action is billed to (default main).
+NOTER_GEMINI_MODE picks the model: hydrogen_4 (default: "Everyday help", the light model; the studio's prompts are
+small single jobs, so it is enough and spends the least of the account's quota), neon_4 ("Deeper analysis"),
+carbon_4 or auto. NOTER_GEMINI_THINKING = low | medium | high sets the thinking depth of a fixed model.
 """
 
 from __future__ import annotations
@@ -20,6 +23,9 @@ DEFAULT_HOME = Path(r"C:/Users/jakub/Desktop/chackere/!_AI/nOTERINO")
 TIMEOUT_S = 600.0
 LEASE_TRIES = 40  # 30 min: other factory jobs hold the browser for whole renders
 LEASE_WAIT_S = 45.0
+MODES = ("hydrogen_4", "neon_4", "carbon_4", "auto")
+THINKING = ("low", "medium", "high")
+DEFAULT_MODE = "hydrogen_4"
 CMD_LIMIT = 30000  # Windows CreateProcess caps a command line at 32,767 characters
 
 
@@ -43,8 +49,18 @@ def main() -> int:
     if not exe.is_file():
         print(f"noter_gemini: {exe} not found; set NOTER_HOME to the nOTERINO checkout", file=sys.stderr)
         return 2
-    payload = json.dumps({"channel_key": os.environ.get("NOTER_CHANNEL", "main"), "prompt": prompt,
-                          "temporary_chat": True, "timeout_ms": int(TIMEOUT_S * 1000) - 30_000})
+    mode = os.environ.get("NOTER_GEMINI_MODE", DEFAULT_MODE)
+    thinking = os.environ.get("NOTER_GEMINI_THINKING", "")
+    if mode not in MODES or thinking not in ("", *THINKING):
+        print(f"noter_gemini: NOTER_GEMINI_MODE is one of {', '.join(MODES)}; NOTER_GEMINI_THINKING one of "
+              f"{', '.join(THINKING)}", file=sys.stderr)
+        return 2
+    request: dict[str, object] = {"channel_key": os.environ.get("NOTER_CHANNEL", "main"), "prompt": prompt,
+                                  "model_mode": mode, "temporary_chat": True,
+                                  "timeout_ms": int(TIMEOUT_S * 1000) - 30_000}
+    if thinking and mode != "auto":
+        request["thinking_level"] = thinking
+    payload = json.dumps(request)
     if len(payload) > CMD_LIMIT:
         print(f"noter_gemini: prompt of {len(payload)} chars exceeds the {CMD_LIMIT}-char command line", file=sys.stderr)
         return 2
