@@ -57,7 +57,10 @@ SPOKEN_WPS_TARGET = 3.75
 VOICE_RATE_MAX = 15  # %: above this edge-tts sounds rushed (review 2026-11-25); fit the script length instead
 VOICE_RATE_STEPS = 2
 VOICE_WPS_BAND = (2.4, 3.9)  # film words/s of a real edge-tts read at -5..+15 % (measured 2.5-3.4 here)
-SENTENCE_PAUSE_S = {"short": 0.25, "long": 0.4}
+SENTENCE_PAUSE_S = {"short": 0.2, "long": 0.4}
+# longest pause kept inside a sentence; a Short's sentence ends pause exactly SENTENCE_PAUSE_S (viral Shorts survey
+# 2026-11-26: references read 3.3 words/s with no audible gap; our edge-tts read was 17 % silence, 2.7 words/s)
+MAX_GAP_S: dict[str, float | None] = {"short": 0.12, "long": None}
 STORYBOARD_COLS = 7
 STORYBOARD_MAX_W = 540
 MUSIC_XFADE_S = 2.0  # chapter mood changes crossfade
@@ -199,7 +202,8 @@ def narrate(film: Film, audio_dir: Path) -> tuple[list[Word], Path] | None:
     if not film.voice.enabled:
         return None
     from .lint import count_words
-    from .voice import VoiceFitError, add_sentence_pauses, fit_rate, set_quote_voices, split_sentences, synthesize
+    from .voice import (VoiceFitError, add_sentence_pauses, cap_pauses, fit_rate, set_quote_voices, split_sentences,
+                        synthesize)
 
     casting = character_voices(film)
     set_quote_voices(casting)
@@ -210,15 +214,19 @@ def narrate(film: Film, audio_dir: Path) -> tuple[list[Word], Path] | None:
         pause = film.voice.sentence_pause
         pause = SENTENCE_PAUSE_S.get(film.format.kind, 0.25) if pause is None else pause
         target = max(1.0, n_words / REAL_WORDS_PER_S - 0.25)  # film = spoken span + lead/tail padding
-        info: dict[str, object] = {"target_s": round(target, 2), "sentence_pause": pause}
+        max_gap = MAX_GAP_S.get(film.format.kind)
+        info: dict[str, object] = {"target_s": round(target, 2), "sentence_pause": pause, "max_gap": max_gap}
         try:
-            fit = fit_rate(film.narration, target, film.voice.voice, sentence_pause=pause or None,
+            fit = fit_rate(film.narration, target, film.voice.voice, sentence_pause=pause or None, max_gap=max_gap,
                            out_path=audio_dir / "narration.wav")
             rate, res = fit.rate, fit.result
             info |= {"rate": rate, "span_s": round(fit.span, 2), "tried": fit.tried, "fits": True}
         except VoiceFitError as exc:
             rate = exc.rate
             res = synthesize(film.narration, audio_dir / "narration_raw.wav", film.voice.voice, rate)
+            if max_gap is not None:
+                res = cap_pauses(res, split_sentences(film.narration), max_gap, pause or max_gap,
+                                 audio_dir / "narration_capped.wav")
             if pause:
                 res = add_sentence_pauses(res, split_sentences(film.narration), pause, audio_dir / "narration.wav")
             else:

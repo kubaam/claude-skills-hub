@@ -387,8 +387,72 @@ def add_sentence_pauses(res: VoiceResult, sentences: list[str], pause_s: float, 
     return VoiceResult(write_wav(out_path, y), words, len(y) / SR, res.cached)
 
 
+PAUSE_FRAME_S = 0.01
+QUIET_DB = -36.0  # a frame this far under the read's loud frames (98th percentile) counts as silence
+EDGE_PAD_S = 0.04  # search a little past the word timings: edge-tts word ends are approximate
+
+
+def _frame_rms(x: np.ndarray) -> np.ndarray:
+    n = int(PAUSE_FRAME_S * SR)
+    k = len(x) // n
+    return np.sqrt((x[:k * n].reshape(k, n) ** 2).mean(axis=1)) if k else np.zeros(0)
+
+
+def gap_trims(x: np.ndarray, words: list[Word], sentences: list[str], max_gap: float,
+              sentence_gap: float) -> list[tuple[float, float]]:
+    """(start, end) seconds of silence to remove so no pause between words outlasts ``max_gap`` (``sentence_gap``
+    after a sentence's last word). Only measured silence is cut, and half the kept pause stays on each side, so a
+    word's tail or breath-in is never clipped."""
+    if len(words) < 2:
+        return []
+    rms = _frame_rms(x)
+    if not rms.size:
+        return []
+    quiet = rms < float(np.percentile(rms, 98)) * 10 ** (QUIET_DB / 20)
+    ends = {round(b, 4) for _, b in sentence_spans(words, sentences)} if sentences else set()
+    out: list[tuple[float, float]] = []
+    for prev, nxt in zip(words, words[1:]):
+        limit = sentence_gap if round(prev.end, 4) in ends else max_gap
+        a = max(0, int((prev.end - EDGE_PAD_S) / PAUSE_FRAME_S))
+        b = min(len(quiet), int((nxt.start + EDGE_PAD_S) / PAUSE_FRAME_S))
+        best, run_start = (0, 0), None
+        for i in range(a, b + 1):
+            if i < b and quiet[i]:
+                run_start = i if run_start is None else run_start
+            elif run_start is not None:
+                if i - run_start > best[1] - best[0]:
+                    best = (run_start, i)
+                run_start = None
+        s0, s1 = best[0] * PAUSE_FRAME_S, best[1] * PAUSE_FRAME_S
+        if s1 - s0 > limit + PAUSE_FRAME_S:
+            out.append((s0 + limit / 2, s1 - limit / 2))
+    return out
+
+
+def cap_pauses(res: VoiceResult, sentences: list[str], max_gap: float, sentence_gap: float, out_path: str | Path,
+               timeout: float = 120.0) -> VoiceResult:
+    """Cut the silence of every pause longer than ``max_gap`` (``sentence_gap`` at a sentence end); words shift."""
+    if not (0.0 <= max_gap <= 3.0 and 0.0 <= sentence_gap <= 3.0):
+        raise ValueError(f"pauses must be 0..3 s, got max_gap={max_gap} sentence_gap={sentence_gap}")
+    x = decode_audio(res.wav_path, timeout).astype(np.float64)
+    trims = gap_trims(x, list(res.words), sentences, max_gap, sentence_gap)
+    if not trims:
+        return res
+    keep, prev = [], 0
+    for t0, t1 in trims:
+        keep.append(x[prev:round(t0 * SR)])
+        prev = round(t1 * SR)
+    keep.append(x[prev:])
+    words = []
+    for w in res.words:
+        shift = sum(t1 - t0 for t0, t1 in trims if t1 <= w.start + 1e-6)
+        words.append(Word(w.text, w.start - shift, w.end - shift))
+    y = np.concatenate(keep)
+    return VoiceResult(write_wav(out_path, y), words, len(y) / SR, res.cached)
+
+
 def fit_rate(text: str, target_s: float, voice: str = DEFAULT_VOICE, *, lo: int = RATE_MIN, hi: int = RATE_MAX,
-             sentence_pause: float | None = None, out_path: str | Path | None = None,
+             sentence_pause: float | None = None, max_gap: float | None = None, out_path: str | Path | None = None,
              cache_dir: str | Path | None = None, timeout: float = 60.0, tries: int = 3) -> RateFit:
     """Slowest edge-tts rate in [lo, hi] % whose real spoken span (plus ``sentence_pause`` gaps) fits ``target_s``.
 
@@ -413,6 +477,10 @@ def fit_rate(text: str, target_s: float, voice: str = DEFAULT_VOICE, *, lo: int 
             res = synthesize(text, work / f"{cache_key(text, voice, rate)[:16]}.wav", voice, rate,
                              cache_dir=cdir, timeout=timeout, tries=tries)
             extra = sum(a for _, a in _pause_cuts(res.words, sentences, sentence_pause)) if sentence_pause else 0.0
+            if max_gap is not None:  # the pauses cap_pauses will cut do not count against the target
+                x = decode_audio(res.wav_path, timeout).astype(np.float64)
+                extra -= sum(t1 - t0 for t0, t1 in gap_trims(x, res.words, sentences, max_gap,
+                                                             sentence_pause or max_gap))
             results[r], spans[r] = res, spoken_span(res.words) + extra
         return spans[r]
 
@@ -438,9 +506,13 @@ def fit_rate(text: str, target_s: float, voice: str = DEFAULT_VOICE, *, lo: int 
             a = mid + 1
     best = b
     res = results[best]
+    if max_gap is not None:
+        cap_dest = Path(out_path) if out_path is not None and not sentence_pause else \
+            work / f"cap_{cache_key(text, voice, str(best))[:16]}.wav"
+        res = cap_pauses(res, sentences, max_gap, sentence_pause or max_gap, cap_dest, timeout)
     if sentence_pause:
         dest = Path(out_path) if out_path is not None else work / f"fit_{cache_key(text, voice, str(best))[:16]}.wav"
         res = add_sentence_pauses(res, sentences, sentence_pause, dest, timeout)
-    elif out_path is not None:
+    elif out_path is not None and max_gap is None:
         res = synthesize(text, out_path, voice, f"{best:+d}%", cache_dir=cdir, timeout=timeout, tries=tries)
     return RateFit(f"{best:+d}%", spans[best], res, {f"{q:+d}%": v for q, v in sorted(spans.items())})
