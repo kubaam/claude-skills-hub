@@ -16,6 +16,7 @@ LLM backends (pick one; no model is bundled and nothing runs locally unless you 
 from __future__ import annotations
 
 import difflib
+import hashlib
 import json
 import math
 import os
@@ -201,10 +202,39 @@ def _get_json(url: str, fetch_raw: Callable[[str], str]) -> object:
 
 
 def raw_fetch(url: str) -> str:
-    req = urllib.request.Request(url, headers={"User-Agent": facts.USER_AGENT})
-    with urllib.request.urlopen(req, timeout=facts.TIMEOUT_S) as resp:
-        raw: bytes = resp.read(facts.MAX_BYTES)
-    return raw.decode("utf-8", "replace")
+    # the encyclopedia asks tools to name themselves and to keep the request rate low: one cached answer per
+    # query for a month, so reruns and later films of the same subject cost no request
+    hit = WIKI_CACHE / (hashlib.sha256(url.encode("utf-8")).hexdigest()[:32] + ".json")
+    if hit.is_file() and time.time() - hit.stat().st_mtime < WIKI_CACHE_S:
+        return hit.read_text("utf-8")
+    req = urllib.request.Request(url, headers={"User-Agent": WIKI_AGENT})
+    for attempt in range(FETCH_TRIES):
+        try:
+            with urllib.request.urlopen(req, timeout=facts.TIMEOUT_S) as resp:
+                raw: bytes = resp.read(facts.MAX_BYTES)
+            text = raw.decode("utf-8", "replace")
+            try:
+                WIKI_CACHE.mkdir(parents=True, exist_ok=True)
+                hit.write_text(text, "utf-8")
+            except OSError:
+                pass  # a cache that cannot be written never stops a film
+            return text
+        except urllib.error.HTTPError as exc:  # live run: Wikipedia answered 429 to a burst of requests
+            if exc.code not in (429, 500, 502, 503, 504) or attempt + 1 == FETCH_TRIES:
+                raise AutoError(f"fetch failed (HTTP {exc.code}) for {url[:120]}") from exc
+            wait = exc.headers.get("Retry-After", "") if exc.headers else ""
+            time.sleep(min(120.0, float(wait)) if wait.isdigit() else 5.0 * 3 ** attempt + random.uniform(0, 3))
+        except (urllib.error.URLError, TimeoutError) as exc:
+            if attempt + 1 == FETCH_TRIES:
+                raise AutoError(f"fetch failed ({exc}) for {url[:120]}") from exc
+            time.sleep(2.0 * 2 ** attempt + random.uniform(0, 1))
+    raise AutoError(f"fetch failed for {url[:120]}")
+
+
+FETCH_TRIES = 4
+WIKI_AGENT = "stickstudio/1.0 (narrated cartoon fact research; cached, low volume) python-urllib"
+WIKI_CACHE = Path.home() / ".cache" / "stickstudio" / "wiki"
+WIKI_CACHE_S = 30 * 86400.0
 
 
 TITLE_WORDS = frozenset("why how what when where who if you could would should not never the a an is are was were do "
@@ -1568,6 +1598,77 @@ class AutoResult:
     log: list[str]
 
 
+SHORTLIST_MAX = 40  # confirmed sentences shown to the model
+SHORTLIST_MIN = 4  # below this the model reads the whole article instead
+LONG_TITLE_WORDS = 5  # a topic this long is a video title, not the name of an article
+
+
+def article_prompt(topic: str) -> str:
+    return (f"Video topic: {topic}\nWhich English Wikipedia articles hold the facts for this video? Give the exact"
+            " titles of the 3 best articles, the most specific first (the animal, machine, person, place or event"
+            " itself, never a list or a broad overview).\nOutput JSON only: {\"articles\": [\"...\", \"...\"]}")
+
+
+def find_article(topic: str, llm: Llm, fetch_raw: Callable[[str], str], log: list[str]) -> Material:
+    """The article for a topic. A long video title is first turned into article titles by the model (live run:
+    'Why you could not survive inside a whale ... sperm whale throat' searched as text gave 'Gray whale')."""
+    if len(topic.split()) >= LONG_TITLE_WORDS:
+        try:
+            got = json_block(llm(article_prompt(topic)), ("articles",))
+            titles = got.get("articles") if isinstance(got, dict) else None
+        except (ValueError, AutoError) as exc:
+            titles = None
+            log.append(f"research: article pick failed ({str(exc).splitlines()[-1][:100]}); searching the topic")
+        for title in (titles if isinstance(titles, list) else [])[:3]:
+            if not isinstance(title, str) or not title.strip():
+                continue
+            try:
+                m = wikipedia(title.strip()[:120], fetch_raw)
+            except (AutoError, OSError, ValueError):
+                continue
+            if len(m.text) >= 2000:
+                return m
+    return wikipedia(topic, fetch_raw)
+
+
+def confirmable(m: Material, pages: dict[str, str]) -> list[tuple[str, brief_mod.Source]]:
+    """Sentences of the article that state a number and that a second website confirms, with that second source.
+    The model then only chooses among facts that are already proven (it cannot pick an unconfirmable one)."""
+    normed = {u: facts.norm(t) for u, t in pages.items() if facts.domain(u) != facts.domain(m.url)}
+    out: list[tuple[str, brief_mod.Source]] = []
+    seen: set[str] = set()
+    for sent in re.split(r"(?<=[.!?])\s+", re.sub(r"\s+", " ", m.text)):
+        nums = facts.numbers(sent)
+        key = facts.norm(sent)
+        if not nums or not 8 <= len(sent.split()) <= 40 or key in seen or sent.lstrip().startswith(("=", "^")):
+            continue
+        hits = {u: pages[u] for u, text in normed.items()
+                if all(re.search(rf"\b{re.escape(n)}\b", text) for n in nums)}
+        second = second_source(sent, hits, m.url) if hits else None
+        if second is not None:
+            seen.add(key)
+            out.append((sent.strip(), second))
+            if len(out) >= SHORTLIST_MAX:
+                break
+    return out
+
+
+def shortlist_prompt(topic: str, cands: Sequence[tuple[str, brief_mod.Source]], fmt: str,
+                     feedback: Sequence[str]) -> str:
+    rows = "\n".join(f"{i}. {sent}" for i, (sent, _) in enumerate(cands))
+    want = RESEARCH_TARGET[fmt]
+    return (
+        f"Topic of a narrated cartoon video: {topic}\n\nThese sentences are each confirmed by two websites:\n{rows}\n\n"
+        f"Pick the {want} that together tell the most surprising story about the topic for a "
+        f"{'35-second Short' if fmt == 'short' else 'long video'}: something a viewer can picture, an obstacle or"
+        " a doubt, and numbers that prove the point. Prefer sentences about the topic itself over side notes, and"
+        " sentences whose numbers can form a rising count.\n"
+        "For each, write the fact as one plain sentence a ten-year-old understands, keeping its numbers exactly as"
+        " digits. Add nothing the sentence does not state.\n"
+        "Output JSON only: {\"facts\": [{\"n\": <sentence number>, \"claim\": \"the fact in plain words\"}]}"
+        + _fb(feedback))
+
+
 def research(topic: str, llm: Llm, fmt: str, log: list[str], rounds: int,
              fetch_raw: Callable[[str], str] = raw_fetch,
              page_fetch: facts.Fetch | None = None, sources: Sequence[str] = ()) -> list[brief_mod.Fact]:
@@ -1575,7 +1676,7 @@ def research(topic: str, llm: Llm, fmt: str, log: list[str], rounds: int,
 
     sources: extra pages to search for the second website (an article whose references are only books has no
     fetchable reference; a caller with web search passes pages here)."""
-    m = wikipedia(topic, fetch_raw)
+    m = find_article(topic, llm, fetch_raw, log)
     m.references = list(dict.fromkeys([*sources, *m.references]))
     log.append(f"research: Wikipedia '{m.title}' ({len(m.text)} chars, {len(m.references)} reference links)")
     fetch = page_fetch or facts.http_fetch()
@@ -1593,11 +1694,16 @@ def research(topic: str, llm: Llm, fmt: str, log: list[str], rounds: int,
                 pages[u] = text
     log.append(f"research: {len(pages)} reference pages readable")
     source_norm = facts.norm(m.text)
+    cands = confirmable(m, pages)
+    if len(cands) < SHORTLIST_MIN:
+        cands = []
+    log.append(f"research: {len(cands)} article sentence(s) already confirmed by a second website")
     feedback: list[str] = []
     best: list[brief_mod.Fact] = []
     for r in range(rounds):
         try:
-            got = json_block(llm(research_prompt(topic, m, fmt, feedback)), ("facts",))
+            prompt = shortlist_prompt(topic, cands, fmt, feedback) if cands else research_prompt(topic, m, fmt, feedback)
+            got = json_block(llm(prompt), ("facts",))
             items = got.get("facts", []) if isinstance(got, dict) else []
         except ValueError as exc:
             feedback = [f"answer was not JSON ({exc}); output only the JSON object"]
@@ -1608,7 +1714,20 @@ def research(topic: str, llm: Llm, fmt: str, log: list[str], rounds: int,
         proven: list[brief_mod.Fact] = []
         feedback = []
         for i, it in enumerate(items if isinstance(items, list) else []):
+            if not isinstance(it, dict):
+                continue
             claim, quote = str(it.get("claim", "")).strip(), str(it.get("quote", "")).strip()
+            pick = it.get("n")
+            if cands and isinstance(pick, int) and not isinstance(pick, bool):  # a choice from the proven list
+                if not 0 <= pick < len(cands) or not claim:
+                    feedback.append(f"facts[{i}].n must be one of the listed sentence numbers, with a claim")
+                    continue
+                sent, second_src = cands[pick]
+                if facts.numbers(claim) - facts.numbers(sent):
+                    feedback.append(f"facts[{i}].claim states a number sentence {pick} does not; keep its numbers")
+                    continue
+                proven.append(brief_mod.Fact(claim, (brief_mod.Source(m.url, sent), second_src)))
+                continue
             if claim and facts.norm(quote) not in source_norm:
                 quote = locate(quote, source_norm) or quote  # small models paraphrase; snap to the real words
             if not claim or facts.norm(quote) not in source_norm or len(quote.split()) < 4:
