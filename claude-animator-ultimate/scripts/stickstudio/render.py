@@ -111,7 +111,7 @@ def predicted_duration(film: Film, timings: Sequence[ShotTiming]) -> float:
     return total * EST_WORDS_PER_S.get(film.format.kind, EST_WORDS_PER_S["short"]) / REAL_WORDS_PER_S
 
 
-from .plan import split_frame  # noqa: E402
+from .plan import longest_hold, split_frame  # noqa: E402, F401
 
 
 def lint_film(film: Film, timings: Sequence[ShotTiming]) -> tuple[LintReport, LintReport]:
@@ -145,8 +145,7 @@ def lint_film(film: Film, timings: Sequence[ShotTiming]) -> tuple[LintReport, Li
     rows: list[dict[str, object]] = []
     for s, t in zip(film.shots, timings):
         light = s.light or str(film.sets[s.set].world.get("preset", "day"))
-        cut = split_frame(s, t)  # a cut-in on a word makes two holds of one long line: judge the longer hold
-        hold = t.duration if cut is None else max(cut / t.fps, t.duration - cut / t.fps)
+        hold = longest_hold(s, t)  # cuts on words make several holds of one line: judge the longest
         rows.append({"duration": hold, "camera": s.camera.type, "light": LINT_LIGHT.get(light, light),
                      "move": shot_move(film, s), "text": s.text, "reveal": s.index == reveal})
     return script, lint_shots(rows, SHOT_MAX_S.get(kind, SHOT_MAX_S["short"]), 6.0 if kind == "long" else 4.0)

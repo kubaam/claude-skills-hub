@@ -56,3 +56,32 @@ def test_a_small_object_stands_beside_the_hero() -> None:
     items = compose._object_items("p", ("crate", "car"), {}, None)
     at = {i["type"]: i["at"] for i in items}
     assert at["crate"] == list(compose.NEAR_SPOTS[0]) and at["car"][1] > 3.0
+
+
+def test_a_line_is_cut_on_its_words_into_short_holds() -> None:
+    from types import SimpleNamespace
+
+    from stickstudio import plan
+
+    words = [SimpleNamespace(start=0.4 * i) for i in range(15)]  # a 6 s line
+    timing = SimpleNamespace(words=words, duration=6.0, fps=30)
+    cuts = plan.cut_frames(SimpleNamespace(), timing)  # type: ignore[arg-type]
+    assert len(cuts) >= 2 and cuts == sorted(cuts)
+    assert plan.longest_hold(SimpleNamespace(), timing) <= 2.6  # type: ignore[arg-type]
+    assert cuts[-1] / 30 <= 6.0 - plan.CUT_EDGE_S
+
+
+def test_one_film_one_palette() -> None:
+    assert auto.film_palette("Why trains carry sand") == auto.film_palette("Why trains carry sand")
+    assert auto.film_palette("x") in auto.PALETTES
+
+
+def test_views_alternate_between_a_fast_move_and_a_hard_cut() -> None:
+    from stickstudio import plan
+
+    cuts = [30, 80]
+    assert plan.cut_view(cuts, 0, 30) == plan.CUT_VIEWS[0]
+    mid = plan.cut_view(cuts, 33, 30)  # 0.1 s into a 0.4 s move: between the two views
+    assert plan.CUT_VIEWS[0][0] < mid[0] < plan.CUT_VIEWS[1][0]
+    assert plan.cut_view(cuts, 50, 30) == plan.CUT_VIEWS[1]
+    assert plan.cut_view(cuts, 80, 30) == plan.CUT_VIEWS[2]  # a hard cut: the new view on its first frame

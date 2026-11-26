@@ -25,8 +25,49 @@ Scripts and frames were read; nothing is copied. These are the shared rules, and
 - The reveal is shown as a physical event: the rail kicks sideways, the liquid wave hits the tank wall.
 - Captions: one word at a time, bold white with a black outline, at about two thirds of the frame height.
 
+## Measured (4 films, sampled every 0.75 s)
+- The picture changes strongly in 45/91, 51/80, 46/77 and 46/77 samples: a new view about every 1.3 s.
+- These are not all cuts. Read at 0.1 s steps: RicksClips flies the camera for about 1 s (blurred frames) between
+  sharp holds of about 1 s, with no hard cut in 11 s; Lumiveils has hard cuts every 1.5-3 s plus moves.
+- Extra visuals seen in every film: a macro of a hand or a prop (spoon, lock, coin, coffee cup), a board with a
+  label and a number (WALLETS RETURNED 100, DOUBLE HELPINGS, 114 degrees), a speech bubble for the mocking quote.
+
+## This studio's own style
+- One warm/cool palette pair per film, picked by title from auto.PALETTES; every place is built from it.
+- Every line gets a new view about every 1.7 s on a spoken word: a 0.4 s blurred camera move into one hold,
+  a hard cut into the next (plan.cut_frames, plan.cut_view).
+- The hero is framed with the object the line names (compose.subject_view); small objects stand beside the hero.
+- Shorts are an invented story around one real mechanism (auto.PARABLE).
+
 ## Open gaps in this studio (2026-11-26)
-- Shot density: one shot per line (8-11 shots); the references cut three times as often.
-- No cross-section or map shot type; no view through an opening.
-- Figure heads are smaller and costumes plainer than the references.
+- Cuts change the lens on one axis; the references also change the angle (top-down, through an opening, map,
+  cross-section, macro of a hand).
+- No speech bubbles.
 - Shorts are gated at 60 s; the references run 58-69 s.
+
+## Survey of all reference channels (top Short of each, 12 frames read, 2026-11-26)
+| Channel | Top Short views | Length | What the picture does |
+|---|---|---|---|
+| RicksClips3000 | 35 M | 65 s | canyon railway, low wide angles, camera flights, purple angry head |
+| Lumiveils | 17 M | 66 s | prison cell, macro of spoon and peas, sign board, hard cuts |
+| TheRealWhy-1 | 11 M | 58 s | 3D motorway, objects with faces, speed and prize boards |
+| Celyxi | 7.3 M | 58 s | muted town, macro of hand, lock and coins, chalk board with a count |
+| QuirkyShift | 6.5 M | 67 s | tank cross-section, map with numbered stops, coffee cup macro |
+| segmentzero | 6.3 M | 60 s | lab interior, macro inside the jar, gold with faces |
+| HypotheticallyVid | 5.6 M | 56 s | shop interior, price tag inserts, clock and temperature board |
+| YouChangeHistory | 5.3 M | 69 s | bridge from above, hands in first person, thermometer, speech bubble |
+| shirusekaii | 3.3 M | 127 s | no people: one machine from many angles, word labels |
+| That-StickmanExplains | 2.9 M | 73 s | castle, king and builder, cannonball macro |
+| sky3dfilms | 2.4 M | 69 s | palace hall, machine opened to show its inside |
+| aiwithcb | 1.9 M | 64 s | hangar, diagram board of hits on a plane, day turns to night |
+| ethers-3d | 1.0 M | 70 s | garden build seen from above and close, day and night |
+| PigeonsClip | 0.7 M | 72 s | dojo, black silhouettes on a red sun, sword macro |
+| StykAnimate | 0.09 M | 48 s | plain room, smaller figures (weaker channel) |
+| Revilclipps (Czech) | 0.04 M | 45 s | Eiffel tower, document insert, 2-4 word captions with one yellow word |
+| Japanimationz | 11 M | 61 s | flat plain street, small figures; views come from the topic |
+| Timeless_Momentz | 15 M | - | real footage, not animation: not a model for this studio |
+
+Shared by every animated winner: one themed, richly coloured set per film; the character or the prop fills the
+frame; a macro of a hand or prop; a board, tag or document that carries the number; time of day changes to show
+time passing. The two channels with small figures on a plain stage have the lowest views per film among the
+animated ones, except where the topic alone carries it.

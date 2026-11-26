@@ -1,0 +1,15 @@
+{
+ "name": "open_ocean",
+ "sky_top": "#1c7ed6",
+ "sky_horizon": "#74c0fc",
+ "ground": "#d9822b",
+ "ground2": "#b86b1e",
+ "light": 0.95,
+ "haze_m": 380.0,
+ "sun_height": 70.0,
+ "hills": false,
+ "clouds": true,
+ "scenery": false,
+ "people": true,
+ "floating": false
+}

@@ -554,6 +554,50 @@ def split_frame(shot: Shot, timing: ShotTiming) -> int | None:
     return round(t * timing.fps)
 
 
+# measured on the most-watched narrated cartoon Shorts (2026-11-26, 4 films sampled every 0.75 s): the picture
+# changes strongly in 50-64 % of the samples, a new view about every 1.3 s. One camera per spoken line gave this
+# studio one view per 3-5 s. Every line is now cut on its words into holds of about CUT_EVERY_S, each hold a
+# different lens on the same axis (a punch-in is the cheapest new view and keeps the subject large).
+CUT_EVERY_S = 1.7
+CUT_EDGE_S = 1.2  # no cut this close to the shot's end (the pacing gate's minimum event gap)
+# (lens factor, degrees the camera swings around its target) of each hold
+CUT_VIEWS: tuple[tuple[float, float], ...] = ((1.0, 0.0), (1.3, -9.0), (1.12, 8.0), (1.45, -4.0))
+# frame-by-frame reading of two reference films (0.1 s steps, 2026-11-26): one changes view by a blurred camera
+# flight of about 1 s between sharp holds and has no hard cut in 11 s; the other mixes hard cuts with moves. So
+# the views alternate: a fast move into every odd hold (motion blur on), a hard cut into every even one.
+WHIP_S = 0.4
+
+
+def cut_view(cuts: Sequence[int], k: int, fps: float) -> tuple[float, float]:
+    """(lens factor, swing in degrees) of rendered frame k of a shot cut at `cuts`."""
+    i = sum(1 for c in cuts if k >= c)
+    now = CUT_VIEWS[i % len(CUT_VIEWS)]
+    if i == 0 or i % 2 == 0:
+        return now
+    w = smootherstep(min(1.0, (k - cuts[i - 1]) / max(1.0, WHIP_S * fps)))
+    was = CUT_VIEWS[(i - 1) % len(CUT_VIEWS)]
+    return was[0] + (now[0] - was[0]) * w, was[1] + (now[1] - was[1]) * w
+
+
+def cut_frames(shot: Shot, timing: ShotTiming) -> list[int]:
+    """Rendered frames where this shot cuts to its next lens: on spoken word starts, about every CUT_EVERY_S."""
+    starts = [x.start for x in timing.words] or \
+        [CUT_EVERY_S * i for i in range(1, int(timing.duration / CUT_EVERY_S) + 1)]
+    out: list[int] = []
+    last = 0.0
+    for t in starts:
+        if t - last >= CUT_EVERY_S and timing.duration - t >= CUT_EDGE_S:
+            out.append(round(t * timing.fps))
+            last = t
+    return out
+
+
+def longest_hold(shot: Shot, timing: ShotTiming) -> float:
+    """Seconds of the longest stretch of this shot without a cut."""
+    edges = [0.0, *[k / timing.fps for k in cut_frames(shot, timing)], timing.duration]
+    return max(b - a for a, b in zip(edges, edges[1:]))
+
+
 def camera_track(film: Film, shot: Shot, timing: ShotTiming, paths: dict[str, ActorPath],
                  start: Sequence[float] | None = None) -> CameraTrack:
     """Per rendered frame camera rows. `start`: the previous shot's next camera row, for camera.continue."""
@@ -574,7 +618,7 @@ def camera_track(film: Film, shot: Shot, timing: ShotTiming, paths: dict[str, Ac
     shake_k = round(resolve_time(cam.shake_at, timing, shot.text) * fps) if cam.shake_at is not None else None
     punch_k = round(resolve_time(cam.punch_at, timing, shot.text) * fps) if cam.punch_at is not None else None
     glide_n = max(1.0, CONTINUE_GLIDE_S * fps)
-    split_k = split_frame(shot, timing)
+    cuts = cut_frames(shot, timing)
     width, height = film.format.width, film.format.height
     obstacles = set_obstacles(film.sets[shot.set].items)
     # the hook moves from frame 0 (pacing: first-second energy); later shots ease in and out
@@ -633,7 +677,12 @@ def camera_track(film: Film, shot: Shot, timing: ShotTiming, paths: dict[str, Ac
         t = k / fps
         s = ease(t / dur) if dur > 0 else 1.0
         p = _add(tg, _sub(p, tg), clear)
-        lens = lens0 * (1 + creep) ** k
+        zoom, swing = cut_view(cuts, k, fps)
+        if swing:
+            dx, dy, dz = _sub(p, tg)
+            ca, sa = math.cos(math.radians(swing)), math.sin(math.radians(swing))
+            p = (tg[0] + dx * ca - dy * sa, tg[1] + dx * sa + dy * ca, tg[2] + dz)
+        lens = lens0 * (1 + creep) ** k * zoom
         roll = roll_to * s
         if start is not None:  # continue: begin exactly on the previous camera, glide into this framing
             w = 1 - smootherstep(k / glide_n)
@@ -642,8 +691,6 @@ def camera_track(film: Film, shot: Shot, timing: ShotTiming, paths: dict[str, Ac
             roll += (start[7] - roll) * w
         if ease is hook_ease:
             lens *= HOOK_ZOOM_FROM + (1 - HOOK_ZOOM_FROM) * hook_ease(t / HOOK_ZOOM_S)
-        if split_k is not None and k >= split_k:
-            lens *= SPLIT_ZOOM
         if punch_k is not None and 0 <= k - punch_k <= PUNCH_FRAMES:
             lens *= 1 + PUNCH_SCALE * math.sin(math.pi * (k - punch_k) / PUNCH_FRAMES)
         if shake_k is not None and 0 <= k - shake_k < SHAKE_FRAMES:

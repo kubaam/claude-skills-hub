@@ -22,6 +22,7 @@ import math
 import os
 import random
 import re
+import zlib
 import subprocess
 import time
 import urllib.error
@@ -2563,6 +2564,17 @@ def _distance(a: str, b: str) -> float:
     return sum(abs(int(a[i:i + 2], 16) - int(b[i:i + 2], 16)) for i in (1, 3, 5)) / 765
 
 
+# the studio's own look: every film is painted in ONE of these warm/cool pairs, picked by its title, so a film
+# reads as one world and the channel as one hand (the references each keep a pair per film)
+PALETTES: tuple[str, ...] = (
+    "burnt orange with deep cobalt blue", "terracotta red with turquoise", "golden amber with teal",
+    "coral pink with dark navy", "mustard yellow with violet", "brick red with mint green")
+
+
+def film_palette(title: str) -> str:
+    return PALETTES[zlib.crc32(title.encode("utf-8")) % len(PALETTES)]
+
+
 def look_prompt(raw: dict[str, object], todo: Sequence[str], known: Sequence[str], feedback: Sequence[str]) -> str:
     """One small job: the art direction of each outdoor place, as numbers a renderer can use."""
     places = raw.get("places") if isinstance(raw.get("places"), dict) else {}
@@ -2590,9 +2602,10 @@ def look_prompt(raw: dict[str, object], todo: Sequence[str], known: Sequence[str
         "- haze_m: how far one can see, 60 (murky water, thick fog) to 400 (a clear day).\n"
         "- The ground must be clearly lighter or clearly different in hue than the sky, so the frame is never one"
         " flat colour.\n"
-        "- Palette: saturated cartoon colours in two families that contrast, one warm and one cool (an orange"
-        " canyon under a deep blue sky; teal steel around an orange suit; red brick under a turquoise sky). Never"
-        " grey asphalt under a pale sky: a street is warm cobblestone, sand, terracotta, wood or brick.\n"
+        "- Palette: saturated cartoon colours in two families that contrast, one warm and one cool. This film's"
+        f" signature pair is {film_palette(str(raw.get('title') or ''))}: build every place from these two families"
+        " (ground and objects in one, sky and shadows in the other). Never grey asphalt under a pale sky: a"
+        " street is warm cobblestone, sand, terracotta, wood or brick.\n"
         "- sun_height: 5 (sunset) to 85 (noon, or light falling straight down through water).\n"
         "- hills: true when distant land rolls at the horizon; false on water, ice, plains and in space.\n"
         "- clouds: true only under an open sky by day or at dusk.\n"
