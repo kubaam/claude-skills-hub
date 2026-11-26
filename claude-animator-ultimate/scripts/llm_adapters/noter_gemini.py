@@ -71,33 +71,51 @@ def main() -> int:
     if len(payload) > CMD_LIMIT:
         print(f"noter_gemini: prompt of {len(payload)} chars exceeds the {CMD_LIMIT}-char command line", file=sys.stderr)
         return 2
-    for attempt in range(LEASE_TRIES):  # another factory job may hold the browser profile: wait for it
+    last = "no attempt ran"
+    for busy in range(BUSY_TRIES):  # a canned error or a timeout is the web app being busy: wait and ask again
+        if busy:
+            time.sleep(BUSY_WAIT_S * busy)
+        code, last, text = _ask(exe, home, payload)
+        if code == 0:
+            sys.stdout.write(text)
+            return 0
+        if code == REFUSED:
+            break
+    print(f"noter_gemini: {last}", file=sys.stderr)
+    return code
+
+
+REFUSED = 3  # the factory's prompt policy rejected the request: asking again cannot help
+BUSY_TRIES = 3
+BUSY_WAIT_S = 45.0
+
+
+def _ask(exe: Path, home: Path, payload: str) -> tuple[int, str, str]:
+    """(exit code, error text, answer) of one generation; waits while another job holds the browser profile."""
+    r: subprocess.CompletedProcess[str] | None = None
+    for attempt in range(LEASE_TRIES):
         try:
             r = subprocess.run([str(exe), "actions", "run", "gemini_app.generate_text", "--payload", payload],
                                cwd=home, capture_output=True, text=True, encoding="utf-8", timeout=TIMEOUT_S,
                                check=False)
         except subprocess.TimeoutExpired:
-            print(f"noter_gemini: Gemini did not answer within {TIMEOUT_S:.0f} s", file=sys.stderr)
-            return 1
+            return 1, f"Gemini did not answer within {TIMEOUT_S:.0f} s", ""
         if r.returncode == 0 or "ProfileLeaseError" not in (r.stderr or "") + (r.stdout or ""):
             break
         if attempt + 1 < LEASE_TRIES:
             time.sleep(LEASE_WAIT_S)
+    assert r is not None
     if r.returncode != 0:
-        print(f"noter_gemini: noter2 exit {r.returncode}: {(r.stderr or r.stdout)[-800:]}", file=sys.stderr)
-        return 1
+        out = r.stderr or r.stdout
+        return (REFUSED if "ConstraintError" in out else 1), f"noter2 exit {r.returncode}: {out[-800:]}", ""
     try:
         res = _last_json(r.stdout)
     except (ValueError, json.JSONDecodeError) as exc:
-        print(f"noter_gemini: unreadable noter2 output ({exc}): {r.stdout[-400:]}", file=sys.stderr)
-        return 1
+        return 1, f"unreadable noter2 output ({exc}): {r.stdout[-400:]}", ""
     text = res.get("text_output")
     if res.get("status") != "completed" or not isinstance(text, str) or not text.strip():
-        print(f"noter_gemini: generation {res.get('status')} on {res.get('account_alias')}: {res.get('notes')}",
-              file=sys.stderr)
-        return 1
-    sys.stdout.write(text)
-    return 0
+        return 1, f"generation {res.get('status')} on {res.get('account_alias')}: {res.get('notes')}", ""
+    return 0, "", text
 
 
 if __name__ == "__main__":

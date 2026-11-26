@@ -253,13 +253,14 @@ def topic_queries(topic: str) -> list[str]:
     return [q for q in dict.fromkeys(out) if q]
 
 
-def wikipedia(topic: str, fetch_raw: Callable[[str], str] = raw_fetch) -> Material:
-    """The best-matching English Wikipedia article: plain text and its external reference links."""
+def wikipedia(topic: str, fetch_raw: Callable[[str], str] = raw_fetch, lang: str = "en") -> Material:
+    """The best-matching Wikipedia article in `lang`: plain text and its external reference links."""
+    api = WIKI_API.replace("//en.", f"//{lang}.") if re.fullmatch(r"[a-z]{2}", lang) else WIKI_API
     title = None
     for query in topic_queries(topic):  # a video title is not a search term: fall back to its subject words
         q = urllib.parse.urlencode({"action": "query", "list": "search", "srsearch": query, "format": "json",
                                     "srlimit": 1})
-        hits = _get_json(f"{WIKI_API}?{q}", fetch_raw)
+        hits = _get_json(f"{api}?{q}", fetch_raw)
         try:
             title = str(hits["query"]["search"][0]["title"])  # type: ignore[index]
             break
@@ -269,14 +270,15 @@ def wikipedia(topic: str, fetch_raw: Callable[[str], str] = raw_fetch) -> Materi
         raise AutoError(f"Wikipedia has no article for {topic!r}; pass --brief or a more specific topic")
     q = urllib.parse.urlencode({"action": "query", "prop": "extracts|extlinks", "explaintext": 1, "titles": title,
                                 "format": "json", "ellimit": 500, "redirects": 1})
-    data = _get_json(f"{WIKI_API}?{q}", fetch_raw)
+    data = _get_json(f"{api}?{q}", fetch_raw)
     page = next(iter(data["query"]["pages"].values()))  # type: ignore[index]
     text = str(page.get("extract", ""))
     links = [str(e.get("*", "")) for e in page.get("extlinks", [])]
     refs = [u for u in links if u.startswith(("http://", "https://")) and facts.domain(u) not in
             ("wikipedia.org", "wikimedia.org", "wikidata.org", "archive.org", "doi.org", "worldcat.org", "jstor.org",
              "books.google.com", "google.com")]
-    url = "https://en.wikipedia.org/wiki/" + urllib.parse.quote(title.replace(" ", "_"))
+    host = api.split("/w/api.php")[0]
+    url = f"{host}/wiki/" + urllib.parse.quote(title.replace(" ", "_"))
     return Material(title, url, text, list(dict.fromkeys(refs)))
 
 
@@ -781,6 +783,11 @@ def tidy(raw: dict[str, object]) -> list[str]:
     for i, b in enumerate(raw.get("beats", []) if isinstance(raw.get("beats"), list) else []):  # type: ignore[arg-type]
         if not isinstance(b, dict):
             continue
+        if b.get("who") is None or isinstance(b.get("who"), dict):
+            b["who"] = []  # live run: a missing or malformed "who" failed the whole brief
+        elif isinstance(b["who"], list) and len(b["who"]) > 2:
+            notes.append(f"beats[{i}].who: kept the first two of {len(b['who'])} people")
+            b["who"] = b["who"][:2]
         if isinstance(b.get("who"), str):
             b["who"] = [b["who"]]
         if isinstance(b.get("who"), list):
@@ -1603,32 +1610,40 @@ SHORTLIST_MIN = 4  # below this the model reads the whole article instead
 LONG_TITLE_WORDS = 5  # a topic this long is a video title, not the name of an article
 
 
-def article_prompt(topic: str) -> str:
-    return (f"Video topic: {topic}\nWhich English Wikipedia articles hold the facts for this video? Give the exact"
-            " titles of the 3 best articles, the most specific first (the animal, machine, person, place or event"
-            " itself, never a list or a broad overview).\nOutput JSON only: {\"articles\": [\"...\", \"...\"]}")
+WIKI_NAMES = {"en": "English", "cs": "Czech", "es": "Spanish", "de": "German", "fr": "French", "pt": "Portuguese"}
 
 
-def find_article(topic: str, llm: Llm, fetch_raw: Callable[[str], str], log: list[str]) -> Material:
+def article_prompt(topic: str, lang: str = "en") -> str:
+    return (f"Video topic: {topic}\nWhich {WIKI_NAMES.get(lang, 'English')} Wikipedia articles hold checkable facts"
+            " with numbers for this video? Give the exact titles of the 3 best articles, the most specific first"
+            " (the animal, machine, person, place, event or scientific effect itself, never a list or a broad"
+            " overview). For an advice topic name the articles of the effects and studies behind the advice.\n"
+            "Output JSON only: {\"articles\": [\"...\", \"...\"]}")
+
+
+def find_article(topic: str, llm: Llm, fetch_raw: Callable[[str], str], log: list[str],
+                 lang: str = "en") -> Material:
     """The article for a topic. A long video title is first turned into article titles by the model (live run:
     'Why you could not survive inside a whale ... sperm whale throat' searched as text gave 'Gray whale')."""
-    if len(topic.split()) >= LONG_TITLE_WORDS:
-        try:
-            got = json_block(llm(article_prompt(topic)), ("articles",))
-            titles = got.get("articles") if isinstance(got, dict) else None
-        except (ValueError, AutoError) as exc:
-            titles = None
-            log.append(f"research: article pick failed ({str(exc).splitlines()[-1][:100]}); searching the topic")
+    if len(topic.split()) >= LONG_TITLE_WORDS or lang != "en":
+        titles: object = None
+        for _ in range(CHAIN_TRIES):
+            try:
+                got = json_block(llm(article_prompt(topic, lang)), ("articles",))
+                titles = got.get("articles") if isinstance(got, dict) else None
+                break
+            except (ValueError, AutoError) as exc:
+                log.append(f"research: article pick failed ({str(exc).splitlines()[-1][:100]})")
         for title in (titles if isinstance(titles, list) else [])[:3]:
             if not isinstance(title, str) or not title.strip():
                 continue
             try:
-                m = wikipedia(title.strip()[:120], fetch_raw)
+                m = wikipedia(title.strip()[:120], fetch_raw, lang)
             except (AutoError, OSError, ValueError):
                 continue
             if len(m.text) >= 2000:
                 return m
-    return wikipedia(topic, fetch_raw)
+    return wikipedia(topic, fetch_raw, lang)
 
 
 def confirmable(m: Material, pages: dict[str, str]) -> list[tuple[str, brief_mod.Source]]:
@@ -1653,6 +1668,53 @@ def confirmable(m: Material, pages: dict[str, str]) -> list[tuple[str, brief_mod
     return out
 
 
+SEARCH_URL = "https://html.duckduckgo.com/html/?q="
+SEARCH_QUERIES = 6  # web searches per film for second sources
+SEARCH_RESULTS = 3  # result pages read per search
+
+
+def search_pages(sentence: str, fetch: facts.Fetch, skip_domain: str) -> dict[str, str]:
+    """Pages a web search returns for a sentence's numbers and key words (no key, cached like every page)."""
+    words = sorted(_content_words(sentence), key=len, reverse=True)[:6]
+    query = " ".join([*sorted(facts.numbers(sentence)), *words])
+    try:
+        html = raw_fetch(SEARCH_URL + urllib.parse.quote_plus(query))
+    except AutoError:
+        return {}
+    urls = [urllib.parse.unquote(u) for u in re.findall(r"uddg=([^&\"']+)", html)]
+    out: dict[str, str] = {}
+    for u in dict.fromkeys(urls):
+        if not u.startswith(("http://", "https://")) or facts.domain(u) in (skip_domain, "duckduckgo.com"):
+            continue
+        try:
+            text = fetch(u)
+        except OSError:
+            continue
+        if text and len(text) > 400:
+            out[u] = text
+        if len(out) >= SEARCH_RESULTS:
+            break
+    return out
+
+
+def widen_sources(m: Material, pages: dict[str, str], fetch: facts.Fetch, log: list[str]) -> None:
+    """Add searched pages for the article's first number sentences until enough of them are confirmed."""
+    known = {facts.norm(s) for s, _ in confirmable(m, pages)}
+    asked = 0
+    for sent in re.split(r"(?<=[.!?])\s+", re.sub(r"\s+", " ", m.text)):
+        if asked >= SEARCH_QUERIES or len(known) >= SHORTLIST_MIN + 4:
+            break
+        if not facts.numbers(sent) or not 8 <= len(sent.split()) <= 40 or facts.norm(sent) in known:
+            continue
+        asked += 1
+        found = search_pages(sent, fetch, facts.domain(m.url))
+        pages.update(found)
+        if second_source(sent, found, m.url) is not None:
+            known.add(facts.norm(sent))
+    if asked:
+        log.append(f"research: {asked} web search(es) for second sources, {len(pages)} pages in total")
+
+
 def shortlist_prompt(topic: str, cands: Sequence[tuple[str, brief_mod.Source]], fmt: str,
                      feedback: Sequence[str]) -> str:
     rows = "\n".join(f"{i}. {sent}" for i, (sent, _) in enumerate(cands))
@@ -1669,14 +1731,18 @@ def shortlist_prompt(topic: str, cands: Sequence[tuple[str, brief_mod.Source]], 
         + _fb(feedback))
 
 
+RESEARCH_DRY_MAX = 3
+
+
 def research(topic: str, llm: Llm, fmt: str, log: list[str], rounds: int,
              fetch_raw: Callable[[str], str] = raw_fetch,
-             page_fetch: facts.Fetch | None = None, sources: Sequence[str] = ()) -> list[brief_mod.Fact]:
+             page_fetch: facts.Fetch | None = None, sources: Sequence[str] = (),
+             lang: str = "en") -> list[brief_mod.Fact]:
     """Proven facts for the topic: model-picked quotes from Wikipedia, each backed by a second website.
 
     sources: extra pages to search for the second website (an article whose references are only books has no
     fetchable reference; a caller with web search passes pages here)."""
-    m = find_article(topic, llm, fetch_raw, log)
+    m = find_article(topic, llm, fetch_raw, log, lang)
     m.references = list(dict.fromkeys([*sources, *m.references]))
     log.append(f"research: Wikipedia '{m.title}' ({len(m.text)} chars, {len(m.references)} reference links)")
     fetch = page_fetch or facts.http_fetch()
@@ -1695,8 +1761,12 @@ def research(topic: str, llm: Llm, fmt: str, log: list[str], rounds: int,
     log.append(f"research: {len(pages)} reference pages readable")
     source_norm = facts.norm(m.text)
     cands = confirmable(m, pages)
+    if len(cands) < SHORTLIST_MIN + 4 and page_fetch is None:  # live only: tests pass their own pages
+        widen_sources(m, pages, fetch, log)
+        cands = confirmable(m, pages)
     if len(cands) < SHORTLIST_MIN:
         cands = []
+    dry = 0  # rounds in a row that proved nothing new
     log.append(f"research: {len(cands)} article sentence(s) already confirmed by a second website")
     feedback: list[str] = []
     best: list[brief_mod.Fact] = []
@@ -1710,6 +1780,9 @@ def research(topic: str, llm: Llm, fmt: str, log: list[str], rounds: int,
             continue
         except AutoError as exc:  # a model timeout costs this round only
             log.append(f"research round {r + 1}: model call failed ({str(exc).splitlines()[-1][:120]})")
+            dry += 1
+            if dry >= RESEARCH_DRY_MAX or "ConstraintError" in str(exc):
+                break  # a refused or unreachable model is not asked twelve times
             continue
         proven: list[brief_mod.Fact] = []
         feedback = []
@@ -1743,11 +1816,13 @@ def research(topic: str, llm: Llm, fmt: str, log: list[str], rounds: int,
                 continue
             proven.append(brief_mod.Fact(claim, (brief_mod.Source(m.url, quote), second)))
         known = {facts.norm(f.claim) for f in best}
-        best += [f for f in proven if facts.norm(f.claim) not in known]  # collect across rounds
+        fresh = [f for f in proven if facts.norm(f.claim) not in known]
+        best += fresh  # collect across rounds
+        dry = 0 if fresh else dry + 1
         log.append(f"research round {r + 1}: {len(proven)} proven fact(s), {len(feedback)} rejected, "
                    f"{len(best)} in total" + (f"; e.g. {feedback[0][:110]}" if feedback else ""))
-        if len(best) >= RESEARCH_TARGET[fmt]:
-            break
+        if len(best) >= RESEARCH_TARGET[fmt] or dry >= RESEARCH_DRY_MAX:
+            break  # enough, or this article has nothing more that a second website confirms
         if not feedback or fmt == "long":
             feedback = [f"find {RESEARCH_TARGET[fmt] - len(best)} MORE facts with numbers, different from: "
                         + "; ".join(f.claim for f in best)]
@@ -1957,7 +2032,7 @@ def write_brief(topic: str, proven: Sequence[brief_mod.Fact], llm: Llm, fmt: str
         except AutoError as exc:  # one model timeout or busy account costs a round, not the film
             llm_fails += 1
             log.append(f"write round {r + 1}: model call failed ({str(exc).splitlines()[-1][:120]})")
-            if llm_fails >= LLM_FAILS_MAX:
+            if llm_fails >= LLM_FAILS_MAX or "ConstraintError" in str(exc):
                 raise
             continue
         if not isinstance(raw, dict):
@@ -2457,7 +2532,7 @@ def run(work: Path, *, topic: str | None = None, brief_path: Path | None = None,
                           for f in json.loads(saved.read_text("utf-8"))]
                 log.append(f"research: {len(proven)} proven fact(s) reused from {saved.name}")
             else:
-                proven = research(topic, llm, fmt, log, rounds, fetch_raw, page_fetch, sources)
+                proven = research(topic, llm, fmt, log, rounds, fetch_raw, page_fetch, sources, lang)
                 saved.write_text(json.dumps(_facts_json(proven), indent=1, ensure_ascii=False), "utf-8")
             brief_path = write_brief(topic, proven, llm, fmt, style, work, validate, log, rounds, voice)
         except AutoError as exc:
