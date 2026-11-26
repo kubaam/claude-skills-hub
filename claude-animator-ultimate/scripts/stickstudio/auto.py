@@ -46,7 +46,7 @@ MATERIAL_CHARS = 14000
 HOOK_BAR = 85
 SCRIPT_BAR = 85
 WORDS: dict[str, tuple[int, int]] = {"short": (75, 135), "long": (1500, 100000)}  # short: >= 25 s read at 3 w/s
-RESEARCH_TARGET = 5  # proven facts to collect (more numbers to build the ladder from)
+RESEARCH_TARGET: dict[str, int] = {"short": 5, "long": 12}  # proven facts to collect (numbers build the ladder)
 EXAMPLE_BRIEF = Path(__file__).resolve().parents[2] / "examples" / "briefs" / "comet.json"
 TOP_PROBLEMS = 4  # a small model fixes a few problems per round well and drowns in fourteen
 LLM_FAILS_MAX = 3  # consecutive failed model calls before the run gives up
@@ -466,8 +466,10 @@ def _step(llm: Llm, build: Callable[[Sequence[str]], str], key: str, n: int | No
 
 
 def chain_draft(topic: str, proven: Sequence[brief_mod.Fact], llm: Llm, fmt: str, style: str,
-                feedback: Sequence[str]) -> dict[str, object]:
+                feedback: Sequence[str], log: list[str] | None = None) -> dict[str, object]:
     """A first brief from three small prompts: the sentences, then cast and places, then the acting."""
+    if fmt == "long":
+        return chain_long(topic, proven, llm, style, feedback, log)
     hook, answer = pick_hook(topic, proven, llm)
     if isinstance(answer, dict) and "beats" in answer and "cast" in answer:
         return answer  # the model wrote the whole brief at once: take it
@@ -577,6 +579,7 @@ def tidy(raw: dict[str, object]) -> list[str]:
     return notes
 
 
+REWRITE_WINDOW = 3  # neighbours shown around a line to rewrite in a long script
 LINE_PROBLEM = re.compile(r"^beats\[(\d+)\]\.text")
 
 
@@ -585,8 +588,10 @@ def rewrite_prompt(current: dict[str, object], proven: Sequence[brief_mod.Fact],
     fl = "\n".join(f"- {f.claim}" for f in proven)
     beats = [b for b in current.get("beats", []) if isinstance(b, dict)]  # type: ignore[union-attr]
     idx = sorted({int(m.group(1)) for m in map(LINE_PROBLEM.match, problems) if m})
+    near = [i for i in range(len(beats)) if len(beats) <= 20 or any(abs(i - j) <= REWRITE_WINDOW for j in idx)]
+    shown = "\n".join(f"{i}. [{beats[i].get('beat')}] {beats[i].get('text')}" for i in near)
     return (
-        f"Narration of a cartoon video (line number, [beat], sentence):\n{_numbered(beats)}\n\n{_rules()}\n"
+        f"Narration of a cartoon video (line number, [beat], sentence):\n{shown}\n\n{_rules()}\n"
         f"Proven facts (the only facts and numbers allowed):\n{fl}\n\n"
         f"Rewrite ONLY line(s) {', '.join(map(str, idx))} (beats[N].text = line N) so that:\n- "
         + "\n- ".join(problems)
@@ -605,6 +610,186 @@ def merge_rewrites(current: dict[str, object], rows: Sequence[dict[str, object]]
     if not done:
         raise ValueError('no rewritten line: each row needs "line" (a listed number) and "text"')
     return {**current, "beats": beats}
+
+
+# ---------------------------------------------------------------- the long-form chain (one chapter per prompt)
+LONG_CHAPTERS = 9
+CHAPTER_LINES = (12, 14)
+CHAPTER_WORDS = (12, 17)
+
+
+def outline_prompt(topic: str, proven: Sequence[brief_mod.Fact], hook: str | None, feedback: Sequence[str]) -> str:
+    fl = "\n".join(f"{i}. {f.claim}" for i, f in enumerate(proven))
+    return (
+        f"Plan a {LONG_CHAPTERS}-chapter narrated cartoon documentary (8+ minutes) about: {topic}\n"
+        "It is ONE continuous story from the first chapter to the last: the same main people, one chain of events"
+        " in time order, each chapter starting where the one before ended (never a list of separate stories).\n"
+        + (f"It opens with this hook: {hook}\n" if hook else "")
+        + f"Proven facts (number. fact):\n{fl}\n\n"
+        "Chapter 1 sets up the people and the strange act. The middle chapters raise the stakes in time order, each"
+        " with its own small question. The second-to-last chapter is the disaster or turning point. The last chapter"
+        " explains WHY (the reveal) and what remained.\n"
+        "Each chapter: a 2-5 word title, one sentence on what happens, and the numbers of the 1-3 facts it uses."
+        " Use every fact at least once; nothing the facts do not state.\n"
+        f"Output JSON only: {{\"title\": \"<= 70 chars\", \"chapters\": [{{\"title\": \"...\", \"about\": \"...\","
+        f" \"facts\": [0, 2]}}]}} with exactly {LONG_CHAPTERS} chapters." + _fb(feedback))
+
+
+def world_prompt(chapters: Sequence[dict[str, object]], feedback: Sequence[str]) -> str:
+    rows = "\n".join(f"{i + 1}. {c.get('title')}: {c.get('about')}" for i, c in enumerate(chapters))
+    return (
+        f"Chapters of a cartoon documentary:\n{rows}\n\n"
+        "Choose its cast (3-5 people, each with a snake_case id) and its places (4-6, snake_case ids).\n"
+        f"roles: {', '.join(brief_mod.ROLES)}\nplace kinds: {', '.join(brief_mod.PLACES)}\n"
+        f"objects (1-4 per place, the things the story is ABOUT first): {', '.join(brief_mod.OBJECTS)}\n"
+        "Output JSON only: {\"cast\": {\"<id>\": \"<role>\"}, \"places\": {\"<id>\": {\"kind\": \"<kind>\","
+        " \"objects\": [...]}}}" + _fb(feedback))
+
+
+def chapter_prompt(chapters: Sequence[dict[str, object]], c: int, proven: Sequence[brief_mod.Fact],
+                   prev: Sequence[str], hook: str | None, feedback: Sequence[str]) -> str:
+    """One chapter of narration: the model sees the plan, this chapter's facts and the two lines before it."""
+    plan = "\n".join(f"{'>>' if i == c else '  '} {i + 1}. {ch.get('title')}: {ch.get('about')}"
+                     for i, ch in enumerate(chapters))
+    use = [i for i in chapters[c].get("facts", []) if isinstance(i, int) and 0 <= i < len(proven)]  # type: ignore[union-attr]
+    fl = "\n".join(f"- {proven[i].claim}" for i in use) or "- (no new fact: tell what follows from the earlier ones)"
+    lo, hi = CHAPTER_LINES
+    wlo, whi = CHAPTER_WORDS
+    first, last = c == 0, c == len(chapters) - 1
+    return (
+        f"Cartoon documentary plan (>> marks the chapter to write):\n{plan}\n\n"
+        + (f"The story so far ends with:\n- " + "\n- ".join(prev) + "\n\n" if prev else "")
+        + f"Write the narration of chapter {c + 1} only: {lo}-{hi} lines, each ONE spoken sentence of {wlo}-{whi} words.\n"
+        + (f"Line 1 is already written, keep it word for word: {hook}\n" if first and hook else
+           "Line 1 is a cliffhanger statement that pulls the viewer into this chapter (no question).\n" if not first
+           else "Line 1 shows a person doing a strange, specific act on an object.\n")
+        + "Inside the chapter: say who does what with which object, let one person mock or doubt in a short quote"
+          " (\"...\"), then raise the stakes with lines that start with Then / So / Now / Finally.\n"
+        + ("The last three lines: one that starts with \"You see,\" and explains WHY in plain words, then the"
+           " consequence, then a final visible image (no moral, no call to action).\n" if last else
+           "The last line leaves something open for the next chapter (a statement, not a question).\n")
+        + "No years (say \"back then\"), no questions to the viewer, only visible things, simple words.\n"
+        f"Facts this chapter may state (use their exact numbers; no other numbers, no invented events):\n{fl}\n"
+        "Output JSON only: {\"lines\": [\"sentence\", \"sentence\"]}" + _fb(feedback))
+
+
+def chapter_problems(texts: Sequence[str], allowed: set[str], hook: str | None, first: bool, last: bool) -> list[str]:
+    """Cheap local checks, so one bad chapter is rewritten alone and never spoils the whole film."""
+    out: list[str] = []
+    lo, hi = CHAPTER_LINES
+    if not lo - 2 <= len(texts) <= hi + 2:
+        out.append(f"{len(texts)} lines; write {lo}-{hi}")
+    for i, t in enumerate(texts):
+        n = len(t.split())
+        if n > brief_mod.MAX_WORDS or n < 5:
+            out.append(f"line {i + 1} has {n} words; write {CHAPTER_WORDS[0]}-{CHAPTER_WORDS[1]}")
+        if "?" in re.sub(r'"[^"]*"', "", t):
+            out.append(f"line {i + 1} asks a question; make it a statement")
+        extra = facts.numbers(t) - allowed
+        if extra:
+            out.append(f"line {i + 1} says {', '.join(sorted(extra))}, which this chapter's facts do not state")
+    if last and not any(t.lower().startswith("you see") for t in texts):
+        out.append('no line starts with "You see,"; the reveal must')
+    words = sum(len(t.split()) for t in texts)
+    if words < lo * CHAPTER_WORDS[0] * 0.9:
+        out.append(f"only {words} words; the chapter needs about {lo * 14}")
+    return out[:6]
+
+
+def _label(text: str, i: int, n: int, first: bool, last: bool) -> str:
+    """The beat of a chapter line, decided by code from its position and wording."""
+    if i == 0:
+        return "hook" if first else "rehook"
+    if last and i == n - 1:
+        return "payoff"
+    if text.lower().startswith("you see"):
+        return "reveal" if last else "bridge"
+    if '"' in text:
+        return "doubt"
+    if re.match(r"^(then|so|now|finally)\b", text.lower()):
+        return "escalate"
+    return "setup"
+
+
+def chapter_stage_prompt(texts: Sequence[str], labels: Sequence[str], cast: dict[str, object],
+                         places: dict[str, object], feedback: Sequence[str]) -> str:
+    rows = "\n".join(f"{i}. [{lb}] {t}" for i, (t, lb) in enumerate(zip(texts, labels)))
+    return (
+        f"One chapter of a cartoon video:\n{rows}\n\n"
+        f"cast ids: {', '.join(f'{k} ({v})' for k, v in cast.items())}\nplace ids: {', '.join(places)}\n"
+        "For every line choose where it happens, who is on screen (1 or 2 cast ids, the first one acts) and the"
+        " acting. Stay in one place for several lines; change place 1-3 times in the chapter.\n"
+        f"do / other_do: {', '.join(brief_mod.DOES)}\nfeel / other_feel: {', '.join(brief_mod.FEELS)}\n"
+        "other_do and other_feel only with a second person. Never the same do twice in a row.\n"
+        "Output JSON only: {\"beats\": [{\"place\": \"<place id>\", \"who\": [\"<cast id>\"], \"do\": \"...\","
+        f" \"feel\": \"...\"}}]}} with exactly {len(texts)} beats, in line order." + _fb(feedback))
+
+
+def chain_long(topic: str, proven: Sequence[brief_mod.Fact], llm: Llm, style: str,
+               feedback: Sequence[str], log: list[str] | None = None) -> dict[str, object]:
+    """A long film from small prompts: hook candidates -> chapter plan -> cast and places -> one narration prompt
+    and one staging prompt per chapter. Each chapter is checked by code and by the fact critic, and retried alone."""
+    note = log.append if log is not None else (lambda _m: None)
+    hook, answer = pick_hook(topic, proven, llm)
+    if isinstance(answer, dict) and "beats" in answer and "cast" in answer:
+        return answer
+    plan, chapters = _step(llm, lambda fb: outline_prompt(topic, proven, hook, fb), "chapters", LONG_CHAPTERS, feedback)
+    world = None
+    fb: list[str] = []
+    for _ in range(CHAIN_TRIES):
+        world = json_block(llm(world_prompt(chapters, fb)), ("cast", "places"))
+        if isinstance(world, dict) and isinstance(world.get("cast"), dict) and isinstance(world.get("places"), dict) \
+                and len(world["places"]) >= 4 and all(
+                    isinstance(v, dict) and any(o in brief_mod.OBJECTS for o in v.get("objects", []) or [])
+                    for v in world["places"].values()):
+            break
+        fb = ['the answer needs "cast" (3-5 people) and "places" (4-6 places), every place with 1-4 objects from'
+              " the list"]
+    if not isinstance(world, dict) or not isinstance(world.get("cast"), dict) or not isinstance(world.get("places"), dict):
+        raise ValueError("no usable cast and places")
+    tidy(world)
+    cast, places = world["cast"], world["places"]
+    assert isinstance(cast, dict) and isinstance(places, dict)
+    everything = set().union(*(facts.numbers(f.claim) for f in proven)) if proven else set()
+    beats: list[dict[str, object]] = []
+    prev: list[str] = []
+    for c, ch in enumerate(chapters):
+        first, last = c == 0, c == len(chapters) - 1
+        texts: list[str] = []
+        problems: list[str] = []
+        best: tuple[int, list[str]] | None = None
+        for attempt in range(CHAIN_TRIES + 1):
+            got = json_block(llm(chapter_prompt(chapters, c, proven, prev, hook, problems)), ("lines",))
+            rows = got.get("lines") if isinstance(got, dict) else None
+            texts = [re.sub(r"\s+", " ", (r if isinstance(r, str) else str(r.get("text", "")) if isinstance(r, dict)
+                                          else "")).strip() for r in (rows if isinstance(rows, list) else [])]
+            texts = [t for t in texts if t]
+            if first and hook and texts:
+                texts[0] = hook
+            problems = chapter_problems(texts, everything, hook, first, last) if texts else ["no lines in the answer"]
+            if texts and not problems and attempt < CHAIN_TRIES:  # form is right: one truth check per chapter
+                raw_ch = {"beats": [{"beat": "setup", "text": t} for t in texts]}
+                problems = [re.sub(r"^beats\[(\d+)\]\.text", lambda m: f"line {int(m.group(1)) + 1}", x)
+                            for x in critic(raw_ch, proven, llm)]
+            if texts and (best is None or len(problems) < best[0]):
+                best = (len(problems), texts)
+            if not problems:
+                break
+        if best is None:
+            raise ValueError(f"chapter {c + 1} came back without lines")
+        texts = best[1]
+        note(f"chapter {c + 1}/{len(chapters)} '{ch.get('title')}': {len(texts)} lines, "
+             f"{sum(len(t.split()) for t in texts)} words, {best[0]} open problem(s)")
+        labels = [_label(t, i, len(texts), first, last) for i, t in enumerate(texts)]
+        _, staged = _step(llm, lambda fb2: chapter_stage_prompt(texts, labels, cast, places, fb2), "beats", len(texts))
+        for i, (t, lb, st) in enumerate(zip(texts, labels, staged)):
+            beat: dict[str, object] = {**st, "beat": lb, "text": t}
+            if i == 0:
+                beat["chapter"] = str(ch.get("title") or f"Chapter {c + 1}")[:40]
+            beats.append(beat)
+        prev = texts[-2:]
+    title = plan.get("title") if isinstance(plan.get("title"), str) else topic
+    return {"title": str(title)[:70], "cast": cast, "places": places, "beats": beats}
 
 
 TEXT_PROBLEM = re.compile(r"^(beats\[\d+\]\.text|script|hook|HOOK|SCRIPT|fix:)")
@@ -701,10 +886,10 @@ def research(topic: str, llm: Llm, fmt: str, log: list[str], rounds: int,
         best += [f for f in proven if facts.norm(f.claim) not in known]  # collect across rounds
         log.append(f"research round {r + 1}: {len(proven)} proven fact(s), {len(feedback)} rejected, "
                    f"{len(best)} in total" + (f"; e.g. {feedback[0][:110]}" if feedback else ""))
-        if len(best) >= RESEARCH_TARGET:
+        if len(best) >= RESEARCH_TARGET[fmt]:
             break
-        if not feedback:
-            feedback = [f"find {RESEARCH_TARGET - len(best)} MORE facts with numbers, different from: "
+        if not feedback or fmt == "long":
+            feedback = [f"find {RESEARCH_TARGET[fmt] - len(best)} MORE facts with numbers, different from: "
                         + "; ".join(f.claim for f in best)]
     if len(best) < 2:
         raise AutoError("research found fewer than 2 facts confirmed by two websites; pick another topic or write "
@@ -776,7 +961,7 @@ def quality_feedback(b: brief_mod.Brief, proven: Sequence[brief_mod.Fact], lines
             if name == "HOOK":
                 out += hook_hints(lines)
     if out:
-        out += [f"fix: {strip_examples(ln.split('. ', 1)[1])}" for ln in (x.strip() for x in lines)
+        out += [_fix(ln.split(". ", 1)[1]) for ln in (x.strip() for x in lines)
                 if re.match(r"^\d+\. ", ln)][:6]
     return out
 
@@ -785,6 +970,13 @@ def score_of(lines: Sequence[str]) -> int:
     """hook + script score from validator output (0 when a score line is missing)."""
     text = "\n".join(lines)
     return sum(int(m.group(1)) for m in re.finditer(r"^(?:HOOK|SCRIPT)\s+(?:PASS|FAIL) (\d+)/100", text, re.MULTILINE))
+
+
+def _fix(text: str) -> str:
+    """A validator fix as a problem; "Sentence 3 ..." (1-based) becomes beats[2].text so only that line is rewritten."""
+    t = strip_examples(text)
+    m = re.match(r"^Sentence (\d+) (.*)$", t)
+    return f"beats[{int(m.group(1)) - 1}].text: {m.group(2)}" if m else "fix: " + t
 
 
 def gate_feedback(lines: Sequence[str]) -> list[str]:
@@ -799,7 +991,7 @@ def gate_feedback(lines: Sequence[str]) -> list[str]:
         elif t.startswith(("HOOK   FAIL", "SCRIPT FAIL", "SPEC   FAIL")):
             out.append(re.sub(r"\s+", " ", t))
         elif re.match(r"^\d+\. ", t):
-            out.append("fix: " + strip_examples(t.split(". ", 1)[1]))
+            out.append(_fix(t.split(". ", 1)[1]))
     return out[:25]
 
 
@@ -848,7 +1040,7 @@ def write_brief(topic: str, proven: Sequence[brief_mod.Fact], llm: Llm, fmt: str
                 # over through the chain, the known problems as rules
                 problems = best[2][:TOP_PROBLEMS] if best is not None else feedback[:TOP_PROBLEMS]
                 stall = 0
-                raw = chain_draft(topic, proven, ask, fmt, style, problems)
+                raw = chain_draft(topic, proven, ask, fmt, style, problems, log)
             llm_fails = 0
         except ValueError as exc:
             feedback = [f"the answer was not JSON ({exc}); output only the JSON object"]
@@ -875,6 +1067,8 @@ def write_brief(topic: str, proven: Sequence[brief_mod.Fact], llm: Llm, fmt: str
             b = brief_mod.parse(raw, repair=True)  # wrong choices are mapped by code, not retried by the model
         except brief_mod.BriefErrors as exc:
             feedback = exc.errors
+            if best is None and (fmt == "long" or all(LINE_PROBLEM.match(e) for e in exc.errors)):
+                best = (-1000, raw, list(exc.errors))  # repair this draft; a new one would cost every prompt again
             log.append(f"write round {r + 1}: brief FAIL ({len(exc.errors)} error(s)): {exc.errors[0][:120]}")
             continue
         if b.repairs:

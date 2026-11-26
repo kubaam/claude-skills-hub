@@ -186,6 +186,77 @@ def test_tidy_and_single_line_rewrite() -> None:
     assert "Rewrite ONLY line(s) 1, 4" in prompt and '"do"' not in prompt
 
 
+def test_long_chain_writes_one_chapter_per_prompt() -> None:
+    # user rule 2026-11-26: long videos too, split into small prompts so every part comes out right
+    good = _good_brief()
+    proven = [brief.Fact("After 3,057 flight cycles G-ALYU burst open",
+                         (brief.Source("https://en.wikipedia.org/wiki/X", "after 3,057 flight cycles"),
+                          brief.Source(REF, "After 3057 flight cycles the fuselage")))]
+    hook = good["beats"][0]["text"]  # type: ignore[index]
+    cast = {"eng": "engineer", "boss": "boss", "pilot": "pilot"}
+    places = {p: {"kind": k, "objects": [o]} for p, k, o in (
+        ("lab", "test_facility", "airliner"), ("field", "airfield", "hangar"), ("office", "office", "tv"),
+        ("town", "town", "car"))}
+    seen: list[str] = []
+    bad_once = {"done": False}
+
+    def chapter_lines(last: bool) -> list[str]:
+        body = ["A tired engineer walks around the giant silver airliner in the cold hangar.",
+                'His boss laughs, "That shiny plane will never break, so stop wasting my water!"',
+                "Then the engineer fills the huge steel tank with water around the whole plane."]
+        body += [f"So the pumps push the cabin walls out and in for test day number {w}." for w in
+                 ("one", "two", "three", "four", "five", "six", "seven")]
+        end = ["You see, the square window corners gathered all the force in one small spot.",
+               "The cracked plane sits in the drained tank while the boss stares at the hole."] if last else \
+              ["Now the gauge needle shakes, and the engineer leans closer to the cold metal.",
+               "The boss walks away, but a thin line creeps across the metal skin."]
+        return ["The whole hangar goes quiet while the pumps start their slow heavy beat.", *body, *end]
+
+    def llm(prompt: str) -> str:
+        seen.append(prompt)
+        if "different first sentences" in prompt:
+            return json.dumps({"hooks": [hook]})
+        if "Plan a 9-chapter" in prompt:
+            return json.dumps({"title": "Why A Jet Was Sunk In A Tank",
+                               "chapters": [{"title": f"Part {i + 1}", "about": "the test goes on", "facts": [0]}
+                                            for i in range(9)]})
+        if "Choose its cast" in prompt:
+            return json.dumps({"cast": cast, "places": places})
+        if "Which lines state something" in prompt:
+            return '{"unsupported": []}'
+        if "Write the narration of chapter" in prompt:
+            last = "chapter 9 only" in prompt
+            lines = chapter_lines(last)
+            if "chapter 2 only" in prompt and not bad_once["done"]:
+                bad_once["done"] = True
+                lines[3] = "Is the plane safe?"
+            return json.dumps({"lines": lines})
+        if "One chapter of a cartoon video" in prompt:
+            n = int(prompt.split("with exactly ")[1].split(" ")[0])
+            return json.dumps({"beats": [{"place": "lab", "who": ["eng", "boss"] if i % 2 else ["eng"],
+                                          "do": ("work", "point", "think")[i % 3], "feel": "determined"}
+                                         for i in range(n)]})
+        raise AssertionError(prompt[:200])
+
+    log: list[str] = []
+    raw = auto.chain_long("comet", proven, llm, "story", [], log)
+    beats = raw["beats"]
+    assert isinstance(beats, list) and len(beats) == 9 * 13, len(beats)
+    assert [b["chapter"] for b in beats if "chapter" in b] == [f"Part {i + 1}" for i in range(9)]
+    assert beats[0]["text"] == hook and beats[0]["beat"] == "hook" and beats[13]["beat"] == "rehook"
+    assert beats[-1]["beat"] == "payoff" and beats[-2]["beat"] == "reveal" and beats[2]["beat"] == "doubt"
+    retry = [p for p in seen if "chapter 2 only" in p]
+    assert len(retry) == 2 and "line 4 asks a question" in retry[1]  # only the bad chapter was written again
+    assert max(len(p) for p in seen) < 4500, max(len(p) for p in seen)  # every prompt stays small
+    assert len(log) == 9 and "13 lines" in log[0], log
+    raw.update(facts=auto._facts_json(proven), format="long", style="story")
+    b = brief.parse(raw, repair=True)
+    assert len(b.beats) == 117
+    # a long script shows the rewrite prompt only the neighbourhood of the line to fix
+    rp = auto.rewrite_prompt(raw, proven, ["beats[50].text: too vague"])
+    assert "\n47. [" in rp and "\n53. [" in rp and "\n46. [" not in rp and "\n54. [" not in rp
+
+
 def test_real_voice_read_feeds_back() -> None:
     # live Emu War run: the estimate passed, the real TTS read 107 words in 42.4 s and make refused to render
     proven = [brief.Fact("After 3,057 flight cycles G-ALYU burst open",
