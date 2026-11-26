@@ -1,0 +1,15 @@
+{
+ "name": "sunny_city_avenue",
+ "sky_top": "#3a8ee6",
+ "sky_horizon": "#a6d2fa",
+ "ground": "#464a52",
+ "ground2": "#585d66",
+ "light": 0.95,
+ "haze_m": 320.0,
+ "sun_height": 68.0,
+ "hills": false,
+ "clouds": true,
+ "scenery": true,
+ "people": true,
+ "floating": false
+}

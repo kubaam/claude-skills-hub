@@ -540,7 +540,9 @@ def load(path: str | Path, repair: bool = False) -> Brief:
 
 LOOK_COLORS: tuple[str, ...] = ("sky_top", "sky_horizon", "ground", "ground2")
 LOOK_NUMBERS: dict[str, tuple[float, float, float]] = {  # field -> (min, max, default)
-    "light": (0.12, 1.0, 0.8), "haze_m": (12.0, 400.0, 250.0), "sun_height": (5.0, 88.0, 50.0)}
+    # floors from a rendered film: at light 0.2 and 25 m haze the deep sea was 99 % one flat colour and the
+    # story object could not be seen. A dark place keeps its dark sky; its subject stays lit and in view.
+    "light": (0.5, 1.0, 0.8), "haze_m": (60.0, 400.0, 250.0), "sun_height": (5.0, 88.0, 50.0)}
 LOOK_FLAGS: dict[str, bool] = {"hills": False, "clouds": False, "scenery": False, "people": True, "floating": False}
 HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 

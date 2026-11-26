@@ -24,7 +24,8 @@ def _raw() -> dict[str, object]:
 
 def test_clean_look_clamps_and_rejects() -> None:
     assert brief.clean_look({**LOOK, "light": 9, "haze_m": 1})["light"] == 1.0  # type: ignore[index]
-    assert brief.clean_look({**LOOK, "haze_m": 1})["haze_m"] == 12.0  # type: ignore[index]
+    assert brief.clean_look({**LOOK, "haze_m": 1})["haze_m"] == 60.0  # type: ignore[index]
+    assert brief.clean_look({**LOOK, "light": 0.1})["light"] == 0.5  # type: ignore[index]  # the subject stays lit
     assert brief.clean_look({**LOOK, "ground": "blue"}) is None
     assert brief.clean_look("deep sea") is None
     partial = brief.clean_look({k: LOOK[k] for k in brief.LOOK_COLORS})
@@ -41,8 +42,8 @@ def test_a_designed_place_composes_its_own_world() -> None:
     places[pid] = {**spec, "look": LOOK}
     film = compose.compose(brief.parse(raw, repair=True))
     world = film["sets"][pid]["world"]
-    assert world["top"] == LOOK["sky_top"] and world["fog"][1] == 40.0
-    assert max(world["lit"]) < 0.9  # a dark place is lit darkly
+    assert world["top"] == LOOK["sky_top"] and world["fog"][1] == 60.0
+    assert 0.6 < max(world["lit"]) < 1.1  # a dark place: dark sky, a subject that can still be seen
     assert film["sets"][pid]["dress"] == "none"  # nothing the script does not name is added
     ground = next(it for it in film["sets"][pid]["items"] if it["type"] == "ground")
     assert ground["colors"] == [LOOK["ground"], LOOK["ground2"]] and ground["horizon"] is False

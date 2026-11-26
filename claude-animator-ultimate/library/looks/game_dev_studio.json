@@ -1,0 +1,15 @@
+{
+ "name": "game_dev_studio",
+ "sky_top": "#d8e0e8",
+ "sky_horizon": "#eef2f6",
+ "ground": "#3a4048",
+ "ground2": "#484f58",
+ "light": 0.75,
+ "haze_m": 60.0,
+ "sun_height": 70.0,
+ "hills": false,
+ "clouds": false,
+ "scenery": true,
+ "people": true,
+ "floating": false
+}
