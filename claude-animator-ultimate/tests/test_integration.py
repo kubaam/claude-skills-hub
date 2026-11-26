@@ -325,6 +325,19 @@ def test_continue_into_wide_keeps_a_sane_lens() -> None:
     rows = plans[1].camera.rows
     assert min(r[6] for r in rows[len(rows) // 3:]) >= 0.6 * plan.PRESETS["wide"].lens, [round(r[6], 1) for r in rows[::10]]
 
+def test_logic_gates() -> None:
+    # animated-shorts-kit check list: nobody stands inside a prop or another actor; the subject's head stays in frame
+    film, _, _ = render.directed(ROOT / "examples" / "demo-short.json")
+    plans = plan.plan_film(film, plan.shot_timings(film))
+    assert all(g["passed"] for g in render.logic_gates(plans, 1080, 1920)), render.logic_gates(plans, 1080, 1920)
+    d = json.loads((ROOT / "examples" / "test-2shot.json").read_text("utf-8"))
+    a = d["shots"][0]["actors"][0]
+    d["sets"][d["shots"][0]["set"]]["items"].append({"type": "box", "at": a["at"], "size": [1.2, 1.2, 1.5]})
+    film2 = spec.parse(d)
+    plans2 = plan.plan_film(film2, plan.shot_timings(film2))
+    gates = {g["name"]: g for g in render.logic_gates(plans2, 1080, 1920)}
+    assert not gates["bodies_clear"]["passed"], gates
+
 
 
 if __name__ == "__main__":

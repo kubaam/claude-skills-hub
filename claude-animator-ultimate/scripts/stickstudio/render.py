@@ -485,6 +485,68 @@ def view_gates(checks: dict[int, dict[str, list[float]]],
     ]
 
 
+HEAD_CUT_TYPES = frozenset({"insert", "pov", "ots", "birdseye"})  # framings where the subject's head may leave
+ACTOR_GAP_M = 0.45  # two bodies closer than this overlap
+CAM_HEAD_MIN_M = 0.5  # a lens closer than this to a head in view (animated-shorts-kit check list)
+LOGIC_MAX_SHARE = 0.1  # share of a shot's frames a logic fault may last before it fails
+
+
+def logic_gates(plans: Sequence[ShotPlan], width: int, height: int) -> list[dict[str, object]]:
+    """Plan-time checks no render is needed for (from the animated-shorts-kit check list):
+    bodies_clear (no actor inside a solid prop or another actor), head_in_frame (the subject's head is never cut
+    by the frame edge) and camera_clear_of_heads (no lens within 0.5 m of a visible head)."""
+    from .plan import CONTINUE_GLIDE_S, EYE, project, set_obstacles
+
+    through: list[str] = []
+    cut: list[str] = []
+    close: list[str] = []
+    for sp in plans:
+        i = sp.timing.index
+        boxes = [(lo, hi) for lo, hi in set_obstacles(sp.items) if hi[2] > 0.5]  # low props are stepped over
+        acting = [a for a in sp.actors if not a.extra]
+        n = len(sp.camera.rows)
+        hits = cuts = near = 0
+        glide = min(n // 2, round(CONTINUE_GLIDE_S * sp.timing.fps))
+        for k in range(n):
+            row = sp.camera.rows[k]
+            spots = [(a, a.track[k]) for a in acting if a.track[k][3]]
+            bad = False
+            for a, (x, y, _z, _v) in spots:
+                if any(lo[0] < x < hi[0] and lo[1] < y < hi[1] and lo[2] < 0.3 for lo, hi in boxes):
+                    bad = True
+            for j, (a, pa) in enumerate(spots):
+                for _b, pb in spots[j + 1:]:
+                    if math.hypot(pa[0] - pb[0], pa[1] - pb[1]) < ACTOR_GAP_M:
+                        bad = True
+            hits += bad
+            for a, (x, y, z, _v) in spots:
+                head = (x, y, z + a.height * 0.97)
+                eye = (x, y, z + a.height * EYE)
+                u, v, depth = project(row, head, width, height)
+                if depth > 0 and 0 <= u <= width and 0 <= v <= height and math.dist(row[0:3], eye) < CAM_HEAD_MIN_M:
+                    near += 1
+                # the first second may be a camera.continue glide in from the previous framing
+                if a.id == sp.camera.subject and sp.shot.camera.type not in HEAD_CUT_TYPES and k >= glide:
+                    eu, ev, ed = project(row, eye, width, height)
+                    if ed <= 0 or not (0 <= eu <= width and 0 <= ev <= height):
+                        cuts += 1
+        if n and hits / n > LOGIC_MAX_SHARE:
+            through.append(f"{i} ({hits / n:.0%} frames)")
+        if n and cuts / n > LOGIC_MAX_SHARE:
+            cut.append(f"{i} ({cuts / n:.0%} frames)")
+        if n and near / n > LOGIC_MAX_SHARE:
+            close.append(f"{i} ({near / n:.0%} frames)")
+    return [
+        {"name": "bodies_clear", "passed": not through,
+         "detail": "no actor inside a prop or another actor" if not through
+         else f"an actor stands in or walks through a solid in shot {', '.join(through)}"},
+        {"name": "head_in_frame", "passed": not cut,
+         "detail": "the subject's eyes stay in frame" if not cut else f"subject's head leaves the frame in shot {', '.join(cut)}"},
+        {"name": "camera_clear_of_heads", "passed": not close,
+         "detail": f"no lens within {CAM_HEAD_MIN_M} m of a head" if not close else f"lens too close to a head in shot {', '.join(close)}"},
+    ]
+
+
 def _sky_frames(dirs: dict[int, Path]) -> dict[int, dict[str, tuple[Path, str]]]:
     out: dict[int, dict[str, tuple[Path, str]]] = {}
     for i, d in dirs.items():
@@ -1006,7 +1068,7 @@ def make(spec_path: str | Path, out_dir: str | Path, stills_only: bool = False, 
         result.stills = render_stills(film, [plans[i] for i in picked], out / "stills", workers or BLENDER_WORKERS)
         sdirs = {i: out / "stills" / f"{i:02d}" for i in picked}
         wc, sf = _world_checks(sdirs), _sky_frames(sdirs)
-        report["world_check"] = world_gates(wc, indoor_shots(film)) + [sky_lookalike(sf)] + view_gates(wc, sf)
+        report["world_check"] = world_gates(wc, indoor_shots(film)) + [sky_lookalike(sf)] + view_gates(wc, sf) + logic_gates([plans[i] for i in picked], film.format.width, film.format.height)
         clock.lap("blender", t0)
     else:
         t0 = time.monotonic()
@@ -1019,7 +1081,7 @@ def make(spec_path: str | Path, out_dir: str | Path, stills_only: bool = False, 
             row["cached"] = cached
         sdirs = {p.timing.index: out / "shots" / f"{p.timing.index:02d}" for p in plans}
         wc, sf = _world_checks(sdirs), _sky_frames(sdirs)
-        wgates = world_gates(wc, indoor_shots(film)) + [sky_lookalike(sf)] + view_gates(wc, sf)
+        wgates = world_gates(wc, indoor_shots(film)) + [sky_lookalike(sf)] + view_gates(wc, sf) + logic_gates(plans, film.format.width, film.format.height)
         slug = re.sub(r"[^a-z0-9]+", "-", film.title.lower()).strip("-") or "film"
         t0 = time.monotonic()
         fps_ = [(out / "shots" / f"{p.timing.index:02d}" / "fingerprint.txt").read_text("utf-8") for p in plans]
@@ -1111,7 +1173,7 @@ def storyboard(spec_path: str | Path, out_png: str | Path, words: Sequence[Word]
     stills = render_stills(film, plans, work / "stills")
     sdirs = {p.timing.index: work / "stills" / f"{p.timing.index:02d}" for p in plans}
     wc, sf = _world_checks(sdirs), _sky_frames(sdirs)
-    gates = world_gates(wc, indoor_shots(film)) + [sky_lookalike(sf)] + view_gates(wc, sf)
+    gates = world_gates(wc, indoor_shots(film)) + [sky_lookalike(sf)] + view_gates(wc, sf) + logic_gates(plans, film.format.width, film.format.height)
     (work / "world_check.json").write_text(json.dumps(gates, indent=1), "utf-8")
     tw = w // 2
     th = h // 2
