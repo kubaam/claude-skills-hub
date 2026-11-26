@@ -1,0 +1,15 @@
+{
+ "name": "deep_sea",
+ "sky_top": "#020813",
+ "sky_horizon": "#091d36",
+ "ground": "#3c4641",
+ "ground2": "#4f5b55",
+ "light": 0.2,
+ "haze_m": 25.0,
+ "sun_height": 85.0,
+ "hills": false,
+ "clouds": false,
+ "scenery": false,
+ "people": false,
+ "floating": true
+}

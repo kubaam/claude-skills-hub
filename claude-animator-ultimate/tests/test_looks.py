@@ -84,3 +84,9 @@ def test_lessons_come_back_after_three_films(tmp_path: Path) -> None:
     got = auto.lessons(work)
     assert len(got) == 1 and got[0].startswith(auto.AVOID) and "nothing visible" in got[0]
     assert "Mistakes earlier scripts made" in auto._fb(got) and "previous answer" not in auto._fb(got)
+
+
+def test_topic_queries_fall_back_to_the_subject() -> None:
+    got = auto.topic_queries("Why you could not survive inside a whale: what a sperm whale throat can")
+    assert got[0].startswith("Why you could") and got[1] == "Why you could not survive inside a whale"
+    assert "survive whale" in got and auto.topic_queries("Bathyscaphe Trieste")[0] == "Bathyscaphe Trieste"

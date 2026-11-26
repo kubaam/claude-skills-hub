@@ -207,15 +207,36 @@ def raw_fetch(url: str) -> str:
     return raw.decode("utf-8", "replace")
 
 
+TITLE_WORDS = frozenset("why how what when where who if you could would should not never the a an is are was were do "
+                        "does did can will that this these those way than they it its inside into about really "
+                        "ever nobody everyone your our their and or of to in on for with from".split())
+
+
+def topic_queries(topic: str) -> list[str]:
+    """Search terms for a topic, most specific first: the topic, its part before a colon or dash, and its subject
+    words without question and filler words ("Why you could not survive inside a whale" -> "survive whale")."""
+    head = re.split(r"\s*[:\u2013\u2014|]\s*|\s+-\s+", topic.strip())[0]
+    words = [w for w in re.findall(r"[A-Za-z0-9']+", topic) if w.lower() not in TITLE_WORDS]
+    head_words = [w for w in re.findall(r"[A-Za-z0-9']+", head) if w.lower() not in TITLE_WORDS]
+    out = [topic.strip(), head, " ".join(words[:6]), " ".join(head_words[:4]),
+           " ".join(sorted(head_words, key=len, reverse=True)[:2])]
+    return [q for q in dict.fromkeys(out) if q]
+
+
 def wikipedia(topic: str, fetch_raw: Callable[[str], str] = raw_fetch) -> Material:
     """The best-matching English Wikipedia article: plain text and its external reference links."""
-    q = urllib.parse.urlencode({"action": "query", "list": "search", "srsearch": topic, "format": "json",
-                                "srlimit": 1})
-    hits = _get_json(f"{WIKI_API}?{q}", fetch_raw)
-    try:
-        title = str(hits["query"]["search"][0]["title"])  # type: ignore[index]
-    except (KeyError, IndexError, TypeError) as exc:
-        raise AutoError(f"Wikipedia has no article for {topic!r}; pass --brief or a more specific topic") from exc
+    title = None
+    for query in topic_queries(topic):  # a video title is not a search term: fall back to its subject words
+        q = urllib.parse.urlencode({"action": "query", "list": "search", "srsearch": query, "format": "json",
+                                    "srlimit": 1})
+        hits = _get_json(f"{WIKI_API}?{q}", fetch_raw)
+        try:
+            title = str(hits["query"]["search"][0]["title"])  # type: ignore[index]
+            break
+        except (KeyError, IndexError, TypeError):
+            continue
+    if title is None:
+        raise AutoError(f"Wikipedia has no article for {topic!r}; pass --brief or a more specific topic")
     q = urllib.parse.urlencode({"action": "query", "prop": "extracts|extlinks", "explaintext": 1, "titles": title,
                                 "format": "json", "ellimit": 500, "redirects": 1})
     data = _get_json(f"{WIKI_API}?{q}", fetch_raw)
@@ -367,10 +388,12 @@ def hook_prompt(topic: str, proven: Sequence[brief_mod.Fact], feedback: Sequence
         f"Topic of a cartoon video: {topic}\nProven facts:\n{fl}\n\n"
         f"Write {HOOK_CANDIDATES} different first sentences (hooks) for it.\n{rule}\n"
         "A program scores every hook on these points; give each hook ALL of them, in this order:\n"
-        f"1. It opens with A or An and a role (one of: {HOOK_ROLES}).\n"
-        "2. The very next word is one strange, visible action verb in the present tense (sinks, welds, buries,"
-        " paints, bolts, floods, drags, straps, chains, hangs). Never is, was, has, makes, wants, tries, decides,"
-        " builds or uses.\n"
+        "1. Pick the shape that fits THIS topic. A topic about what people did: open with A or An and a role"
+        f" (one of: {HOOK_ROLES}). A topic about nature, the body, space, science or a what-if: open with"
+        " \"If you\" and a visible act, then the extreme result.\n"
+        "2. Right after the role (or after \"If you\") comes one strange, visible action verb in the present"
+        " tense (sinks, welds, buries, paints, bolts, floods, drags, straps, chains, hangs, falls, swallows)."
+        " Never is, was, has, makes, wants, tries, decides, builds or uses.\n"
         "3. Then the concrete object of THIS story that the person acts on: a plain thing you can draw (a ship, a"
         " tank, a hatch, a window, a cable), never an idea.\n"
         "4. One number from the facts, written in digits (10,916 not ten thousand).\n"
@@ -379,7 +402,8 @@ def hook_prompt(topic: str, proven: Sequence[brief_mod.Fact], feedback: Sequence
         f"6. 10-{SPOKEN_WORDS} words in total. A statement. No year, no question mark, none of the words something,"
         " thing, amazing, incredible, crazy, story, journey, just, really, very.\n"
         "7. Only what the facts state: no invented act, place or number.\n"
-        "Shape: \"A <role> <strange verb> <object> <number detail>, but <twist>.\"\n"
+        "Shapes: \"A <role> <strange verb> <object> <number detail>, but <twist>.\" or \"If you <strange verb>"
+        " <object>, only <number detail> <extreme result>.\"\n"
         "Make the hooks really different from each other: another verb, another object or another twist in each.\n"
         "Output JSON only: {\"hooks\": [\"...\", \"...\"]}" + _fb(feedback))
 

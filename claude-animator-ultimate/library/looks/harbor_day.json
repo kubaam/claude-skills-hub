@@ -1,0 +1,15 @@
+{
+ "name": "harbor_day",
+ "sky_top": "#4a90e2",
+ "sky_horizon": "#b8d8f8",
+ "ground": "#1c5d99",
+ "ground2": "#2a75b3",
+ "light": 0.9,
+ "haze_m": 280.0,
+ "sun_height": 60.0,
+ "hills": true,
+ "clouds": true,
+ "scenery": true,
+ "people": true,
+ "floating": false
+}
