@@ -13,6 +13,7 @@ import html
 import random
 import re
 import time
+import http.client
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -102,7 +103,7 @@ def http_fetch(cache: Path | None = None) -> Fetch:
                     break
                 wait = exc.headers.get("Retry-After") if exc.headers else None
                 delay = float(wait) if wait and wait.isdigit() else 2.0 ** attempt
-            except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
+            except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.HTTPException) as exc:  # a cut-off body too
                 last = exc
                 delay = 2.0 ** attempt
             time.sleep(min(30.0, delay) + random.uniform(0, 0.5))
