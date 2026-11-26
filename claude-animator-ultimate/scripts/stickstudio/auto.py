@@ -47,7 +47,9 @@ MATERIAL_CHARS = 14000
 # scrapes past 70 gets the fix list back instead of shipping a flat hook (live run: "A worker stands ... 75/100")
 HOOK_BAR = 85
 SCRIPT_BAR = 85
-WORDS: dict[str, tuple[int, int]] = {"short": (115, 165), "long": (1500, 100000)}  # short: >= 25 s read at 3 w/s
+# short: 53-66 s read at the pause-capped ~2.95 words/s; the 19 most viral reference Shorts run 58-69 s (median 65 s,
+# about 200 words); ours ran 38-42 s (survey 2026-11-26)
+WORDS: dict[str, tuple[int, int]] = {"short": (155, 195), "long": (1500, 100000)}
 RESEARCH_TARGET: dict[str, int] = {"short": 5, "long": 12}  # proven facts to collect (numbers build the ladder)
 EXAMPLE_BRIEF = Path(__file__).resolve().parents[2] / "examples" / "briefs" / "comet.json"
 TOP_PROBLEMS = 4  # a small model fixes a few problems per round well and drowns in fourteen
@@ -521,7 +523,7 @@ def ladder_hint(proven: Sequence[brief_mod.Fact]) -> str:
             f" {a:,} -> {b:,} -> {top:,} (only {top:,} is a proven fact; the lower steps are the count-up).\n")
 
 
-LINE_COUNT = {"short": (11, 14), "long": (13, 15)}
+LINE_COUNT = {"short": (13, 17), "long": (13, 15)}  # short: 155-195 words at 8-14 words a line
 
 
 def script_card() -> str:
