@@ -109,3 +109,17 @@ def test_a_sentence_without_its_subject_is_no_fact() -> None:
             "A sperm whale eats around 3 percent of its body weight per day in cold water, researchers found. ") * 3
     got = [s for s, _ in auto.confirmable(m, {"https://example.org/whales": page})]
     assert len(got) == 1 and got[0].startswith("The sperm whale eats")
+
+
+def test_one_exact_encyclopedia_quote_is_a_fact() -> None:
+    raw = _raw()
+    raw["facts"] = [{"claim": "The whale dives 2,250 metres.",
+                     "sources": [{"url": "https://en.wikipedia.org/wiki/Sperm_whale", "quote": "dives to 2,250 metres deep"}]}]
+    assert len(brief.parse(raw, repair=True).facts[0].sources) == 1
+    raw["facts"][0]["sources"][0]["url"] = "https://example.org/whales"
+    try:
+        brief.parse(raw, repair=True)
+    except brief.BriefErrors as exc:
+        assert any("needs 2 sources" in e for e in exc.errors)
+    else:
+        raise AssertionError("a single ordinary website must not prove a fact")

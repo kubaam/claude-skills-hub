@@ -39,7 +39,7 @@ from . import compose, facts
 Llm = Callable[[str], str]
 Gate = Callable[[Path], tuple[bool, list[str]]]
 
-LLM_TIMEOUT_S = 600.0
+LLM_TIMEOUT_S = 3600.0  # the adapter may wait 30 min for the shared browser, then retry a busy app; 600 s cut that wait short
 WIKI_API = "https://en.wikipedia.org/w/api.php"
 MATERIAL_CHARS = 14000
 # auto mode holds a model's script to the authoring guide's aim, above the render gate (70): a weak model that
@@ -1848,6 +1848,7 @@ def research(topic: str, llm: Llm, fmt: str, log: list[str], rounds: int,
     if len(cands) < SHORTLIST_MIN:
         cands = []
     dry = 0  # rounds in a row that proved nothing new
+    single: list[tuple[str, str]] = []  # (claim, exact article sentence) without a second website
     log.append(f"research: {len(cands)} article sentence(s) already confirmed by a second website")
     feedback: list[str] = []
     best: list[brief_mod.Fact] = []
@@ -1899,6 +1900,8 @@ def research(topic: str, llm: Llm, fmt: str, log: list[str], rounds: int,
                 pages.update(named)
                 second = second_source(claim, named, m.url)
             if second is None:
+                if facts.numbers(claim) and facts.norm(quote) not in {facts.norm(q) for _, q in single}:
+                    single.append((claim, quote))  # true to the article; used when too few are doubly confirmed
                 feedback.append(f"facts[{i}] ({claim[:60]}) is not confirmed by a second website; prefer facts "
                                 "the article states with its exact numbers")
                 continue
@@ -1919,6 +1922,13 @@ def research(topic: str, llm: Llm, fmt: str, log: list[str], rounds: int,
         if not feedback or fmt == "long":
             feedback = [f"find {RESEARCH_TARGET[fmt] - len(best)} MORE facts with numbers, different from: "
                         + "; ".join(f.claim for f in best)]
+    if len(best) < RESEARCH_TARGET[fmt] and single:
+        taken = {facts.norm(f.sources[0].quote) for f in best}
+        fill = [brief_mod.Fact(c, (brief_mod.Source(m.url, q),)) for c, q in single if facts.norm(q) not in taken]
+        fill = fill[:RESEARCH_TARGET[fmt] - len(best)]
+        best += fill
+        log.append(f"research: {len(fill)} fact(s) rest on the encyclopedia article alone (exact quote, subject"
+                   " named); the others have a second website")
     if len(best) < 2:
         raise AutoError("research found fewer than 2 facts confirmed by two websites; pick another topic or write "
                         "the brief yourself (studio.py auto --brief)")

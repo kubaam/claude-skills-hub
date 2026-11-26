@@ -21,7 +21,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .brief import Brief
+from .brief import Brief, is_encyclopedia
 
 USER_AGENT = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
               "Chrome/126.0.0.0 Safari/537.36")  # live run: 4 of 5 reference sites refused a tool's name
@@ -143,7 +143,8 @@ def check(brief: Brief, fetch: Fetch) -> FactReport:
                 continue
             proven.append(src.url)
         sites = {domain(u) for u in proven}
-        if len(sites) < 2:
+        single = len(fact.sources) == 1 and is_encyclopedia(fact.sources[0].url) and len(sites) == 1
+        if len(sites) < 2 and not single:
             problems.append(f"facts[{i}]: proven by {len(sites)} website(s) ({', '.join(sorted(sites)) or 'none'}); "
                             "a fact needs quotes from 2 different websites")
         for n in sorted(numbers(fact.claim)):
