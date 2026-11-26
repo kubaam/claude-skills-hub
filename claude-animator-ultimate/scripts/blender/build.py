@@ -1554,7 +1554,17 @@ def world_check(sc: bpy.types.Scene, ground_r: float, target: Vector | None = No
     occluded = 0.0
     if target is not None and (target - org).length > 0.3:
         to = target - org
-        res = sc.ray_cast(dg, org, to.normalized(), distance=to.length)
+        d = to.normalized()
+        start, left = org.copy(), to.length
+        for _ in range(8):  # character cards are not solids: step through them (demo v5: the kid stood on the line)
+            res = sc.ray_cast(dg, start, d, distance=left)
+            if not res[0] or not res[4].name.startswith(("card", "shadow")):
+                break
+            step = (res[1] - start).length + 0.02
+            start, left = start + d * step, left - step
+            if left <= 0:
+                res = (False,)
+                break
         if res[0] and (res[1] - org).length < OCCLUDED_SHARE * to.length:
             occluded = 1.0
     return [round(void / n, 4), round(down / n, 4), round(sky / n, 4), round(org.z, 3), occluded], "".join(mask)
