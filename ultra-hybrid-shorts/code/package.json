@@ -1,0 +1,29 @@
+{
+  "name": "ultra-hybrid-shorts",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "typecheck": "tsc --noEmit -p src/videos/01_example/tsconfig.json",
+    "gates": "tsx --tsconfig src/videos/01_example/tsconfig.json src/engine/check/gates.ts",
+    "still": "remotion still src/index.ts Preview out/still.png --frame=60 --gl=angle",
+    "still:basic": "remotion still src/index.ts Basic out/still_basic.png --frame=60 --gl=angle",
+    "preview": "remotion render src/index.ts Preview out/preview.mp4 --gl=angle --concurrency=2",
+    "video": "remotion render src/index.ts Video out/video.mp4 --gl=angle --concurrency=2"
+  },
+  "dependencies": {
+    "@react-three/fiber": "^8.18.0",
+    "@remotion/cli": "^4.0.545",
+    "@remotion/three": "^4.0.545",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.545",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.170.0",
+    "@types/react": "^18.3.0",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0",
+    "tsx": "^4.19.0"
+  }
+}
