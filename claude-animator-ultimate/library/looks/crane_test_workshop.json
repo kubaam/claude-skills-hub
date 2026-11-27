@@ -1,0 +1,15 @@
+{
+ "name": "crane_test_workshop",
+ "sky_top": "#162447",
+ "sky_horizon": "#263c6e",
+ "ground": "#e87a6d",
+ "ground2": "#cc5b4e",
+ "light": 0.85,
+ "haze_m": 220.0,
+ "sun_height": 65.0,
+ "hills": false,
+ "clouds": false,
+ "scenery": true,
+ "people": true,
+ "floating": false
+}

@@ -70,7 +70,7 @@ OTHER_AT = (2.2, 0.3)
 OBJECT_X = (0.0, -15.0, 15.0)
 # story objects up to this footprint radius stand 5.5 m apart, so the hero and the named one share a frame
 # (live run: two tanks 15 m to the sides were specks behind a winch in every shot)
-NEAR_X = (0.0, -5.5, 5.5)
+NEAR_X = (0.0, -3.4, 3.4)
 NEAR_SLOT_MAX_R = 2.4
 # height (m) of the tall catalogue objects: a tall object stands far enough back to be seen whole
 OBJECT_HEIGHT: dict[str, float] = {"storage_tank": 15.0, "hangar": 10.0, "control_tower": 14.0, "tower_crane": 22.0,
@@ -262,13 +262,14 @@ def subject_view(brief: Brief, item: Json) -> Json | None:
         mx = ox / 2
         return {"type": "wide", "look_at": [round(mx, 2), round(oy / 2, 2), 1.05],
                 "from": [round(mx + 0.4, 2), -4.4, 1.45], "lens": 28.0, "move": "push_in"}
+    # hero (origin) and object side by side, seen from the front: the lens aims between them and stands back just
+    # far enough for both (live storyboard: a lens on the hero-object axis lost the hero behind the guard's pull-in)
     face = oy - r
-    need = max(SUBJECT_MIN_M, 1.3 * h, 2.3 * r / PORTRAIT)  # lens-to-object distance that shows it whole
-    cy = min(-2.6, face - need)
-    side = 0.45 if ox >= 0 else -0.45  # the actor stands a little off the lens axis, on the object's side
-    cx = side + (ox - side) * cy / face  # the axis runs through the object and just past the actor
-    return {"type": "wide", "look_at": [round(ox, 2), round(face, 2), round(max(1.2, 0.42 * h), 2)],
-            "from": [round(cx, 2), round(cy, 2), 1.55], "lens": SUBJECT_LENS, "move": "push_in"}
+    width = abs(ox) + 2 * r + 1.4
+    depth = max(SUBJECT_MIN_M, width / PORTRAIT * 24.0 / SUBJECT_LENS, 1.25 * max(h, 1.8))
+    mx, my = ox / 2, face / 2
+    return {"type": "wide", "look_at": [round(mx, 2), round(my, 2), round(max(1.0, 0.45 * h), 2)],
+            "from": [round(mx, 2), round(my - depth, 2), 1.6], "lens": SUBJECT_LENS, "move": "push_in"}
 
 
 def _rgb(hex_colour: str) -> tuple[float, float, float]:

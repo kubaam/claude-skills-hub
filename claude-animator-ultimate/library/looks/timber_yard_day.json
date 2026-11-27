@@ -1,0 +1,15 @@
+{
+ "name": "timber_yard_day",
+ "sky_top": "#163b73",
+ "sky_horizon": "#5b8fd9",
+ "ground": "#c86428",
+ "ground2": "#a64d1b",
+ "light": 0.9,
+ "haze_m": 280.0,
+ "sun_height": 60.0,
+ "hills": true,
+ "clouds": true,
+ "scenery": true,
+ "people": true,
+ "floating": false
+}

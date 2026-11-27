@@ -1,0 +1,15 @@
+{
+ "name": "mountain_base_camp_dawn",
+ "sky_top": "#004d5c",
+ "sky_horizon": "#3399a8",
+ "ground": "#d9822b",
+ "ground2": "#b86314",
+ "light": 0.85,
+ "haze_m": 320.0,
+ "sun_height": 18.0,
+ "hills": true,
+ "clouds": true,
+ "scenery": true,
+ "people": true,
+ "floating": false
+}

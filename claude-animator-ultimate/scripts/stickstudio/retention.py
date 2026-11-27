@@ -735,14 +735,16 @@ def _direct(out: Json) -> tuple[Json, list[str]]:
 
     # camera types: hook is a close shot, then never the same angle (or size class 3x) twice in a row
     original = [str(c.get("type", "")) for c in cams]
-    if original[0] not in CLOSE_TYPES:
+    # a composed hook (explicit lens position: the hero WITH the story object, owner 2026-11-26) keeps its frame;
+    # forcing it to mcu aimed a close lens at the object and left the hero out (live nightferry storyboard)
+    if original[0] not in CLOSE_TYPES and "from" not in cams[0]:
         cams[0]["type"] = "mcu"
         changes.append(f"shot 0: camera.type {original[0] or 'unset'} -> mcu (hook is a close shot)")
     for i in range(1, n):
         prev, t = str(cams[i - 1]["type"]), str(cams[i].get("type", ""))
         prevprev = str(cams[i - 2]["type"]) if i >= 2 else None
         triple = prevprev is not None and CAMERA_SIZE.get(t) == CAMERA_SIZE.get(prev) == CAMERA_SIZE.get(prevprev)
-        if not t or t == prev or triple:
+        if (not t or t == prev or triple) and "from" not in cams[i]:  # a composed frame keeps its lens
             c = _pick_type(prev, prevprev, original[i + 1] if i + 1 < n else None)
             cams[i]["type"] = c
             changes.append(f"shot {i}: camera.type {t or 'unset'} -> {c} (no repeated angle)")

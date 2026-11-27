@@ -1,0 +1,15 @@
+{
+ "name": "clean_brick_workshop",
+ "sky_top": "#104552",
+ "sky_horizon": "#236975",
+ "ground": "#c9792b",
+ "ground2": "#a65c1b",
+ "light": 0.85,
+ "haze_m": 160.0,
+ "sun_height": 45.0,
+ "hills": false,
+ "clouds": false,
+ "scenery": true,
+ "people": true,
+ "floating": false
+}

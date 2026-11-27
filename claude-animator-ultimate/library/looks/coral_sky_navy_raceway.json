@@ -1,0 +1,15 @@
+{
+ "name": "coral_sky_navy_raceway",
+ "sky_top": "#f26a5b",
+ "sky_horizon": "#ffa194",
+ "ground": "#162d52",
+ "ground2": "#0d1c36",
+ "light": 0.95,
+ "haze_m": 380.0,
+ "sun_height": 55.0,
+ "hills": false,
+ "clouds": true,
+ "scenery": false,
+ "people": false,
+ "floating": true
+}

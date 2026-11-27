@@ -1,0 +1,15 @@
+{
+ "name": "vault_test_chamber",
+ "sky_top": "#1c1230",
+ "sky_horizon": "#352158",
+ "ground": "#b88a1e",
+ "ground2": "#8f6912",
+ "light": 0.75,
+ "haze_m": 110.0,
+ "sun_height": 65.0,
+ "hills": false,
+ "clouds": false,
+ "scenery": true,
+ "people": true,
+ "floating": false
+}

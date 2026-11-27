@@ -1,0 +1,15 @@
+{
+ "name": "muddy_river_garage",
+ "sky_top": "#165c66",
+ "sky_horizon": "#58a8a8",
+ "ground": "#9e6526",
+ "ground2": "#784816",
+ "light": 0.78,
+ "haze_m": 210.0,
+ "sun_height": 38.0,
+ "hills": true,
+ "clouds": true,
+ "scenery": true,
+ "people": true,
+ "floating": false
+}

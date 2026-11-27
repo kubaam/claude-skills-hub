@@ -1,0 +1,15 @@
+{
+ "name": "navy_coral_boat_workshop",
+ "sky_top": "#122240",
+ "sky_horizon": "#233c67",
+ "ground": "#f07c6e",
+ "ground2": "#d65d4f",
+ "light": 0.85,
+ "haze_m": 250.0,
+ "sun_height": 65.0,
+ "hills": false,
+ "clouds": false,
+ "scenery": true,
+ "people": true,
+ "floating": false
+}

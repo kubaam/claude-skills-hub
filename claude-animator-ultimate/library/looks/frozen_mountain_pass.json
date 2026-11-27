@@ -1,0 +1,15 @@
+{
+ "name": "frozen_mountain_pass",
+ "sky_top": "#f29f05",
+ "sky_horizon": "#ffd275",
+ "ground": "#1a8c9e",
+ "ground2": "#0f6373",
+ "light": 0.95,
+ "haze_m": 160.0,
+ "sun_height": 42.0,
+ "hills": false,
+ "clouds": true,
+ "scenery": false,
+ "people": true,
+ "floating": false
+}

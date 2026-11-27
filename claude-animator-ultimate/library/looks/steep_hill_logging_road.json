@@ -1,0 +1,15 @@
+{
+ "name": "steep_hill_logging_road",
+ "sky_top": "#0e7485",
+ "sky_horizon": "#74c7c9",
+ "ground": "#e89c31",
+ "ground2": "#c47a1d",
+ "light": 1.0,
+ "haze_m": 380.0,
+ "sun_height": 84.0,
+ "hills": true,
+ "clouds": true,
+ "scenery": true,
+ "people": true,
+ "floating": false
+}

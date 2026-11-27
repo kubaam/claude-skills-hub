@@ -1,0 +1,15 @@
+{
+ "name": "coral_sunset_harbor_dock",
+ "sky_top": "#ff7a6b",
+ "sky_horizon": "#ffb09e",
+ "ground": "#1b3358",
+ "ground2": "#12233e",
+ "light": 0.9,
+ "haze_m": 320.0,
+ "sun_height": 22.0,
+ "hills": true,
+ "clouds": true,
+ "scenery": true,
+ "people": true,
+ "floating": false
+}
