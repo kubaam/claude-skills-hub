@@ -40,6 +40,7 @@ Shared tree: `~/.claude/skills` (Claude Code) = `~/.gemini/config/skills` (junct
 | Video series/Remotion | `writing-video`→`code-video-series`/`remotion` |
 | Social content read | `agent-reach` |
 | Gemini API | `gemini` |
+| Cross-app bridge / handoff / peer review | `agy-toolkit` (`modules/agy-bridge`) + `agy-bridge` MCP |
 | Config/skill/hooks | `agy-toolkit` |
 | Security audit pre-release | `secure-release` |
 | Missing capability | `find-skills` |

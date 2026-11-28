@@ -54,7 +54,7 @@ Read `modules/<module>/SKILL.md` and run directly:
 | Motion graphics | `motion-graphics` | `gsap-*`, `framer-motion`, `manim-composer` |
 | Blog/SEO content | `blog` | `blog-write`, `blog-outline` |
 | Short-form repurpose | `shorts` | `instagram/modules/ig-repurpose` |
-| YouTube strategy | `youtube-strategy` | `yt-script`, `yt-package`, `yt-viral` |
+| YouTube strategy | `youtube-strategy` | `creator-pipeline/modules/yt-script`, `creator-pipeline/modules/yt-package`, `creator-pipeline/modules/yt-viral` |
 
 Full library: `MODULES.md`.
 

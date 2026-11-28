@@ -4,7 +4,6 @@ core_max_lines: 678
 version: "3.8.0"
 description: "Capture lessons, corrections and repeated friction during work and persist them to CLAUDE.md or skill rules. Always-on background layer; use when the user corrects you or a non-obvious lesson appears."
 license: CC-BY-4.0
-disable-model-invocation: true
 metadata:
   author: Eoghan Henn and contributors
   source: github.com/rebelytics/one-skill-to-rule-them-all

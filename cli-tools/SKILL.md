@@ -5,6 +5,8 @@ description: Use for picking the right installed CLI program for a job (video/au
 
 # CLI tools: one program per job
 
+`uv` missing or not on PATH: `cli-tools/modules/uv/SKILL.md`.
+
 Prefer these over hand-written Python/Node one-offs. All on PATH, upgraded daily by `~/.claude/hooks/maintenance.sh` (winget/uv). Pipe big output through RTK/context-mode as usual.
 
 | Job | Tool | Typical call |

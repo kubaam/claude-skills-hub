@@ -209,9 +209,36 @@ npx bundlesize --config bundlesize.config.json
 npx lhci autorun
 ```
 
-## See Also
+## Web App Speed Checklist
 
-For detailed performance checklists, optimization commands, and anti-pattern reference, see `../../references/performance-checklist.md`.
+Run it after Step 1 has a baseline; fix only items the measurement points at, one per change.
+
+**Perceived load**
+- Skeleton/placeholder for every async region; reserve space so nothing shifts (CLS).
+- Images in WebP/AVIF with explicit width/height, `loading="lazy"` below the fold, `srcset` sizes.
+- Fonts self-hosted, subset, `font-display: swap`, preload the one above-the-fold face.
+- Render first view on the server (SSR/SSG/server components) when the page is content, not an app shell.
+
+**Network**
+- Static assets on a CDN with long-cache hashed filenames; Brotli/gzip on.
+- Independent requests in parallel (`Promise.all`), not a waterfall; bound concurrency.
+- Every outbound call has a timeout and a fallback state; retries with backoff + jitter.
+- Search/filter inputs debounced (~250 ms) and cancel the previous request.
+
+**Data**
+- Paginate or cursor every list endpoint; never return unbounded rows.
+- Kill N+1 queries (joins/batch loaders); index the columns you filter and sort on (check the plan).
+- Cache hot reads (Redis or HTTP cache) with an explicit invalidation rule.
+- App servers in the same region as the database.
+- Slow work (emails, exports, image processing) in a background job, not the request.
+
+**Client bundle**
+- Code-split by route; lazy-load heavy widgets.
+- Virtualize long lists (react-window or equivalent) past ~100 rows.
+- Remove unused libraries; check bundle size in CI.
+
+**Prove it**
+- Test on a throttled mid-range phone profile (Slow 4G, 4x CPU) in DevTools/Lighthouse, not only on the dev machine.
 
 
 ## Common Rationalizations

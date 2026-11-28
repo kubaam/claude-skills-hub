@@ -1,11 +1,19 @@
 ---
 name: video-studio
-description: One entry point for every video/animation job made in code - animated stats and graphs, 3D map routes, exploded-view teardowns, stick-figure and 3D cartoon "what if" explainers, talking-head editing (cut silences/mistakes, captions, motion graphics), HyperFrames/GSAP/Remotion compositions, product promos from a webpage, styled code-made short films, long explainers, Three.js 3D scenes (path tracing, bloom, particles, physics), beat-synced animation, ffmpeg export, plus un-slopping UI and prose. Use for any "make a video/reel/short/animation/motion graphic" request or when picking a video tool.
+description: "Use for any video, reel, Short, animation or motion graphic made in code. Routes to own engines (claude-animator, claude-animator-ultimate, ultra-hybrid-shorts) or HyperFrames/Remotion/Three.js/ffmpeg modules."
 ---
 
 # /video-studio
 
-> **Noter2 channel videos & code-animation mega-library (`~/.claude/animator-lib`, 115+ kits):** Route to [`claude-animator`](../claude-animator/SKILL.md) (`python ~/.claude/skills/claude-animator/scripts/animator.py engines | search | new | voice | stills | render | qa | ship`) for unified multi-engine scaffolding, deterministic linters, bot TTS timings, gated-RMS mix, and `production.ingest_external`.
+## Own engines (check these first)
+
+| Goal | Engine skill (open its SKILL.md) |
+|---|---|
+| Video for a noter2 channel, ship MP4 to the bot, any of 115+ kits in `~/.claude/animator-lib` | [`claude-animator`](../claude-animator/SKILL.md) (`python ~/.claude/skills/claude-animator/scripts/animator.py engines \| search \| new \| voice \| stills \| render \| qa \| ship`) |
+| Narrated cartoon/stickman story, explainer or what-if, Short or 8+ min long-form, from a JSON spec | [`claude-animator-ultimate`](../claude-animator-ultimate/SKILL.md) (`scripts/studio.py`) |
+| Premium viral 2D-in-3D animated story Short (Three.js + Remotion, critic loop) | [`ultra-hybrid-shorts`](../ultra-hybrid-shorts/SKILL.md) |
+
+None fits → pick a vendored module below.
 
 One router over 13 vendored repos. Read this file, pick ONE module from the table, then open that module's own SKILL.md and follow it. Never load several modules up front.
 

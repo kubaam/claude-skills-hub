@@ -1,6 +1,6 @@
 ---
 name: token-stack
-description: Use when output, files or searches could be large, or when choosing how to read code, run commands or answer tersely. Decides which token-saving tool owns each job (RTK, context-mode, headroom, token-savior, code-review-graph, serena, token-optimizer, caveman) in Claude Code and Antigravity.
+description: "Use when output, files or searches could be large, or to pick how to read code, run commands or answer tersely: which token tool owns which job (RTK, context-mode, headroom, serena, caveman...)."
 ---
 
 # Token stack: one owner per job

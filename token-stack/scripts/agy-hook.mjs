@@ -144,8 +144,10 @@ function buildCavemanText(cm, mode) {
 
 function normalizeReadArgs(args = {}) {
   const filePath = args.Path || args.AbsolutePath || args.file_path || args.path || "";
-  const start = typeof args.StartLine === "number" ? args.StartLine : args.offset;
-  const end = typeof args.EndLine === "number" ? args.EndLine : undefined;
+  const start =
+    typeof args.StartLine === "number" ? Math.max(0, args.StartLine - 1) : args.offset;
+  const end =
+    typeof args.EndLine === "number" ? Math.max(0, args.EndLine - 1) : undefined;
   let limit = typeof args.limit === "number" ? args.limit : undefined;
   if (typeof start === "number" && typeof end === "number" && end >= start) {
     limit = end - start + 1;
@@ -258,32 +260,7 @@ async function onPreToolUse(payload) {
   const toolName = String(call.name || "");
   const args = call.args && typeof call.args === "object" ? call.args : {};
 
-  // 1. Read-cache dedup + digest (cco) on read_file / view_file
-  if (toolName === "read_file" || toolName === "view_file") {
-    const { filePath, offset, limit } = normalizeReadArgs(args);
-    if (filePath && !isInternalStatePath(filePath)) {
-      const ccoDir = newestCacheDir("cco/context-optimizer");
-      if (ccoDir) {
-        try {
-          const { decideRead } = await import(pathToFileURL(path.join(ccoDir, "src", "read-cache.js")).href);
-          const res = decideRead({
-            hook_event_name: "PreToolUse",
-            session_id: sid,
-            cwd,
-            tool_name: "Read",
-            tool_input: { file_path: filePath, offset, limit },
-          });
-          if (res && res.deny) {
-            return { decision: "deny", reason: res.deny };
-          }
-        } catch {
-          // fail open
-        }
-      }
-    }
-  }
-
-  // 2. Context-mode BeforeTool (blocks >16KB unbounded file reads & raw curl/wget)
+  // 1. Context-mode BeforeTool FIRST (so denied >16KB reads never poison read-cache)
   if (["run_command", "read_file", "view_file", "grep_search"].includes(toolName)) {
     let cmTool = toolName;
     let cmInput = args;
@@ -308,7 +285,7 @@ async function onPreToolUse(payload) {
     }
   }
 
-  // 3. Serena symbolic-tool reminder on consecutive code reads/greps when .serena exists
+  // 2. Serena symbolic-tool reminder on consecutive code reads/greps when .serena exists
   if (["read_file", "view_file", "grep_search"].includes(toolName) && fs.existsSync(path.join(cwd, ".serena"))) {
     const serenaHooks = path.join(LOCAL_BIN, "serena-hooks.exe");
     const mappedTool = toolName === "grep_search" ? "Grep" : "Read";
@@ -325,6 +302,31 @@ async function onPreToolUse(payload) {
       const hs = parsed?.hookSpecificOutput;
       if (hs?.permissionDecision === "deny" && hs?.permissionDecisionReason) {
         return { decision: "deny", reason: hs.permissionDecisionReason };
+      }
+    }
+  }
+
+  // 3. Read-cache dedup + digest (cco) AFTER safety/size gates so only actual reads are cached
+  if (toolName === "read_file" || toolName === "view_file") {
+    const { filePath, offset, limit } = normalizeReadArgs(args);
+    if (filePath && !isInternalStatePath(filePath)) {
+      const ccoDir = newestCacheDir("cco/context-optimizer");
+      if (ccoDir) {
+        try {
+          const { decideRead } = await import(pathToFileURL(path.join(ccoDir, "src", "read-cache.js")).href);
+          const res = decideRead({
+            hook_event_name: "PreToolUse",
+            session_id: sid,
+            cwd,
+            tool_name: "Read",
+            tool_input: { file_path: filePath, offset, limit },
+          });
+          if (res && res.deny) {
+            return { decision: "deny", reason: res.deny };
+          }
+        } catch {
+          // fail open
+        }
       }
     }
   }

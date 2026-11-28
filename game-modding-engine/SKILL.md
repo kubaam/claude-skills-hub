@@ -1,9 +1,11 @@
 ---
 name: game-modding-engine
-description: "Use for BeamNG.drive modding: JBeam, powertrain, node-beam structure, GE/vehicle Lua, DAE meshes, log diagnostics."
+description: "Use for any BeamNG.drive work (the one BeamNG skill): JBeam node-beam structure, powertrain and engine thermodynamics (EA211, turbo, torque curves), GE/vehicle Lua, DAE meshes, physics tuning, log diagnostics."
 ---
 
 # Game Modding Engine: BeamNG Runtime Architecture & Powertrain Physics
+
+Powertrain thermodynamics, turbo/torque-curve calibration and the thermo→JBeam→Lua→dedupe→diagnostics playbook: open `modules/kinetic-modding/SKILL.md`.
 
 BeamNG.drive vehicle physics simulation, JBeam structural mechanics, thermodynamic engine calibration, Lua runtime VM extensions.
 

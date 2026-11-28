@@ -1,9 +1,11 @@
 ---
 name: ship-it
-description: "Build-to-ship playbook: clarify, plan, TDD, debug, verify, review + security, commit/deploy. Use when a feature, app or fix must be finished and tested, not for one-line edits."
+description: "The one build-to-ship playbook: clarify, plan, TDD, debug, verify, review + security, commit/deploy; mission-critical mode adds recon, fuzzing, hardening and canary. Use when a feature, app or fix must be finished and tested, not for one-line edits."
 ---
 
 # ship-it
+
+Mission-critical spec-to-production work (recon→arch→TDD→loop→fuzz→audit→canary): also open `ship-it/modules/omni-auto/SKILL.md` and add its fuzz, audit and canary steps to the flow below.
 
 Runs a coding goal from request to verified commit. Each step names the module to read; read it only when the step applies. Paths are relative to `~/.claude/skills/`.
 

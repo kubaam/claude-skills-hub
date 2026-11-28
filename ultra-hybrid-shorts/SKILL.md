@@ -1,6 +1,6 @@
 ---
 name: ultra-hybrid-shorts
-description: Make viral animated story shorts (YouTube Shorts, TikTok, Reels) end to end with Claude, Three.js and Remotion — flat 2D characters in a 3D toon world with a premium ink/DOF/grade look, level-locked sound, -14 LUFS finish, code gates, anti-flicker QA and an independent critic loop. Also routes every other format (stickman, What If, Vox collage, explainers, motion graphics, editing, Blender, prompt-only) as optional modules. Use when someone wants to pick an idea, script, plan, build, check, render, score or publish an animated short.
+description: "Engine under video-studio. Use for premium 2D-in-3D animated story Shorts/TikTok/Reels in Three.js + Remotion: -14 LUFS, anti-flicker QA and a critic loop."
 ---
 
 # ULTRA-HYBRID shorts

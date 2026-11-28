@@ -1,5 +1,6 @@
 | Module | Use for |
 |---|---|
+| `agy-bridge` | Cross-app delegation, shared blackboard, peer review, and diagnostics between Claude Code and Antigravity (`agy-bridge` MCP). |
 | `agy-customizations` | Comprehensive guide and reference for the Antigravity Customization System. |
 | `antigravity_guide` | Provides a comprehensive guide, quick reference, and sitemap for Google Antigravity (AGY), including the Antigravity CLI (agy), Antigravity 2.0, Antigravity IDE, Python SDK, slash commands, keybindings, and customization |
 | `automation` | Interactive guide to design and create a scheduled background automation. Use this skill when the user wants to create an automated or recurring scheduled task (e.g. "summarize my emails every morning", "every Monday sen |
