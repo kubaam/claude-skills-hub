@@ -223,28 +223,82 @@ if (claudeJson && typeof claudeJson === "object") {
   writeJsonIfChanged(claudeJsonPath, claudeJson);
 }
 
-// 4. Sync Claude Desktop configs (add noter2 + graphify)
+// 4. Sync Claude Desktop configs with full verified MCP suite (preserving other keys)
 const desktopConfigs = [
   path.join(localAppData, "Claude-Data/claude_pzs8sxrjxfjjc/claude_desktop_config.json"),
   path.join(localAppData, "Packages/Claude_pzs8sxrjxfjjc/LocalCache/Roaming/Claude/claude_desktop_config.json"),
   path.join(appData, "Claude/claude_desktop_config.json"),
 ];
-const noter2Exe = "C:/Users/jakub/Desktop/chackere/!_AI/nOTERINO/.venv/Scripts/noter2.exe";
+const desktopServers = {
+  "agy-bridge": {
+    command: bridgeExe,
+    args: ["mcp"],
+    env: { AGY_BRIDGE_ORIGIN: "claude-desktop" },
+  },
+  "chrome-devtools-mcp": chromeDevtoolsCfg,
+  "code-review-graph": {
+    command: bin(".local/bin/code-review-graph.exe"),
+    args: ["serve"],
+  },
+  fetch: {
+    command: bin(".local/bin/mcp-server-fetch.exe"),
+    args: [],
+  },
+  graphify: {
+    command: bin(".local/bin/graphify-mcp.exe"),
+    args: [],
+  },
+  headroom: {
+    command: bin(".local/bin/headroom.exe"),
+    args: ["mcp", "serve"],
+  },
+  memory: {
+    command: "npx",
+    args: ["-y", "@modelcontextprotocol/server-memory"],
+    env: { MEMORY_FILE_PATH: bin(".mcp-memory/memory.jsonl") },
+  },
+  serena: {
+    command: bin(".local/bin/serena.exe"),
+    args: ["start-mcp-server", "--context", "desktop-app", "--open-web-dashboard", "false"],
+  },
+  "token-optimizer": tokenOptimizerCfg,
+  "token-savior": {
+    command: bin(".local/bin/token-savior.exe"),
+    args: [],
+    env: { TOKEN_SAVIOR_PROFILE: "core" },
+  },
+};
+if (fs.existsSync(noterPy) && fs.existsSync(noterScript)) {
+  desktopServers.noter = {
+    command: noterPy,
+    args: [noterScript, "--project-root", noterRoot, "--mcp"],
+    env: { PYTHONIOENCODING: "utf-8", PYTHONUNBUFFERED: "1" },
+  };
+}
+if (fs.existsSync(noter2Bin)) {
+  desktopServers.noter2 = {
+    command: noter2Bin,
+    args: ["mcp-stdio"],
+    env: { PYTHONIOENCODING: "utf-8", PYTHONUNBUFFERED: "1", PYTHONUTF8: "1" },
+  };
+}
+if (cmVer) {
+  desktopServers["context-mode"] = {
+    command: "node",
+    args: [bin(`.claude/plugins/cache/context-mode/context-mode/${cmVer}/server.mjs`)],
+  };
+}
+if (memVer) {
+  const memMcp = bin(`.claude/plugins/cache/thedotmack/claude-mem/${memVer}/scripts/mcp-server.cjs`);
+  if (fs.existsSync(memMcp)) {
+    desktopServers["claude-mem"] = { command: "node", args: [memMcp] };
+  }
+}
+
 for (const dc of desktopConfigs) {
   const cfg = readJsonSafe(dc);
   if (cfg && typeof cfg === "object") {
-    cfg.mcpServers = cfg.mcpServers || {};
-    if (fs.existsSync(noter2Exe)) {
-      cfg.mcpServers.noter2 = {
-        command: noter2Exe,
-        args: ["mcp-stdio"],
-        env: { PYTHONIOENCODING: "utf-8", PYTHONUNBUFFERED: "1", PYTHONUTF8: "1" },
-      };
-    }
-    cfg.mcpServers.graphify = {
-      command: bin(".local/bin/graphify-mcp.exe"),
-      args: [],
-    };
+    cfg.mcpServers = { ...(cfg.mcpServers || {}), ...desktopServers };
     writeJsonIfChanged(dc, cfg);
   }
 }
@@ -332,6 +386,7 @@ function mapToolsToAgy(claudeTools, disallowedTools) {
   if (disallowed.has("Write")) mapped.delete("write_file");
   if (disallowed.has("Edit") || disallowed.has("MultiEdit")) mapped.delete("edit_file");
   if (!mapped.size) mapped.add("read_file");
+  mapped.add("call_mcp_tool");
   return [...mapped];
 }
 
