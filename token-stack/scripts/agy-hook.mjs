@@ -285,28 +285,7 @@ async function onPreToolUse(payload) {
     }
   }
 
-  // 2. Serena symbolic-tool reminder on consecutive code reads/greps when .serena exists
-  if (["read_file", "view_file", "grep_search"].includes(toolName) && fs.existsSync(path.join(cwd, ".serena"))) {
-    const serenaHooks = path.join(LOCAL_BIN, "serena-hooks.exe");
-    const mappedTool = toolName === "grep_search" ? "Grep" : "Read";
-    const filePath = args.Path || args.AbsolutePath || args.file_path || "";
-    if (fs.existsSync(serenaHooks) && (mappedTool === "Grep" || isCodeFile(filePath))) {
-      const raw = runSync(
-        serenaHooks,
-        ["remind", "--client", "claude-code"],
-        { session_id: sid, tool_name: mappedTool, tool_input: { file_path: filePath } },
-        2500,
-        cwd
-      );
-      const parsed = parseJsonSafe(raw);
-      const hs = parsed?.hookSpecificOutput;
-      if (hs?.permissionDecision === "deny" && hs?.permissionDecisionReason) {
-        return { decision: "deny", reason: hs.permissionDecisionReason };
-      }
-    }
-  }
-
-  // 3. Read-cache dedup + digest (cco) AFTER safety/size gates so only actual reads are cached
+  // 2. Read-cache dedup + digest (cco) AFTER safety/size gates so only actual reads are cached
   if (toolName === "read_file" || toolName === "view_file") {
     const { filePath, offset, limit } = normalizeReadArgs(args);
     if (filePath && !isInternalStatePath(filePath)) {
@@ -386,15 +365,7 @@ async function onPostToolUse(payload) {
     }
   }
 
-  // 2. Reset serena-hooks counter when a serena MCP tool ran
-  if (/serena/i.test(toolName)) {
-    const serenaHooks = path.join(LOCAL_BIN, "serena-hooks.exe");
-    if (fs.existsSync(serenaHooks)) {
-      runSync(serenaHooks, ["reset", "--client", "claude-code"], { session_id: sid, tool_name: toolName }, 2000, cwd);
-    }
-  }
-
-  // 3. Record command/edit/error in context-mode SQLite journal for ctx_resume
+  // 2. Record command/edit/error in context-mode SQLite journal for ctx_resume
   if (isEdit || ["run_command", "read_file", "view_file", "grep_search"].includes(toolName)) {
     const cmTool =
       toolName === "run_command"
