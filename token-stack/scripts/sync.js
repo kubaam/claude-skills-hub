@@ -229,6 +229,7 @@ const desktopConfigs = [
   path.join(localAppData, "Packages/Claude_pzs8sxrjxfjjc/LocalCache/Roaming/Claude/claude_desktop_config.json"),
   path.join(appData, "Claude/claude_desktop_config.json"),
 ];
+const pyNoBytecodeEnv = { PYTHONDONTWRITEBYTECODE: "1", PYTHONUTF8: "1" };
 const desktopServers = {
   "agy-bridge": {
     command: bridgeExe,
@@ -239,18 +240,22 @@ const desktopServers = {
   "code-review-graph": {
     command: bin(".local/bin/code-review-graph.exe"),
     args: ["serve"],
+    env: { ...pyNoBytecodeEnv },
   },
   fetch: {
     command: bin(".local/bin/mcp-server-fetch.exe"),
     args: [],
+    env: { ...pyNoBytecodeEnv },
   },
   graphify: {
     command: bin(".local/bin/graphify-mcp.exe"),
     args: [],
+    env: { ...pyNoBytecodeEnv },
   },
   headroom: {
     command: bin(".local/bin/headroom.exe"),
     args: ["mcp", "serve"],
+    env: { ...pyNoBytecodeEnv },
   },
   memory: {
     command: "npx",
@@ -260,26 +265,27 @@ const desktopServers = {
   serena: {
     command: bin(".local/bin/serena.exe"),
     args: ["start-mcp-server", "--context", "desktop-app", "--open-web-dashboard", "false"],
+    env: { ...pyNoBytecodeEnv },
   },
   "token-optimizer": tokenOptimizerCfg,
   "token-savior": {
     command: bin(".local/bin/token-savior.exe"),
     args: [],
-    env: { TOKEN_SAVIOR_PROFILE: "core" },
+    env: { TOKEN_SAVIOR_PROFILE: "core", ...pyNoBytecodeEnv },
   },
 };
 if (fs.existsSync(noterPy) && fs.existsSync(noterScript)) {
   desktopServers.noter = {
     command: noterPy,
     args: [noterScript, "--project-root", noterRoot, "--mcp"],
-    env: { PYTHONIOENCODING: "utf-8", PYTHONUNBUFFERED: "1" },
+    env: { PYTHONIOENCODING: "utf-8", PYTHONUNBUFFERED: "1", ...pyNoBytecodeEnv },
   };
 }
 if (fs.existsSync(noter2Bin)) {
   desktopServers.noter2 = {
     command: noter2Bin,
     args: ["mcp-stdio"],
-    env: { PYTHONIOENCODING: "utf-8", PYTHONUNBUFFERED: "1", PYTHONUTF8: "1" },
+    env: { PYTHONIOENCODING: "utf-8", PYTHONUNBUFFERED: "1", ...pyNoBytecodeEnv },
   };
 }
 if (cmVer) {
@@ -293,6 +299,16 @@ if (memVer) {
   if (fs.existsSync(memMcp)) {
     desktopServers["claude-mem"] = { command: "node", args: [memMcp] };
   }
+}
+
+// Clear stale MSIX AppData\Roaming\uv copy-on-write shadows that mask pyvenv.cfg inside Claude Desktop.
+const msixUvShadow = path.join(localAppData, "Packages/Claude_pzs8sxrjxfjjc/LocalCache/Roaming/uv");
+try {
+  if (fs.existsSync(msixUvShadow) && !fs.lstatSync(msixUvShadow).isSymbolicLink()) {
+    fs.rmSync(msixUvShadow, { recursive: true, force: true });
+  }
+} catch {
+  // best-effort shadow cleanup
 }
 
 for (const dc of desktopConfigs) {
