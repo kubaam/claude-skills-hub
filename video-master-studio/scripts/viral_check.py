@@ -130,7 +130,7 @@ def load_words(words_path: Path) -> list:
     for i, w in enumerate(words):
         if not isinstance(w, dict):
             raise ValueError(f"word #{i} is not an object")
-        s, e = w.get("start", w.get("s")), w.get("end", w.get("e"))
+        s, e = w.get("start", w.get("start_s", w.get("s"))), w.get("end", w.get("end_s", w.get("e")))
         if s is None or e is None:
             raise ValueError(f"word #{i} ({w.get('text', w.get('word', '?'))!r}) lacks start/end")
         s, e = float(s), float(e)
