@@ -7,6 +7,13 @@ describes: enough cuts/shots, rich bespoke objects/props, required multi-person 
 motion, spoken numbers shown on-screen/diegetically, deterministic APIs, and zero cheap snowmen
 or bare premade stages.
 
+Supports native scene formats across factory engines:
+  - Blender / Python (`f3d` / `bpy`)
+  - Remotion TSX/JSX (`stickman-remotion`, `kinetic-text`)
+  - Three.js / React (`ultra-hybrid`)
+  - Canvas JS (`mascot-explainer`)
+  - Declarative JSON scenes (`codedraw`, `reachmora`)
+
 Usage:
   python -X utf8 scripts/scene_fidelity_gate.py --manifest manifest.json --scene-dir scene/
   python -X utf8 scripts/scene_fidelity_gate.py --shots shots.json --script input/script.txt --src-dir src/
@@ -45,7 +52,6 @@ MULTI_PERSON_WORDS = {
 }
 
 STOPWORDS = {
-    # English
     "the", "and", "for", "that", "with", "this", "from", "they", "have", "were",
     "what", "when", "where", "which", "while", "into", "onto", "over", "under",
     "then", "than", "just", "only", "very", "really", "still", "even", "back",
@@ -57,7 +63,6 @@ STOPWORDS = {
     "left", "down", "away", "around", "your", "you", "his", "her", "she", "him",
     "its", "our", "out", "off", "all", "one", "two", "three", "see", "was", "are",
     "had", "has", "did", "does", "not", "but", "who", "why", "how",
-    # Czech
     "jako", "jsou", "jsem", "jsi", "jsme", "jste", "byl", "byla", "bylo", "byli",
     "byly", "bude", "budou", "kdyz", "když", "proto", "protoze", "protože", "takze",
     "takže", "ale", "nebo", "ani", "jen", "jenom", "vsechno", "všechno", "kazdy",
@@ -77,6 +82,9 @@ CUT_PATTERNS = (
     r"\bcut_to\b",
     r"\bsetCamera\b",
     r"\bSequence\b",
+    r"<Cam\b",
+    r"\bwordAt\s*\(",
+    r"\b(?:cam|zoom|at)\s*:",
 )
 
 PROP_PATTERNS = (
@@ -95,10 +103,14 @@ PROP_PATTERNS = (
     r"\bprops?\b",
     r"\bMesh\s*\(",
     r"<(?:g|path|rect|circle|polygon|polyline|line|ellipse|svg)\b",
+    r"<(?!AbsoluteFill\b|React\b|Fragment\b)[A-Z][A-Za-z0-9_]*\b",
     r"\b(?:SVGMobject|VGroup|Polygon|Rectangle|Circle|Line|Arrow|Axes|NumberPlane|Tex|Text)\s*\(",
     r"\b(?:mat_glossy_cutaway|add_boolean_cutaway|mat_lowpoly_bevel|apply_bevel|mat_fern_fresnel)\b",
     r"\bcreate[A-Z][a-zA-Z0-9_]*\s*\(",
     r"\bbuild[A-Z][a-zA-Z0-9_]*\s*\(",
+    r"\bK\.[a-zA-Z_]+\s*\(",
+    r"\bM\.[a-zA-Z_]+\s*\(",
+    r"\b(?:slab|rr|inked|line|text)\s*\(",
 )
 
 ACTOR_PATTERNS = (
@@ -114,6 +126,7 @@ ACTOR_PATTERNS = (
     r"\bpuppet\b",
     r"\bpresenter\b",
     r"\bhost\b",
+    r"<(?:Stickman|Figure|Character|Actor|Person|Crowd)\b",
 )
 
 MOTION_PATTERNS = (
@@ -134,6 +147,8 @@ MOTION_PATTERNS = (
     r"\.keyframe_insert\s*\(",
     r"\buseCurrentFrame\s*\(",
     r"\bcamera\b",
+    r"\bwordAt\s*\(",
+    r"\b(?:lerp|eo|eio|seg|draw)\s*\(",
 )
 
 NONDETERMINISTIC_RE = re.compile(
@@ -177,8 +192,8 @@ def _strip_accents_basic(word: str) -> str:
 def _extract_numbers(text: str) -> list[str]:
     found: list[str] = []
     for m in re.finditer(r"(?<![A-Za-z_])\d[\d,\.]*(?:%|x)?", text):
-        raw = m.group(0).replace(",", "")
-        digits = re.sub(r"[^\d.]", "", raw)
+        raw = m.group(0).rstrip(".,;:!?").replace(",", "")
+        digits = re.sub(r"[^\d.]", "", raw).rstrip(".")
         if digits and raw not in found:
             found.append(raw)
     return found
@@ -204,8 +219,10 @@ def _count_pattern_hits(code: str, patterns: tuple[str, ...]) -> int:
 
 
 def _count_actor_mentions(code: str) -> int:
-    # Count unique character variable assignments, S.character(...) calls, or actor entries
-    calls = len(re.findall(r"\b(?:S\.character|makeRicksToonActor|makeLowPolyCharacter|makeZackCutawayRig|makeFernMannequin)\s*\(", code))
+    calls = len(re.findall(
+        r"\b(?:S\.character|makeRicksToonActor|makeLowPolyCharacter|makeZackCutawayRig|makeFernMannequin)\s*\(",
+        code,
+    ))
     if calls > 0:
         return calls
     ids = set(re.findall(r"""(?:actor|character|id)\s*[:=]\s*["']([a-zA-Z0-9_-]+)["']""", code))
@@ -237,13 +254,67 @@ def _check_code_safety(code: str, scope: str, fmt: str, prop_hits: int, issues: 
 
 
 def _number_present(num_token: str, corpus: str) -> bool:
-    clean = re.sub(r"[^\d.]", "", num_token)
+    clean = re.sub(r"[^\d.]", "", num_token).rstrip(".")
     if not clean:
         return True
     variants = {num_token, clean}
     if clean.isdigit() and len(clean) >= 4:
         variants.add(f"{int(clean):,}")
     return any(v in corpus for v in variants)
+
+
+def _analyze_json_scene(raw_code: str, sid: str) -> tuple[int, int, int, int, bool] | None:
+    """Parse declarative JSON scenes (`codedraw`, `reachmora`). Returns (cuts, props, actors, motion, is_card)."""
+    try:
+        obj = json.loads(raw_code)
+    except json.JSONDecodeError:
+        return None
+    if not isinstance(obj, dict):
+        return None
+
+    shot_val = str(obj.get("shot", "")).lower()
+    kind_val = str(obj.get("kind", "")).lower()
+    is_card = (
+        shot_val in {"title", "card", "intertitle"}
+        or kind_val in {"title", "card", "intertitle"}
+        or "title" in sid.lower()
+        or "card" in sid.lower()
+    )
+
+    props_list = obj.get("props") if isinstance(obj.get("props"), list) else []
+    labels_list = obj.get("labels") if isinstance(obj.get("labels"), list) else []
+    chars_list = obj.get("chars") if isinstance(obj.get("chars"), list) else []
+    actors_list = obj.get("actors") if isinstance(obj.get("actors"), list) else []
+    elements_list = obj.get("elements") if isinstance(obj.get("elements"), list) else []
+
+    visual_fields = sum(1 for k in ("set", "shot", "calendar", "tag", "chart", "iris", "background", "text") if obj.get(k))
+    prop_hits = len(props_list) + len(labels_list) + len(chars_list) + len(actors_list) + len(elements_list) + visual_fields
+    actor_count = len(chars_list) + len(actors_list)
+
+    beats_count = sum(
+        len(c.get("beats", []))
+        for c in chars_list
+        if isinstance(c, dict) and isinstance(c.get("beats"), list)
+    )
+    active_actors = sum(
+        1 for a in actors_list
+        if isinstance(a, dict) and (str(a.get("action", "")).lower() not in {"", "stand", "idle"} or a.get("x0") != a.get("x1"))
+    )
+    active_chars = sum(1 for c in chars_list if isinstance(c, dict) and (c.get("pose") or c.get("emotion")))
+    cam_motion = 1 if any(obj.get(k) for k in ("iris", "pan", "zoom", "camera", "cam", "kind")) else 0
+    motion_hits = beats_count + active_actors + active_chars + cam_motion
+    if is_card:
+        motion_hits = max(1, motion_hits)
+    cuts = max(1, beats_count + 1) if beats_count > 0 else 1
+    return cuts, prop_hits, actor_count, motion_hits, is_card
+
+
+def _aggregate_sibling_code(scene_dir: Path) -> str:
+    parts: list[str] = []
+    for p in sorted(scene_dir.iterdir()):
+        if p.is_file() and p.suffix.lower() in {".ts", ".tsx", ".js", ".mjs", ".py", ".json"}:
+            parts.append(p.read_text(encoding="utf-8", errors="ignore"))
+    return "\n".join(parts)
 
 
 def evaluate_factory(manifest_path: Path, scene_dir: Path, fmt_override: str | None = None) -> GateReport:
@@ -282,9 +353,10 @@ def evaluate_factory(manifest_path: Path, scene_dir: Path, fmt_override: str | N
     total_cuts = 0
     all_spoken_nums: list[str] = []
     matched_nums: list[str] = []
+    sibling_cache: str | None = None
 
     is_kinetic = fmt == "fmt-kinetic-text"
-    min_props = 2 if is_kinetic else 3
+    default_min_props = 2 if is_kinetic else 3
     is_char_fmt = fmt in CHARACTER_DRIVEN_FORMATS
 
     for scene in scenes:
@@ -304,19 +376,41 @@ def evaluate_factory(manifest_path: Path, scene_dir: Path, fmt_override: str | N
             ))
             continue
 
-        code = src_path.read_text(encoding="utf-8", errors="ignore")
-        internal_cuts = _count_pattern_hits(code, CUT_PATTERNS)
-        effective_cuts = max(1, internal_cuts)
-        total_cuts += effective_cuts
+        raw_code = src_path.read_text(encoding="utf-8", errors="ignore")
+        # For shared-file engines where manifest points to a text script (e.g. ultra-hybrid `script.txt`),
+        # inspect sibling TSX/TS/JS/PY code files in scene_dir.
+        shared_txt_mode = src_path.suffix.lower() == ".txt"
+        if shared_txt_mode:
+            if sibling_cache is None:
+                sibling_cache = _aggregate_sibling_code(scene_dir)
+            code = sibling_cache or raw_code
+        else:
+            code = raw_code
 
-        if dur > max_static_s and internal_cuts < math.ceil(dur / max_static_s):
+        json_metrics = _analyze_json_scene(code, sid) if src_path.suffix.lower() == ".json" else None
+        is_card = False
+
+        if json_metrics is not None:
+            internal_cuts, prop_hits, actor_count, motion_hits, is_card = json_metrics
+            effective_cuts = internal_cuts
+            min_props = 1 if is_card else default_min_props
+        else:
+            internal_cuts = _count_pattern_hits(code, CUT_PATTERNS)
+            effective_cuts = max(1, internal_cuts)
+            prop_hits = _count_pattern_hits(code, PROP_PATTERNS)
+            actor_count = _count_actor_mentions(code)
+            motion_hits = _count_pattern_hits(code, MOTION_PATTERNS)
+            min_props = default_min_props
+
+        total_cuts += 1 if shared_txt_mode else effective_cuts
+
+        if not shared_txt_mode and dur > max_static_s and internal_cuts < math.ceil(dur / max_static_s):
             issues.append(Issue(
                 scope=scope,
                 defect=f"Scene spans {dur:.1f}s (> {max_static_s:.1f}s) with only {internal_cuts} camera/cut markers",
                 fix=f"Split scene or add >= {math.ceil(dur / max_static_s)} camera/cut changes so no hold exceeds {max_static_s:.1f}s.",
             ))
 
-        prop_hits = _count_pattern_hits(code, PROP_PATTERNS)
         if prop_hits < min_props:
             issues.append(Issue(
                 scope=scope,
@@ -324,7 +418,6 @@ def evaluate_factory(manifest_path: Path, scene_dir: Path, fmt_override: str | N
                 fix=f"Add at least {min_props - prop_hits} more story-specific props/objects/visual elements in {src_rel}.",
             ))
 
-        motion_hits = _count_pattern_hits(code, MOTION_PATTERNS)
         if motion_hits < 1:
             issues.append(Issue(
                 scope=scope,
@@ -336,13 +429,12 @@ def evaluate_factory(manifest_path: Path, scene_dir: Path, fmt_override: str | N
 
         spoken_text = " ".join(lines_by_scene.get(sid, []))
         ost_text = " ".join(ost_by_scene.get(sid, []))
-        search_corpus = f"{code}\n{ost_text}\n{all_ost_text}"
+        search_corpus = f"{raw_code}\n{code}\n{ost_text}\n{all_ost_text}"
         corpus_lower = _strip_accents_basic(search_corpus)
 
         if spoken_text.strip():
-            # Literal keyword check
             kws = _extract_keywords(spoken_text)
-            if kws:
+            if kws and not is_card:
                 kw_hits = [
                     kw for kw in kws
                     if kw in corpus_lower or _strip_accents_basic(kw) in corpus_lower
@@ -354,7 +446,6 @@ def evaluate_factory(manifest_path: Path, scene_dir: Path, fmt_override: str | N
                         fix="Stage the exact objects, actions, or labels described by the narration lines.",
                     ))
 
-            # Numbers check
             nums = _extract_numbers(spoken_text)
             for n in nums:
                 if n not in all_spoken_nums:
@@ -369,10 +460,8 @@ def evaluate_factory(manifest_path: Path, scene_dir: Path, fmt_override: str | N
                         fix=f"Display '{n}' on an unlit diegetic board (makeDiegeticBoard3D / S.card / label / text).",
                     ))
 
-            # Multi-person cast check
             spoken_words = {_strip_accents_basic(w) for w in re.findall(r"[A-Za-zÁ-ž]+", spoken_text.lower())}
-            if is_char_fmt and (spoken_words & MULTI_PERSON_WORDS) and "card" not in sid.lower() and "insert" not in sid.lower():
-                actor_count = _count_actor_mentions(code)
+            if is_char_fmt and (spoken_words & MULTI_PERSON_WORDS) and not is_card and "insert" not in sid.lower():
                 if actor_count < 2:
                     issues.append(Issue(
                         scope=scope,
@@ -497,10 +586,12 @@ def evaluate_studio(shots_path: Path, script_path: Path, src_dir: Path | None, f
 
 
 def _run_self_test() -> int:
+    assert _extract_numbers("In 1997, 2006.") == ["1997", "2006"]
+
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
 
-        # 1. Passing rich factory Short
+        # 1. Passing rich Python/Blender factory Short
         ok_dir = root / "ok_case"
         (ok_dir / "scene").mkdir(parents=True)
         manifest_ok = {
@@ -544,7 +635,46 @@ def _run_self_test() -> int:
         rep_ok = evaluate_factory(ok_dir / "manifest.json", ok_dir / "scene")
         assert rep_ok.ok, f"Expected PASS, got issues: {rep_ok.issues}"
 
-        # 2. Failing sparse / snowman / non-deterministic / missing number case
+        # 2. Passing declarative JSON (`reachmora` / `codedraw`) + TSX (`stickman-remotion`)
+        json_dir = root / "json_case"
+        (json_dir / "scene").mkdir(parents=True)
+        m_json = {
+            "format": "fmt-faceless-2d-longform",
+            "kind": "short",
+            "duration_s": 18.0,
+            "scenes": [
+                {"id": "s01_title", "start_s": 0.0, "end_s": 3.0, "source_file": "s01.json"},
+                {"id": "s02", "start_s": 3.0, "end_s": 6.0, "source_file": "s02.json"},
+                {"id": "s03", "start_s": 6.0, "end_s": 9.0, "source_file": "s03.json"},
+                {"id": "s04", "start_s": 9.0, "end_s": 12.0, "source_file": "s04.json"},
+                {"id": "s05", "start_s": 12.0, "end_s": 15.0, "source_file": "s05.json"},
+                {"id": "s06", "start_s": 15.0, "end_s": 18.0, "source_file": "s06.tsx"},
+            ],
+            "lines": [
+                {"id": "L1", "scene_id": "s01_title", "text": "Six million books."},
+                {"id": "L2", "scene_id": "s02", "text": "Everyone stared at the 18 charts in Aarhus."},
+            ],
+        }
+        (json_dir / "manifest.json").write_text(json.dumps(m_json), encoding="utf-8")
+        (json_dir / "scene" / "s01.json").write_text(json.dumps({"shot": "title", "text": "6M"}), encoding="utf-8")
+        rich_json = {
+            "kind": "wide", "set": "office", "time": "night",
+            "chars": [
+                {"id": "a", "pose": "think", "beats": [{"at": "stared", "pose": "hold"}]},
+                {"id": "b", "pose": "explain"},
+            ],
+            "labels": [{"text": "18 CHARTS"}, {"text": "AARHUS"}],
+        }
+        for fn in ("s02.json", "s03.json", "s04.json", "s05.json"):
+            (json_dir / "scene" / fn).write_text(json.dumps(rich_json), encoding="utf-8")
+        (json_dir / "scene" / "s06.tsx").write_text(
+            "export const S6 = () => { wordAt(t,'x',1); return <Cam><Stage><MapLayer><DataCard/></DataCard></MapLayer></Stage></Cam>; };",
+            encoding="utf-8",
+        )
+        rep_json = evaluate_factory(json_dir / "manifest.json", json_dir / "scene")
+        assert rep_json.ok, f"Expected JSON/TSX PASS, got issues: {rep_json.issues}"
+
+        # 3. Failing sparse / snowman / non-deterministic / missing number case
         bad_dir = root / "bad_case"
         (bad_dir / "scene").mkdir(parents=True)
         manifest_bad = {
@@ -572,7 +702,7 @@ def _run_self_test() -> int:
         assert "99" in defects
         assert "multiple people" in defects.lower()
 
-        # 3. Passing studio mode
+        # 4. Passing studio mode
         st_dir = root / "studio_case"
         (st_dir / "src").mkdir(parents=True)
         (st_dir / "script.txt").write_text("The steel gauge jumped 42 percent.", encoding="utf-8")
