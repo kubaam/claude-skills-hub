@@ -280,27 +280,58 @@ def _analyze_json_scene(raw_code: str, sid: str) -> tuple[int, int, int, int, bo
         or "title" in sid.lower()
         or "card" in sid.lower()
     )
+    is_graphic_shot = kind_val in {"icon", "list", "counter", "chart", "versus", "table", "title", "polaroid"}
 
     props_list = obj.get("props") if isinstance(obj.get("props"), list) else []
     labels_list = obj.get("labels") if isinstance(obj.get("labels"), list) else []
     chars_list = obj.get("chars") if isinstance(obj.get("chars"), list) else []
     actors_list = obj.get("actors") if isinstance(obj.get("actors"), list) else []
     elements_list = obj.get("elements") if isinstance(obj.get("elements"), list) else []
+    icons_list = obj.get("icons") if isinstance(obj.get("icons"), list) else []
+    items_list = obj.get("items") if isinstance(obj.get("items"), list) else []
+    rows_list = obj.get("rows") if isinstance(obj.get("rows"), list) else []
+    bars_list = obj.get("bars") if isinstance(obj.get("bars"), list) else []
 
-    visual_fields = sum(1 for k in ("set", "shot", "calendar", "tag", "chart", "iris", "background", "text") if obj.get(k))
-    prop_hits = len(props_list) + len(labels_list) + len(chars_list) + len(actors_list) + len(elements_list) + visual_fields
-    actor_count = len(chars_list) + len(actors_list)
+    visual_fields = sum(
+        1 for k in (
+            "set", "shot", "calendar", "tag", "chart", "iris", "background",
+            "text", "stamp", "who", "lower_third", "left", "right", "value", "caption", "icon",
+        )
+        if obj.get(k)
+    )
+    prop_hits = (
+        len(props_list) + len(labels_list) + len(chars_list) + len(actors_list)
+        + len(elements_list) + len(icons_list) + len(items_list) + len(rows_list) + len(bars_list)
+        + visual_fields
+    )
+    if is_graphic_shot:
+        # Graphic cards (`icon`, `counter`, `table`, `versus`, `list`, `chart`) pack fields inside items/icons/left/right.
+        for lst in (icons_list, items_list, labels_list):
+            prop_hits += sum(1 for el in lst if isinstance(el, dict))
+        for side_key in ("left", "right", "value"):
+            if isinstance(obj.get(side_key), dict):
+                prop_hits += len(obj[side_key])
+    actor_count = len(chars_list) + len(actors_list) + (1 if obj.get("who") else 0)
+    for side_key in ("left", "right"):
+        if isinstance(obj.get(side_key), dict) and obj[side_key].get("who"):
+            actor_count += 1
+    if is_graphic_shot and kind_val != "versus":
+        is_card = True  # graphic cards (`counter`, `table`, `icon`, `chart`, `list`) do not require 2 puppets
 
     beats_count = sum(
         len(c.get("beats", []))
         for c in chars_list
         if isinstance(c, dict) and isinstance(c.get("beats"), list)
     )
+    if isinstance(obj.get("beats"), list):
+        beats_count += len(obj["beats"])
     active_actors = sum(
         1 for a in actors_list
         if isinstance(a, dict) and (str(a.get("action", "")).lower() not in {"", "stand", "idle"} or a.get("x0") != a.get("x1"))
     )
     active_chars = sum(1 for c in chars_list if isinstance(c, dict) and (c.get("pose") or c.get("emotion")))
+    if obj.get("pose") or obj.get("emotion"):
+        active_chars += 1
     cam_motion = 1 if any(obj.get(k) for k in ("iris", "pan", "zoom", "camera", "cam", "kind")) else 0
     motion_hits = beats_count + active_actors + active_chars + cam_motion
     if is_card:
