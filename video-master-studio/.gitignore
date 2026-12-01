@@ -1,0 +1,11 @@
+.abacus.donotdelete
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+node_modules/
+_out/
+examples/_out/
+tests/_out/
+*.egg-info/

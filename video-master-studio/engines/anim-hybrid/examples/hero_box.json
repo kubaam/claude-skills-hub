@@ -1,0 +1,47 @@
+{
+  "mode": "3d",
+  "fps": 30,
+  "size": [1080, 1920],
+  "background": "#f3e9d6",
+  "ground": "#c9d6a8",
+  "narration": {
+    "text": "He found a box in the middle of the road. Nobody claimed it, so he carried it home. Inside was a second, smaller box.",
+    "voice": "en-US-GuyNeural"
+  },
+  "camera": [
+    {"t": 0, "loc": [0, -9, 2.6], "look": [0, 0, 1.2], "lens": 32},
+    {"t": 4, "loc": [1.2, -6.5, 2.0], "look": [0.8, 0, 1.1], "lens": 38},
+    {"t": 8, "loc": [2.6, -5.2, 1.8], "look": [2.2, 0, 0.9], "lens": 45}
+  ],
+  "solids": [
+    {"id": "box", "shape": "cube", "loc": [0.9, 0, 0.25], "scale": 0.5, "color": "#c98a4b"},
+    {"id": "house", "shape": "cube", "loc": [4.2, 2.5, 1.5], "scale": [3, 3, 3], "color": "#e6d3b3", "t_in": 3.5},
+    {"id": "roof", "shape": "cone", "loc": [4.2, 2.5, 3.6], "scale": [4.4, 4.4, 1.4], "color": "#a8453a", "t_in": 3.7},
+    {"id": "tree", "shape": "sphere", "loc": [-3, 3, 2.2], "scale": [1.8, 1.8, 2.2], "color": "#5f8f4e"},
+    {"id": "trunk", "shape": "cylinder", "loc": [-3, 3, 0.6], "scale": [0.3, 0.3, 1.2], "color": "#7a5232"}
+  ],
+  "figures": [
+    {
+      "id": "hero",
+      "look": "hero",
+      "at": [-1.3, 0],
+      "poses": [
+        {"t": 0, "pose": "walk"},
+        {"t": 1.6, "pose": "surprised"},
+        {"t": 2.6, "pose": "point"},
+        {"t": 3.2, "pose": "walk"},
+        {"t": 6.8, "pose": "shrug"}
+      ],
+      "moves": [
+        {"t": 0, "x": -1.3, "y": 0},
+        {"t": 1.6, "x": 0.4, "y": 0},
+        {"t": 3.2, "x": 0.4, "y": 0},
+        {"t": 6.8, "x": 2.4, "y": 0}
+      ],
+      "grabs": [{"t0": 3.0, "t1": 6.6, "solid": "box"}]
+    }
+  ],
+  "texts": [
+    {"text": "?!", "t0": 1.6, "t1": 2.6, "loc": [0.4, -0.3, 2.3], "size": 0.5, "color": "#c0392b"}
+  ]
+}

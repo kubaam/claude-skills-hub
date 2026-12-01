@@ -37,7 +37,7 @@ Below 60 -> `dropped` with one-line reason. Hard constraint violated -> drop reg
 ## 3. Tailor
 
 - `cv.md`: reorder and trim the master CV to the posting; mirror the posting's exact keywords where truthful (ATS); every bullet = action + scope + measurable result; max 2 pages; same language as the posting (CZ/EN).
-- `cover.md`: max 200 words; 1) why this company specifically (a concrete fact from research), 2) two proof points mapped to their top requirements, 3) direct ask. No filler; run the `writing-video` humanizer module on the draft.
+- `cover.md`: max 200 words; 1) why this company specifically (a concrete fact from research), 2) two proof points mapped to their top requirements, 3) direct ask. No filler; run the `video-master-studio` humanizer module (`video-master-studio/modules/humanizer`) on the draft.
 - Export on request: `pandoc cv.md -o cv.pdf` (or docx); verify the file opens and fits the page count.
 
 ## 4. Track and follow up

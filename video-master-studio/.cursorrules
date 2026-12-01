@@ -1,0 +1,10 @@
+# Video Master Studio — Universal AI Video & Animation Rules
+1. Always read SKILL.md, AGENTS.md, PREFLIGHT.md and modules/viral/VIRAL.md first; check turnkey engines (engines/claude-animator, engines/ultra-hybrid-shorts) or the matching agents/NN-*.md + modules/<domain>/PLAYBOOK.md (and modules/writing-video for copy/humanizer/motion). Score ideas with the 5-Signal Viral Score (>= 12/20 before scripting = G1).
+2. Query domain guides & templates on demand: python -X utf8 scripts/query_skill.py "<query>" --snippet
+3. Never use Math.random(), Date.now(), requestAnimationFrame, setTimeout or CSS transitions in frame-rendered video (G3).
+4. Anti-Cheap-Art Floor: use templates/3d-threejs/studio_engine.mjs (PBR maps, PMREM reflections, StudioPostFX bloom+grade) and 2x supersampled cel-shaded characters. Never ship untextured flat primitives, stick-limb MS-Paint characters, or generic HUD boxes on story Shorts.
+5. Pipeline: 01 script -> 08 VO + align (G2) -> 02 shots -> renderer stills (G4) + muted render -> 08 master (G5, -14 +/-0.5 LUFS, <= -1 dBTP) -> 09 captions (baseline y 1320-1420) -> 10 QA (G6), viral (G7), critic (G8).
+6. G6: python scripts/qa_check.py out/final.mp4 --platform <shorts|tiktok|reels|youtube> --sheet out/qa_sheet.png must print QA GATE: PASS (craft >= 6.5).
+7. G7: python scripts/viral_check.py out/final.mp4 --platform <p> --words work/words.json --out out/viral_report.json must print VIRAL GATE: PASS (score >= 75, motion by 0.5s, no static > 4s, no dead air in first 3s, duration in platform window).
+8. G8: all 7 critic axes >= 8/10, post-render Viral Score >= 15/20, sound-off >= 4/5. Never declare done without viral_report.json PASS and qa_check PASS.
+9. On any FAIL: one fix per attempt, max 3 attempts per gate, then escalate (script/concept -> agent 01, else agent 10). Log every attempt in gate_log.md.
