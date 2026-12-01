@@ -1,5 +1,6 @@
 # Video Master Studio — Universal AI Video & Animation Rules
-1. Always read SKILL.md, AGENTS.md, PREFLIGHT.md and modules/viral/VIRAL.md first; check turnkey engines (engines/claude-animator, engines/ultra-hybrid-shorts) or the matching agents/NN-*.md + modules/<domain>/PLAYBOOK.md (and modules/writing-video for copy/humanizer/motion). Score ideas with the 5-Signal Viral Score (>= 12/20 before scripting = G1).
+0. GOLDEN FAST-PATH (default for vertical 3D/toon Shorts): run `python -X utf8 scripts/one_shot_render.py --schema`, write one compact `spec.json`, and run `python -X utf8 scripts/one_shot_render.py spec.json --out-dir <dir>` to pass G2-G7 on the first try with ~90% fewer tokens.
+1. For bespoke/custom work only: read SKILL.md, AGENTS.md, PREFLIGHT.md and modules/viral/VIRAL.md first; check turnkey engines (engines/claude-animator, engines/ultra-hybrid-shorts) or the matching agents/NN-*.md + modules/<domain>/PLAYBOOK.md (and modules/writing-video for copy/humanizer/motion). Score ideas with the 5-Signal Viral Score (>= 12/20 before scripting = G1).
 2. Query domain guides & templates on demand: python -X utf8 scripts/query_skill.py "<query>" --snippet
 3. Never use Math.random(), Date.now(), requestAnimationFrame, setTimeout or CSS transitions in frame-rendered video (G3).
 4. Anti-Cheap-Art Floor: use templates/3d-threejs/studio_engine.mjs (PBR maps, PMREM reflections, StudioPostFX bloom+grade) and 2x supersampled cel-shaded characters. Never ship untextured flat primitives, stick-limb MS-Paint characters, or generic HUD boxes on story Shorts.

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Video Master Studio — One-Shot Stage</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #070b14; }
+  canvas { display: block; width: 1080px; height: 1920px; }
+</style>
+</head>
+<body>
+<canvas id="gl" width="1080" height="1920"></canvas>
+<script type="module">
+import * as THREE from './node_modules/three/build/three.module.js';
+import {
+  mulberry32, clamp, smoothstep, easeOutCubic,
+  makePaintedSkyDome, makeAsphaltPBR, makeWoodPlankPBR, makeBuildingFacadePBR,
+  setupStudioLighting, makeLightCone, makeParticles, updateParticles, StudioPostFX,
+  makeRicksToonActor, makeSpeechBubble3D, makeDiegeticBoard3D,
+  makeLowPolyCharacter, makeZackCutawayRig, makeFernMannequin, makeEvidenceCard3D
+} from './studio_engine.mjs';
+
+const plan = await fetch('./work/stage_plan.json').then((r) => r.json());
+const W = plan.width || 1080, H = plan.height || 1920, FPS = plan.fps || 30, DURATION = plan.duration || 30.0;
+const ARCHETYPE = plan.archetype || 'ricks-toon';
+
+const canvas = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+renderer.setSize(W, H, false);
+renderer.setPixelRatio(1);
+window.__glOk = Boolean(renderer.getContext());
+
+const scene = new THREE.Scene();
+const mainPreset = ARCHETYPE === 'ricks-toon' ? 'ricks_day' : (ARCHETYPE === 'zack-cutaway' ? 'zack_studio' : (ARCHETYPE === 'fern-doc' ? 'fern_noir' : 'lowpoly_warm'));
+scene.fog = new THREE.FogExp2(ARCHETYPE === 'fern-doc' ? '#04070d' : '#111827', ARCHETYPE === 'ricks-toon' ? 0.005 : 0.009);
+
+const skyMain = makePaintedSkyDome(THREE, mainPreset);
+const skyAlt = makePaintedSkyDome(THREE, ARCHETYPE === 'fern-doc' ? 'alley' : 'midnight');
+skyAlt.visible = false;
+scene.add(skyMain, skyAlt);
+
+const lights = setupStudioLighting(THREE, renderer, scene, mainPreset);
+
+// --- Rich Textured Closed Environment (high edge_energy + contrast_std >= 52) ---
+const woodPBR = makeWoodPlankPBR(THREE, 8);
+const asphaltPBR = makeAsphaltPBR(THREE, 8);
+const groundPBR = ARCHETYPE === 'lowpoly-story' ? woodPBR : asphaltPBR;
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(80, 80),
+  new THREE.MeshStandardMaterial({ map: groundPBR.map, roughnessMap: groundPBR.roughnessMap || null, bumpMap: groundPBR.bumpMap, bumpScale: 0.08, roughness: 0.85, metalness: 0.08 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// Horizon skyline facades (gives rich architectural silhouette & lighting contrast)
+const facadeDay = makeBuildingFacadePBR(THREE, 101, ARCHETYPE === 'ricks-toon' ? 'sunny' : 'night');
+const facadeDark = makeBuildingFacadePBR(THREE, 202, 'night');
+const setProps = new THREE.Group();
+const bRng = mulberry32(77);
+for (let i = 0; i < 12; i++) {
+  const ang = (i / 12) * Math.PI * 2;
+  const dist = 14 + (i % 3) * 4;
+  const bw = 3.2 + bRng() * 2.4, bh = 5.5 + bRng() * 6.0;
+  const fTex = i % 2 === 0 ? facadeDay : facadeDark;
+  const b = new THREE.Mesh(
+    new THREE.BoxGeometry(bw, bh, bw),
+    new THREE.MeshStandardMaterial({ map: fTex.map, emissiveMap: fTex.emissiveMap, emissive: '#ffffff', emissiveIntensity: ARCHETYPE === 'fern-doc' ? 0.65 : 0.25, roughness: 0.75 })
+  );
+  b.position.set(Math.cos(ang) * dist, bh * 0.5, Math.sin(ang) * dist);
+  b.rotation.y = -ang;
+  b.castShadow = true; b.receiveShadow = true;
+  setProps.add(b);
+}
+// Foreground/midground crates & street posts for depth parallax
+const crateMat = new THREE.MeshStandardMaterial({ map: woodPBR.map, bumpMap: woodPBR.bumpMap, bumpScale: 0.05, roughness: 0.75 });
+[[-2.2, -1.6], [2.3, -1.9], [-1.7, 2.2], [2.0, 2.4]].forEach(([cx, cz], idx) => {
+  const cr = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.55 + (idx % 2) * 0.3, 0.65), crateMat);
+  cr.position.set(cx, 0.28, cz);
+  cr.rotation.y = idx * 0.45;
+  cr.castShadow = true; cr.receiveShadow = true;
+  setProps.add(cr);
+});
+scene.add(setProps);
+
+// High-Contrast Blueprint Cutaway Sub-Stage
+function makeGridTex() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#03132b'; ctx.fillRect(0, 0, 512, 512);
+  ctx.strokeStyle = 'rgba(56,189,248,0.42)'; ctx.lineWidth = 3;
+  for (let i = 0; i <= 512; i += 32) {
+    ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 512); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(512, i); ctx.stroke();
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 6);
+  return t;
+}
+const gridTex = makeGridTex();
+const bpGroup = new THREE.Group();
+const bpFloor = new THREE.Mesh(new THREE.PlaneGeometry(36, 36), new THREE.MeshStandardMaterial({ map: gridTex, emissive: '#0284c7', emissiveIntensity: 0.25 }));
+bpFloor.rotation.x = -Math.PI / 2; bpFloor.position.y = 0.03;
+const bpWall = new THREE.Mesh(new THREE.PlaneGeometry(24, 18), new THREE.MeshStandardMaterial({ map: gridTex, emissive: '#0369a1', emissiveIntensity: 0.25 }));
+bpWall.position.set(0, 6, -4.5);
+const cutawayRig = makeZackCutawayRig(THREE, { outerCol: '#dc2626', innerCol: '#38bdf8', radius: 0.85 });
+cutawayRig.position.set(0, 1.4, 0.2);
+bpGroup.add(bpFloor, bpWall, cutawayRig);
+bpGroup.visible = false;
+scene.add(bpGroup);
+
+// --- Cast Actors (Archetype-matched, zero snowmen) ---
+function buildActor(role, idx) {
+  const shirts = ['#22c55e', '#ef4444', '#3b82f6'];
+  const shadows = ['#15803d', '#991b1b', '#1d4ed8'];
+  if (ARCHETYPE === 'lowpoly-story') {
+    return makeLowPolyCharacter(THREE, { shirt: shirts[idx % 3], hat: idx === 0 ? 'cap' : 'none' });
+  }
+  if (ARCHETYPE === 'fern-doc') {
+    return makeFernMannequin(THREE, { rimColor: idx === 0 ? '#38bdf8' : '#f59e0b' });
+  }
+  if (ARCHETYPE === 'zack-cutaway') {
+    return makeLowPolyCharacter(THREE, { shirt: idx === 0 ? '#38bdf8' : '#f97316', hat: 'none' });
+  }
+  return makeRicksToonActor(THREE, {
+    shirt: shirts[idx % 3],
+    shirtShadow: shadows[idx % 3],
+    style: idx === 1 ? 'shade' : 'normal',
+    worldHeight: 2.25,
+  });
+}
+
+const actors = {
+  hero: buildActor('hero', 0),
+  rival: buildActor('rival', 1),
+  witness: buildActor('witness', 2),
+};
+Object.values(actors).forEach((a) => scene.add(a));
+
+// Pre-build per-cut boards & speech bubbles (zero runtime canvas leaks!)
+const cutOverlays = plan.cuts.map((cut) => {
+  let board = null, bubble = null, card = null;
+  if (cut.board && cut.board.value) {
+    board = makeDiegeticBoard3D(THREE, {
+      label: cut.board.label || 'FACT',
+      value: cut.board.value,
+      sub: cut.board.sub || '',
+      theme: cut.backdrop === 'blueprint' ? 'cyan' : (cut.board.theme || 'navy'),
+      width: 1.75,
+    });
+    board.visible = false;
+    scene.add(board);
+  }
+  if (cut.bubble) {
+    bubble = makeSpeechBubble3D(THREE, cut.bubble, { width: 1.85, tail: 'bottom-left' });
+    bubble.visible = false;
+    scene.add(bubble);
+  }
+  if (ARCHETYPE === 'fern-doc' && cut.board && cut.board.value) {
+    card = makeEvidenceCard3D(THREE, { title: cut.board.label || 'DOSSIER', metric: cut.board.value, sub: cut.board.sub || '', width: 1.85 });
+    card.visible = false;
+    scene.add(card);
+  }
+  return { board, bubble, card };
+});
+
+const cone = makeLightCone(THREE, ARCHETYPE === 'fern-doc' ? '#38bdf8' : '#fde68a', 2.8, 6.5, 0.18);
+cone.position.set(0, 6.2, 0);
+scene.add(cone);
+
+const dust = makeParticles(THREE, 180, [12, 6, 12], 'dust', 1932);
+scene.add(dust);
+
+const camera = new THREE.PerspectiveCamera(48, W / H, 0.1, 150);
+const post = new StudioPostFX(THREE, renderer, W, H, {
+  inkStrength: ARCHETYPE === 'ricks-toon' ? 0.50 : 0.28,
+  dofBlur: ARCHETYPE === 'ricks-toon' ? 0.08 : 0.0,
+  bloomStrength: ARCHETYPE === 'fern-doc' ? 0.36 : 0.20,
+  bloomThreshold: 0.80,
+  grain: 0.02,
+});
+
+function poseActor(actor, t, expr, mouth, prop, facing = 1) {
+  if (actor.userData.update) {
+    actor.userData.update({ t, expr: expr || 'smug', mouth: mouth || 'ah', prop: prop || 'none', facing });
+  } else if (actor.userData.torso) {
+    const bob = Math.sin(t * 4) * 0.05;
+    actor.userData.torso.rotation.x = bob;
+    if (expr === 'panic' || expr === 'worried') {
+      actor.userData.armL.rotation.x = -1.9 + Math.sin(t * 10) * 0.2;
+      actor.userData.armR.rotation.x = -1.9 - Math.sin(t * 10) * 0.2;
+    } else {
+      actor.userData.armL.rotation.x = Math.sin(t * 3) * 0.25;
+      actor.userData.armR.rotation.x = -0.9 + Math.cos(t * 5) * 0.2;
+    }
+  }
+}
+
+window.renderFrame = function (frame) {
+  const t = clamp(frame / FPS, 0, DURATION);
+  const cuts = plan.cuts;
+  let ci = cuts.length - 1;
+  for (let i = 0; i < cuts.length - 1; i++) {
+    if (t >= cuts[i].start && t < cuts[i].end) { ci = i; break; }
+  }
+  const cut = cuts[ci];
+  const lt = Math.max(0, t - cut.start);
+  const cdur = Math.max(0.01, cut.end - cut.start);
+  const p = clamp(lt / cdur, 0, 1);
+
+  // Reset visibility
+  cutOverlays.forEach((o) => {
+    if (o.board) o.board.visible = false;
+    if (o.bubble) o.bubble.visible = false;
+    if (o.card) o.card.visible = false;
+  });
+  Object.values(actors).forEach((a) => { a.visible = false; a.rotation.set(0, 0, 0); });
+  const isBP = cut.backdrop === 'blueprint';
+  const isAlt = cut.backdrop === 'night';
+  skyMain.visible = !isAlt && !isBP;
+  skyAlt.visible = isAlt || isBP;
+  bpGroup.visible = isBP;
+  ground.visible = !isBP;
+  setProps.visible = !isBP;
+  lights.key.color.set(isBP ? '#38bdf8' : (isAlt ? '#fca5a5' : '#fff2d6'));
+  lights.key.intensity = isBP ? 3.4 : 2.9;
+
+  const ov = cutOverlays[ci];
+  const mouth = ['ah', 'oh', 'ee', 'closed'][Math.floor(t * 10) % 4];
+  const push = easeOutCubic(clamp(lt / 0.35, 0, 1));
+  const drift = lt * 0.16;
+  const sway = Math.sin(t * 2.2) * 0.04;
+  const mode = cut.cam_mode || 'hero_cu';
+
+  if (mode === 'loop_anchor') {
+    // Identical opening/closing loop framing -> loop_seam similarity >= 0.95
+    camera.position.set(0.0, 1.62, 5.15);
+    camera.lookAt(0, 1.42, -0.2);
+    actors.hero.visible = true;
+    actors.hero.position.set(-0.08, 0, 0.25);
+    poseActor(actors.hero, 0, cut.expr || 'smug', 'closed', cut.prop || 'none', 1);
+    if (ov.board) { ov.board.visible = true; ov.board.position.set(-0.25, 0, -1.8); ov.board.rotation.y = 0.18; }
+    if (ov.card) { ov.card.visible = true; ov.card.position.set(0.25, 2.5, -0.5); }
+  } else if (mode === 'board_slam') {
+    camera.position.set(0.10 - 0.10 * push + sway, 1.72, 4.45 - 0.45 * push - drift);
+    camera.lookAt(0, 1.48, -1.2);
+    if (ov.board) { ov.board.visible = true; ov.board.position.set(-0.22, -0.25 + 0.30 * push, -1.35); ov.board.rotation.y = 0.10 + sway * 0.4; }
+    if (ov.card) { ov.card.visible = true; ov.card.position.set(0, 1.85, -1.0); }
+    actors.hero.visible = true; actors.hero.position.set(0.66, Math.sin(t * 3.1) * 0.02, -0.55);
+    poseActor(actors.hero, t, cut.expr || 'panic', mouth, cut.prop, 1);
+  } else if (mode === 'two_shot') {
+    camera.position.set(sway, 1.68, 5.2 - 0.35 * push - drift);
+    camera.lookAt(0, 1.48, 0);
+    actors.hero.visible = true; actors.hero.position.set(-0.56, Math.sin(t * 3.1) * 0.02, 0.2);
+    actors.rival.visible = true; actors.rival.position.set(0.56, Math.cos(t * 2.9) * 0.02, 0.2);
+    poseActor(actors.hero, t, cut.expr || 'worried', mouth, cut.prop, 1);
+    poseActor(actors.rival, t, 'evil', 'ah', 'none', -1);
+    if (ov.bubble) { ov.bubble.visible = true; ov.bubble.position.set(0.12, 2.65 + Math.sin(t * 4) * 0.03, 0.25); }
+    if (ov.board) { ov.board.visible = true; ov.board.position.set(0, 0, -2.1); }
+  } else if (mode === 'wide_set') {
+    camera.position.set(-0.5 + p * 0.9, 2.35, 7.6 - 0.5 * push - drift);
+    camera.lookAt(0, 1.35, -1.0);
+    actors.hero.visible = true; actors.hero.position.set(-0.65, 0, 0.3);
+    actors.rival.visible = true; actors.rival.position.set(0.65, 0, -0.6);
+    actors.witness.visible = true; actors.witness.position.set(-1.3, 0, -1.5);
+    poseActor(actors.hero, t, cut.expr || 'smug', mouth, cut.prop, 1);
+    poseActor(actors.rival, t, 'stern', 'closed', 'none', -1);
+    poseActor(actors.witness, t, 'worried', 'closed', 'none', 1);
+    if (ov.board) { ov.board.visible = true; ov.board.position.set(0.1, 0, -2.0); }
+  } else if (mode === 'cutaway') {
+    camera.position.set(Math.sin(p * 1.4) * 0.45, 1.78, 4.9 - 0.35 * push - drift);
+    camera.lookAt(0, 1.50, 0);
+    cutawayRig.rotation.y = Math.sin(lt * 2.5) * 0.32;
+    if (ov.board) { ov.board.visible = true; ov.board.position.set(0, 1.55, -1.7); }
+    if (ov.card) { ov.card.visible = true; ov.card.position.set(0, 2.55, -0.8); }
+  } else if (mode === 'overhead') {
+    camera.position.set(sway, 3.6 - 0.35 * push - drift * 0.5, 2.9 - 0.25 * push - drift * 0.5);
+    camera.lookAt(0, 1.15, 0);
+    actors.hero.visible = true; actors.hero.position.set(-0.25, Math.sin(t * 3.1) * 0.02, 0.2);
+    poseActor(actors.hero, t, cut.expr || 'panic', mouth, cut.prop, 1);
+    if (ov.board) { ov.board.visible = true; ov.board.position.set(0.1, 0.2, -1.2); }
+  } else {
+    // hero_cu / reaction_cu
+    const xOff = mode === 'reaction_cu' ? -0.3 : 0.25;
+    camera.position.set(xOff - 0.15 * push + sway, 1.56, 3.85 - 0.35 * push - drift);
+    camera.lookAt(0, 1.44, 0);
+    const spk = cut.speaker === 'rival' ? actors.rival : actors.hero;
+    spk.visible = true; spk.position.set(0, Math.sin(t * 3.1) * 0.02, 0.2);
+    poseActor(spk, t, cut.expr || 'smug', mouth, cut.prop, 1);
+    if (ov.bubble) { ov.bubble.visible = true; ov.bubble.position.set(0.1, 2.65 + Math.sin(t * 4) * 0.03, 0.25); }
+    if (ov.board) { ov.board.visible = true; ov.board.position.set(-0.2, 0, -1.9); }
+    if (ov.card) { ov.card.visible = true; ov.card.position.set(0.15, 2.55, -0.5); }
+  }
+
+  updateParticles(dust, t);
+  post.render(scene, camera);
+};
+
+window.seek = function (t) { window.renderFrame(Math.round(t * FPS)); };
+window.ready = true;
+window.seek(0);
+</script>
+</body>
+</html>

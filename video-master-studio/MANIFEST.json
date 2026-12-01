@@ -1,11 +1,11 @@
 {
  "skill": "video-master-studio",
- "file_count": 1986,
+ "file_count": 1988,
  "counts": {
   "agent": 13,
   "core": 5,
-  "template": 204,
-  "script": 96,
+  "template": 205,
+  "script": 97,
   "engine": 4,
   "guide": 1655,
   "playbook": 9
@@ -128,8 +128,8 @@
    "kind": "core",
    "domain": "general",
    "title": "CLAUDE.md — Video Master Studio Adapter",
-   "preview": "# CLAUDE.md — Video Master Studio Adapter\n\n## Load before any video, animation, explainer or editing task\n1. [`SKILL.md`](SKILL.md) — router, craft laws, Eight-Gate System (§10), platform specs (§17).\n2. [`AGENTS.md`](AGENTS.md) — pipeline, file contract and failure protocol.\n3. [`PREFLIGHT.md`](PREFLIGHT.md) — binary checklist with a fix for every item.\n4. [`modules/viral/VIRAL.md`](modules/viral/VIRAL.md) — viral scoring, retention benchmarks, drop diagnosis.\n5. Turnkey engines (`engines/claude-animator/SKILL.md`, `engines/ultra-hybrid-shorts/SKILL.md`) when a turnkey pipeline fits, or the m",
-   "bytes": 2135
+   "preview": "# CLAUDE.md — Video Master Studio Adapter\n\n## Rule #1 — Golden Fast-Path (90% Token Savings, First-Try Pass)\nFor any 3D/2D-in-3D vertical Short (`ricks-toon` | `lowpoly-story` | `zack-cutaway` | `fern-doc`), **skip manual boilerplate**:\n1. `python -X utf8 scripts/one_shot_render.py --schema`\n2. Write ONE compact `spec.json`, then run `python -X utf8 scripts/one_shot_render.py spec.json --out-dir <dir>` (auto-passes G2, G4, G5, G6, G7 on Try #1).\n\n## Load only when writing bespoke custom pipelines\n1. [`SKILL.md`](SKILL.md) — router, craft laws, Eight-Gate System (§10), platform specs (§17).\n2. ",
+   "bytes": 2533
   },
   {
    "path": "engines/anim-hybrid/examples/hero_box.json",
@@ -1945,7 +1945,7 @@
    "domain": "general",
    "title": "Video Master Studio — Universal 2D & 3D Skill Index",
    "preview": "# Video Master Studio — Universal 2D & 3D Skill Index\n\n- **Indexed Files**: `1,985` (`MANIFEST.json` — `13` agents, `5` core docs, `4` turnkey engine docs, `9` domain playbooks, `1,654` domain/module guides, `96` scripts, `204` templates/configs)\n- **Quality system**: Eight-Gate System G1-G8 (SKILL.md §10) — every script ends with a `<NAME>: PASS|FAIL` line\n- **Turnkey Engines**: `3` (`engines/claude-animator/`, `engines/ultra-hybrid-shorts/`, `engines/anim-hybrid/`)\n- **Specialist Agents**: `13` (`agents/`)\n- **Domain Playbooks & Hubs**: `9` craft playbooks + `viral` + `creator-pipeline` (`yt",
-   "bytes": 8899
+   "bytes": 9123
   },
   {
    "path": "modules/2d-animation/cartoon-and-handdrawn.md",
@@ -14916,6 +14916,14 @@
    "bytes": 14572
   },
   {
+   "path": "scripts/one_shot_render.py",
+   "kind": "script",
+   "domain": "general",
+   "title": "one_shot_render.py",
+   "preview": "#!/usr/bin/env python3\n\"\"\"\none_shot_render.py — Zero-retry, single-command JSON -> verified viral 3D MP4 pipeline.\nEliminates 90% of token waste: write ONE ~45-line spec.json and get a 31-channel-grade\n1080x1920 MP4 passing G2 (align), G4 (stills), G5 (-14 LUFS), G6 (media QA) & G7 (viral gate) on Try #1.\n\nUsage:\n  python -X utf8 scripts/one_shot_render.py --schema\n  python -X utf8 scripts/one_shot_render.py --starter my_spec.json\n  python -X utf8 scripts/one_shot_render.py my_spec.json --out-dir projects/my-short\n\"\"\"\nfrom __future__ import annotations\n\nimport argparse\nimport json\nimport os\nim",
+   "bytes": 23914
+  },
+  {
    "path": "scripts/qa_check.py",
    "kind": "script",
    "domain": "general",
@@ -14969,7 +14977,7 @@
    "domain": "general",
    "title": "Video Master Studio — Unified Two-Tier Edition",
    "preview": "---\nname: video-master-studio\ndescription: \"Use for any video, animation, Short/long-form, 2D/3D/Blender/Three.js/Remotion/HyperFrames/Manim/FFmpeg render, YouTube packaging/hooks/retention, or anti-slop copywriting.\"\n---\n\n# Video Master Studio — Unified Two-Tier Edition\n\nOne **100% self-contained** master skill uniting two tiers: **(1) Turnkey Autonomous Engines** (`engines/claude-animator`, `engines/ultra-hybrid-shorts`, `engines/anim-hybrid`) and **(2) Consolidated Craft Playbooks, YouTube Creator Pipeline (`modules/creator-pipeline`, `modules/yt-*`), Copywriting/Humanizer/Motion Hub (`modu",
-   "bytes": 61819
+   "bytes": 62948
   },
   {
    "path": "templates/2d-animation/01_engine.js",
@@ -15274,6 +15282,14 @@
    "title": "12_07-lidar.js",
    "preview": "// styles/07-lidar.js (world 7): LiDAR survey look, three.js Points (additive soft discs) on cold near-black. KIT only (export `kit`): shader materials, height ramp teal -> yellow,\n// point-cloud builder (planes, floors, edges, cylinders, canvas-text points), door() as a cloud, hero() as a dense body of points sampled from ANY rig's surfaces, a radial scan\n// front (distance from the sensor: floor first, wall rippling out from the centre, seam flash), hearts/text/ringEdge in the same dots idiom. The door-story content is in scenes/door/lidar.js.\n// Camera = the voxel world's: horizontal, wall ",
    "bytes": 25047
+  },
+  {
+   "path": "templates/3d-threejs/one_shot_stage.html",
+   "kind": "template",
+   "domain": "3d-threejs",
+   "title": "one_shot_stage.html",
+   "preview": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n<title>Video Master Studio — One-Shot Stage</title>\n<style>\n  * { margin: 0; padding: 0; box-sizing: border-box; }\n  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #070b14; }\n  canvas { display: block; width: 1080px; height: 1920px; }\n</style>\n</head>\n<body>\n<canvas id=\"gl\" width=\"1080\" height=\"1920\"></canvas>\n<script type=\"module\">\nimport * as THREE from './node_modules/three/build/three.module.js';\nimport {\n  mulberry32, clamp, smoothstep, easeOutCubic,\n  makePaintedSkyDome, makeAsphaltPBR, makeWoodPlan",
+   "bytes": 14010
   },
   {
    "path": "templates/3d-threejs/studio_engine.mjs",

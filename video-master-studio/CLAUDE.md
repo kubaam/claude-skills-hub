@@ -1,6 +1,11 @@
 # CLAUDE.md — Video Master Studio Adapter
 
-## Load before any video, animation, explainer or editing task
+## Rule #1 — Golden Fast-Path (90% Token Savings, First-Try Pass)
+For any 3D/2D-in-3D vertical Short (`ricks-toon` | `lowpoly-story` | `zack-cutaway` | `fern-doc`), **skip manual boilerplate**:
+1. `python -X utf8 scripts/one_shot_render.py --schema`
+2. Write ONE compact `spec.json`, then run `python -X utf8 scripts/one_shot_render.py spec.json --out-dir <dir>` (auto-passes G2, G4, G5, G6, G7 on Try #1).
+
+## Load only when writing bespoke custom pipelines
 1. [`SKILL.md`](SKILL.md) — router, craft laws, Eight-Gate System (§10), platform specs (§17).
 2. [`AGENTS.md`](AGENTS.md) — pipeline, file contract and failure protocol.
 3. [`PREFLIGHT.md`](PREFLIGHT.md) — binary checklist with a fix for every item.

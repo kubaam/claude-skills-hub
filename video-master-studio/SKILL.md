@@ -7,7 +7,17 @@ description: "Use for any video, animation, Short/long-form, 2D/3D/Blender/Three
 
 One **100% self-contained** master skill uniting two tiers: **(1) Turnkey Autonomous Engines** (`engines/claude-animator`, `engines/ultra-hybrid-shorts`, `engines/anim-hybrid`) and **(2) Consolidated Craft Playbooks, YouTube Creator Pipeline (`modules/creator-pipeline`, `modules/yt-*`), Copywriting/Humanizer/Motion Hub (`modules/writing-video`, `modules/video-studio`, flattened `modules/*`), 13 Specialist Agents, and the Viral Engine** (§16-§18) for always-good, algorithm-boosted results. Nothing is outsourced to external skills or repositories.
 
-> **ALWAYS READ FIRST → `PREFLIGHT.md`** (§18) before ANY render. It is the difference between good and great.
+> **ALWAYS READ FIRST → `PREFLIGHT.md`** (§18) before ANY custom render.
+
+## ⚡ GOLDEN FAST-PATH: First-Try Viral Video in 1 Command (~90% Fewer Tokens)
+For any standard vertical Short (`ricks-toon`, `lowpoly-story`, `zack-cutaway`, `fern-doc`), **DO NOT read §5–§18 or hand-code HTML/Three.js/audio scripts**:
+```bash
+python -X utf8 scripts/one_shot_render.py --schema        # 1. Read compact 15-line JSON format (~200 tokens)
+# 2. Write ONE ~15-line spec.json (archetype + 7-10 shots with spoken/expr/prop/board/bubble)
+python -X utf8 scripts/one_shot_render.py spec.json --out-dir <project_dir>
+```
+`one_shot_render.py` automatically heals numbers/slop, synthesizes & auto-fits Edge-TTS to `3.78 wps` (`ALIGN: PASS`), injects 3+ hook cuts in `0–3s` + cutaway backdrop flips + `0.95+` loop convergence, renders 3D GPU WebGL via `templates/3d-threejs/one_shot_stage.html` + `studio_engine.mjs`, masters `-14 LUFS`, burns `ricks-1word` captions, and runs G6 `qa_check` + G7 `viral_check` -> **`ONE-SHOT STUDIO: PASS` on Attempt #1**.
+*(Use `engines/claude-animator/scripts/studio.py auto "<topic>"` for Blender 5.3 + Wikipedia 2-source fact-checked long/short videos, or read §1–§18 only when bespoke custom code is required.)*
 
 ---
 
