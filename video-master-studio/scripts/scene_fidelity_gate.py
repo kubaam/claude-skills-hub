@@ -280,7 +280,7 @@ def _analyze_json_scene(raw_code: str, sid: str) -> tuple[int, int, int, int, bo
         or "title" in sid.lower()
         or "card" in sid.lower()
     )
-    is_graphic_shot = kind_val in {"icon", "list", "counter", "chart", "versus", "table", "title", "polaroid"}
+    is_graphic_shot = kind_val in {"icon", "list", "counter", "chart", "versus", "table", "title", "polaroid", "skyline", "crowd"}
 
     props_list = obj.get("props") if isinstance(obj.get("props"), list) else []
     labels_list = obj.get("labels") if isinstance(obj.get("labels"), list) else []
@@ -295,27 +295,28 @@ def _analyze_json_scene(raw_code: str, sid: str) -> tuple[int, int, int, int, bo
     visual_fields = sum(
         1 for k in (
             "set", "shot", "calendar", "tag", "chart", "iris", "background",
-            "text", "stamp", "who", "lower_third", "left", "right", "value", "caption", "icon",
+            "text", "stamp", "who", "lower_third", "left", "right", "value", "caption", "icon", "bubble",
         )
         if obj.get(k)
     )
+    crowd_count = int(obj["count"]) if kind_val == "crowd" and isinstance(obj.get("count"), int) else 0
     prop_hits = (
         len(props_list) + len(labels_list) + len(chars_list) + len(actors_list)
         + len(elements_list) + len(icons_list) + len(items_list) + len(rows_list) + len(bars_list)
-        + visual_fields
+        + visual_fields + (2 if crowd_count >= 2 else 0)
     )
     if is_graphic_shot:
         # Graphic cards (`icon`, `counter`, `table`, `versus`, `list`, `chart`) pack fields inside items/icons/left/right.
         for lst in (icons_list, items_list, labels_list):
             prop_hits += sum(1 for el in lst if isinstance(el, dict))
-        for side_key in ("left", "right", "value"):
+        for side_key in ("left", "right", "value", "bubble"):
             if isinstance(obj.get(side_key), dict):
                 prop_hits += len(obj[side_key])
-    actor_count = len(chars_list) + len(actors_list) + (1 if obj.get("who") else 0)
+    actor_count = len(chars_list) + len(actors_list) + (1 if obj.get("who") else 0) + crowd_count
     for side_key in ("left", "right"):
         if isinstance(obj.get(side_key), dict) and obj[side_key].get("who"):
             actor_count += 1
-    if is_graphic_shot and kind_val != "versus":
+    if is_graphic_shot and kind_val not in {"versus", "crowd"}:
         is_card = True  # graphic cards (`counter`, `table`, `icon`, `chart`, `list`) do not require 2 puppets
 
     beats_count = sum(
