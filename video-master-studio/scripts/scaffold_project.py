@@ -204,34 +204,23 @@ ground.rotation.x = -Math.PI / 2;
 ground.receiveShadow = true;
 scene.add(ground);
 
+// Bespoke Story Scene Starter — replace the placeholder focal object below with
+// story-specific custom props, sets, and actors (never ship generic/premade stages).
+// For 3D stories, prefer Blender 5.3 (`engines/claude-animator/scripts/studio.py` or `templates/3d-blender/bespoke_blender_lib.py`).
+const focalGroup = new THREE.Group();
 let heroRig;
 if (ARCHETYPE === 'lowpoly-story') {{
   heroRig = makeLowPolyCharacter(THREE, {{ shirt: '#ea580c', hat: 'cap' }});
-  heroRig.position.set(0.15, 0, 0.25);
 }} else if (ARCHETYPE === 'zack-cutaway') {{
   heroRig = makeZackCutawayRig(THREE, {{ outerCol: '#dc2626', innerCol: '#38bdf8', radius: 0.88 }});
-  heroRig.position.set(0.05, 1.45, 0.2);
+  heroRig.position.set(0, 1.45, 0);
 }} else if (ARCHETYPE === 'fern-doc') {{
   heroRig = makeFernMannequin(THREE, {{ rimColor: '#38bdf8' }});
-  heroRig.position.set(-0.35, 0, 0.25);
-  const card = makeEvidenceCard3D(THREE, {{ title: 'CASE FILE', metric: '99.4%', sub: 'ANOMALY VERIFIED', width: 1.85 }});
-  card.position.set(0.25, 2.55, -0.4);
-  scene.add(card);
 }} else {{
-  heroRig = makeRicksToonActor(THREE, {{ shirt: '#22c55e', expr: 'smug', prop: 'cash', worldHeight: 2.25 }});
-  heroRig.position.set(-0.1, 0, 0.2);
-  const bubble = makeSpeechBubble3D(THREE, 'Wait, that works?!', {{ width: 1.75, tail: 'bottom-left' }});
-  bubble.position.set(0.15, 2.68, 0.25);
-  scene.add(bubble);
+  heroRig = makeRicksToonActor(THREE, {{ shirt: '#22c55e', expr: 'smug', worldHeight: 2.25 }});
 }}
-scene.add(heroRig);
-
-if (ARCHETYPE !== 'fern-doc') {{
-  const board = makeDiegeticBoard3D(THREE, {{ label: 'VERIFIED STAT', value: '10,000', sub: 'PROVEN METRIC', theme: ARCHETYPE === 'zack-cutaway' ? 'cyan' : 'navy', width: 1.65 }});
-  board.position.set(-0.32, 0.0, -1.9);
-  board.rotation.y = 0.22;
-  scene.add(board);
-}}
+focalGroup.add(heroRig);
+scene.add(focalGroup);
 
 const cone = makeLightCone(THREE, ARCHETYPE === 'fern-doc' ? '#38bdf8' : '#fde68a', 2.4, 6.0, 0.20);
 cone.position.set(0, 5.5, 0);

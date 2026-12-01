@@ -7,17 +7,17 @@ description: "Use for any video, animation, Short/long-form, 2D/3D/Blender/Three
 
 One **100% self-contained** master skill uniting two tiers: **(1) Turnkey Autonomous Engines** (`engines/claude-animator`, `engines/ultra-hybrid-shorts`, `engines/anim-hybrid`) and **(2) Consolidated Craft Playbooks, YouTube Creator Pipeline (`modules/creator-pipeline`, `modules/yt-*`), Copywriting/Humanizer/Motion Hub (`modules/writing-video`, `modules/video-studio`, flattened `modules/*`), 13 Specialist Agents, and the Viral Engine** (§16-§18) for always-good, algorithm-boosted results. Nothing is outsourced to external skills or repositories.
 
-> **ALWAYS READ FIRST → `PREFLIGHT.md`** (§18) before ANY custom render.
+> **ALWAYS READ FIRST → `PREFLIGHT.md`** (§18) before ANY render. **Quality > Token Saving. NEVER use premade scenes, generic stages, or cookie-cutter backgrounds.**
 
-## ⚡ GOLDEN FAST-PATH: First-Try Viral Video in 1 Command (~90% Fewer Tokens)
-For any standard vertical Short (`ricks-toon`, `lowpoly-story`, `zack-cutaway`, `fern-doc`), **DO NOT read §5–§18 or hand-code HTML/Three.js/audio scripts**:
-```bash
-python -X utf8 scripts/one_shot_render.py --schema        # 1. Read compact 15-line JSON format (~200 tokens)
-# 2. Write ONE ~15-line spec.json (archetype + 7-10 shots with spoken/expr/prop/board/bubble)
-python -X utf8 scripts/one_shot_render.py spec.json --out-dir <project_dir>
-```
-`one_shot_render.py` automatically heals numbers/slop, synthesizes & auto-fits Edge-TTS to `3.78 wps` (`ALIGN: PASS`), injects 3+ hook cuts in `0–3s` + cutaway backdrop flips + `0.95+` loop convergence, renders 3D GPU WebGL via `templates/3d-threejs/one_shot_stage.html` + `studio_engine.mjs`, masters `-14 LUFS`, burns `ricks-1word` captions, and runs G6 `qa_check` + G7 `viral_check` -> **`ONE-SHOT STUDIO: PASS` on Attempt #1**.
-*(Use `engines/claude-animator/scripts/studio.py auto "<topic>"` for Blender 5.3 + Wikipedia 2-source fact-checked long/short videos, or read §1–§18 only when bespoke custom code is required.)*
+## Quality-First & Smart Token Efficiency Protocol
+Every video's world, props, lighting, and staging MUST be authored specifically for its story. Save tokens ONLY on non-visual boilerplate and pre-render gates — **never** by cutting visual craft:
+1. **Pick the Highest-Visual-Ceiling Engine (Blender 5.3 RTX GPU first for 3D)**:
+   - **2D-in-Toon-3D Stories (`@RicksClips3000` / `@Lumiveils` / `@YouChangeHistory`)**: **`python -X utf8 engines/claude-animator/scripts/studio.py`** (bespoke per-story sets from 92 `bmesh` + `custom` multi-part builders, AO crease shading, Fresnel rim light, quality-normal 2.6 px hull ink, optical DOF) or **`engines/ultra-hybrid-shorts/code/`**.
+   - **Pure 3D Cutaways, Low-Poly Dioramas & Volumetric Noir (`@zackdfilms` / `@LowPolyShorts` / `@fern-tv`)**: **Headless Blender 5.3 `bpy`** importing **`templates/3d-blender/bespoke_blender_lib.py`** (Eevee Next raytracing/Fast GI, AgX, clearcoat/subsurface, beveled edges, boolean cross-sections, volumetric fog, real camera bokeh). Use Three.js (`templates/3d-threejs/studio_engine.mjs`) only for web/UI/chart hybrids.
+2. **Save Tokens Without Losing 1% Quality**:
+   - **Gate on Stills BEFORE Full Render**: Run `studio.py storyboard spec.json sheet.png` (or Blender `--stills` + `scripts/sheet.py`) and inspect the contact sheet once before rendering 1,000 frames.
+   - **Query Selectively**: Run `studio.py sets` / `studio.py schema` or `python -X utf8 scripts/query_skill.py "<topic>" --limit 5` instead of loading entire docs.
+   - **Non-Visual Post-Glue (`scripts/finish_render.py`)**: Once your bespoke Blender/code render outputs `work/video_muted.mp4`, run **one command** (`python -X utf8 scripts/finish_render.py --video-muted work/video_muted.mp4 --script input/script.txt --out-dir .`) to auto-fit VO (`ALIGN: PASS`), mix `-14 LUFS`, burn BT.709 captions, and verify G6 + G7.
 
 ---
 
@@ -88,9 +88,9 @@ All 31 audited channels collapse into **6 Master Archetypes** (measured targets:
 | Archetype | Reference Channels | Engine / `studio_engine.mjs` Builder | Key Visual Signature |
 |---|---|---|---|
 | `ricks-toon` | `@RicksClips3000` (32M), `@TheRealWhy-1` (14M), `@YouChangeHistory` (12M), `@QuirkyShift` (6.8M), `@HypotheticallyVid` (6.7M), `@Lumiveils` (3.3M), `@PigeonsClip` (2.5M), `@Celyxi`, `@Revilclipps` | `studio.py` / `ultra-hybrid-shorts` / `scaffold_project.py --archetype ricks-toon` (`makeRicksToonActor` + `makeSpeechBubble3D` + `makeDiegeticBoard3D`) | Warm-lit toon 3D sets (`ricks_day`), 2x cel 2D cast (`#201628` plum ink), speech bubbles on jabs, unlit number boards |
-| `zack-cutaway` | `@zackdfilms` (9.2M), `@nykentertain` (7.4M), `@zeckfelms` (5.2M), `@shirusekaii` (3.5M), `@sky3dfilms`, `@Uncoveringwhy` | `zach3d` / `--archetype zack-cutaway` (`makeZackCutawayRig`) | Glossy `clearcoat` 3D shells, dark `zack_studio` cyclorama (`contrast_std ~65`), glowing cross-section force arrows |
-| `lowpoly-story` | `@LowPolyShorts` (5.4M), `@herytstory` (2.1M), `@ethers-3d` (1.8M), `@hisytstory` (1.6M), `@kubefilms24`, `@cubedimensions` | `--archetype lowpoly-story` (`makeLowPolyCharacter`) | Faceted flat-shaded (`flatShading: true`) low-poly characters & props + warm GI bounce |
-| `fern-doc` | `@fern-tv` (11M), `@segmentzero` (4.3M) | `--archetype fern-doc` (`makeFernMannequin` + `makeEvidenceCard3D`) | `fern_noir` dark slate shadows (`contrast_std ~61`), teal/amber Fresnel rim shader, floating evidence cards |
+| `zack-cutaway` | `@zackdfilms` (9.2M), `@nykentertain` (7.4M), `@zeckfelms` (5.2M), `@shirusekaii` (3.5M), `@sky3dfilms`, `@Uncoveringwhy` | Blender 5.3 `bespoke_blender_lib.py` (`mat_glossy_cutaway`, `add_boolean_cutaway`) / `zach3d` | Glossy `clearcoat`/subsurface 3D shells, boolean cross-sections, `zack_cutaway` studio lighting (`contrast_std ~65`), real optical DOF |
+| `lowpoly-story` | `@LowPolyShorts` (5.4M), `@herytstory` (2.1M), `@ethers-3d` (1.8M), `@hisytstory` (1.6M), `@kubefilms24`, `@cubedimensions` | Blender 5.3 `bespoke_blender_lib.py` (`mat_lowpoly_bevel`, `apply_bevel`) / bespoke `bpy` | Tactile beveled low-poly characters & story dioramas + warm GI bounce (`lowpoly_sun`) |
+| `fern-doc` | `@fern-tv` (11M), `@segmentzero` (4.3M) | Blender 5.3 `bespoke_blender_lib.py` (`mat_fern_fresnel`, `volumetric_density=0.015`) | `fern_noir` volumetric god-rays (`contrast_std ~61`), Fresnel rim shader, bespoke 3D evidence rooms |
 | `paint-2d` | `@Japanimationz` (10M), `@tony_animations` (3.5M), `@ThePaintExplainer` (2.4M), `@SimplePaintOfficial` (1.2M), `@That-StickmanExplains`, `@StykAnimate`, `@RicoAnimations` | `stick2d` / `stickman-director` / `p5brush` / `2d-canvas` | High-saturation (`sat ~165`) bold 2D silhouettes, rapid pose snaps, clean strokes |
 | `archival-edit` | `@Timeless_Momentz` (19M) | `modules/editing-ffmpeg/PLAYBOOK.md` | Real footage + bold kinetic inserts (reference contrast) |
 
@@ -108,8 +108,9 @@ All 31 audited channels collapse into **6 Master Archetypes** (measured targets:
 4. **Anti-Slideshow & Frame-0 Rule**: Frame 0 must show the concrete visual subject/action. Never hold an unchanged picture `> 4.0 s` on vertical (`> 9 s` long-form) — measured by `viral_check.py`; target a cut/event every `2–3.5 s`. Apply continuous subtle camera drift (`3–9%` push-in/pan) or secondary environmental motion.
 5. **Safe Zones (`1080x1920` Vertical 9:16)**: Top `y >= 220 px`, bottom `y <= 1500 px` (caption baseline `y = 1320–1420 px`), right `x <= 930 px`, left `x >= 60 px`.
 6. **Evidence Before Completion**: All eight gates G1-G8 (§10) must log PASS in `gate_log.md` — at minimum G4 (`scripts/sheet.py`), G5 (`scripts/audio_studio.py` → `AUDIO: PASS`), G6 (`scripts/qa_check.py` → `QA GATE: PASS`) and G7 (`scripts/viral_check.py` → `VIRAL GATE: PASS`) — before declaring any render ready. No exceptions.
-7. **Anti-Cheap-Art / Anti-Snowman-Primitive Floor**:
-   - **Zero Snowman Primitives**: Strictly FORBID raw smooth `SphereGeometry` + `CylinderGeometry` stick-dolls. Use `engines/claude-animator/scripts/studio.py` (Blender 5.3 + 92 kit props), `engines/ultra-hybrid-shorts`, GLB kits, or `studio_engine.mjs` archetype rigs (`makeRicksToonActor`, `makeLowPolyCharacter`, `makeZackCutawayRig`, `makeFernMannequin`).
+7. **Anti-Cheap-Art / Zero Premade Stages / Zero Snowman Primitives**:
+   - **NEVER Premade Scenes or Generic Stage Reuse**: Every video's 3D world, props, lighting, and staging MUST be authored specifically for that story. Never drop characters onto a generic reused street/box template.
+   - **Zero Snowman Primitives**: Strictly FORBID raw smooth `SphereGeometry` + `CylinderGeometry` stick-dolls. Use Blender 5.3 (`engines/claude-animator/scripts/studio.py` + 92 `bmesh` builders, or `templates/3d-blender/bespoke_blender_lib.py` with bevels/clearcoat/subsurface/volumetrics) or `engines/ultra-hybrid-shorts` / GLB kits.
    - Never ship untextured flat-color 3D primitives. Every surface must carry PBR maps + `scene.environment` reflections + `PCFSoftShadowMap`; aim for `contrast_std >= 50` (matching the 31-channel leaders) and `hero = 40–70%` of frame height in CU/MCU shots.
    - Use **unlit/self-lit** `makeDiegeticBoard3D` for odd numbers (`10,000`, `$80 -> $40`) so sunlight never washes text grey, and `makeSpeechBubble3D` (`<= 14 words`) on spoken mocking quotes.
    - Three.js renders MUST use `StudioPostFX` (HalfFloat MSAA -> Bloom -> ACES Filmic -> Split-Tone Grade -> Vignette -> Grain, plus optional `inkStrength` & `dofBlur`).

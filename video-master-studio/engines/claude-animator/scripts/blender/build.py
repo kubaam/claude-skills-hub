@@ -183,21 +183,43 @@ def _mix_rgb(nt: bpy.types.NodeTree, fac: bpy.types.NodeSocket | float, a: bpy.t
 
 def toon_finish(m: bpy.types.Material, nt: bpy.types.NodeTree, albedo: bpy.types.NodeSocket,
                 emission: bpy.types.NodeSocket | None = None, fog: bool = True, sparkle: float = 0.0) -> bpy.types.Material:
-    """Two-step toon light: incoming light (sun + sky, with shadows) -> shade/lit ramp -> x albedo -> fog -> emission."""
+    """Two-step toon light: incoming light (sun + sky, with shadows) x crease AO -> shade/lit ramp -> x albedo -> rim -> fog -> emission."""
     lit, shade = WORLD["lit"], WORLD["shade"]
     dif = nt.nodes.new("ShaderNodeBsdfDiffuse")
     s2r = nt.nodes.new("ShaderNodeShaderToRGB")
     nt.links.new(dif.outputs[0], s2r.inputs[0])
     bw = nt.nodes.new("ShaderNodeRGBToBW")
     nt.links.new(s2r.outputs["Color"], bw.inputs[0])
+
+    # Grounded contact/crease shading via Ambient Occlusion (0.58 + 0.42 * AO)
+    ao = nt.nodes.new("ShaderNodeAmbientOcclusion")
+    ao.samples = 8
+    ao.only_local = False
+    ao.inputs["Distance"].default_value = 0.55
+    ao_mul = _math(nt, "MULTIPLY", ao.outputs["AO"], 0.42)
+    ao_scaled = _math(nt, "ADD", ao_mul, 0.58)
+    lit_in = _math(nt, "MULTIPLY", bw.outputs[0], ao_scaled)
+
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.interpolation = "EASE"
     e0, e1 = ramp.color_ramp.elements[0], ramp.color_ramp.elements[1]
     e0.position, e1.position = 0.16, 0.30
     e0.color = (*shade, 1.0)  # type: ignore[assignment]
     e1.color = (*lit, 1.0)  # type: ignore[assignment]
-    nt.links.new(bw.outputs[0], ramp.inputs["Fac"])
+    nt.links.new(lit_in, ramp.inputs["Fac"])
     col = _mix_rgb(nt, 1.0, albedo, ramp.outputs["Color"], "MULTIPLY")
+
+    # Subtle horizon-tinted Fresnel rim highlight on silhouettes
+    lw = nt.nodes.new("ShaderNodeLayerWeight")
+    lw.inputs["Blend"].default_value = 0.25
+    rim_mr = nt.nodes.new("ShaderNodeMapRange")
+    rim_mr.interpolation_type = "SMOOTHSTEP"
+    rim_mr.inputs["From Min"].default_value = 0.72
+    rim_mr.inputs["From Max"].default_value = 0.94
+    rim_mr.inputs["To Max"].default_value = 0.22
+    nt.links.new(lw.outputs["Facing"], rim_mr.inputs["Value"])
+    col = _mix_rgb(nt, rim_mr.outputs["Result"], col, lin(str(WORLD["horizon"])), "ADD")
+
     if sparkle > 0:  # glints: tight specular sparkle, "the world sparkles"
         gl = nt.nodes.new("ShaderNodeBsdfGlossy")
         gl.inputs["Roughness"].default_value = 0.08
@@ -1306,9 +1328,10 @@ def setup_render(plan: dict, out_dir: Path) -> None:
     sc.frame_start = 1
     sc.frame_end = int(plan["frame_count"])
     ee = sc.eevee
-    for attr, val in (("taa_render_samples", 32 if final else 12), ("use_shadows", True),
-                      ("shadow_ray_count", 2 if final else 1), ("shadow_step_count", 6 if final else 3),
-                      ("use_raytracing", False)):
+    for attr, val in (("taa_render_samples", 32 if final else 20), ("use_shadows", True),
+                      ("shadow_ray_count", 2 if final else 1), ("shadow_step_count", 6 if final else 4),
+                      ("use_fast_gi", True), ("fast_gi_method", "AMBIENT_OCCLUSION"),
+                      ("fast_gi_resolution", "0.5"), ("use_raytracing", False)):
         if hasattr(ee, attr):
             try:
                 setattr(ee, attr, val)
@@ -1373,6 +1396,8 @@ def hull_ink(plan: dict, px: float = INK_PX) -> list[Shell]:
         mod.use_rim = False
         mod.material_offset = len(ob.data.materials) - 1
         mod.use_even_offset = True
+        if hasattr(mod, "use_quality_normals"):
+            mod.use_quality_normals = True
         shells.append((mod, centre, scale))
     return shells
 

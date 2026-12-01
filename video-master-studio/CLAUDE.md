@@ -1,11 +1,10 @@
 # CLAUDE.md — Video Master Studio Adapter
 
-## Rule #1 — Golden Fast-Path (90% Token Savings, First-Try Pass)
-For any 3D/2D-in-3D vertical Short (`ricks-toon` | `lowpoly-story` | `zack-cutaway` | `fern-doc`), **skip manual boilerplate**:
-1. `python -X utf8 scripts/one_shot_render.py --schema`
-2. Write ONE compact `spec.json`, then run `python -X utf8 scripts/one_shot_render.py spec.json --out-dir <dir>` (auto-passes G2, G4, G5, G6, G7 on Try #1).
+## Rule #1 — Quality > Token Saving (Never Premade Visuals)
+- **Never use premade scenes, generic stages, or cheap primitive placeholders.** Author bespoke per-story 3D worlds in **Blender 5.3** (`engines/claude-animator/scripts/studio.py` for 2D-in-Toon-3D, or `templates/3d-blender/bespoke_blender_lib.py` for pure 3D cutaways/low-poly/noir) or `engines/ultra-hybrid-shorts`.
+- **Save tokens only without losing quality**: inspect 6–10 pre-render stills (`studio.py storyboard` / `sheet.py`) BEFORE full render, query docs selectively (`query_skill.py`), and automate non-visual audio/caption/QA glue with `scripts/finish_render.py`.
 
-## Load only when writing bespoke custom pipelines
+## Load before any custom video, animation, explainer or editing task
 1. [`SKILL.md`](SKILL.md) — router, craft laws, Eight-Gate System (§10), platform specs (§17).
 2. [`AGENTS.md`](AGENTS.md) — pipeline, file contract and failure protocol.
 3. [`PREFLIGHT.md`](PREFLIGHT.md) — binary checklist with a fix for every item.

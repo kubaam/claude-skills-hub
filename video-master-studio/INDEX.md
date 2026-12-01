@@ -8,7 +8,8 @@
 - **Instant CLI Search**: `python -X utf8 scripts/query_skill.py "<keywords>" [--domain <dom>] [--snippet] [--limit N]` (live scan; falls back from a stale `MANIFEST.json` automatically)
 
 ## Universal Entrypoints
-- [`scripts/one_shot_render.py`](scripts/one_shot_render.py) — **⚡ Golden Fast-Path**: 1-command JSON → verified MP4 (`ALIGN: PASS`, `-14 LUFS`, `QA GATE: PASS`, `VIRAL GATE: PASS` on Try #1; `--schema` / `--starter`)
+- [`scripts/finish_render.py`](scripts/finish_render.py) — Non-visual post-production finisher (`ALIGN: PASS` + `-14 LUFS` + BT.709 captions + `QA GATE: PASS` + `VIRAL GATE: PASS` on any bespoke `video_muted.mp4`)
+- [`templates/3d-blender/bespoke_blender_lib.py`](templates/3d-blender/bespoke_blender_lib.py) — **Pure-3D Blender 5.3 Toolkit** (Eevee Next raytracing/Fast GI, AgX, clearcoat/subsurface, bevels, boolean cutaways, volumetric noir, optical DOF)
 - [`SKILL.md`](SKILL.md) — Master decision router, 2D/3D craft laws, prompts, technical recipes, QA gates & **Viral Mechanics (§16-§18)**
 - [`PREFLIGHT.md`](PREFLIGHT.md) — **Always-good-results 5-stage binary checklist** (every item PASS/FAIL with a → Fix) + emergency fixes
 - [`modules/viral/VIRAL.md`](modules/viral/VIRAL.md) — **Viral Engine**: 5-signal scoring rubric, retention benchmarks, pattern interrupts, share/comment/thumbnail engineering

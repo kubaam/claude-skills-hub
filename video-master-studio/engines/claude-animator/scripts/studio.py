@@ -41,6 +41,20 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+# Auto-relaunch into the ready venv when invoked from system python lacking scipy/edge_tts/PIL
+if not os.environ.get("STICKSTUDIO_NO_VENV"):
+    try:
+        import PIL, numpy, scipy, edge_tts  # noqa: F401
+    except ImportError:
+        _home = Path.home()
+        for _vp in (
+            _home / "Desktop" / "chackere" / "!_AI" / "nOTERINO" / ".venv" / "Scripts" / "python.exe",
+            _home / "Desktop" / "chackere" / "!_AI" / "nenoter" / ".venv" / "Scripts" / "python.exe",
+        ):
+            if _vp.is_file() and Path(sys.executable).resolve() != _vp.resolve():
+                _env = dict(os.environ, STICKSTUDIO_NO_VENV="1")
+                raise SystemExit(subprocess.call([str(_vp), "-X", "utf8", str(Path(__file__).resolve()), *sys.argv[1:]], env=_env))
+
 SCRIPTS = Path(__file__).resolve().parent
 ROOT = SCRIPTS.parent
 EXAMPLES = ROOT / "examples"

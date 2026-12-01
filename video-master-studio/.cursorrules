@@ -1,5 +1,5 @@
 # Video Master Studio — Universal AI Video & Animation Rules
-0. GOLDEN FAST-PATH (default for vertical 3D/toon Shorts): run `python -X utf8 scripts/one_shot_render.py --schema`, write one compact `spec.json`, and run `python -X utf8 scripts/one_shot_render.py spec.json --out-dir <dir>` to pass G2-G7 on the first try with ~90% fewer tokens.
+0. QUALITY > TOKEN SAVING: NEVER use premade scenes, generic stage templates, or smooth primitive snowmen. Author bespoke per-story visuals in Blender 5.3 (`engines/claude-animator/scripts/studio.py` or `templates/3d-blender/bespoke_blender_lib.py`). Save tokens only via pre-render stills (`storyboard`/`sheet.py`), selective `query_skill.py` lookups, and `scripts/finish_render.py` for non-visual audio/caption/QA finishing.
 1. For bespoke/custom work only: read SKILL.md, AGENTS.md, PREFLIGHT.md and modules/viral/VIRAL.md first; check turnkey engines (engines/claude-animator, engines/ultra-hybrid-shorts) or the matching agents/NN-*.md + modules/<domain>/PLAYBOOK.md (and modules/writing-video for copy/humanizer/motion). Score ideas with the 5-Signal Viral Score (>= 12/20 before scripting = G1).
 2. Query domain guides & templates on demand: python -X utf8 scripts/query_skill.py "<query>" --snippet
 3. Never use Math.random(), Date.now(), requestAnimationFrame, setTimeout or CSS transitions in frame-rendered video (G3).

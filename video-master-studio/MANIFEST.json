@@ -128,8 +128,8 @@
    "kind": "core",
    "domain": "general",
    "title": "CLAUDE.md — Video Master Studio Adapter",
-   "preview": "# CLAUDE.md — Video Master Studio Adapter\n\n## Rule #1 — Golden Fast-Path (90% Token Savings, First-Try Pass)\nFor any 3D/2D-in-3D vertical Short (`ricks-toon` | `lowpoly-story` | `zack-cutaway` | `fern-doc`), **skip manual boilerplate**:\n1. `python -X utf8 scripts/one_shot_render.py --schema`\n2. Write ONE compact `spec.json`, then run `python -X utf8 scripts/one_shot_render.py spec.json --out-dir <dir>` (auto-passes G2, G4, G5, G6, G7 on Try #1).\n\n## Load only when writing bespoke custom pipelines\n1. [`SKILL.md`](SKILL.md) — router, craft laws, Eight-Gate System (§10), platform specs (§17).\n2. ",
-   "bytes": 2533
+   "preview": "# CLAUDE.md — Video Master Studio Adapter\n\n## Rule #1 — Quality > Token Saving (Never Premade Visuals)\n- **Never use premade scenes, generic stages, or cheap primitive placeholders.** Author bespoke per-story 3D worlds in **Blender 5.3** (`engines/claude-animator/scripts/studio.py` for 2D-in-Toon-3D, or `templates/3d-blender/bespoke_blender_lib.py` for pure 3D cutaways/low-poly/noir) or `engines/ultra-hybrid-shorts`.\n- **Save tokens only without losing quality**: inspect 6–10 pre-render stills (`studio.py storyboard` / `sheet.py`) BEFORE full render, query docs selectively (`query_skill.py`), ",
+   "bytes": 2783
   },
   {
    "path": "engines/anim-hybrid/examples/hero_box.json",
@@ -689,7 +689,7 @@
    "domain": "claude-animator",
    "title": "build.py",
    "preview": "\"\"\"Runs INSIDE Blender. Builds a toon-shaded 3D world with 2D character cards, purely from code, and renders it.\n\n    blender -b --factory-startup -noaudio -P build.py -- PLAN.json OUT_DIR [--stills 1,40,80] [--blend out.blend]\n\nPLAN.json comes from stickstudio.blender (host side). Every mesh, material, sky and light is generated here; the\ncharacters are RGBA card sequences drawn by stickstudio.figure (light-following shading baked in). Animation is\napplied by a frame_change_pre handler that reads per-frame arrays from the plan (sub-frames interpolated for motion\nblur), so the same code works ",
-   "bytes": 80177
+   "bytes": 81368
   },
   {
    "path": "engines/claude-animator/scripts/blender/kit_props.py",
@@ -1041,7 +1041,7 @@
    "domain": "claude-animator",
    "title": "studio.py",
    "preview": "#!/usr/bin/env python3\n\"\"\"stickstudio CLI: one entry point for narrated cartoon Shorts made entirely from code.\n\n    python -X utf8 scripts/studio.py <command> [args]\n\nCommands\n  doctor                       check Python deps, ffmpeg/ffprobe, Blender, GPU, fonts, write access\n  schema [--json]              print the film schema path (or its JSON)\n  new OUT.json [--template T]  write a complete, gate-passing starter spec (story | explainer | whatif)\n  validate SPEC [--voice]      schema + references + script/shot lint + hook/script retention scores\n  direct SPEC [-o OUT]         write the reten",
-   "bytes": 40483
+   "bytes": 41273
   },
   {
    "path": "engines/claude-animator/SKILL.md",
@@ -1945,7 +1945,7 @@
    "domain": "general",
    "title": "Video Master Studio — Universal 2D & 3D Skill Index",
    "preview": "# Video Master Studio — Universal 2D & 3D Skill Index\n\n- **Indexed Files**: `1,985` (`MANIFEST.json` — `13` agents, `5` core docs, `4` turnkey engine docs, `9` domain playbooks, `1,654` domain/module guides, `96` scripts, `204` templates/configs)\n- **Quality system**: Eight-Gate System G1-G8 (SKILL.md §10) — every script ends with a `<NAME>: PASS|FAIL` line\n- **Turnkey Engines**: `3` (`engines/claude-animator/`, `engines/ultra-hybrid-shorts/`, `engines/anim-hybrid/`)\n- **Specialist Agents**: `13` (`agents/`)\n- **Domain Playbooks & Hubs**: `9` craft playbooks + `viral` + `creator-pipeline` (`yt",
-   "bytes": 9123
+   "bytes": 9361
   },
   {
    "path": "modules/2d-animation/cartoon-and-handdrawn.md",
@@ -14889,7 +14889,7 @@
    "domain": "general",
    "title": "PREFLIGHT.md — Always-Good-Results Checklist",
    "preview": "# PREFLIGHT.md — Always-Good-Results Checklist\n\n> Run every section relevant to your current stage. Every item is **binary**: it either meets the stated PASS criterion or it FAILS — there is no \"mostly\".\n> Each item names its **→ Fix** (the remediation) and the gate it belongs to (G1-G8, SKILL.md §10). A stage is complete only when every item is PASS and logged in `gate_log.md` as `<gate>: PASS (<measured value>)`.\n> Never declare anything done based on intent — only on evidence (a script's `PASS` line, a measured number, a reviewed still).\n\n## Contents\n- Stage 1: Idea Pre-Flight (G1, before s",
-   "bytes": 21558
+   "bytes": 21585
   },
   {
    "path": "scripts/align_script.py",
@@ -14916,12 +14916,12 @@
    "bytes": 14572
   },
   {
-   "path": "scripts/one_shot_render.py",
+   "path": "scripts/finish_render.py",
    "kind": "script",
    "domain": "general",
-   "title": "one_shot_render.py",
-   "preview": "#!/usr/bin/env python3\n\"\"\"\none_shot_render.py — Zero-retry, single-command JSON -> verified viral 3D MP4 pipeline.\nEliminates 90% of token waste: write ONE ~45-line spec.json and get a 31-channel-grade\n1080x1920 MP4 passing G2 (align), G4 (stills), G5 (-14 LUFS), G6 (media QA) & G7 (viral gate) on Try #1.\n\nUsage:\n  python -X utf8 scripts/one_shot_render.py --schema\n  python -X utf8 scripts/one_shot_render.py --starter my_spec.json\n  python -X utf8 scripts/one_shot_render.py my_spec.json --out-dir projects/my-short\n\"\"\"\nfrom __future__ import annotations\n\nimport argparse\nimport json\nimport os\nim",
-   "bytes": 23914
+   "title": "finish_render.py",
+   "preview": "#!/usr/bin/env python3\n\"\"\"\nfinish_render.py — Pure non-visual post-production finisher for bespoke 3D/2D renders.\nTakes a bespoke muted render (--video-muted) + --script (or --vo), then runs:\n  1. Edge-TTS synthesis (if --vo omitted) + silence clamp + wps fit -> G2 align_script.py (ALIGN: PASS)\n  2. Audio master (-14.0 LUFS, <= -1.0 dBTP) via audio_studio.py mix (AUDIO: PASS)\n  3. Safe-zone BT.709 caption burn via captions_burn.py (CAPTIONS: PASS)\n  4. Media QA (G6 qa_check.py) + Viral Gate (G7 viral_check.py) -> FINISH: PASS\n\nZero premade scenes or visuals: 100% of visual craft stays bespoke ",
+   "bytes": 11168
   },
   {
    "path": "scripts/qa_check.py",
@@ -14945,7 +14945,7 @@
    "domain": "general",
    "title": "scaffold_project.py",
    "preview": "#!/usr/bin/env python3\n\"\"\"\nScaffold a 100% self-contained, deterministic video project directory\n(config.json, shots.json retention skeleton, bible.md, index.html with window.seek(t), render.mjs,\npackage.json, README.md with every gate command). Engines: 3d-studio (three.js) and 2d-canvas.\nBoth renderers write work/video_muted.mp4 (H.264, yuv420p, BT.709, faststart).\n\nUsage:\n  python scripts/scaffold_project.py projects/octopus --platform shorts --engine 2d-canvas --duration 30\n\"\"\"\n\nimport argparse\nimport json\nimport sys\nfrom pathlib import Path\n\nINDEX_HTML_TEMPLATE = \"\"\"<!DOCTYPE html>\n<html ",
-   "bytes": 24898
+   "bytes": 24477
   },
   {
    "path": "scripts/sheet.py",
@@ -14977,7 +14977,7 @@
    "domain": "general",
    "title": "Video Master Studio — Unified Two-Tier Edition",
    "preview": "---\nname: video-master-studio\ndescription: \"Use for any video, animation, Short/long-form, 2D/3D/Blender/Three.js/Remotion/HyperFrames/Manim/FFmpeg render, YouTube packaging/hooks/retention, or anti-slop copywriting.\"\n---\n\n# Video Master Studio — Unified Two-Tier Edition\n\nOne **100% self-contained** master skill uniting two tiers: **(1) Turnkey Autonomous Engines** (`engines/claude-animator`, `engines/ultra-hybrid-shorts`, `engines/anim-hybrid`) and **(2) Consolidated Craft Playbooks, YouTube Creator Pipeline (`modules/creator-pipeline`, `modules/yt-*`), Copywriting/Humanizer/Motion Hub (`modu",
-   "bytes": 62948
+   "bytes": 64060
   },
   {
    "path": "templates/2d-animation/01_engine.js",
@@ -15180,6 +15180,14 @@
    "bytes": 24507
   },
   {
+   "path": "templates/3d-blender/bespoke_blender_lib.py",
+   "kind": "template",
+   "domain": "3d-blender",
+   "title": "bespoke_blender_lib.py",
+   "preview": "\"\"\"\nbespoke_blender_lib.py — Pure-3D Blender 4.x / 5.3 shader, lighting, bevel, boolean cutaway & camera DOF toolkit.\n\nNOT a premade scene or reusable stage: every video script authored with this library\ncreates its own bespoke story world, props, architecture, and choreography in bpy,\nreusing only clean rendering plumbing (saves boilerplate tokens without capping visual quality).\n\nCompatible with Blender 5.3 Eevee Next (raytracing + Fast GI) and Cycles.\n\"\"\"\nfrom __future__ import annotations\n\nimport math\nfrom typing import Sequence\n\nimport bpy\nfrom mathutils import Vector\n\n\ndef srgb_to_linear",
+   "bytes": 10696
+  },
+  {
    "path": "templates/3d-blender/TEMPLATES.md",
    "kind": "template",
    "domain": "3d-blender",
@@ -15282,14 +15290,6 @@
    "title": "12_07-lidar.js",
    "preview": "// styles/07-lidar.js (world 7): LiDAR survey look, three.js Points (additive soft discs) on cold near-black. KIT only (export `kit`): shader materials, height ramp teal -> yellow,\n// point-cloud builder (planes, floors, edges, cylinders, canvas-text points), door() as a cloud, hero() as a dense body of points sampled from ANY rig's surfaces, a radial scan\n// front (distance from the sensor: floor first, wall rippling out from the centre, seam flash), hearts/text/ringEdge in the same dots idiom. The door-story content is in scenes/door/lidar.js.\n// Camera = the voxel world's: horizontal, wall ",
    "bytes": 25047
-  },
-  {
-   "path": "templates/3d-threejs/one_shot_stage.html",
-   "kind": "template",
-   "domain": "3d-threejs",
-   "title": "one_shot_stage.html",
-   "preview": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n<title>Video Master Studio — One-Shot Stage</title>\n<style>\n  * { margin: 0; padding: 0; box-sizing: border-box; }\n  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #070b14; }\n  canvas { display: block; width: 1080px; height: 1920px; }\n</style>\n</head>\n<body>\n<canvas id=\"gl\" width=\"1080\" height=\"1920\"></canvas>\n<script type=\"module\">\nimport * as THREE from './node_modules/three/build/three.module.js';\nimport {\n  mulberry32, clamp, smoothstep, easeOutCubic,\n  makePaintedSkyDome, makeAsphaltPBR, makeWoodPlan",
-   "bytes": 14010
   },
   {
    "path": "templates/3d-threejs/studio_engine.mjs",
