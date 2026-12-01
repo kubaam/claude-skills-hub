@@ -1,6 +1,6 @@
 ---
 name: block-pipeline
-description: Use for any multi-step change (rename + migration, audit + UI fix, refactors, features with 2+ parts). Runs work as blocks in the main thread, each with its own test and commit, tracked in .claude/blocks.md so state survives auto-compact; a Stop hook continues to the next pending block automatically. No subagents unless the user asks.
+description: Use for any multi-step change (rename + migration, audit + UI fix, refactors, features with 2+ parts). Coordinates block tracking and commits in .claude/blocks.md so state survives auto-compact; a Stop hook continues to the next pending block automatically. Use specialized subagents, MCP connectors, and CLI tools inside blocks whenever they fit.
 ---
 
 # Block pipeline
@@ -15,7 +15,7 @@ Write `<repo>/.claude/blocks.md`:
 ```
 Rules: one block = one commit = one test that fails before and passes after. Order by dependency; risky/data-migration blocks first after a backup/migration test. Max ~10 blocks; split bigger ones. Pick the order yourself, never ask.
 
-## 2. Run each block (main thread, no subagents unless the user asks)
+## 2. Run each block (coordinate in `.claude/blocks.md`; use subagents, MCP connectors & CLI tools when helpful)
 For the first `- [ ]` line:
 1. Read only what the block needs (serena symbols / code-review-graph first, offset/limit reads, RTK-compressed shell).
 2. Write or extend the test, implement, run the test + the repo's existing suite/lint/typecheck.

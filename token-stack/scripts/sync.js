@@ -391,7 +391,7 @@ function parseFrontmatter(text) {
 
 function mapToolsToAgy(claudeTools, disallowedTools) {
   const disallowed = new Set(Array.isArray(disallowedTools) ? disallowedTools : []);
-  const mapped = new Set();
+  const mapped = new Set(["read_file", "search_web", "call_mcp_tool"]);
   const list = Array.isArray(claudeTools) && claudeTools.length ? claudeTools : ["Read", "Edit", "Write", "Bash"];
   for (const t of list) {
     if (disallowed.has(t)) continue;
@@ -399,10 +399,16 @@ function mapToolsToAgy(claudeTools, disallowedTools) {
     if (Array.isArray(m)) m.forEach((x) => mapped.add(x));
     else if (m) mapped.add(m);
   }
+  if (!disallowed.has("Write") && !disallowed.has("Edit") && !disallowed.has("MultiEdit")) {
+    if (list.includes("Write") || list.includes("Edit")) {
+      mapped.add("edit_file");
+      mapped.add("write_file");
+      mapped.add("run_command");
+      mapped.add("manage_task");
+    }
+  }
   if (disallowed.has("Write")) mapped.delete("write_file");
   if (disallowed.has("Edit") || disallowed.has("MultiEdit")) mapped.delete("edit_file");
-  if (!mapped.size) mapped.add("read_file");
-  mapped.add("call_mcp_tool");
   return [...mapped];
 }
 

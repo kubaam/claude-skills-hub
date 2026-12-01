@@ -12,7 +12,8 @@ Shared tree: `~/.claude/skills` (Claude Code) = `~/.gemini/config/skills` (junct
 1. Classify request into lanes below. Multi-step playbook → load it.
 2. Else load hub `SKILL.md` + module from its table. Lane unclear → grep `INDEX.md`.
 3. Always-on: `engineering-discipline`, `delegate`, `task-observer`.
-4. Never ask user which skill; never narrate.
+4. Always invoke matching specialized subagents (parallel when independent), MCP connectors, and `cli-tools` whenever they fit the task.
+5. Never ask user which skill; never narrate.
 
 ## Lanes
 

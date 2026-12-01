@@ -159,7 +159,7 @@ Use for multi-phase projects with fewer tokens: product plans, CEO/eng reviews, 
 
 ## `block-pipeline`
 
-Use for any multi-step change (rename + migration, audit + UI fix, refactors, features with 2+ parts). Runs work as blocks in the main thread, each with its own test and commit, tracked in .claude/blocks.md so state survives auto-compact; a Stop hook continues to the next pending block automatically. No subagents unless the user asks.
+Use for any multi-step change (rename + migration, audit + UI fix, refactors, features with 2+ parts). Coordinates block tracking and commits in .claude/blocks.md so state survives auto-compact; a Stop hook continues to the next pending block automatically. Use specialized subagents, MCP connectors, and CLI tools inside blocks whenever they fit.
 
 ## `cli-tools`
 
