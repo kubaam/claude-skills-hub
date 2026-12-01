@@ -973,7 +973,7 @@ Use for Unity 6.3 LTS C# gameplay scripts: MonoBehaviour lifecycle, serializatio
 
 ## `video-master-studio`
 
-Use for any video, animation, Short/long-form, 2D/3D/Blender/Three.js/Remotion/HyperFrames/Manim/FFmpeg render, YouTube packaging/hooks/retention, or anti-slop copywriting.
+Use for any video/animation (Short/long, 2D/3D/Blender/Three.js/Remotion/HyperFrames/Manim/FFmpeg), YouTube packaging/hooks/retention, anti-slop copy, or YT factory content refill (/factory-run).
 
 | Module (`video-master-studio/modules/<m>/SKILL.md`) | Use for |
 |---|---|

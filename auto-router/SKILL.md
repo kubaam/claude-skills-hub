@@ -33,6 +33,7 @@ Shared tree: `~/.claude/skills` (Claude Code) = `~/.gemini/config/skills` (junct
 | Copy/marketing/video/ffmpeg/animation | `video-master-studio` (`modules/humanizer`, `modules/copywriting`, `engines/*`) |
 | SEO/schema/CWV | `seo` |
 | YouTube / hooks / retention / packaging | `video-master-studio` (`modules/creator-pipeline`, `modules/yt-*`) |
+| YT factory / refill content / fill the runway / /factory-run | `video-master-studio` + `factory-run` (`uzvicneplsnotere\.agents\skills\factory-run\SKILL.md`) |
 | Instagram | `instagram` or `video-master-studio` |
 | Codebase/diff/research | `research-understanding` |
 | Large repo/graphify-out | `graphify` |

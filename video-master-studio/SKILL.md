@@ -1,6 +1,6 @@
 ---
 name: video-master-studio
-description: "Use for any video, animation, Short/long-form, 2D/3D/Blender/Three.js/Remotion/HyperFrames/Manim/FFmpeg render, YouTube packaging/hooks/retention, or anti-slop copywriting."
+description: "Use for any video/animation (Short/long, 2D/3D/Blender/Three.js/Remotion/HyperFrames/Manim/FFmpeg), YouTube packaging/hooks/retention, anti-slop copy, or YT factory content refill (/factory-run)."
 ---
 
 # Video Master Studio — Unified Two-Tier Edition
@@ -841,6 +841,21 @@ If any gate fails, follow this priority order:
 5. **Retry budget**: max 3 attempts per gate per agent, then escalate (concept/script → 01, otherwise → 10). Log every attempt in `gate_log.md`.
 6. **If LUFS is off by > 0.5 LU at G5 (or > 1 LU at G6)**: Re-mix the audio, not re-render the video.
 7. **Never rebuild from scratch unless 3+ critical gates fail simultaneously.**
+
+---
+
+## 19. YT Factory Runway Refill (`/factory-run` — Claude Code & Antigravity)
+
+When refilling content or running the YT factory (`C:\Users\jakub\Desktop\chackere\!_AI\uzvicneplsnotere`), both **Claude Code** and **Antigravity** use this merged skill alongside `RUN.md` and `.agents/skills/factory-run/SKILL.md`:
+
+1. **Orchestrate (`orchestrator`)**: `uv run factory sync-editors` → `uv run factory skills-validate` → `uv run factory doctor` → `uv run factory run [--channel ...] [--days ...] [--formats ...]` → loop `uv run factory work --once` + `llm-claim`/`llm-submit` by role until `runs/<YYYY-MM-DD>/REPORT.md` exists.
+2. **Enforce `PREFLIGHT.md` & G1–G8 across roles**:
+   - `ideator` / `validator` → **G1** (5-Signal Viral Score `>= 12/20`, `>= 30%` adaptation rule, two-source fact check).
+   - `scriptwriter` / `script-doctor` (cross-editor separation) → **G2** (Stranger Test `APPROVE`, 1am Scroller, 3-Second Whisper Test, C0–C5, `[PI]`, 1 share trigger, rewatch loop, comment trigger, `3.5–4.1 wps` Shorts).
+   - `animator` → **G3 + G4** (0 non-deterministic APIs, md5-identical re-render, `sheet.py` contact sheet before full render, bespoke sets via Blender 5.3 `studio.py` / `bespoke_blender_lib.py` / `ultra-hybrid-shorts`, zero premade stages or snowman primitives, `contrast_std >= 50`, closed-world horizon).
+   - `editor` → **G5** (`-14.0 LUFS ±0.5`, `<= -1.0 dBTP`, 48 kHz AAC, SFX `0–3 f` before cut, safe-zone captions `y=1320–1420 px`, or `scripts/finish_render.py`).
+   - `qc` → **G6 + G7 + G8** (`qa_check.py`, `viral_check.py`, 7-axis critic `>= 8/10`, sound-off `>= 4/5`, post-render Viral Score `>= 15/20`).
+   - `packager` → Thumbnail Smell Test (`0.5 s`), title/thumb non-duplication, §4/§17 title formula, valid chapters.
 
 ---
 
