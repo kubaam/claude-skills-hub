@@ -94,7 +94,9 @@ Replace `shorts` with `tiktok`, `reels` or `youtube` (add `--format long` to vir
 
 ## Stage 3: Visual Pre-Flight (G3 + G4 — before full render)
 
-### 3A: Code & Spec (G3)
+### 3A: Code, Spec & Literal Staging (G2.5 + G3)
+- [ ] **`scene_fidelity_gate.py` prints `SCENE FIDELITY: PASS`** (`--manifest ... --scene-dir ...` or `--shots ... --script ... --src-dir ...`) — verifies cut density, `>= 3` bespoke props/scene, required multi-person casts, living motion, and spoken numbers on diegetic boards.
+  - **→ Fix:** apply every `-> FIX:` line reported by `scene_fidelity_gate.py` before rendering a single frame.
 - [ ] **0 non-deterministic APIs** in render code: `grep -nE "Math.random|Date.now|performance.now|requestAnimationFrame|setTimeout" <src>` returns nothing (seeded `mulberry32` allowed).
   - **→ Fix:** replace with frame-keyed seeded randomness and `t = f / fps`.
 - [ ] **Deterministic re-render**: 3 sampled frames rendered twice are md5-identical.

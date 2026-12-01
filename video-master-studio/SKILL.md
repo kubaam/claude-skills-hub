@@ -398,6 +398,9 @@ python scripts/audio_studio.py mix --voice input/vo.wav --music input/bed.mp3 --
 # Burn safe-zone captions (baseline y=1380 on 9:16, <= 18 chars/cue)
 python scripts/captions_burn.py work/words.json --preset bold-pop --video-in work/final_nocap.mp4 --video-out out/final.mp4  # CAPTIONS: PASS
 
+# G2.5 / G3 — pre-render literal-staging & richness gate (cuts, props, casts, numbers, determinism)
+python -X utf8 scripts/scene_fidelity_gate.py --shots shots.json --script input/script.txt --src-dir src/  # SCENE FIDELITY: PASS
+
 # G4 — contact sheet of per-shot stills
 python scripts/sheet.py work/preview_stills --out work/stills_sheet.jpg --cols 4 --width 360  # SHEET: PASS
 
@@ -860,7 +863,7 @@ When refilling content or running the YT factory (`C:\Users\jakub\Desktop\chacke
 3. **Enforce `PREFLIGHT.md`, First-Try Zero-Waste Protocol & G1–G8 across roles**:
    - `ideator` / `validator` → **G1** (5-Signal Viral Score `>= 12/20`, `>= 30%` adaptation rule, two-source fact check).
    - `scriptwriter` / `script-doctor` (cross-editor separation) → **G2** (lock `words.json` + `shots.json` first; Stranger Test `APPROVE`, 1am Scroller, 3-Second Whisper Test, C0–C5, `[PI]`, 1 share trigger, rewatch loop, comment trigger, `3.5–4.1 wps` Shorts).
-   - `animator` → **G3 + G4** (0 non-deterministic APIs, md5-identical re-render, `sheet.py` contact sheet before full render, bespoke sets via Blender 5.3 `studio.py` / `bespoke_blender_lib.py` / `ultra-hybrid-shorts`, zero premade stages or snowman primitives, `contrast_std >= 50`, closed-world horizon).
+   - `animator` → **G2.5 + G3 + G4** (`scene_fidelity_gate.py` -> `SCENE FIDELITY: PASS`, 0 non-deterministic APIs, md5-identical re-render, `sheet.py` contact sheet before full render, bespoke sets via Blender 5.3 `studio.py` / `bespoke_blender_lib.py` / `ultra-hybrid-shorts`, zero premade stages or snowman primitives, `contrast_std >= 50`, closed-world horizon).
    - `editor` → **G5** (`-14.0 LUFS ±0.5`, `<= -1.0 dBTP`, 48 kHz AAC, SFX `0–3 f` before cut, safe-zone captions `y=1320–1420 px`, or `scripts/finish_render.py`).
    - `qc` → **G6 + G7 + G8** (`qa_check.py`, `viral_check.py`, 7-axis critic `>= 8/10`, sound-off `>= 4/5`, post-render Viral Score `>= 15/20`).
    - `packager` → Thumbnail Smell Test (`0.5 s`), title/thumb non-duplication, §4/§17 title formula, valid chapters.
