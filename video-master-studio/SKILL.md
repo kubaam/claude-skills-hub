@@ -72,6 +72,18 @@ This skill works identically in **Claude Code, Antigravity, Codex, Cursor, Winds
 | **Copywriting / Anti-Slop Humanizer / Motion Doctrine / Ads** | `modules/writing-video/SKILL.md` (`modules/humanizer`, `modules/copywriting`, `modules/seam-craft`, `modules/cut-the-curve`, `modules/motion-doctrine`) | §2.11, §4 |
 | **Viral Short (Algorithm Optimized)** | Any engine + Viral Engine overlay | §4, §16, §17, §18 |
 
+### 1.2 The 31-Channel Viral Benchmark Matrix (`modules/viral/CHANNEL_BENCHMARKS_31.md`)
+All 31 audited channels collapse into **6 Master Archetypes** (measured targets: **`contrast_std` 54–65**, **median shot `2.1 s`**, **`4.65` hard cuts / `5.7` view changes per `10 s`**, **hero `40–70%` of frame**, shot mix **`35% CU / 25% macro prop-board / 25% two-shot / 15% wide-topdown`**, **`98%` captions at `y=1345 px`** via `--preset ricks-1word`, **`3.1–3.7 wps`**):
+
+| Archetype | Reference Channels | Engine / `studio_engine.mjs` Builder | Key Visual Signature |
+|---|---|---|---|
+| `ricks-toon` | `@RicksClips3000` (32M), `@TheRealWhy-1` (14M), `@YouChangeHistory` (12M), `@QuirkyShift` (6.8M), `@HypotheticallyVid` (6.7M), `@Lumiveils` (3.3M), `@PigeonsClip` (2.5M), `@Celyxi`, `@Revilclipps` | `studio.py` / `ultra-hybrid-shorts` / `scaffold_project.py --archetype ricks-toon` (`makeRicksToonActor` + `makeSpeechBubble3D` + `makeDiegeticBoard3D`) | Warm-lit toon 3D sets (`ricks_day`), 2x cel 2D cast (`#201628` plum ink), speech bubbles on jabs, unlit number boards |
+| `zack-cutaway` | `@zackdfilms` (9.2M), `@nykentertain` (7.4M), `@zeckfelms` (5.2M), `@shirusekaii` (3.5M), `@sky3dfilms`, `@Uncoveringwhy` | `zach3d` / `--archetype zack-cutaway` (`makeZackCutawayRig`) | Glossy `clearcoat` 3D shells, dark `zack_studio` cyclorama (`contrast_std ~65`), glowing cross-section force arrows |
+| `lowpoly-story` | `@LowPolyShorts` (5.4M), `@herytstory` (2.1M), `@ethers-3d` (1.8M), `@hisytstory` (1.6M), `@kubefilms24`, `@cubedimensions` | `--archetype lowpoly-story` (`makeLowPolyCharacter`) | Faceted flat-shaded (`flatShading: true`) low-poly characters & props + warm GI bounce |
+| `fern-doc` | `@fern-tv` (11M), `@segmentzero` (4.3M) | `--archetype fern-doc` (`makeFernMannequin` + `makeEvidenceCard3D`) | `fern_noir` dark slate shadows (`contrast_std ~61`), teal/amber Fresnel rim shader, floating evidence cards |
+| `paint-2d` | `@Japanimationz` (10M), `@tony_animations` (3.5M), `@ThePaintExplainer` (2.4M), `@SimplePaintOfficial` (1.2M), `@That-StickmanExplains`, `@StykAnimate`, `@RicoAnimations` | `stick2d` / `stickman-director` / `p5brush` / `2d-canvas` | High-saturation (`sat ~165`) bold 2D silhouettes, rapid pose snaps, clean strokes |
+| `archival-edit` | `@Timeless_Momentz` (19M) | `modules/editing-ffmpeg/PLAYBOOK.md` | Real footage + bold kinetic inserts (reference contrast) |
+
 ---
 
 ## 2. Non-Negotiable Engineering & Doctrine Gates
@@ -86,11 +98,13 @@ This skill works identically in **Claude Code, Antigravity, Codex, Cursor, Winds
 4. **Anti-Slideshow & Frame-0 Rule**: Frame 0 must show the concrete visual subject/action. Never hold an unchanged picture `> 4.0 s` on vertical (`> 9 s` long-form) — measured by `viral_check.py`; target a cut/event every `2–3.5 s`. Apply continuous subtle camera drift (`3–9%` push-in/pan) or secondary environmental motion.
 5. **Safe Zones (`1080x1920` Vertical 9:16)**: Top `y >= 220 px`, bottom `y <= 1500 px` (caption baseline `y = 1320–1420 px`), right `x <= 930 px`, left `x >= 60 px`.
 6. **Evidence Before Completion**: All eight gates G1-G8 (§10) must log PASS in `gate_log.md` — at minimum G4 (`scripts/sheet.py`), G5 (`scripts/audio_studio.py` → `AUDIO: PASS`), G6 (`scripts/qa_check.py` → `QA GATE: PASS`) and G7 (`scripts/viral_check.py` → `VIRAL GATE: PASS`) — before declaring any render ready. No exceptions.
-7. **Anti-Cheap-Art / Studio Production Floor**:
-   - Never ship untextured flat-color 3D primitives. Every surface must carry PBR maps + `scene.environment` reflections + `PCFSoftShadowMap`.
-   - Three.js renders MUST use `StudioPostFX` (HalfFloat MSAA -> Bloom -> ACES Filmic -> Split-Tone Grade -> Vignette -> Grain).
+7. **Anti-Cheap-Art / Anti-Snowman-Primitive Floor**:
+   - **Zero Snowman Primitives**: Strictly FORBID raw smooth `SphereGeometry` + `CylinderGeometry` stick-dolls. Use `engines/claude-animator/scripts/studio.py` (Blender 5.3 + 92 kit props), `engines/ultra-hybrid-shorts`, GLB kits, or `studio_engine.mjs` archetype rigs (`makeRicksToonActor`, `makeLowPolyCharacter`, `makeZackCutawayRig`, `makeFernMannequin`).
+   - Never ship untextured flat-color 3D primitives. Every surface must carry PBR maps + `scene.environment` reflections + `PCFSoftShadowMap`; aim for `contrast_std >= 50` (matching the 31-channel leaders) and `hero = 40–70%` of frame height in CU/MCU shots.
+   - Use **unlit/self-lit** `makeDiegeticBoard3D` for odd numbers (`10,000`, `$80 -> $40`) so sunlight never washes text grey, and `makeSpeechBubble3D` (`<= 14 words`) on spoken mocking quotes.
+   - Three.js renders MUST use `StudioPostFX` (HalfFloat MSAA -> Bloom -> ACES Filmic -> Split-Tone Grade -> Vignette -> Grain, plus optional `inkStrength` & `dofBlur`).
    - 2D characters must render at **2× supersampling** with two-tone cel shadows, articulated limbs/hands/shoes, eye catchlights, and phoneme lip-sync.
-   - Use `scripts/captions_burn.py` (`WrapStyle: 1`, active-word gold highlight inside safe zones).
+   - Use `scripts/captions_burn.py` (`--preset bold-pop` or `--preset ricks-1word` at `y=1345 px`, `WrapStyle: 1`).
 8. **Viral Gate (G1)**: Before scripting, every idea must pass the **5-Signal Viral Score** in §16.1. Score `< 12/20` → iterate idea, don't script yet.
 9. **Blocked Paid / Heavy Local AI Models**: Never invoke paid cloud media generation (`elevenlabs`, `runpod`, `ltx2`, `ideogram4`, `qwen-edit`, `acestep`) or heavy local AI (`Ollama`, `ComfyUI`, `WhisperX`, `CosyVoice`, `llama-server`). Allowed voice: user recording, `edge-tts`, or Kokoro TTS.
 10. **Two-Source Fact & Proven-Number Gate**: Every spoken statistic or historical fact must trace to verified primary/secondary sources (`stickstudio/facts.py` enforces this in `studio.py auto`). Never invent metrics or testimonials.

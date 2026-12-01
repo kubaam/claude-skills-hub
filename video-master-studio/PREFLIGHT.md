@@ -107,14 +107,16 @@ Replace `shorts` with `tiktok`, `reels` or `youtube` (add `--format long` to vir
 ### 3B: Style & Look-Dev
 - [ ] **Style comparison grid**: 3-5 looks rendered on real project frames; one chosen and recorded in `bible.md`.
   - **→ Fix:** render the grid before any further work.
-- [ ] **0 cheap-art violations**: no untextured flat 3D primitives, no stick-limb characters without cel shading/rim light/articulated limbs, no ungraded single-pass WebGL, no static unhighlighted captions.
-  - **→ Fix:** apply `StudioPostFX` / PBR maps / the 2D character floor (SKILL.md §2.7) to the offending asset.
+- [ ] **0 cheap-art / snowman-primitive violations**: zero raw smooth `SphereGeometry` + `CylinderGeometry` stick-dolls, no untextured flat primitives, no ungraded single-pass WebGL; use `studio.py` / GLB kits / `studio_engine.mjs` archetype builders (`makeRicksToonActor`, `makeLowPolyCharacter`, `makeZackCutawayRig`, `makeFernMannequin`) and aim for `contrast_std >= 50`.
+  - **→ Fix:** swap to an archetype builder + `StudioPostFX` / PBR maps (SKILL.md §2.7).
+- [ ] **Shot mix & diegetic props (31-channel standard)**: `~35% CU / 25% macro board insert / 25% two-shot / 15% wide-topdown`, unlit `makeDiegeticBoard3D` for numbers, `makeSpeechBubble3D` on every mocking quote.
+  - **→ Fix:** add missing board/bubble inserts in `shots.json`.
 
 ### 3C: Stills Gate (G4 — `sheet.py` prints `SHEET: PASS`)
 - [ ] **1 still per shot** at 45 % into the shot, all present in `work/stills_sheet.jpg`.
   - **→ Fix:** `node render.mjs --preview-stills` then re-run `sheet.py`.
 - [ ] **0 clipped text** at frame edges. **→ Fix:** reflow or shrink ≤ 10 % (respect the type floor).
-- [ ] **Hero ≥ 15 % of frame area** in every still. **→ Fix:** tighten the shot size or move the camera closer.
+- [ ] **Hero ≥ 40 % of frame height in CU/MCU** (hard floor ≥ 15 % in wides). **→ Fix:** tighten the shot size or move the camera closer.
 - [ ] **0 mirrored diegetic text**. **→ Fix:** flip the texture/UV, not the camera.
 - [ ] **0 early reveals** (future-state props absent before their cue). **→ Fix:** set opacity 0 until the cue frame.
 - [ ] **0 unintended pareidolia / HUD clutter** on story Shorts. **→ Fix:** remove or rearrange the elements.

@@ -1,13 +1,13 @@
 {
  "skill": "video-master-studio",
- "file_count": 1985,
+ "file_count": 1986,
  "counts": {
   "agent": 13,
   "core": 5,
   "template": 204,
   "script": 96,
   "engine": 4,
-  "guide": 1654,
+  "guide": 1655,
   "playbook": 9
  },
  "items": [
@@ -1945,7 +1945,7 @@
    "domain": "general",
    "title": "Video Master Studio — Universal 2D & 3D Skill Index",
    "preview": "# Video Master Studio — Universal 2D & 3D Skill Index\n\n- **Indexed Files**: `1,985` (`MANIFEST.json` — `13` agents, `5` core docs, `4` turnkey engine docs, `9` domain playbooks, `1,654` domain/module guides, `96` scripts, `204` templates/configs)\n- **Quality system**: Eight-Gate System G1-G8 (SKILL.md §10) — every script ends with a `<NAME>: PASS|FAIL` line\n- **Turnkey Engines**: `3` (`engines/claude-animator/`, `engines/ultra-hybrid-shorts/`, `engines/anim-hybrid/`)\n- **Specialist Agents**: `13` (`agents/`)\n- **Domain Playbooks & Hubs**: `9` craft playbooks + `viral` + `creator-pipeline` (`yt",
-   "bytes": 8496
+   "bytes": 8899
   },
   {
    "path": "modules/2d-animation/cartoon-and-handdrawn.md",
@@ -14388,6 +14388,14 @@
    "bytes": 6709
   },
   {
+   "path": "modules/viral/CHANNEL_BENCHMARKS_31.md",
+   "kind": "guide",
+   "domain": "viral",
+   "title": "31-Channel Viral Video Benchmarks & 6 Master Archetypes",
+   "preview": "# 31-Channel Viral Video Benchmarks & 6 Master Archetypes\n\n> Live `yt-dlp` audit of all **31 reference channels** + frame/craft telemetry on 6 archetype leaders + distilled 19-channel CV study (`engines/claude-animator/references/viral-style.md` & `look-research.md`).\n\n---\n\n## 1. Live Audit: Top Viral Video per Channel (31/31 Audited)\n\n| Handle | Archetype | Top Video Views | ID | Top Video Title |\n|---|---|---:|---|---|\n| `@RicksClips3000` | `ricks-toon` | 32,000,000 | `7xS87iActkU` | Why Perfect Railroads Don't Work |\n| `@Timeless_Momentz` | `archival-edit` | 19,000,000 | `zlslOG99XNA` | Why",
+   "bytes": 6352
+  },
+  {
    "path": "modules/viral/SKILL.md",
    "kind": "guide",
    "domain": "viral",
@@ -14881,7 +14889,7 @@
    "domain": "general",
    "title": "PREFLIGHT.md — Always-Good-Results Checklist",
    "preview": "# PREFLIGHT.md — Always-Good-Results Checklist\n\n> Run every section relevant to your current stage. Every item is **binary**: it either meets the stated PASS criterion or it FAILS — there is no \"mostly\".\n> Each item names its **→ Fix** (the remediation) and the gate it belongs to (G1-G8, SKILL.md §10). A stage is complete only when every item is PASS and logged in `gate_log.md` as `<gate>: PASS (<measured value>)`.\n> Never declare anything done based on intent — only on evidence (a script's `PASS` line, a measured number, a reviewed still).\n\n## Contents\n- Stage 1: Idea Pre-Flight (G1, before s",
-   "bytes": 21103
+   "bytes": 21558
   },
   {
    "path": "scripts/align_script.py",
@@ -14905,7 +14913,7 @@
    "domain": "general",
    "title": "captions_burn.py",
    "preview": "#!/usr/bin/env python3\n\"\"\"\ncaptions_burn.py — words.json (align_script.py) -> safe-zone .ass captions (bold-pop / editorial / horror-strip),\nburned onto an MP4 or exported as a #00FF00 chroma clip.\n\nReadability rules enforced:\n  * caption baseline inside the 9:16 safe band (default y=1380 of 1920; allowed 1320-1420), side margins 90/150 px\n    (clears TikTok/Reels right rail); 16:9 baseline = height - 90\n  * <= --words-per-cue words AND <= --max-chars characters per cue (default 2 words / 18 chars vertical)\n  * no flashing: gaps < 0.25 s between words are bridged (cue stays on screen); every w",
-   "bytes": 14048
+   "bytes": 14572
   },
   {
    "path": "scripts/qa_check.py",
@@ -14913,7 +14921,7 @@
    "domain": "general",
    "title": "qa_check.py",
    "preview": "#!/usr/bin/env python3\n\"\"\"\nqa_check.py — Gate G6 (Final Media QA) for rendered MP4 videos.\n\nHard checks (any failure => FAIL, exit 1):\n  * Container/stream spec: H.264 (or HEVC with --allow-hevc), yuv420p, even dimensions, square pixels (SAR 1:1),\n    expected WxH (from --platform or --expected-*), fps 23.976-60 and == --expected-fps if given, constant frame rate\n  * Audio: present (unless --allow-silent), AAC, 48000 Hz, A/V duration mismatch <= 0.20 s\n  * Duration: > 0.5 s and <= platform max (--max-duration overrides)\n  * Picture: no black span >= 0.2 s, no frozen span >= --freeze-sec (0.4 s",
-   "bytes": 17373
+   "bytes": 17850
   },
   {
    "path": "scripts/query_skill.py",
@@ -14929,7 +14937,7 @@
    "domain": "general",
    "title": "scaffold_project.py",
    "preview": "#!/usr/bin/env python3\n\"\"\"\nScaffold a 100% self-contained, deterministic video project directory\n(config.json, shots.json retention skeleton, bible.md, index.html with window.seek(t), render.mjs,\npackage.json, README.md with every gate command). Engines: 3d-studio (three.js) and 2d-canvas.\nBoth renderers write work/video_muted.mp4 (H.264, yuv420p, BT.709, faststart).\n\nUsage:\n  python scripts/scaffold_project.py projects/octopus --platform shorts --engine 2d-canvas --duration 30\n\"\"\"\n\nimport argparse\nimport json\nimport sys\nfrom pathlib import Path\n\nINDEX_HTML_TEMPLATE = \"\"\"<!DOCTYPE html>\n<html ",
-   "bytes": 22219
+   "bytes": 24898
   },
   {
    "path": "scripts/sheet.py",
@@ -14961,7 +14969,7 @@
    "domain": "general",
    "title": "Video Master Studio — Unified Two-Tier Edition",
    "preview": "---\nname: video-master-studio\ndescription: \"Use for any video, animation, Short/long-form, 2D/3D/Blender/Three.js/Remotion/HyperFrames/Manim/FFmpeg render, YouTube packaging/hooks/retention, or anti-slop copywriting.\"\n---\n\n# Video Master Studio — Unified Two-Tier Edition\n\nOne **100% self-contained** master skill uniting two tiers: **(1) Turnkey Autonomous Engines** (`engines/claude-animator`, `engines/ultra-hybrid-shorts`, `engines/anim-hybrid`) and **(2) Consolidated Craft Playbooks, YouTube Creator Pipeline (`modules/creator-pipeline`, `modules/yt-*`), Copywriting/Humanizer/Motion Hub (`modu",
-   "bytes": 58677
+   "bytes": 61819
   },
   {
    "path": "templates/2d-animation/01_engine.js",
@@ -15273,7 +15281,7 @@
    "domain": "3d-threejs",
    "title": "studio_engine.mjs",
    "preview": "/**\n * studio_engine.mjs — Drop-in Studio-Grade 3D & 2D-in-3D Engine (Three.js)\n * Zero external deps beyond 'three'. Deterministic across random-access frame seeking.\n * Provides:\n *   - Procedural PBR textures (wet asphalt, wood planks, building facades, painted sky domes)\n *   - Procedural PMREM studio environment map for real metallic/wet reflections\n *   - 3-point studio lighting + PCFSoftShadowMap + volumetric light cones + deterministic particles\n *   - Multi-pass HalfFloat MSAA Post-FX compositor (Bloom + ACES + Split-Tone Grade + Vignette + Grain)\n *   - 2x supersampled (1024x1536) ce",
-   "bytes": 31486
+   "bytes": 45249
   },
   {
    "path": "templates/3d-threejs/TEMPLATES.md",

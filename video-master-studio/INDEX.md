@@ -11,11 +11,12 @@
 - [`SKILL.md`](SKILL.md) — Master decision router, 2D/3D craft laws, prompts, technical recipes, QA gates & **Viral Mechanics (§16-§18)**
 - [`PREFLIGHT.md`](PREFLIGHT.md) — **Always-good-results 5-stage binary checklist** (every item PASS/FAIL with a → Fix) + emergency fixes
 - [`modules/viral/VIRAL.md`](modules/viral/VIRAL.md) — **Viral Engine**: 5-signal scoring rubric, retention benchmarks, pattern interrupts, share/comment/thumbnail engineering
+- [`modules/viral/CHANNEL_BENCHMARKS_31.md`](modules/viral/CHANNEL_BENCHMARKS_31.md) — **31-Channel Viral Audit**: live telemetry across 31 reference channels + 6 master archetypes ([`archetypes_proof_sheet.jpg`](modules/viral/archetypes_proof_sheet.jpg))
 - [`AGENTS.md`](AGENTS.md) — Pipeline & file contract, failure protocol (3 attempts per gate, escalation, routing) & 13-agent roster
 - [`CLAUDE.md`](CLAUDE.md) — Claude Code adapter: load order, gate table, done-criteria
 - [`.cursorrules`](.cursorrules) — Thin adapter for Cursor / Windsurf
 - [`MANIFEST.json`](MANIFEST.json) — Machine-readable catalog (regenerate with `python scripts/query_skill.py --build-manifest` after editing files)
-- [`templates/3d-threejs/studio_engine.mjs`](templates/3d-threejs/studio_engine.mjs) — **Drop-in 3D Studio Engine** (PBR + PMREM + Bloom/ACES PostFX + 2× Cel Renderer)
+- [`templates/3d-threejs/studio_engine.mjs`](templates/3d-threejs/studio_engine.mjs) — **Drop-in 3D Studio Engine** (PBR + PMREM + Bloom/Ink/DOF `StudioPostFX` + 4 Archetype Rigs: `makeRicksToonActor`, `makeLowPolyCharacter`, `makeZackCutawayRig`, `makeFernMannequin`, `makeSpeechBubble3D`, `makeDiegeticBoard3D`)
 
 ## Turnkey Autonomous Engines (`engines/`)
 | Engine | Entrypoint | What it does |

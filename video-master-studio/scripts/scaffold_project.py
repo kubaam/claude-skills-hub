@@ -176,11 +176,13 @@ INDEX_3D_STUDIO_TEMPLATE = """<!DOCTYPE html>
 <script type="module">
 import * as THREE from './node_modules/three/build/three.module.js';
 import {{
-  easeOutCubic, makePaintedSkyDome, makeAsphaltPBR, setupStudioLighting,
-  makeLightCone, makeParticles, updateParticles, StudioPostFX
+  easeOutCubic, makePaintedSkyDome, makeAsphaltPBR, makeWoodPlankPBR, setupStudioLighting,
+  makeLightCone, makeParticles, updateParticles, StudioPostFX,
+  makeRicksToonActor, makeSpeechBubble3D, makeDiegeticBoard3D,
+  makeLowPolyCharacter, makeZackCutawayRig, makeFernMannequin, makeEvidenceCard3D
 }} from './studio_engine.mjs';
 
-const W = {width}, H = {height}, FPS = {fps}, DURATION = {duration};
+const W = {width}, H = {height}, FPS = {fps}, DURATION = {duration}, ARCHETYPE = '{archetype}';
 const canvas = document.getElementById('gl');
 const renderer = new THREE.WebGLRenderer({{ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: true }});
 renderer.setSize(W, H, false);
@@ -188,44 +190,82 @@ renderer.setPixelRatio(1);
 window.__glOk = Boolean(renderer.getContext());
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2('#070b18', 0.025);
-scene.add(makePaintedSkyDome(THREE, '{style}'));
-setupStudioLighting(THREE, renderer, scene, '{style}');
+const skyPreset = ARCHETYPE === 'ricks-toon' ? 'ricks_day' : (ARCHETYPE === 'zack-cutaway' ? 'zack_studio' : (ARCHETYPE === 'fern-doc' ? 'fern_noir' : '{style}'));
+scene.fog = new THREE.FogExp2(ARCHETYPE === 'fern-doc' ? '#04070d' : '#101828', ARCHETYPE === 'ricks-toon' ? 0.006 : 0.014);
+scene.add(makePaintedSkyDome(THREE, skyPreset));
+setupStudioLighting(THREE, renderer, scene, skyPreset);
 
-const pbr = makeAsphaltPBR(THREE, 6);
+const pbr = ARCHETYPE === 'lowpoly-story' ? makeWoodPlankPBR(THREE, 8) : makeAsphaltPBR(THREE, 8);
 const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(40, 40),
-  new THREE.MeshStandardMaterial({{ map: pbr.map, roughnessMap: pbr.roughnessMap, bumpMap: pbr.bumpMap, bumpScale: 0.04, metalness: 0.15 }})
+  new THREE.PlaneGeometry(60, 60),
+  new THREE.MeshStandardMaterial({{ map: pbr.map, roughnessMap: pbr.roughnessMap || null, bumpMap: pbr.bumpMap, bumpScale: 0.06, metalness: 0.08 }})
 );
 ground.rotation.x = -Math.PI / 2;
 ground.receiveShadow = true;
 scene.add(ground);
 
-const hero = new THREE.Mesh(
-  new THREE.TorusKnotGeometry(0.95, 0.32, 128, 24),
-  new THREE.MeshStandardMaterial({{ color: '#38bdf8', roughness: 0.25, metalness: 0.72 }})
-);
-hero.position.set(0, 1.8, 0);
-hero.castShadow = true;
-scene.add(hero);
+let heroRig;
+if (ARCHETYPE === 'lowpoly-story') {{
+  heroRig = makeLowPolyCharacter(THREE, {{ shirt: '#ea580c', hat: 'cap' }});
+  heroRig.position.set(0.15, 0, 0.25);
+}} else if (ARCHETYPE === 'zack-cutaway') {{
+  heroRig = makeZackCutawayRig(THREE, {{ outerCol: '#dc2626', innerCol: '#38bdf8', radius: 0.88 }});
+  heroRig.position.set(0.05, 1.45, 0.2);
+}} else if (ARCHETYPE === 'fern-doc') {{
+  heroRig = makeFernMannequin(THREE, {{ rimColor: '#38bdf8' }});
+  heroRig.position.set(-0.35, 0, 0.25);
+  const card = makeEvidenceCard3D(THREE, {{ title: 'CASE FILE', metric: '99.4%', sub: 'ANOMALY VERIFIED', width: 1.85 }});
+  card.position.set(0.25, 2.55, -0.4);
+  scene.add(card);
+}} else {{
+  heroRig = makeRicksToonActor(THREE, {{ shirt: '#22c55e', expr: 'smug', prop: 'cash', worldHeight: 2.25 }});
+  heroRig.position.set(-0.1, 0, 0.2);
+  const bubble = makeSpeechBubble3D(THREE, 'Wait, that works?!', {{ width: 1.75, tail: 'bottom-left' }});
+  bubble.position.set(0.15, 2.68, 0.25);
+  scene.add(bubble);
+}}
+scene.add(heroRig);
 
-const cone = makeLightCone(THREE, '#fde68a', 2.6, 6.0, 0.22);
+if (ARCHETYPE !== 'fern-doc') {{
+  const board = makeDiegeticBoard3D(THREE, {{ label: 'VERIFIED STAT', value: '10,000', sub: 'PROVEN METRIC', theme: ARCHETYPE === 'zack-cutaway' ? 'cyan' : 'navy', width: 1.65 }});
+  board.position.set(-0.32, 0.0, -1.9);
+  board.rotation.y = 0.22;
+  scene.add(board);
+}}
+
+const cone = makeLightCone(THREE, ARCHETYPE === 'fern-doc' ? '#38bdf8' : '#fde68a', 2.4, 6.0, 0.20);
 cone.position.set(0, 5.5, 0);
 scene.add(cone);
 
 const dust = makeParticles(THREE, 180, [10, 6, 10], 'dust', 42);
 scene.add(dust);
 
-const camera = new THREE.PerspectiveCamera(42, W / H, 0.1, 150);
-const post = new StudioPostFX(THREE, renderer, W, H);
+const camera = new THREE.PerspectiveCamera(48, W / H, 0.1, 150);
+const post = new StudioPostFX(THREE, renderer, W, H, {{
+  inkStrength: ARCHETYPE === 'ricks-toon' ? 0.35 : 0.0,
+  dofBlur: ARCHETYPE === 'ricks-toon' ? 0.20 : 0.0,
+  bloomStrength: ARCHETYPE === 'fern-doc' ? 0.42 : 0.22,
+}});
 
 window.renderFrame = function(frame) {{
   const t = Math.min(DURATION, Math.max(0, frame / FPS));
-  const p = t / Math.max(0.001, DURATION);
-  camera.position.set(Math.sin(p * 0.8) * 1.1, 2.2, 6.8 - 1.1 * easeOutCubic(p));
-  camera.lookAt(0, 1.55, 0);
-  hero.rotation.y = t * 0.9;
-  hero.rotation.x = Math.sin(t * 0.7) * 0.25;
+  const beat = Math.floor(t / 2.2);
+  const lt = t - beat * 2.2;
+  const push = easeOutCubic(Math.min(1, lt / 0.35));
+  if (beat % 2 === 0) {{
+    camera.position.set(0.18 - 0.12 * push, 1.62, 5.15 - 0.55 * push);
+    camera.lookAt(0, 1.42, -0.2);
+  }} else {{
+    camera.position.set(-0.45 + 0.20 * push, 1.85, 5.65 - 0.50 * push);
+    camera.lookAt(-0.1, 1.38, -0.35);
+  }}
+  if (ARCHETYPE === 'ricks-toon' && heroRig.userData.update) {{
+    heroRig.userData.update({{ t, expr: beat % 2 === 0 ? 'smug' : 'panic', mouth: ['ah', 'oh', 'ee'][Math.floor(t * 9) % 3] }});
+  }} else if (ARCHETYPE === 'zack-cutaway') {{
+    heroRig.rotation.y = t * 0.8;
+  }} else {{
+    heroRig.rotation.y = Math.sin(t * 0.7) * 0.25;
+  }}
   updateParticles(dust, t);
   post.render(scene, camera);
 }};
@@ -320,12 +360,12 @@ Every command must end with a PASS line. Never publish on a FAIL.
 
 
 def beat_skeleton(duration: float, style: str, vertical: bool) -> list:
-    """Retention skeleton: hook 0-3 s, setup 3-8 s, escalation beats <= 4 s (vertical) / 9 s (landscape), payoff, loop."""
-    shots = [{"id": "S01_hook", "start": 0.0, "end": round(min(3.0, duration), 2), "role": "hook",
+    """Retention skeleton: hook 0-3 s, setup 3-8 s, escalation beats ~2.2 s (vertical, <= 4 s) / 9 s (landscape), payoff, loop."""
+    shots = [{"id": "S01_hook", "start": 0.0, "end": round(min(2.4, duration), 2), "role": "hook",
               "line": "", "visual_change_by_sec": 0.3, "shot_size": "hook_mcu",
               "camera": {"type": "punch_in", "from": 1.0, "to": 1.15, "ease": "easeOutCubic"},
               "light": style, "sfx": ["impact@0.0"]}]
-    t, n, step = 3.0, 2, 4.0 if vertical else 9.0
+    t, n, step = 2.4, 2, 2.2 if vertical else 9.0
     while t < duration - 0.01:
         end = round(min(duration, t + step), 2)
         role = "setup" if n == 2 else ("payoff_loop" if end >= duration - 0.01 else "escalation")
@@ -349,8 +389,10 @@ def main() -> int:
     parser.add_argument("--aspect", choices=["9:16", "16:9", "1:1"], default=None, help="Override aspect ratio")
     parser.add_argument("--fps", type=int, default=30, help="Frame rate (24, 25, 30, 50 or 60)")
     parser.add_argument("--duration", type=float, default=15.0, help="Length in seconds (> 0; Shorts sweet spots 13-20/25-35/45-58)")
-    parser.add_argument("--style", default="dusk", help="3D look preset: dusk|midnight|sunny|alley|court|neon")
+    parser.add_argument("--style", default="dusk", help="3D look preset: dusk|midnight|sunny|alley|court|neon|ricks_day|zack_studio|lowpoly_warm|fern_noir")
     parser.add_argument("--engine", choices=["3d-studio", "2d-canvas"], default="3d-studio", help="Starter engine")
+    parser.add_argument("--archetype", choices=["ricks-toon", "lowpoly-story", "zack-cutaway", "fern-doc"], default="ricks-toon",
+                        help="31-channel reference archetype for 3d-studio starter")
     parser.add_argument("--force", action="store_true", help="Allow writing into a non-empty directory (overwrites files)")
     args = parser.parse_args()
 
@@ -363,8 +405,9 @@ def main() -> int:
         return die("--duration must be > 0 and <= 3600 s")
     if args.fps not in (24, 25, 30, 50, 60):
         return die("--fps must be one of 24, 25, 30, 50, 60")
-    if args.style not in ("dusk", "midnight", "sunny", "alley", "court", "neon"):
-        return die("--style must be dusk|midnight|sunny|alley|court|neon")
+    valid_styles = ("dusk", "midnight", "sunny", "alley", "court", "neon", "ricks_day", "zack_studio", "lowpoly_warm", "fern_noir")
+    if args.style not in valid_styles:
+        return die(f"--style must be {'|'.join(valid_styles)}")
     p = args.project_dir
     if p.exists() and not p.is_dir():
         return die(f"{p} exists and is not a directory")
@@ -425,7 +468,8 @@ def main() -> int:
             (p / "studio_engine.mjs").write_text(studio_src.read_text(encoding="utf-8"), encoding="utf-8")
         (p / "index.html").write_text(
             INDEX_3D_STUDIO_TEMPLATE.format(
-                title=args.title, width=dims[0], height=dims[1], fps=args.fps, duration=args.duration, style=args.style
+                title=args.title, width=dims[0], height=dims[1], fps=args.fps, duration=args.duration, style=args.style,
+                archetype=args.archetype
             ),
             encoding="utf-8",
         )

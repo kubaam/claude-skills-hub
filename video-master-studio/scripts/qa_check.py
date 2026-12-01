@@ -152,13 +152,18 @@ def check_visual_craft(sheet_img: Path) -> dict:
     contrast_std = float(ImageStat.Stat(gray).stddev[0])
     edge_energy = float(ImageStat.Stat(gray.filter(ImageFilter.FIND_EDGES)).mean[0])
     sat_mean = float(ImageStat.Stat(img.convert("HSV")).mean[1])
+    w_img, h_img = gray.size
+    center_box = (int(w_img * 0.25), int(h_img * 0.25), int(w_img * 0.75), int(h_img * 0.75))
+    center_std = float(ImageStat.Stat(gray.crop(center_box)).stddev[0])
 
     warnings = []
     if edge_energy < 12.0:
         warnings.append(f"low_detail_or_flat_primitives (edge_energy {edge_energy:.1f} < 12.0): add texture, "
-                        f"rim light, secondary shapes")
+                        f"ink outlines, rim light, or secondary props")
     if contrast_std < 32.0:
-        warnings.append(f"low_contrast (contrast_std {contrast_std:.1f} < 32.0): deepen shadows / brighten key")
+        warnings.append(f"low_contrast (contrast_std {contrast_std:.1f} < 32.0; 31-ch winner target 50+): deepen shadows / brighten key")
+    if center_std < max(18.0, contrast_std * 0.55):
+        warnings.append(f"weak_center_hero (center_std {center_std:.1f} vs global {contrast_std:.1f}): frame hero at 40-70% of height")
     if sat_mean < 22.0:
         warnings.append(f"flat_or_washed_color (saturation_mean {sat_mean:.1f} < 22.0): apply the palette accent")
 
@@ -168,6 +173,7 @@ def check_visual_craft(sheet_img: Path) -> dict:
     return {
         "available": True,
         "contrast_std": round(contrast_std, 2),
+        "center_contrast_std": round(center_std, 2),
         "edge_energy": round(edge_energy, 2),
         "saturation_mean": round(sat_mean, 2),
         "craft_score_10": round(min(10.0, c_pts + e_pts + s_pts), 1),

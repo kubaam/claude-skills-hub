@@ -96,6 +96,8 @@ def build_ass(words: list, width: int, height: int, preset: str, words_per_cue: 
     vertical = height > width
     if preset == "bold-pop":
         font, size, primary, outline, shadow, upper = "Arial Black", 76 if vertical else 64, "&H00FFFFFF", 7, 3, True
+    elif preset == "ricks-1word":
+        font, size, primary, outline, shadow, upper = "Arial Black", 84 if vertical else 68, "&H00FFFFFF", 8, 4, False
     elif preset == "editorial":
         font, size, primary, outline, shadow, upper = "Montserrat", 62 if vertical else 52, "&H00F4F8FC", 4, 2, False
     else:  # horror-strip
@@ -130,7 +132,7 @@ def build_ass(words: list, width: int, height: int, preset: str, words_per_cue: 
             parts = []
             for j, cw in enumerate(chunk):
                 token = ass_escape(cw["word"].upper() if upper else cw["word"])
-                if j == active_idx and preset in {"bold-pop", "editorial"}:
+                if j == active_idx and preset in {"bold-pop", "editorial", "ricks-1word"}:
                     parts.append(r"{\c&H003FD2FF&\fscx110\fscy110\t(0,110,\fscx100\fscy100)}" + token + r"{\r}")
                 else:
                     parts.append(token)
@@ -157,9 +159,9 @@ def main() -> int:
                                             "export green-screen. Exit 0 = PASS, 1 = render FAIL, 2 = input error.",
                                 formatter_class=argparse.ArgumentDefaultsHelpFormatter)
     p.add_argument("words_json", type=Path, help="Input words.json from align_script.py")
-    p.add_argument("--preset", choices=["bold-pop", "editorial", "horror-strip"], default="bold-pop",
-                   help="bold-pop = Shorts/TikTok karaoke pop, editorial = explainers, horror-strip = small lower strip")
-    p.add_argument("--words-per-cue", type=int, default=2, help="Max words per caption cue (1-4 vertical, <= 7 for 16:9)")
+    p.add_argument("--preset", choices=["bold-pop", "ricks-1word", "editorial", "horror-strip"], default="bold-pop",
+                   help="bold-pop = Shorts/TikTok karaoke pop, ricks-1word = 1-word 70%% height punch, editorial = explainers, horror-strip = lower strip")
+    p.add_argument("--words-per-cue", type=int, default=None, help="Max words per caption cue (default 2, or 1 for ricks-1word)")
     p.add_argument("--max-chars", type=int, default=None, help="Max characters per cue (default 18 vertical / 32 landscape)")
     p.add_argument("--baseline-y", type=int, default=None,
                    help="Caption baseline y in px (default 1380 for 1080x1920; height-90 for landscape)")
@@ -189,8 +191,9 @@ def main() -> int:
         return die("--video-in and --video-out must be given together")
     if a.fonts_dir and not a.fonts_dir.is_dir():
         return die(f"--fonts-dir not a directory: {a.fonts_dir}")
-    if a.words_per_cue < 1:
+    if a.words_per_cue is not None and a.words_per_cue < 1:
         return die("--words-per-cue must be >= 1")
+    words_per_cue = a.words_per_cue if a.words_per_cue is not None else (1 if a.preset == "ricks-1word" else 2)
     try:
         words, dur = load_words(a.words_json)
     except (ValueError, json.JSONDecodeError) as e:
@@ -202,11 +205,11 @@ def main() -> int:
     width = a.width or src.get("width") or 1080
     height = a.height or src.get("height") or 1920
     vertical = height > width
-    max_chars = a.max_chars or (18 if vertical else 32)
+    max_chars = a.max_chars or (12 if a.preset == "ricks-1word" and vertical else (18 if vertical else 32))
     if a.baseline_y is not None:
         baseline = a.baseline_y
     elif vertical:
-        baseline = round(height * 1380 / 1920)
+        baseline = round(height * (1345 if a.preset == "ricks-1word" else 1380) / 1920)
     else:
         baseline = height - 90
     warnings = []
@@ -215,7 +218,7 @@ def main() -> int:
     if not 0 < baseline <= height:
         return die(f"--baseline-y {baseline} outside canvas height {height}")
 
-    ass, stats, fwarn = build_ass(words, width, height, a.preset, a.words_per_cue, max_chars, baseline, a.font)
+    ass, stats, fwarn = build_ass(words, width, height, a.preset, words_per_cue, max_chars, baseline, a.font)
     if fwarn:
         warnings.append(fwarn)
     a.out_ass.parent.mkdir(parents=True, exist_ok=True)
@@ -228,7 +231,7 @@ def main() -> int:
         target, expect_dur = a.video_out, src["duration"]
         a.video_out.parent.mkdir(parents=True, exist_ok=True)
         res = run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", str(a.video_in),
-                   "-vf", f"{ass_filter},scale=in_range=full:out_range=tv,format=yuv420p",
+                   "-vf", f"{ass_filter},scale=in_range=full:out_range=tv,format=yuv420p,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709",
                    "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p", "-color_range", "tv",
                    "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
                    "-c:a", "copy", "-movflags", "+faststart", str(a.video_out)])
