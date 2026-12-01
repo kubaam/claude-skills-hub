@@ -9,14 +9,16 @@ One **100% self-contained** master skill uniting two tiers: **(1) Turnkey Autono
 
 > **ALWAYS READ FIRST → `PREFLIGHT.md`** (§18) before ANY render. **Quality > Token Saving. NEVER use premade scenes, generic stages, or cookie-cutter backgrounds.**
 
-## Quality-First & Smart Token Efficiency Protocol
-Every video's world, props, lighting, and staging MUST be authored specifically for its story. Save tokens ONLY on non-visual boilerplate and pre-render gates — **never** by cutting visual craft:
+## Quality-First & Smart Token Efficiency Protocol (First-Try Zero-Waste)
+Every video's world, props, lighting, and staging MUST be authored specifically for its story. **Quality > Token Saving**: save tokens ONLY by eliminating retries and non-visual boilerplate — **never** by cutting visual craft or reusing premade stages:
 1. **Pick the Highest-Visual-Ceiling Engine (Blender 5.3 RTX GPU first for 3D)**:
    - **2D-in-Toon-3D Stories (`@RicksClips3000` / `@Lumiveils` / `@YouChangeHistory`)**: **`python -X utf8 engines/claude-animator/scripts/studio.py`** (bespoke per-story sets from 92 `bmesh` + `custom` multi-part builders, AO crease shading, Fresnel rim light, quality-normal 2.6 px hull ink, optical DOF) or **`engines/ultra-hybrid-shorts/code/`**.
    - **Pure 3D Cutaways, Low-Poly Dioramas & Volumetric Noir (`@zackdfilms` / `@LowPolyShorts` / `@fern-tv`)**: **Headless Blender 5.3 `bpy`** importing **`templates/3d-blender/bespoke_blender_lib.py`** (Eevee Next raytracing/Fast GI, AgX, clearcoat/subsurface, beveled edges, boolean cross-sections, volumetric fog, real camera bokeh). Use Three.js (`templates/3d-threejs/studio_engine.mjs`) only for web/UI/chart hybrids.
-2. **Save Tokens Without Losing 1% Quality**:
-   - **Gate on Stills BEFORE Full Render**: Run `studio.py storyboard spec.json sheet.png` (or Blender `--stills` + `scripts/sheet.py`) and inspect the contact sheet once before rendering 1,000 frames.
+2. **First-Try Zero-Waste Token Protocol (Save ~80% Retry Tokens Without Losing 1% Quality)**:
+   - **Lock Voice Clock & Shotbook First**: Build `words.json` (`scripts/align_script.py` / `edge-tts`) and snap `shots.json` BEFORE writing scene code — zero timing re-renders.
    - **Query Selectively**: Run `studio.py sets` / `studio.py schema` or `python -X utf8 scripts/query_skill.py "<topic>" --limit 5` instead of loading entire docs.
+   - **Reuse Plumbing, NEVER Premade Scenes**: Import `templates/3d-blender/bespoke_blender_lib.py` (shader/lighting/bevel/cutaway/DOF plumbing) so tokens go 100% into story-specific bespoke geometry, props, and acting — NEVER generic stages or raw smooth `SphereGeometry` + `CylinderGeometry` snowmen.
+   - **Gate on Stills BEFORE Full Render (G4)**: Run `studio.py storyboard spec.json sheet.png` (or Blender `--stills` + `scripts/sheet.py`) and inspect contrast (`>= 50`), hero size (`40–70%` CU/MCU), closed-world horizon, and text ONCE before rendering 1,000 frames.
    - **Non-Visual Post-Glue (`scripts/finish_render.py`)**: Once your bespoke Blender/code render outputs `work/video_muted.mp4`, run **one command** (`python -X utf8 scripts/finish_render.py --video-muted work/video_muted.mp4 --script input/script.txt --out-dir .`) to auto-fit VO (`ALIGN: PASS`), mix `-14 LUFS`, burn BT.709 captions, and verify G6 + G7.
 
 ---
@@ -849,9 +851,15 @@ If any gate fails, follow this priority order:
 When refilling content or running the YT factory (`C:\Users\jakub\Desktop\chackere\!_AI\uzvicneplsnotere`), both **Claude Code** and **Antigravity** use this merged skill alongside `RUN.md` and `.agents/skills/factory-run/SKILL.md`:
 
 1. **Orchestrate (`orchestrator`)**: `uv run factory sync-editors` → `uv run factory skills-validate` → `uv run factory doctor` → `uv run factory run [--channel ...] [--days ...] [--formats ...]` → loop `uv run factory work --once` + `llm-claim`/`llm-submit` by role until `runs/<YYYY-MM-DD>/REPORT.md` exists.
-2. **Enforce `PREFLIGHT.md` & G1–G8 across roles**:
+2. **Format → 31-Channel Archetype Routing (`modules/viral/CHANNEL_BENCHMARKS_31.md`)**:
+   - `fmt-cartoon-short` → `ricks-toon` (`@RicksClips3000`, `@TheRealWhy-1`, `@YouChangeHistory`, `@QuirkyShift`, `@HypotheticallyVid`, `@Lumiveils`, `@PigeonsClip`, `@Celyxi`, `@Revilclipps`): `contrast_std >= 54`, `craft_score_10 >= 7.0`, hero `40–66%`, unlit `makeDiegeticBoard3D` + `makeSpeechBubble3D`.
+   - `fmt-what-if`, `fmt-3d-stick` → `zack-cutaway` (`@zackdfilms`, `@nykentertain`, `@zeckfelms`, `@shirusekaii`, `@sky3dfilms`, `@Uncoveringwhy`): `contrast_std 60–65`, Blender 5.3 `bespoke_blender_lib.py` (`mat_glossy_cutaway`, `add_boolean_cutaway`), dark cyclorama, real bokeh.
+   - `fmt-blocky-story` → `lowpoly-story` (`@LowPolyShorts`, `@herytstory`, `@ethers-3d`, `@hisytstory`, `@kubefilms24`, `@cubedimensions`): beveled low-poly dioramas (`mat_lowpoly_bevel`, `apply_bevel`) + warm GI bounce.
+   - `fmt-rules-horror` → `fern-doc` (`@fern-tv`, `@segmentzero`): `contrast_std ~61`, volumetric god-rays, Fresnel rim (`mat_fern_fresnel`), bespoke 3D evidence rooms.
+   - `fmt-stickman-short`, `fmt-historical-stickman`, `fmt-faceless-2d-longform`, `fmt-talking-explainer` → `paint-2d` (`@Japanimationz`, `@tony_animations`, `@ThePaintExplainer`, `@SimplePaintOfficial`, `@That-StickmanExplains`, `@StykAnimate`, `@RicoAnimations`): high-saturation (`sat ~165`) bold 2D silhouettes, rapid pose snaps, `4–5 px` rim light on dark scenes.
+3. **Enforce `PREFLIGHT.md`, First-Try Zero-Waste Protocol & G1–G8 across roles**:
    - `ideator` / `validator` → **G1** (5-Signal Viral Score `>= 12/20`, `>= 30%` adaptation rule, two-source fact check).
-   - `scriptwriter` / `script-doctor` (cross-editor separation) → **G2** (Stranger Test `APPROVE`, 1am Scroller, 3-Second Whisper Test, C0–C5, `[PI]`, 1 share trigger, rewatch loop, comment trigger, `3.5–4.1 wps` Shorts).
+   - `scriptwriter` / `script-doctor` (cross-editor separation) → **G2** (lock `words.json` + `shots.json` first; Stranger Test `APPROVE`, 1am Scroller, 3-Second Whisper Test, C0–C5, `[PI]`, 1 share trigger, rewatch loop, comment trigger, `3.5–4.1 wps` Shorts).
    - `animator` → **G3 + G4** (0 non-deterministic APIs, md5-identical re-render, `sheet.py` contact sheet before full render, bespoke sets via Blender 5.3 `studio.py` / `bespoke_blender_lib.py` / `ultra-hybrid-shorts`, zero premade stages or snowman primitives, `contrast_std >= 50`, closed-world horizon).
    - `editor` → **G5** (`-14.0 LUFS ±0.5`, `<= -1.0 dBTP`, 48 kHz AAC, SFX `0–3 f` before cut, safe-zone captions `y=1320–1420 px`, or `scripts/finish_render.py`).
    - `qc` → **G6 + G7 + G8** (`qa_check.py`, `viral_check.py`, 7-axis critic `>= 8/10`, sound-off `>= 4/5`, post-render Viral Score `>= 15/20`).

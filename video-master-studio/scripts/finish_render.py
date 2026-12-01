@@ -57,6 +57,7 @@ def heal_script_text(text: str, lang: str) -> str:
 def find_tts_python() -> str:
     candidates = [
         sys.executable,
+        str(HOME / "Desktop" / "chackere" / "!_AI" / "uzvicneplsnotere" / ".venv" / "Scripts" / "python.exe"),
         str(HOME / "Desktop" / "chackere" / "!_AI" / "nOTERINO" / ".venv" / "Scripts" / "python.exe"),
         str(HOME / "Desktop" / "chackere" / "!_AI" / "nenoter" / ".venv" / "Scripts" / "python.exe"),
     ]
