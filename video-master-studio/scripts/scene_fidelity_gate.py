@@ -277,7 +277,7 @@ def _analyze_json_scene(raw_code: str, sid: str, scene_idx: int = 0) -> tuple[in
     shot_val = str(obj.get("shot", "")).lower()
     kind_val = str(obj.get("kind", obj.get("type", ""))).lower()
     is_card = (
-        shot_val in {"title", "card", "intertitle"}
+        shot_val in {"title", "card", "intertitle", "closeup"}
         or kind_val in {"title", "card", "intertitle", "hook", "stat", "item", "quote", "end", "text"}
         or "title" in sid.lower()
         or "card" in sid.lower()
@@ -299,7 +299,7 @@ def _analyze_json_scene(raw_code: str, sid: str, scene_idx: int = 0) -> tuple[in
             "set", "shot", "calendar", "tag", "chart", "iris", "background",
             "text", "stamp", "who", "lower_third", "left", "right", "value", "caption", "icon", "bubble",
             "big", "highlight", "label", "title", "sub", "rank", "author", "prefix", "suffix",
-            "topic", "you_room", "threat", "threat_at", "danger_room", "camera_name", "eyes", "push",
+            "topic", "you_room", "threat", "threat_at", "danger_room", "camera_name", "eyes", "push", "expression",
         )
         if obj.get(k)
     )
