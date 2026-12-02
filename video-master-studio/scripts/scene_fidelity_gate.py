@@ -339,7 +339,7 @@ def _analyze_json_scene(raw_code: str, sid: str, scene_idx: int = 0) -> tuple[in
     active_chars = sum(1 for c in chars_list if isinstance(c, dict) and (c.get("pose") or c.get("emotion")))
     if obj.get("pose") or obj.get("emotion"):
         active_chars += 1
-    cam_motion = 1 if any(obj.get(k) for k in ("iris", "pan", "zoom", "camera", "cam", "kind")) else 0
+    cam_motion = 1 if any(obj.get(k) for k in ("iris", "pan", "zoom", "camera", "cam", "kind", "push", "glitch_at")) else 0
     motion_hits = beats_count + active_actors + active_chars + cam_motion
     if is_card:
         motion_hits = max(1, motion_hits)
