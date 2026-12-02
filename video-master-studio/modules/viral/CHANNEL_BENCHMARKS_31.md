@@ -1,5 +1,7 @@
 # 31-Channel Viral Video Benchmarks & 6 Master Archetypes
 
+> **Superseded by [`CHANNEL_BENCHMARKS_75.md`](CHANNEL_BENCHMARKS_75.md)** (75 audited channels, **11 Master Archetypes** across Tier A High-Velocity Shorts + Tier B Authentic Voice & Long-Form Essays, paired with [`AUTHENTICITY.md`](AUTHENTICITY.md)). Kept intact for backward compatibility with existing scripts and manifests.
+>
 > Live `yt-dlp` audit of all **31 reference channels** + frame/craft telemetry on 6 archetype leaders + distilled 19-channel CV study (`engines/claude-animator/references/viral-style.md` & `look-research.md`).
 
 ---

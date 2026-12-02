@@ -161,7 +161,7 @@ def check_visual_craft(sheet_img: Path) -> dict:
         warnings.append(f"low_detail_or_flat_primitives (edge_energy {edge_energy:.1f} < 12.0): add texture, "
                         f"ink outlines, rim light, or secondary props")
     if contrast_std < 32.0:
-        warnings.append(f"low_contrast (contrast_std {contrast_std:.1f} < 32.0; 31-ch winner target 50+): deepen shadows / brighten key")
+        warnings.append(f"low_contrast (contrast_std {contrast_std:.1f} < 32.0; 75-ch winner target 50+): deepen shadows / brighten key")
     if center_std < max(18.0, contrast_std * 0.55):
         warnings.append(f"weak_center_hero (center_std {center_std:.1f} vs global {contrast_std:.1f}): frame hero at 40-70% of height")
     if sat_mean < 22.0:

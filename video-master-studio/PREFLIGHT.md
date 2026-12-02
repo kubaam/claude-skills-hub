@@ -90,6 +90,16 @@ Replace `shorts` with `tiktok`, `reels` or `youtube` (add `--format long` to vir
 - [ ] **Present tense** throughout Shorts narration.
   - **→ Fix:** convert past-tense narration lines.
 
+### 2E: Authenticity & Anti-Generic Gate (`modules/viral/AUTHENTICITY.md`)
+- [ ] **Authorial Voice Persona locked** in `bible.md` (1 of the 6 Personas — never anonymous neutral wiki prose).
+  - **→ Fix:** pick a Persona in `AUTHENTICITY.md §2` and rewrite flat lines in that voice.
+- [ ] **5-Point Authenticity Score ≥ 7/10** (Voice ___/2 · Specificity ___/2 · Counterpoint ___/2 · Rhythm ___/2 · Visual Signature ___/2).
+  - **→ Fix:** raise any 0–1 dimension using `AUTHENTICITY.md §5` remediation rules before animating.
+- [ ] **Visual-Verbal Counterpoint planned**: ≥ 2 shots add visual irony, spatial subtext, or a bespoke episode motif instead of literally drawing spoken nouns 1:1.
+  - **→ Fix:** replace 2 literal noun shots in `shots.json` with counterpoint framing or unmentioned background detail.
+- [ ] **Rhythmic contrast & zero template cloning**: intentional `0.35–1.2 s` beat pauses on key turns; zero recycled `"You see,"` mad-libs across consecutive videos.
+  - **→ Fix:** insert beat pauses and vary opening mechanics.
+
 ---
 
 ## Stage 3: Visual Pre-Flight (G3 + G4 — before full render)
@@ -111,7 +121,7 @@ Replace `shorts` with `tiktok`, `reels` or `youtube` (add `--format long` to vir
   - **→ Fix:** render the grid before any further work.
 - [ ] **0 cheap-art / premade-stage / snowman-primitive violations**: ZERO premade scenes or reused generic backgrounds, zero raw smooth `SphereGeometry` + `CylinderGeometry` stick-dolls, no untextured flat primitives; 3D stories authored specifically in Blender 5.3 (`studio.py` / `bespoke_blender_lib.py`) or `ultra-hybrid-shorts` and aim for `contrast_std >= 50`.
   - **→ Fix:** build story-specific bespoke geometry/sets with AO, bevels, rim light, and PBR/toon shaders (SKILL.md §2.7).
-- [ ] **Shot mix & diegetic props (31-channel standard)**: `~35% CU / 25% macro board insert / 25% two-shot / 15% wide-topdown`, unlit `makeDiegeticBoard3D` for numbers, `makeSpeechBubble3D` on every mocking quote.
+- [ ] **Shot mix & diegetic props (75-channel standard)**: Tier A Shorts `~35% CU / 25% macro board insert / 25% two-shot / 15% wide-topdown`, unlit `makeDiegeticBoard3D` for numbers, `makeSpeechBubble3D` on every mocking quote; Tier B essays/docs use bespoke episode motif + spatial clarity (`CHANNEL_BENCHMARKS_75.md`).
   - **→ Fix:** add missing board/bubble inserts in `shots.json`.
 
 ### 3C: Stills Gate (G4 — `sheet.py` prints `SHEET: PASS`)
@@ -197,7 +207,7 @@ python scripts/viral_check.py out/final.mp4 --platform shorts --words work/words
 - [ ] Duration inside the platform window (Shorts 13-20 / 25-35 / 45-58 s, never 61-89 s; TikTok 7-15 / 21-34 s; Reels 7-15 / 15-30 s). **→ Fix:** see Emergency: too long.
 
 ### 5C: Critic (G8)
-- [ ] **All 7 axes ≥ 8/10**, each with a timestamped observation, recorded in `critic.md`:
+- [ ] **All 8 axes ≥ 8/10**, each with a timestamped observation, recorded in `critic.md`:
 
   | Axis | Score | Pass? |
   |---|---|---|
@@ -208,6 +218,7 @@ python scripts/viral_check.py out/final.mp4 --platform shorts --words work/words
   | Composition / Safe Zones | ___/10 | Y/N |
   | Text / Fact Accuracy | ___/10 | Y/N |
   | Audio-Visual Sync | ___/10 | Y/N |
+  | Authenticity / Anti-Generic | ___/10 | Y/N |
 
   **→ Fix:** route ONE fix for the lowest axis to its owner (AGENTS.md routing table), re-run G6-G8.
 - [ ] **Post-render Viral Score ≥ 15/20** and ≥ the G1 score. **→ Fix:** strengthen the weakest signal in the edit (sharper punchline caption, tighter loop, earlier payoff).

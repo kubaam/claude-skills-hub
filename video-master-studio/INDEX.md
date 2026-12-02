@@ -13,7 +13,9 @@
 - [`SKILL.md`](SKILL.md) — Master decision router, 2D/3D craft laws, prompts, technical recipes, QA gates & **Viral Mechanics (§16-§18)**
 - [`PREFLIGHT.md`](PREFLIGHT.md) — **Always-good-results 5-stage binary checklist** (every item PASS/FAIL with a → Fix) + emergency fixes
 - [`modules/viral/VIRAL.md`](modules/viral/VIRAL.md) — **Viral Engine**: 5-signal scoring rubric, retention benchmarks, pattern interrupts, share/comment/thumbnail engineering
-- [`modules/viral/CHANNEL_BENCHMARKS_31.md`](modules/viral/CHANNEL_BENCHMARKS_31.md) — **31-Channel Viral Audit**: live telemetry across 31 reference channels + 6 master archetypes ([`archetypes_proof_sheet.jpg`](modules/viral/archetypes_proof_sheet.jpg))
+- [`modules/viral/AUTHENTICITY.md`](modules/viral/AUTHENTICITY.md) — **Authenticity & Anti-Generic Playbook**: 6 Authorial Voice Personas, Visual-Verbal Counterpoint, rhythmic silence/contrast, 5-Point Authenticity Gate (`>= 7/10`)
+- [`modules/viral/CHANNEL_BENCHMARKS_75.md`](modules/viral/CHANNEL_BENCHMARKS_75.md) — **75-Channel Viral & Authenticity Benchmarks**: 75 audited channels across **11 Master Archetypes** (Tier A High-Velocity Shorts + Tier B Authorial Long-Form & Essays)
+- [`modules/viral/CHANNEL_BENCHMARKS_31.md`](modules/viral/CHANNEL_BENCHMARKS_31.md) — *(Legacy subset, superseded by `CHANNEL_BENCHMARKS_75.md`)* 31-channel Shorts/3D benchmark audit ([`archetypes_proof_sheet.jpg`](modules/viral/archetypes_proof_sheet.jpg))
 - [`AGENTS.md`](AGENTS.md) — Pipeline & file contract, failure protocol (3 attempts per gate, escalation, routing) & 13-agent roster
 - [`CLAUDE.md`](CLAUDE.md) — Claude Code adapter: load order, gate table, done-criteria
 - [`.cursorrules`](.cursorrules) — Thin adapter for Cursor / Windsurf
@@ -56,7 +58,7 @@
 | `editing-ffmpeg` | 896 | 3 | 12 | [`PLAYBOOK.md`](modules/editing-ffmpeg/PLAYBOOK.md) |
 | `audio-sound` | 311 | 3 | 12 | [`PLAYBOOK.md`](modules/audio-sound/PLAYBOOK.md) |
 | `direction-qa` | 1711 | 3 | 12 | [`PLAYBOOK.md`](modules/direction-qa/PLAYBOOK.md) |
-| `viral` (NEW) | — | 1 | — | [`VIRAL.md`](modules/viral/VIRAL.md) |
+| `viral` (UPGRADED) | — | 3 | — | [`VIRAL.md`](modules/viral/VIRAL.md) · [`AUTHENTICITY.md`](modules/viral/AUTHENTICITY.md) · [`CHANNEL_BENCHMARKS_75.md`](modules/viral/CHANNEL_BENCHMARKS_75.md) |
 | `ai-video-prompts` | 77 | 2 | 10 | [`PLAYBOOK.md`](modules/ai-video-prompts/PLAYBOOK.md) |
 | `writing-video` (MERGED) | — | 190+ modules | — | [`SKILL.md`](modules/writing-video/SKILL.md) · [`MODULES.md`](modules/writing-video/MODULES.md) |
 | `video-studio` (MERGED) | — | 3 | — | [`SKILL.md`](modules/video-studio/SKILL.md) · [`MODULES.md`](modules/video-studio/MODULES.md) |

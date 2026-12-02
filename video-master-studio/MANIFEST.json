@@ -1,13 +1,13 @@
 {
  "skill": "video-master-studio",
- "file_count": 1988,
+ "file_count": 1992,
  "counts": {
   "agent": 13,
   "core": 5,
   "template": 205,
-  "script": 97,
+  "script": 99,
   "engine": 4,
-  "guide": 1655,
+  "guide": 1657,
   "playbook": 9
  },
  "items": [
@@ -17,7 +17,7 @@
    "domain": "direction-qa",
    "title": "director-strategist — Showrunner, Viral Strategist & Hook Doctor",
    "preview": "---\nname: director-strategist\nrole: Showrunner, Viral Strategist, Hook Doctor & Script Architect\nprimary_domain: direction-qa\ncompatible_with: [claude-code, antigravity, codex, cursor, windsurf, gemini-cli, generic]\n---\n\n# director-strategist — Showrunner, Viral Strategist & Hook Doctor\n\n## Mission\nTurn any topic, brief, or reference into a fact-checked, anti-slop, **viral-engineered** script and\nbeat-locked production plan. The director's first job is to make the idea WORTHY of production — not to\nbegin production on a weak idea. No script is written until the Viral Score >= 12/20 and the Hoo",
-   "bytes": 10051
+   "bytes": 11102
   },
   {
    "path": "agents/02-storyboard-cinematographer.md",
@@ -88,8 +88,8 @@
    "kind": "agent",
    "domain": "direction-qa",
    "title": "qa-critic-verifier — Final Gatekeeper (G6 Media QA, G7 Viral Gate, G8 Critic), Anti-Flicker Auditor & Fresh-Eyes 7-Axis ",
-   "preview": "---\nname: qa-critic-verifier\nrole: Final Gatekeeper (G6 Media QA, G7 Viral Gate, G8 Critic), Anti-Flicker Auditor & Fresh-Eyes 7-Axis Critic\nprimary_domain: direction-qa\ncompatible_with: [claude-code, antigravity, codex, cursor, windsurf, gemini-cli, generic]\n---\n\n# qa-critic-verifier — Final Gatekeeper (G6 Media QA, G7 Viral Gate, G8 Critic), Anti-Flicker Auditor & Fresh-Eyes 7-Axis Critic\n\n## Mission\nAudit G3 (Code/Spec) and G4 (Stills) evidence, then enforce **G6 (Final Media QA)**, **G7 (Viral Gate)** and **G8 (7-Axis Critic + post-render Viral Score)** until all 7 axes score >= 8/10, `vir",
-   "bytes": 8830
+   "preview": "---\nname: qa-critic-verifier\nrole: Final Gatekeeper (G6 Media QA, G7 Viral Gate, G8 Critic), Anti-Flicker Auditor & Fresh-Eyes 7-Axis Critic\nprimary_domain: direction-qa\ncompatible_with: [claude-code, antigravity, codex, cursor, windsurf, gemini-cli, generic]\n---\n\n# qa-critic-verifier — Final Gatekeeper (G6 Media QA, G7 Viral Gate, G8 Critic), Anti-Flicker Auditor & Fresh-Eyes 7-Axis Critic\n\n## Mission\nAudit G3 (Code/Spec) and G4 (Stills) evidence, then enforce **G6 (Final Media QA)**, **G7 (Viral Gate)** and **G8 (8-Axis Critic + post-render Viral Score + Authenticity Gate)** until all 8 axes",
+   "bytes": 9156
   },
   {
    "path": "agents/11-claude-animator-director.md",
@@ -1945,7 +1945,7 @@
    "domain": "general",
    "title": "Video Master Studio — Universal 2D & 3D Skill Index",
    "preview": "# Video Master Studio — Universal 2D & 3D Skill Index\n\n- **Indexed Files**: `1,985` (`MANIFEST.json` — `13` agents, `5` core docs, `4` turnkey engine docs, `9` domain playbooks, `1,654` domain/module guides, `96` scripts, `204` templates/configs)\n- **Quality system**: Eight-Gate System G1-G8 (SKILL.md §10) — every script ends with a `<NAME>: PASS|FAIL` line\n- **Turnkey Engines**: `3` (`engines/claude-animator/`, `engines/ultra-hybrid-shorts/`, `engines/anim-hybrid/`)\n- **Specialist Agents**: `13` (`agents/`)\n- **Domain Playbooks & Hubs**: `9` craft playbooks + `viral` + `creator-pipeline` (`yt",
-   "bytes": 9361
+   "bytes": 9986
   },
   {
    "path": "modules/2d-animation/cartoon-and-handdrawn.md",
@@ -14388,12 +14388,28 @@
    "bytes": 6709
   },
   {
+   "path": "modules/viral/AUTHENTICITY.md",
+   "kind": "guide",
+   "domain": "viral",
+   "title": "AUTHENTICITY.md — Anti-Generic Craft & Authorial Voice Playbook",
+   "preview": "# AUTHENTICITY.md — Anti-Generic Craft & Authorial Voice Playbook\n\n> **Why this file exists:** Pure viral engineering (`VIRAL.md`) optimizes retention curves and thumb-stop mechanics, but when applied blindly across every video it produces **generic \"AI-factory\" slop** — interchangeable scripts, breathless nonstop TTS, literal noun-for-noun cartoons, and soulless corporate vector graphics.\n> This playbook distills what separates **75 audited benchmark channels** (from `@RicksClips3000` to `@samonellaacademy`, `@HistoriaCivilis`, `@Kurzgesagt`, `@CGPGrey`, `@BrickImmortar`, `@OverSimplified`, `",
+   "bytes": 8694
+  },
+  {
    "path": "modules/viral/CHANNEL_BENCHMARKS_31.md",
    "kind": "guide",
    "domain": "viral",
    "title": "31-Channel Viral Video Benchmarks & 6 Master Archetypes",
-   "preview": "# 31-Channel Viral Video Benchmarks & 6 Master Archetypes\n\n> Live `yt-dlp` audit of all **31 reference channels** + frame/craft telemetry on 6 archetype leaders + distilled 19-channel CV study (`engines/claude-animator/references/viral-style.md` & `look-research.md`).\n\n---\n\n## 1. Live Audit: Top Viral Video per Channel (31/31 Audited)\n\n| Handle | Archetype | Top Video Views | ID | Top Video Title |\n|---|---|---:|---|---|\n| `@RicksClips3000` | `ricks-toon` | 32,000,000 | `7xS87iActkU` | Why Perfect Railroads Don't Work |\n| `@Timeless_Momentz` | `archival-edit` | 19,000,000 | `zlslOG99XNA` | Why",
-   "bytes": 6352
+   "preview": "# 31-Channel Viral Video Benchmarks & 6 Master Archetypes\n\n> **Superseded by [`CHANNEL_BENCHMARKS_75.md`](CHANNEL_BENCHMARKS_75.md)** (75 audited channels, **11 Master Archetypes** across Tier A High-Velocity Shorts + Tier B Authentic Voice & Long-Form Essays, paired with [`AUTHENTICITY.md`](AUTHENTICITY.md)). Kept intact for backward compatibility with existing scripts and manifests.\n>\n> Live `yt-dlp` audit of all **31 reference channels** + frame/craft telemetry on 6 archetype leaders + distilled 19-channel CV study (`engines/claude-animator/references/viral-style.md` & `look-research.md`).\n",
+   "bytes": 6683
+  },
+  {
+   "path": "modules/viral/CHANNEL_BENCHMARKS_75.md",
+   "kind": "guide",
+   "domain": "viral",
+   "title": "75-Channel Viral & Authenticity Benchmarks (11 Master Archetypes)",
+   "preview": "# 75-Channel Viral & Authenticity Benchmarks (11 Master Archetypes)\n\n> **Supersedes `CHANNEL_BENCHMARKS_31.md`** (31 → **75 reference channels**, **6 → 11 Master Archetypes**).\n> Pairs high-velocity retention engineering (`VIRAL.md`) with **authorial voice, rhythmic contrast, and visual-verbal counterpoint (`AUTHENTICITY.md`)** so videos never collapse into generic AI-factory slop.\n\n---\n\n## 1. The 11 Master Archetypes (Tier A Velocity + Tier B Authorial Craft)\n\n| Tier | Archetype | Leader(s) | Format / Engine | Pace (`wps`) | Cut / Pause Style | Visual Signature |\n|---|---|---|---|---|---|---|",
+   "bytes": 18537
   },
   {
    "path": "modules/viral/SKILL.md",
@@ -14409,7 +14425,7 @@
    "domain": "viral",
    "title": "Viral Mechanics Deep-Dive",
    "preview": "# Viral Mechanics Deep-Dive\n\n> Full expansion of SKILL.md §16. Read this when optimizing for maximum reach, shares, and algorithm push.\n\n## Contents\n- Viral Score System (5 signals)\n- Retention Curve Benchmarks by platform\n- Pattern Interrupt Catalog\n- Share Trigger Templates\n- Re-Watch Loop Recipes\n- Comment Engineering Playbook\n- Thumbnail Psychology & A/B System\n- Algorithm Signal Map\n- Anti-Viral Failure Patterns (what kills reach)\n\n---\n\n## 1. Viral Score System (Detailed)\n\nScore each of the 5 signals 0–4 before scripting. Gate: **>= 12 to proceed**.\n\n### Signal 1: Paradox / Pattern Break ",
-   "bytes": 17723
+   "bytes": 19085
   },
   {
    "path": "modules/writing-video/MODULES.md",
@@ -14889,7 +14905,7 @@
    "domain": "general",
    "title": "PREFLIGHT.md — Always-Good-Results Checklist",
    "preview": "# PREFLIGHT.md — Always-Good-Results Checklist\n\n> Run every section relevant to your current stage. Every item is **binary**: it either meets the stated PASS criterion or it FAILS — there is no \"mostly\".\n> Each item names its **→ Fix** (the remediation) and the gate it belongs to (G1-G8, SKILL.md §10). A stage is complete only when every item is PASS and logged in `gate_log.md` as `<gate>: PASS (<measured value>)`.\n> Never declare anything done based on intent — only on evidence (a script's `PASS` line, a measured number, a reviewed still).\n\n## Contents\n- Stage 1: Idea Pre-Flight (G1, before s",
-   "bytes": 21585
+   "bytes": 23223
   },
   {
    "path": "scripts/align_script.py",
@@ -14921,7 +14937,15 @@
    "domain": "general",
    "title": "finish_render.py",
    "preview": "#!/usr/bin/env python3\n\"\"\"\nfinish_render.py — Pure non-visual post-production finisher for bespoke 3D/2D renders.\nTakes a bespoke muted render (--video-muted) + --script (or --vo), then runs:\n  1. Edge-TTS synthesis (if --vo omitted) + silence clamp + wps fit -> G2 align_script.py (ALIGN: PASS)\n  2. Audio master (-14.0 LUFS, <= -1.0 dBTP) via audio_studio.py mix (AUDIO: PASS)\n  3. Safe-zone BT.709 caption burn via captions_burn.py (CAPTIONS: PASS)\n  4. Media QA (G6 qa_check.py) + Viral Gate (G7 viral_check.py) -> FINISH: PASS\n\nZero premade scenes or visuals: 100% of visual craft stays bespoke ",
-   "bytes": 11168
+   "bytes": 11279
+  },
+  {
+   "path": "scripts/post_render_learn.py",
+   "kind": "script",
+   "domain": "general",
+   "title": "post_render_learn.py",
+   "preview": "#!/usr/bin/env python3\n\"\"\"\npost_render_learn.py — Automatic Post-Render Self-Improvement Loop.\n\nRuns after every rendered MP4 (render/final.mp4, edit/final.mp4, or master/master.mp4),\nmeasures real media & visual craft telemetry via `qa_check.py` (and `scene_fidelity_gate.py`\nwhen manifest + scene_dir exist), and records deduplicated, actionable lessons into\n`state/factory.sqlite` (`lessons` table) so every future video improves automatically.\n\nUsage:\n  python -X utf8 scripts/post_render_learn.py --video-id <id> --video <mp4> --db state/factory.sqlite\n  python -X utf8 scripts/post_render_learn",
+   "bytes": 12102
   },
   {
    "path": "scripts/qa_check.py",
@@ -14948,6 +14972,14 @@
    "bytes": 24477
   },
   {
+   "path": "scripts/scene_fidelity_gate.py",
+   "kind": "script",
+   "domain": "general",
+   "title": "scene_fidelity_gate.py",
+   "preview": "#!/usr/bin/env python3\n\"\"\"\nscene_fidelity_gate.py — Deterministic Pre-Render Literal-Staging & Richness Gate (G2.5 / G3).\n\nVerifies BEFORE expensive full renders that the scene source literally stages what the narration\ndescribes: enough cuts/shots, rich bespoke objects/props, required multi-person casts, living\nmotion, spoken numbers shown on-screen/diegetically, deterministic APIs, and zero cheap snowmen\nor bare premade stages.\n\nSupports native scene formats across factory engines:\n  - Blender / Python (`f3d` / `bpy`)\n  - Remotion TSX/JSX (`stickman-remotion`, `kinetic-text`)\n  - Three.js / ",
+   "bytes": 36276
+  },
+  {
    "path": "scripts/sheet.py",
    "kind": "script",
    "domain": "general",
@@ -14969,15 +15001,15 @@
    "domain": "general",
    "title": "viral_check.py",
    "preview": "#!/usr/bin/env python3\n\"\"\"\nviral_check.py — Gate G7 (Viral Gate): automated retention/virality verifier for a rendered MP4.\n\nMeasures the viral signals that CAN be measured from the file (stdlib + ffmpeg/ffprobe only):\n  * hook_first_motion  — first visual change (cut / big motion) must land by 0.5 s           (15 pts, HARD on short)\n  * hook_density       — >= 2 visual changes inside the first 3 s                               (10 pts)\n  * pattern_interrupts — longest stretch with NO visual change <= --max-static (4 s short, 9 s long) (15 pts)\n  * interrupt_density  — visual changes per 10 s ",
-   "bytes": 21626
+   "bytes": 21660
   },
   {
    "path": "SKILL.md",
    "kind": "core",
    "domain": "general",
    "title": "Video Master Studio — Unified Two-Tier Edition",
-   "preview": "---\nname: video-master-studio\ndescription: \"Use for any video, animation, Short/long-form, 2D/3D/Blender/Three.js/Remotion/HyperFrames/Manim/FFmpeg render, YouTube packaging/hooks/retention, or anti-slop copywriting.\"\n---\n\n# Video Master Studio — Unified Two-Tier Edition\n\nOne **100% self-contained** master skill uniting two tiers: **(1) Turnkey Autonomous Engines** (`engines/claude-animator`, `engines/ultra-hybrid-shorts`, `engines/anim-hybrid`) and **(2) Consolidated Craft Playbooks, YouTube Creator Pipeline (`modules/creator-pipeline`, `modules/yt-*`), Copywriting/Humanizer/Motion Hub (`modu",
-   "bytes": 64060
+   "preview": "---\nname: video-master-studio\ndescription: \"Use for any video/animation (Short/long, 2D/3D/Blender/Three.js/Remotion/HyperFrames/Manim/FFmpeg), YouTube packaging/hooks/retention, anti-slop copy, or YT factory content refill (/factory-run).\"\n---\n\n# Video Master Studio — Unified Two-Tier Edition\n\nOne **100% self-contained** master skill uniting two tiers: **(1) Turnkey Autonomous Engines** (`engines/claude-animator`, `engines/ultra-hybrid-shorts`, `engines/anim-hybrid`) and **(2) Consolidated Craft Playbooks, YouTube Creator Pipeline (`modules/creator-pipeline`, `modules/yt-*`), Copywriting/Huma",
+   "bytes": 73292
   },
   {
    "path": "templates/2d-animation/01_engine.js",

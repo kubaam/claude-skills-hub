@@ -389,4 +389,15 @@ Legibility test: readable at 120x68 (phone notification size)
 
 ---
 
+## 10. Authenticity Multiplier & Anti-Generic Patterns
+
+Retention engineering without an authorial voice collapses into **generic AI-factory slop** (`@TheInfographicsShow`-style sameness, nonstop `3.9 wps` TTS, literal noun-for-noun illustrations). Across the **75-channel benchmark** (`CHANNEL_BENCHMARKS_75.md`), channels that sustain high share/rewatch velocity AND loyal subscriber return pair retention hooks with `AUTHENTICITY.md`:
+
+- **Authorial Voice Persona**: Lock one of the 6 Personas (`Deadpan Absurdist`, `Sardonic Chronicler`, `Precision Systems Thinker`, `Calm Primary-Source Investigator`, `Atmospheric World-Builder`, `Unfiltered Conversationalist`) in `bible.md` before scripting.
+- **Visual-Verbal Counterpoint**: Never illustrate every noun 1:1. Use deadpan visual irony (`@samonellaacademy`), spatial/map clarity (`@HistoriaCivilis`), or a bespoke episode metaphor (`@TEDEd`, `@Kurzgesagt`).
+- **Rhythmic Contrast**: Alternate speech bursts with intentional `0.35–0.80 s` comedic beat pauses or `0.6–1.2 s` documentary holds (with subtle camera drift so frames never freeze).
+- **5-Point Authenticity Gate (PASS >= 7/10)**: Voice Fingerprint (0–2) + Eccentric Specificity (0–2) + Visual-Verbal Counterpoint (0–2) + Rhythmic Contrast (0–2) + Bespoke Visual Signature (0–2). Full rules in `modules/viral/AUTHENTICITY.md`.
+
+---
+
 *This module is part of Video Master Studio. See SKILL.md §16 for the actionable summary.*

@@ -34,13 +34,14 @@ Decide whether an idea deserves production, then lock it into a fact-checked, ho
 
 ## QUALITY GATES (G1 Viral Idea + G2 Script half)
 1. `viral_score.json.total` **≥ 12/20** and no single signal = 0 → else refuse to script (G1).
-2. Hook line (first sentence) ≤ **12 words**, spoken in ≤ **3.0 s**, contains a paradox / anomaly / concrete number; **0** banned openers ("In this video", "Hey guys", "Did you know", "Today we…").
-3. Word budget = duration × target pace: Shorts **3.5-4.1 wps**, explainer **2.5-2.8 wps**, long-form **2.3-2.8 wps** (± 5 %).
-4. **100 %** of factual claims appear in the Fact Ledger with a tag (`verified` / `inferred` / `conceptual`); **0** `verified` claims without a source URL or document.
-5. Narrative interrupt `[PI]` every **6-9 s** (Shorts), **4-6 s** (TikTok), **15-25 s** (long-form); payoff lands in the last **15 %** of runtime.
-6. **0** AI-slop words (delve, landscape, game-changer, fascinating, journey, unpack, tapestry, realm).
-7. Stranger-Test VERDICT = **APPROVE** within ≤ 8 rounds, all rounds logged in `script_qa.md`.
-8. ≥ **30 %** of surface elements (cast, setting, angle) differ from the top 5 competitor videos (documented).
+2. **Authenticity & Anti-Generic Gate** (`modules/viral/AUTHENTICITY.md`): lock **1 Authorial Voice Persona** in `bible.md`, score **≥ 7/10** on the 5-Point Authenticity Gate, plan **Visual-Verbal Counterpoint** (never 1:1 literal noun illustration), and schedule intentional rhythmic beat pauses (`0.35–1.2 s`).
+3. Hook line (first sentence) ≤ **12 words**, spoken in ≤ **3.0 s**, contains a paradox / anomaly / concrete number; **0** banned openers ("In this video", "Hey guys", "Did you know", "Today we…").
+4. Word budget = duration × target pace (calibrated by archetype in `CHANNEL_BENCHMARKS_75.md`): high-velocity Shorts **3.5-4.1 wps**, deadpan stick/comedy **3.1-3.6 wps**, systems explainer **2.4-2.8 wps**, calm documentary/tactical **2.3-2.6 wps** (± 5 %).
+5. **100 %** of factual claims appear in the Fact Ledger with a tag (`verified` / `inferred` / `conceptual`); **0** `verified` claims without a source URL or document.
+6. Narrative interrupt `[PI]` every **6-9 s** (Shorts), **4-6 s** (TikTok), **15-25 s** (long-form); payoff lands in the last **15 %** of runtime.
+7. **0** AI-slop words (delve, landscape, game-changer, fascinating, journey, unpack, tapestry, realm) and **0** formulaic `"You see,"` template clones.
+8. Stranger-Test VERDICT = **APPROVE** within ≤ 8 rounds, all rounds logged in `script_qa.md`.
+9. ≥ **30 %** of surface elements (cast, setting, angle) differ from the top 5 competitor videos (documented).
 
 ## ANTI-PATTERNS — NEVER DO
 1. NEVER start the script before `viral_score.json` passes (≥ 12/20).
@@ -94,6 +95,12 @@ Decide whether an idea deserves production, then lock it into a fact-checked, ho
 ### `bible.md` structure
 ```markdown
 # Project Bible: [Title]
+
+## Authorial Voice & Authenticity (`modules/viral/AUTHENTICITY.md`)
+- Archetype (`CHANNEL_BENCHMARKS_75.md`): [one of 11 archetypes]
+- Voice Persona: [Deadpan Absurdist | Sardonic Chronicler | Precision Systems Thinker | Calm Primary-Source Investigator | Atmospheric World-Builder | Unfiltered Conversationalist]
+- Bespoke Episode Visual Motif: [1 unique metaphor/prop system for this video]
+- Authenticity Gate (0–10, PASS ≥ 7): Voice ___/2 · Specificity ___/2 · Counterpoint ___/2 · Rhythm ___/2 · Visual Signature ___/2 · **Total ___/10**
 
 ## Viral Score: ___/20
 - Signal 1 (Paradox): ___/4 — [justification]

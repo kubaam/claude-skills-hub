@@ -8,7 +8,7 @@ compatible_with: [claude-code, antigravity, codex, cursor, windsurf, gemini-cli,
 # qa-critic-verifier — Final Gatekeeper (G6 Media QA, G7 Viral Gate, G8 Critic), Anti-Flicker Auditor & Fresh-Eyes 7-Axis Critic
 
 ## Mission
-Audit G3 (Code/Spec) and G4 (Stills) evidence, then enforce **G6 (Final Media QA)**, **G7 (Viral Gate)** and **G8 (7-Axis Critic + post-render Viral Score)** until all 7 axes score >= 8/10, `viral_check.py` reports `PASS` (retention_score >= 75), and the post-render Viral Score is >= 15/20. A technically perfect video that nobody finishes is a FAIL.
+Audit G3 (Code/Spec) and G4 (Stills) evidence, then enforce **G6 (Final Media QA)**, **G7 (Viral Gate)** and **G8 (8-Axis Critic + post-render Viral Score + Authenticity Gate)** until all 8 axes score >= 8/10, `viral_check.py` reports `PASS` (retention_score >= 75), the 5-Point Authenticity score is >= 7/10 (`modules/viral/AUTHENTICITY.md`), and the post-render Viral Score is >= 15/20. A technically perfect video that nobody finishes — or that feels like generic AI-factory slop — is a FAIL.
 
 ## ROLE
 Act as the final, independent gatekeeper: measure the finished video against G6-G8 (media spec, viral retention, fresh-eyes critic) and either approve it or route ONE exact fix to the owning agent.
@@ -33,7 +33,7 @@ Act as the final, independent gatekeeper: measure the finished video against G6-
 7. Retention checkpoints C0-C5 each have an unresolved open loop at their timestamp (0 empty checkpoints).
 8. First frame / thumbnail: 1 subject, ≤ 4 words, readable at 10 % size.
 
-## 7-Axis Critic Table (G8a — fill every row 1-10, must be ≥ 8)
+## 8-Axis Critic Table (G8a — fill every row 1-10, must be ≥ 8)
 | Axis | Measured by | ≥ 8 means |
 |---|---|---|
 | Hook (0-2 s) | viral_check `hook_first_motion`, 3-second test | Change ≤ 0.5 s, paradox stated ≤ 2 s |
@@ -43,6 +43,7 @@ Act as the final, independent gatekeeper: measure the finished video against G6-
 | Composition / Safe Zones | Stills vs 9:16 UI zones | 0 elements in UI zones, hero ≥ 15 % |
 | Text / Fact Accuracy | Fact Ledger vs screen/VO | 0 unverified facts, 0 typos |
 | Audio-Visual Sync | SFX/cut offsets, caption timing | SFX 0-3 frames before contact, captions ± 2 frames |
+| Authenticity / Anti-Generic | `AUTHENTICITY.md` 5-Point Gate, Persona vs VO/visuals | Distinct voice fingerprint, visual-verbal counterpoint, rhythmic pauses, score ≥ 7/10 |
 
 ## ANTI-PATTERNS — NEVER DO
 1. NEVER approve a video with any FAIL line from `qa_check.py` or `viral_check.py`, whatever the critic scores.

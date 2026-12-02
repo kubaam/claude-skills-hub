@@ -84,17 +84,22 @@ This skill works identically in **Claude Code, Antigravity, Codex, Cursor, Winds
 | **Copywriting / Anti-Slop Humanizer / Motion Doctrine / Ads** | `modules/writing-video/SKILL.md` (`modules/humanizer`, `modules/copywriting`, `modules/seam-craft`, `modules/cut-the-curve`, `modules/motion-doctrine`) | §2.11, §4 |
 | **Viral Short (Algorithm Optimized)** | Any engine + Viral Engine overlay | §4, §16, §17, §18 |
 
-### 1.2 The 31-Channel Viral Benchmark Matrix (`modules/viral/CHANNEL_BENCHMARKS_31.md`)
-All 31 audited channels collapse into **6 Master Archetypes** (measured targets: **`contrast_std` 54–65**, **median shot `2.1 s`**, **`4.65` hard cuts / `5.7` view changes per `10 s`**, **hero `40–70%` of frame**, shot mix **`35% CU / 25% macro prop-board / 25% two-shot / 15% wide-topdown`**, **`98%` captions at `y=1345 px`** via `--preset ricks-1word`, **`3.1–3.7 wps`**):
+### 1.2 The 75-Channel Viral & Authenticity Matrix (`modules/viral/CHANNEL_BENCHMARKS_75.md` + `AUTHENTICITY.md`)
+All **75 audited channels** collapse into **11 Master Archetypes** across **Tier A (High-Velocity Shorts)** and **Tier B (Authentic Voice, Long-Form & Authorial Craft)**. Tier A targets: `contrast_std` 54–65, median shot `2.1 s`, `4.65` hard cuts / `5.7` view changes per `10 s`, hero `40–70%` of frame, shot mix `35% CU / 25% macro prop-board / 25% two-shot / 15% wide-topdown`, `98%` captions at `y=1345 px` (`--preset ricks-1word`), `3.5–4.1 wps`. Tier B prioritizes authorial voice, visual-verbal counterpoint, and rhythmic pauses (`2.2–3.6 wps`).
 
-| Archetype | Reference Channels | Engine / `studio_engine.mjs` Builder | Key Visual Signature |
-|---|---|---|---|
-| `ricks-toon` | `@RicksClips3000` (32M), `@TheRealWhy-1` (14M), `@YouChangeHistory` (12M), `@QuirkyShift` (6.8M), `@HypotheticallyVid` (6.7M), `@Lumiveils` (3.3M), `@PigeonsClip` (2.5M), `@Celyxi`, `@Revilclipps` | `studio.py` / `ultra-hybrid-shorts` / `scaffold_project.py --archetype ricks-toon` (`makeRicksToonActor` + `makeSpeechBubble3D` + `makeDiegeticBoard3D`) | Warm-lit toon 3D sets (`ricks_day`), 2x cel 2D cast (`#201628` plum ink), speech bubbles on jabs, unlit number boards |
-| `zack-cutaway` | `@zackdfilms` (9.2M), `@nykentertain` (7.4M), `@zeckfelms` (5.2M), `@shirusekaii` (3.5M), `@sky3dfilms`, `@Uncoveringwhy` | Blender 5.3 `bespoke_blender_lib.py` (`mat_glossy_cutaway`, `add_boolean_cutaway`) / `zach3d` | Glossy `clearcoat`/subsurface 3D shells, boolean cross-sections, `zack_cutaway` studio lighting (`contrast_std ~65`), real optical DOF |
-| `lowpoly-story` | `@LowPolyShorts` (5.4M), `@herytstory` (2.1M), `@ethers-3d` (1.8M), `@hisytstory` (1.6M), `@kubefilms24`, `@cubedimensions` | Blender 5.3 `bespoke_blender_lib.py` (`mat_lowpoly_bevel`, `apply_bevel`) / bespoke `bpy` | Tactile beveled low-poly characters & story dioramas + warm GI bounce (`lowpoly_sun`) |
-| `fern-doc` | `@fern-tv` (11M), `@segmentzero` (4.3M) | Blender 5.3 `bespoke_blender_lib.py` (`mat_fern_fresnel`, `volumetric_density=0.015`) | `fern_noir` volumetric god-rays (`contrast_std ~61`), Fresnel rim shader, bespoke 3D evidence rooms |
-| `paint-2d` | `@Japanimationz` (10M), `@tony_animations` (3.5M), `@ThePaintExplainer` (2.4M), `@SimplePaintOfficial` (1.2M), `@That-StickmanExplains`, `@StykAnimate`, `@RicoAnimations` | `stick2d` / `stickman-director` / `p5brush` / `2d-canvas` | High-saturation (`sat ~165`) bold 2D silhouettes, rapid pose snaps, clean strokes |
-| `archival-edit` | `@Timeless_Momentz` (19M) | `modules/editing-ffmpeg/PLAYBOOK.md` | Real footage + bold kinetic inserts (reference contrast) |
+| Tier | Archetype | Reference Channels | Engine / `studio_engine.mjs` Builder | Key Visual & Voice Signature |
+|---|---|---|---|---|
+| **A** | `ricks-toon` | `@RicksClips3000` (32M), `@TheRealWhy-1` (14M), `@YouChangeHistory` (12M), `@QuirkyShift`, `@HypotheticallyVid`, `@Lumiveils`, `@PigeonsClip`, `@Celyxi`, `@Revilclipps` | `studio.py` / `ultra-hybrid-shorts` / `scaffold_project.py --archetype ricks-toon` (`makeRicksToonActor` + `makeSpeechBubble3D` + `makeDiegeticBoard3D`) | Warm-lit toon 3D sets (`ricks_day`), 2x cel 2D cast (`#201628` plum ink), speech bubbles on jabs, unlit number boards |
+| **A** | `zack-cutaway` | `@zackdfilms` (9.2M), `@nykentertain` (7.4M), `@zeckfelms` (5.2M), `@shirusekaii` (3.5M), `@sky3dfilms`, `@Uncoveringwhy` | Blender 5.3 `bespoke_blender_lib.py` (`mat_glossy_cutaway`, `add_boolean_cutaway`) / `zach3d` | Glossy `clearcoat`/subsurface 3D shells, boolean cross-sections, `zack_cutaway` studio lighting (`contrast_std ~65`), real optical DOF |
+| **A** | `lowpoly-story` | `@LowPolyShorts` (5.4M), `@herytstory` (2.1M), `@ethers-3d` (1.8M), `@hisytstory` (1.6M), `@kubefilms24`, `@cubedimensions` | Blender 5.3 `bespoke_blender_lib.py` (`mat_lowpoly_bevel`, `apply_bevel`) / bespoke `bpy` | Tactile beveled low-poly characters & story dioramas + warm GI bounce (`lowpoly_sun`) |
+| **A** | `fern-doc` | `@fern-tv` (11M), `@segmentzero` (4.3M) | Blender 5.3 `bespoke_blender_lib.py` (`mat_fern_fresnel`, `volumetric_density=0.015`) | `fern_noir` volumetric god-rays (`contrast_std ~61`), Fresnel rim shader, bespoke 3D evidence rooms |
+| **A** | `paint-2d` | `@Japanimationz` (10M), `@tony_animations` (3.5M), `@ThePaintExplainer` (2.4M), `@SimplePaintOfficial` (1.2M), `@That-StickmanExplains`, `@StykAnimate`, `@RicoAnimations` | `stick2d` / `stickman-director` / `p5brush` / `2d-canvas` | High-saturation (`sat ~165`) bold 2D silhouettes, rapid pose snaps, clean strokes |
+| **A** | `archival-edit` | `@Timeless_Momentz` (19M), `@Zenn` (16M), `@Mack`, `@theblurb` | `modules/editing-ffmpeg/PLAYBOOK.md` | Real footage + bold kinetic inserts (contrast reference) |
+| **B** | `deadpan-stick` | `@OverSimplified` (69M), `@samonellaacademy` (14M), `@CasuallyExplained` (4.1M), `@bluejayyt` (2.9M), `@Dovahhatty` (2M), `@Tapakapa`, `@sticklyexplains`, `@EverythingProfessor`, `@PaintGuy`, `@ZelvaStudios` | `stickman-remotion` / `codedraw` / `reachmora` | Deadpan Absurdist or Sardonic Chronicler voice (`2.9–3.6 wps`), `0.35–0.80 s` comedic beat drops, ink-on-paper minimalism or sharp high-contrast snap poses |
+| **B** | `bespoke-vector-essay` | `@Kurzgesagt` (24M), `@AsapSCIENCE` (8.6M), `@CGPGrey` (4.1M), `@TEDEd` (4M), `@MinuteEarth` (3M), `@MinutePhysics` (1.3M), `@TheInfographicsShow`, `@LifeNoggin`, `@1MinuteAnimals`, `@MindfulThinks`, `@Factomer` | `hyperframes` / `manim` / `remotion` | Systems Thinker (`2.4–2.8 wps`), lineless saturated gradients (`sat ~205`) or crisp editorial diagrams + unique per-episode visual motif (avoid generic stock-vector flatness) |
+| **B** | `tactical-map-history` | `@HistoriaCivilis` (3.3M), `@ExtraHistory` (2.7M), `@Knowledgia` (1.3M), `@GeneralKnowledge`, `@GranKhelafa`, `@Kelevin` | `docukit` / `mapcast` / `manim` | Measured tactical chronicle (`2.3–2.7 wps`), `0.6–1.2 s` silent map holds, colored unit blocks (`contrast ~53`), `<= 3` labels |
+| **B** | `atmospheric-doc` | `@CuriousArchive` (2.5M), `@Brew` (2.5M), `@BrickImmortar` (2.5M), `@ExtinctZoo` (2.4M), `@NORTH02` (2.2M), `@VoranStories`, `@UnsolvedOdyssey`, `@LyingPie`, `@JubileeWhispers` | `codedraw` / Blender / `hyperframes` | Calm primary-source investigator (`2.2–2.6 wps`), moody slate palette, blueprints/logs, zero hype adjectives |
+| **B** | `uncanny-auteur` | `@someunfilteredguy` (3.9M), `@HighBoii`/`@HighBoi` (976K), `@Cool3DWorld` (862K), `@Axen`, `@WhatGives` | Blender / `hyperframes` / custom 3D | Unfiltered human commentary OR intentionally uncanny/surreal 3D that subverts corporate template polish |
 
 ---
 
@@ -183,11 +188,24 @@ Shortcut commands for every gate are in §12; the failure protocol (3 attempts p
    - Structure: Hook → Element A (surprising) → Element B (contradicts A) → Element C (explains both) → Payoff
    - Each element must be 1 concrete visual/number/character, never abstract.
 
-### Hook Gate & Speaking Pace
+8. **Deadpan Tangent / Absurdist Essay (`@samonellaacademy`, `@CasuallyExplained`, `@OverSimplified`)**:
+   - Lock a Dry/Sardonic Voice Persona (`AUTHENTICITY.md §2`). Lead with a blunt premise, weave 1–2 bizarrely specific similes or historical absurdities, and use `0.35–0.80 s` silent beat drops + visual-verbal counterpoint (calm voice vs chaotic stick drawing).
+
+9. **Tactical Chronicle / Spatial Drama (`@HistoriaCivilis`, `@Knowledgia`, `@ExtraHistory`)**:
+   - Frame politics, battles, or negotiations through physical geography and unit geometry. Let key arrow/block shifts play for `0.6–1.2 s` in quiet tension before naming the fatal mistake.
+
+10. **Calm Primary-Source Investigation (`@BrickImmortar`, `@Brew`, `@NORTH02`, `@ExtinctZoo`)**:
+   - Zero sensational adjectives (`"terrifying"`, `"insane"`). Anchor every beat in ship logs, blueprints, fossils, or transcripts (`2.2–2.6 wps`); let measured facts build dread or awe organically.
+
+11. **Metaphor-Engine Systems Essay (`@Kurzgesagt`, `@CGPGrey`, `@TEDEd`)**:
+   - Invent ONE bespoke episode visual metaphor (e.g., bureaucracy as a conveyor belt, immune cells as night-shift bouncers) and trace system incentives from first principles.
+
+### Hook Gate, Speaking Pace & Anti-Generic Rules (`AUTHENTICITY.md`)
 - Reject any opening with `"Today we're going to"`, `"Have you ever wondered"`, `"In this video"`, `"Welcome back"`.
-- Pass the **Stranger Test** (clear stakes with sound off) and **1am Bored-Scroller Gate** (thumb stops in `0.0–1.5 s`).
+- Pass the **Stranger Test** (clear stakes with sound off), **1am Bored-Scroller Gate** (`0.0–1.5 s`), and **5-Point Authenticity Gate (`>= 7/10`)** (`AUTHENTICITY.md §5`: Voice Fingerprint, Eccentric Specificity, Visual-Verbal Counterpoint, Rhythmic Contrast, Bespoke Visual Signature).
+- **Never stamp one `"You see,"` template across every video**: vary openings, vary visual metaphors, and ensure visuals *add irony or spatial subtext* rather than drawing every spoken noun 1:1.
 - **[NEW] The 3-Second Whisper Test**: If you read the hook aloud to someone in a whisper with zero context, do they lean in or look away? Must lean in.
-- **Speaking Rates**: Fast Shorts `3.5–4.1 words/s` (median `3.7 wps`); Romance/ID `~3.2 wps`; Horror/Finance `150–160 wpm`.
+- **Archetype-Calibrated Speaking Rates**: High-velocity Shorts `3.5–4.1 wps` (median `3.7 wps`); Deadpan stick/comedy `2.9–3.6 wps` (with `0.35–0.80 s` comedic pauses); Systems essays `2.4–2.8 wps`; Calm investigative/tactical docs `2.2–2.6 wps` (`135–160 wpm`).
 
 ### Anti-Slop Word-Level Rules
 - Strip: "delve", "landscape", "game-changer", "fascinating", "incredible", "journey", "unpack", "it's worth noting", "at the end of the day", "in conclusion".
@@ -340,11 +358,11 @@ Lock ONE timeline read by both visuals and audio. Reference cues symbolically (`
 | **G5 Audio Master** | 08 | `audio_studio.py mix` → `AUDIO: PASS` | `-14.0 LUFS ±0.5`, `<= -1.0 dBTP`, 48 kHz; music `-6/-8 dB` (short) or `-10/-14 dB` (explainer) under VO; SFX on `>= 90%` of cuts |
 | **G6 Final Media QA** | 10 | `qa_check.py --platform <p>` → `QA GATE: PASS` | exact WxH/fps, H.264 yuv420p, CFR, AAC 48 kHz, A/V Δ `<= 0.2 s`, 0 black `>= 0.2 s`, 0 freeze `>= 0.4 s`, `-14 LUFS ±1.0`, `craft_score_10 >= 6.5` |
 | **G7 Viral Gate** | 09 pre-check, 10 final | `viral_check.py --platform <p> --words work/words.json` → `VIRAL GATE: PASS` | `retention_score >= 75`, 0 HARD fails, caption coverage `>= 85%` |
-| **G8 Critic + Post Viral Score** | 10 | `critic.md` | all 7 axes `>= 8/10` (table below); post-render Viral Score `>= 15/20` and `>=` G1 score; sound-off `>= 4 of 5` (§16.6) |
+| **G8 Critic + Post Viral + Authenticity** | 10 | `critic.md` | all 8 axes `>= 8/10` (table below); Authenticity Gate `>= 7/10` (`AUTHENTICITY.md`); post-render Viral Score `>= 15/20` and `>=` G1 score; sound-off `>= 4 of 5` (§16.6) |
 
 Failure protocol: the owning agent gets **3 attempts per gate** (one fix per attempt, logged in `gate_log.md`), then escalates — concept/script problems → 01, everything else → 10 for routing. Never skip, reorder or relax a gate. Full protocol: `AGENTS.md`.
 
-### 7-Axis Critic Scoring
+### 8-Axis Critic Scoring
 | Axis | What it checks | Min score |
 |---|---|---|
 | Hook (0–2 s) | Thumb-stopper, visual anomaly, no opener cliché | 8/10 |
@@ -354,6 +372,7 @@ Failure protocol: the owning agent gets **3 attempts per gate** (one fix per att
 | Composition / Safe Zones | No clipping, faces clear, captions in zone | 8/10 |
 | Text / Fact Accuracy | No mirrored text, fact ledger aligned | 8/10 |
 | Audio-Visual Sync | SFX before impact, music bed level, LUFS | 8/10 |
+| Authenticity / Anti-Generic | Locked Persona (`AUTHENTICITY.md`), counterpoint, beat pauses (`>= 7/10` gate) | 8/10 |
 
 ---
 
@@ -854,18 +873,20 @@ If any gate fails, follow this priority order:
 When refilling content or running the YT factory (`C:\Users\jakub\Desktop\chackere\!_AI\uzvicneplsnotere`), both **Claude Code** and **Antigravity** use this merged skill alongside `RUN.md` and `.agents/skills/factory-run/SKILL.md`:
 
 1. **Orchestrate (`orchestrator`)**: `uv run factory sync-editors` → `uv run factory skills-validate` → `uv run factory doctor` → `uv run factory run [--channel ...] [--days ...] [--formats ...]` → loop `uv run factory work --once` + `llm-claim`/`llm-submit` by role until `runs/<YYYY-MM-DD>/REPORT.md` exists.
-2. **Format → 31-Channel Archetype Routing (`modules/viral/CHANNEL_BENCHMARKS_31.md`)**:
+2. **Format → 75-Channel Archetype Routing (`modules/viral/CHANNEL_BENCHMARKS_75.md` + `AUTHENTICITY.md`)**:
    - `fmt-cartoon-short` → `ricks-toon` (`@RicksClips3000`, `@TheRealWhy-1`, `@YouChangeHistory`, `@QuirkyShift`, `@HypotheticallyVid`, `@Lumiveils`, `@PigeonsClip`, `@Celyxi`, `@Revilclipps`): `contrast_std >= 54`, `craft_score_10 >= 7.0`, hero `40–66%`, unlit `makeDiegeticBoard3D` + `makeSpeechBubble3D`.
    - `fmt-what-if`, `fmt-3d-stick` → `zack-cutaway` (`@zackdfilms`, `@nykentertain`, `@zeckfelms`, `@shirusekaii`, `@sky3dfilms`, `@Uncoveringwhy`): `contrast_std 60–65`, Blender 5.3 `bespoke_blender_lib.py` (`mat_glossy_cutaway`, `add_boolean_cutaway`), dark cyclorama, real bokeh.
    - `fmt-blocky-story` → `lowpoly-story` (`@LowPolyShorts`, `@herytstory`, `@ethers-3d`, `@hisytstory`, `@kubefilms24`, `@cubedimensions`): beveled low-poly dioramas (`mat_lowpoly_bevel`, `apply_bevel`) + warm GI bounce.
-   - `fmt-rules-horror` → `fern-doc` (`@fern-tv`, `@segmentzero`): `contrast_std ~61`, volumetric god-rays, Fresnel rim (`mat_fern_fresnel`), bespoke 3D evidence rooms.
-   - `fmt-stickman-short`, `fmt-historical-stickman`, `fmt-faceless-2d-longform`, `fmt-talking-explainer` → `paint-2d` (`@Japanimationz`, `@tony_animations`, `@ThePaintExplainer`, `@SimplePaintOfficial`, `@That-StickmanExplains`, `@StykAnimate`, `@RicoAnimations`): high-saturation (`sat ~165`) bold 2D silhouettes, rapid pose snaps, `4–5 px` rim light on dark scenes.
-3. **Enforce `PREFLIGHT.md`, First-Try Zero-Waste Protocol & G1–G8 across roles**:
+   - `fmt-rules-horror` → `fern-doc` or `atmospheric-doc` (`@fern-tv`, `@segmentzero`, `@BrickImmortar`, `@Brew`, `@NORTH02`, `@ExtinctZoo`, `@CuriousArchive`): `contrast_std 53–61`, volumetric god-rays or calm primary-source blueprints, Fresnel rim (`mat_fern_fresnel`), bespoke 3D evidence rooms.
+   - `fmt-stickman-short`, `fmt-talking-explainer` → `paint-2d` or `deadpan-stick` (`@Japanimationz`, `@tony_animations`, `@samonellaacademy`, `@CasuallyExplained`, `@OverSimplified`, `@bluejayyt`, `@Tapakapa`): bold 2D silhouettes OR deadpan ink-on-paper irony with `0.35–0.80 s` comedic beat drops.
+   - `fmt-historical-stickman`, `fmt-vox-maps-explainer` → `tactical-map-history` or `deadpan-stick` (`@HistoriaCivilis`, `@ExtraHistory`, `@Knowledgia`, `@GeneralKnowledge`, `@Dovahhatty`): colored unit blocks, `0.6–1.2 s` tactical map holds, `2.3–2.7 wps` measured pace.
+   - `fmt-faceless-2d-longform`, `fmt-manim-explainer`, `fmt-kinetic-text` → `bespoke-vector-essay` (`@Kurzgesagt`, `@CGPGrey`, `@TEDEd`, `@MinuteEarth`, `@MinutePhysics`, `@AsapSCIENCE`): bespoke episode visual metaphor (`2.4–2.8 wps`), zero `@TheInfographicsShow`-style stock flatness.
+3. **Enforce `PREFLIGHT.md`, `AUTHENTICITY.md`, First-Try Zero-Waste Protocol & G1–G8 across roles**:
    - `ideator` / `validator` → **G1** (5-Signal Viral Score `>= 12/20`, `>= 30%` adaptation rule, two-source fact check).
-   - `scriptwriter` / `script-doctor` (cross-editor separation) → **G2** (lock `words.json` + `shots.json` first; Stranger Test `APPROVE`, 1am Scroller, 3-Second Whisper Test, C0–C5, `[PI]`, 1 share trigger, rewatch loop, comment trigger, `3.5–4.1 wps` Shorts).
-   - `animator` → **G2.5 + G3 + G4** (`scene_fidelity_gate.py` -> `SCENE FIDELITY: PASS`, 0 non-deterministic APIs, md5-identical re-render, `sheet.py` contact sheet before full render, bespoke sets via Blender 5.3 `studio.py` / `bespoke_blender_lib.py` / `ultra-hybrid-shorts`, zero premade stages or snowman primitives, `contrast_std >= 50`, closed-world horizon).
+   - `scriptwriter` / `script-doctor` (cross-editor separation) → **G2** (lock `words.json` + `shots.json` first; lock **1 Voice Persona** + **5-Point Authenticity Gate `>= 7/10`** + Visual-Verbal Counterpoint; Stranger Test `APPROVE`, 1am Scroller, 3-Second Whisper Test, C0–C5, `[PI]`, 1 share trigger, rewatch loop, comment trigger, archetype-calibrated `wps`).
+   - `animator` → **G2.5 + G3 + G4** (`scene_fidelity_gate.py` -> `SCENE FIDELITY: PASS`, 0 non-deterministic APIs, md5-identical re-render, `sheet.py` contact sheet before full render, bespoke sets via Blender 5.3 `studio.py` / `bespoke_blender_lib.py` / `ultra-hybrid-shorts`, zero premade stages or snowman primitives, `contrast_std >= 50` for 3D/toon, closed-world horizon).
    - `editor` → **G5** (`-14.0 LUFS ±0.5`, `<= -1.0 dBTP`, 48 kHz AAC, SFX `0–3 f` before cut, safe-zone captions `y=1320–1420 px`, or `scripts/finish_render.py`).
-   - `qc` → **G6 + G7 + G8** (`qa_check.py`, `viral_check.py`, 7-axis critic `>= 8/10`, sound-off `>= 4/5`, post-render Viral Score `>= 15/20`).
+   - `qc` → **G6 + G7 + G8** (`qa_check.py`, `viral_check.py`, 8-axis critic `>= 8/10` incl. Authenticity, sound-off `>= 4/5`, post-render Viral Score `>= 15/20`).
    - `packager` → Thumbnail Smell Test (`0.5 s`), title/thumb non-duplication, §4/§17 title formula, valid chapters.
 
 ---
