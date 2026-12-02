@@ -25,7 +25,10 @@ SKILL_DIR = Path(__file__).resolve().parent.parent
 SCRIPTS_DIR = SKILL_DIR / "scripts"
 HOME = Path.home()
 
-SLOP_WORDS = ("delve", "tapestry", "game-changer", "synergy", "leverage", "robust", "landscape")
+SLOP_WORDS = (
+    "delve", "tapestry", "game-changer", "synergy", "leverage", "robust", "landscape",
+    "fascinating", "incredible", "journey", "unpack", "realm", "unleash",
+)
 _ONES = ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
          "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen")
 _TENS = ("", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety")
@@ -83,8 +86,18 @@ def synth_and_fit_vo(tts_py: str, script_path: Path, out_wav: Path, voice: str, 
     raw_mp3 = work / "vo_raw.mp3"
     raw_wav = work / "vo_raw.wav"
 
-    rate = "+24%" if fmt == "short" else "+6%"
-    target_band = (3.60, 3.95, 3.78) if fmt == "short" else (2.52, 2.78, 2.65)
+    if fmt == "short":
+        rate = "+24%"
+        target_band = (3.60, 3.95, 3.78)
+    elif fmt == "deadpan":
+        rate = "+10%"
+        target_band = (2.95, 3.55, 3.25)
+    elif fmt == "doc":
+        rate = "+0%"
+        target_band = (2.25, 2.55, 2.40)
+    else:
+        rate = "+6%"
+        target_band = (2.52, 2.78, 2.65)
     helper = (
         "import asyncio, sys, edge_tts\n"
         "from pathlib import Path\n"
@@ -156,6 +169,7 @@ def main() -> int:
     p.add_argument("--sfx", type=Path, default=None, help="Optional pre-aligned SFX stem WAV")
     p.add_argument("--voice", default="en-US-ChristopherNeural", help="Edge-TTS voice if --vo is omitted")
     p.add_argument("--platform", choices=("shorts", "tiktok", "reels", "youtube"), default="shorts")
+    p.add_argument("--archetype", default="auto", help="75-channel archetype (passed to qa_check.py and pacing)")
     p.add_argument("--caption-preset", choices=("ricks-1word", "bold-pop", "editorial", "horror-strip"), default="ricks-1word")
     p.add_argument("--fps", type=int, default=30, help="Expected video frame rate")
     args = p.parse_args()
@@ -176,7 +190,14 @@ def main() -> int:
     for sub in ("input", "work", "out"):
         (out_dir / sub).mkdir(parents=True, exist_ok=True)
 
-    fmt = "long" if args.platform == "youtube" else "short"
+    if args.archetype == "deadpan-stick":
+        fmt = "deadpan"
+    elif args.archetype in ("tactical-map-history", "atmospheric-doc"):
+        fmt = "doc"
+    elif args.archetype == "bespoke-vector-essay":
+        fmt = "explainer"
+    else:
+        fmt = "long" if args.platform == "youtube" else "short"
     lang = "cs" if args.voice.startswith("cs-") else "en"
     raw_lines = [ln.strip() for ln in args.script.read_text(encoding="utf-8").splitlines() if ln.strip()]
     healed_lines = [heal_script_text(ln, lang) for ln in raw_lines]
@@ -220,15 +241,15 @@ def main() -> int:
     steps.append([
         sys.executable, "-X", "utf8", str(SCRIPTS_DIR / "qa_check.py"),
         str(final_mp4), "--platform", args.platform, "--expected-fps", str(args.fps),
-        "--sheet", str(qa_sheet),
+        "--archetype", args.archetype, "--sheet", str(qa_sheet),
     ])
-
+    viral_format_long = fmt in ("long", "doc", "explainer") and args.platform == "youtube"
     viral_cmd = [
         sys.executable, "-X", "utf8", str(SCRIPTS_DIR / "viral_check.py"),
         str(final_mp4), "--platform", args.platform, "--words", str(out_dir / "work" / "words.json"),
         "--out", str(out_dir / "out" / "viral_report.json"), "--verbose",
     ]
-    if fmt == "long":
+    if viral_format_long:
         viral_cmd += ["--format", "long"]
     steps.append(viral_cmd)
 

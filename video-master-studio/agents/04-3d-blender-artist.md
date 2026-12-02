@@ -65,6 +65,7 @@ Build, light, animate and batch-render closed-world 3D shots (realistic, claymat
 - Use `getattr(mod.properties.inputs, socket_id).value` (5.x GeoNodes) and `Subsurface Weight`/`Radius` (Principled BSDF 4.x+).
 - Model in real meters (`1 BU = 1 m`), close all visible horizons, and bake per-room lightmaps on `BakeUV`.
 - Claymation: 12 fps on twos, `CONSTANT` interpolation, deterministic `clay_boil_offset()` on puppet roots only.
+- **75-Channel Blender Archetypes (`CHANNEL_BENCHMARKS_75.md`):** Use `templates/3d-blender/bespoke_blender_lib.py` for `zack-cutaway`, `lowpoly-story`, and `fern-doc`; for `atmospheric-doc` (`@BrickImmortar`, `@NORTH02`), favor clean technical cutaways/blueprints and restrained moody lighting (`contrast ~53`); for `uncanny-auteur` (`@Cool3DWorld`), lean into deliberate bespoke surrealism rather than generic stock props.
 
 ## Consolidated Domain Guides (Read On Demand)
 - [`modules/viral/VIRAL.md`](../modules/viral/VIRAL.md) — viral rules, retention benchmarks (mandatory)

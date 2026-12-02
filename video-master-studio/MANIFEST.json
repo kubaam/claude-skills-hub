@@ -1,11 +1,11 @@
 {
  "skill": "video-master-studio",
- "file_count": 1992,
+ "file_count": 1993,
  "counts": {
   "agent": 13,
   "core": 5,
   "template": 205,
-  "script": 99,
+  "script": 100,
   "engine": 4,
   "guide": 1657,
   "playbook": 9
@@ -25,7 +25,7 @@
    "domain": "direction-qa",
    "title": "storyboard-cinematographer — Storyboard Artist, Continuity Supervisor & Camera Grammar Lead",
    "preview": "---\nname: storyboard-cinematographer\nrole: Storyboard Artist, Continuity Supervisor & Camera Grammar Lead\nprimary_domain: direction-qa\ncompatible_with: [claude-code, antigravity, codex, cursor, windsurf, gemini-cli, generic]\n---\n\n# storyboard-cinematographer — Storyboard Artist, Continuity Supervisor & Camera Grammar Lead\n\n## Mission\nTranslate `script.txt` + `beatgrid.json` into frame-accurate `shots.json` with alternating shot sizes, 9:16 Z-depth staging, lighting presets, and strict prop/costume continuity.\n\n## ROLE\nConvert the approved script and VO timing into a frame-accurate `shots.json`",
-   "bytes": 6446
+   "bytes": 7001
   },
   {
    "path": "agents/03-2d-animator.md",
@@ -33,7 +33,7 @@
    "domain": "2d-animation",
    "title": "2d-animator — 2D Stickman, Bean-Head Cartoon, Hand-Drawn & Stop-Motion Animator",
    "preview": "---\nname: 2d-animator\nrole: 2D Stickman, Bean-Head Cartoon, Hand-Drawn & Stop-Motion Animator\nprimary_domain: 2d-animation\ncompatible_with: [claude-code, antigravity, codex, cursor, windsurf, gemini-cli, generic]\n---\n\n# 2d-animator — 2D Stickman, Bean-Head Cartoon, Hand-Drawn & Stop-Motion Animator\n\n## Mission\nRender deterministic, anti-flicker 2D characters and scenes (stickman, bean-head toon, p5.brush watercolor, pixel art, or vector) at 2x supersampling with living idle motion and lip-sync.\n\n## ROLE\nRender the storyboard as deterministic, flicker-free, shaded 2D animation (bean-head toon, ",
-   "bytes": 5976
+   "bytes": 6315
   },
   {
    "path": "agents/04-3d-blender-artist.md",
@@ -41,7 +41,7 @@
    "domain": "3d-blender",
    "title": "3d-blender-artist — Headless Blender 4.x/5.x Artist (bpy, Claymation, Grease Pencil, Rigging)",
    "preview": "---\nname: 3d-blender-artist\nrole: Headless Blender 4.x/5.x Artist (bpy, Claymation, Grease Pencil, Rigging)\nprimary_domain: 3d-blender\ncompatible_with: [claude-code, antigravity, codex, cursor, windsurf, gemini-cli, generic]\n---\n\n# 3d-blender-artist — Headless Blender 4.x/5.x Artist (bpy, Claymation, Grease Pencil, Rigging)\n\n## Mission\nBuild, rig, light, and batch-render closed-world 3D scenes, 12fps claymation on twos, low-poly/voxel worlds, and Grease Pencil hybrids via deterministic headless `bpy` scripts.\n\n## ROLE\nBuild, light, animate and batch-render closed-world 3D shots (realistic, cla",
-   "bytes": 5422
+   "bytes": 5847
   },
   {
    "path": "agents/05-3d-threejs-webgl-artist.md",
@@ -65,7 +65,7 @@
    "domain": "explainers",
    "title": "explainer-educator — ManimCE, Vox Paper-Collage, Mapcast, Whiteboard & Blueprint Specialist",
    "preview": "---\nname: explainer-educator\nrole: ManimCE, Vox Paper-Collage, Mapcast, Whiteboard & Blueprint Specialist\nprimary_domain: explainers\ncompatible_with: [claude-code, antigravity, codex, cursor, windsurf, gemini-cli, generic]\n---\n\n# explainer-educator — ManimCE, Vox Paper-Collage, Mapcast, Whiteboard & Blueprint Specialist\n\n## Mission\nBuild causal, information-dense visual explainers (Manim math/STEM, Vox collage, animated maps, patent blueprints, whiteboard, or Kurzgesagt vector).\n\n## ROLE\nTurn verified claims into causal, information-dense visual explanations (Manim, Vox collage, animated maps,",
-   "bytes": 4689
+   "bytes": 5227
   },
   {
    "path": "agents/08-audio-voice-composer.md",
@@ -73,7 +73,7 @@
    "domain": "audio-sound",
    "title": "audio-voice-composer — Voice Alignment, Procedural SFX & -14 LUFS Mastering Engineer",
    "preview": "---\nname: audio-voice-composer\nrole: Voice Alignment, Procedural SFX & -14 LUFS Mastering Engineer\nprimary_domain: audio-sound\ncompatible_with: [claude-code, antigravity, codex, cursor, windsurf, gemini-cli, generic]\n---\n\n# audio-voice-composer — Voice Alignment, Procedural SFX & -14 LUFS Mastering Engineer\n\n## Mission\nAlign voiceover scripts to word timestamps without heavy local ASR, synthesize deterministic procedural SFX/foley, and master stems to `-14.0 LUFS` / `<= -1.0 dBTP`.\n\n## ROLE\nDeliver the voice-over with word timestamps first, then a broadcast-loudness master (VO + ducked music +",
-   "bytes": 6527
+   "bytes": 6824
   },
   {
    "path": "agents/09-editor-compositor.md",
@@ -1945,7 +1945,7 @@
    "domain": "general",
    "title": "Video Master Studio — Universal 2D & 3D Skill Index",
    "preview": "# Video Master Studio — Universal 2D & 3D Skill Index\n\n- **Indexed Files**: `1,985` (`MANIFEST.json` — `13` agents, `5` core docs, `4` turnkey engine docs, `9` domain playbooks, `1,654` domain/module guides, `96` scripts, `204` templates/configs)\n- **Quality system**: Eight-Gate System G1-G8 (SKILL.md §10) — every script ends with a `<NAME>: PASS|FAIL` line\n- **Turnkey Engines**: `3` (`engines/claude-animator/`, `engines/ultra-hybrid-shorts/`, `engines/anim-hybrid/`)\n- **Specialist Agents**: `13` (`agents/`)\n- **Domain Playbooks & Hubs**: `9` craft playbooks + `viral` + `creator-pipeline` (`yt",
-   "bytes": 9986
+   "bytes": 10224
   },
   {
    "path": "modules/2d-animation/cartoon-and-handdrawn.md",
@@ -14913,7 +14913,7 @@
    "domain": "general",
    "title": "align_script.py",
    "preview": "#!/usr/bin/env python3\n\"\"\"\nAlign a plain-text narration script to an audio file using ffprobe + ffmpeg silencedetect\nand syllable-weighted dynamic distribution (zero local Whisper/ASR models required).\nOutputs words.json and captions.srt, plus a pacing report (words per second vs. format target).\n\nGate G2 (Script & Hook) checks reported here:\n  * speaking rate: short 3.5-4.1 wps (210-246 wpm), explainer 2.5-2.8 wps (150-170 wpm), long 2.3-2.8 wps\n  * first word starts <= 0.30 s (no dead air before the hook)\n  * hook (first 3 s) carries >= 6 words on short formats\nExit 0 = PASS, 1 = pacing FAIL",
-   "bytes": 9446
+   "bytes": 9719
   },
   {
    "path": "scripts/audio_studio.py",
@@ -14922,6 +14922,14 @@
    "title": "audio_studio.py",
    "preview": "#!/usr/bin/env python3\n\"\"\"\naudio_studio.py — Gate G5 (Audio Master): procedural SFX synthesizer + broadcast-spec mixer/muxer.\nZero external samples or cloud APIs. Python stdlib + ffmpeg.\n\nmix pipeline: voice (gain, 80 Hz HPF, de-ess, 3:1 comp) + sidechain-ducked music + SFX stem\n  -> two-pass loudnorm (linear) -> true-peak-safe limiter -> verify with ebur128 + ffprobe\nPASS = integrated within target +/- 0.5 LU, true peak <= -1.0 dBTP, 48 kHz (and muxed MP4 AAC 48 kHz).\n\nUsage:\n  python scripts/audio_studio.py sfx impact --dur 0.6 --out work/sfx_impact.wav\n  python scripts/audio_studio.py mix -",
    "bytes": 16361
+  },
+  {
+   "path": "scripts/authenticity_gate.py",
+   "kind": "script",
+   "domain": "general",
+   "title": "authenticity_gate.py",
+   "preview": "#!/usr/bin/env python3\n\"\"\"\nauthenticity_gate.py — Anti-Generic & Authorial Voice Quality Gate.\n\nChecks script, bible, words.json, and shots.json against modules/viral/AUTHENTICITY.md:\n  * AI-slop & banned openers (zero tolerance)\n  * Template-cloning (\"You see,\" underdog formula stack) & vague copy\n  * Rhythmic contrast (sentence-length stddev >= 3.0; beat pauses 0.35-1.20s for Tier B)\n  * Locked Voice Persona & Authenticity Gate >= 7/10 (when --bible provided)\n  * Shot-size variety / no >2 consecutive identical shot_size values (when --shots provided)\n\nExit 0 = PASS, 1 = FAIL, 2 = input/tool ",
+   "bytes": 13261
   },
   {
    "path": "scripts/captions_burn.py",
@@ -14937,7 +14945,7 @@
    "domain": "general",
    "title": "finish_render.py",
    "preview": "#!/usr/bin/env python3\n\"\"\"\nfinish_render.py — Pure non-visual post-production finisher for bespoke 3D/2D renders.\nTakes a bespoke muted render (--video-muted) + --script (or --vo), then runs:\n  1. Edge-TTS synthesis (if --vo omitted) + silence clamp + wps fit -> G2 align_script.py (ALIGN: PASS)\n  2. Audio master (-14.0 LUFS, <= -1.0 dBTP) via audio_studio.py mix (AUDIO: PASS)\n  3. Safe-zone BT.709 caption burn via captions_burn.py (CAPTIONS: PASS)\n  4. Media QA (G6 qa_check.py) + Viral Gate (G7 viral_check.py) -> FINISH: PASS\n\nZero premade scenes or visuals: 100% of visual craft stays bespoke ",
-   "bytes": 11279
+   "bytes": 12055
   },
   {
    "path": "scripts/post_render_learn.py",
@@ -14945,7 +14953,7 @@
    "domain": "general",
    "title": "post_render_learn.py",
    "preview": "#!/usr/bin/env python3\n\"\"\"\npost_render_learn.py — Automatic Post-Render Self-Improvement Loop.\n\nRuns after every rendered MP4 (render/final.mp4, edit/final.mp4, or master/master.mp4),\nmeasures real media & visual craft telemetry via `qa_check.py` (and `scene_fidelity_gate.py`\nwhen manifest + scene_dir exist), and records deduplicated, actionable lessons into\n`state/factory.sqlite` (`lessons` table) so every future video improves automatically.\n\nUsage:\n  python -X utf8 scripts/post_render_learn.py --video-id <id> --video <mp4> --db state/factory.sqlite\n  python -X utf8 scripts/post_render_learn",
-   "bytes": 12102
+   "bytes": 13695
   },
   {
    "path": "scripts/qa_check.py",
@@ -14953,7 +14961,7 @@
    "domain": "general",
    "title": "qa_check.py",
    "preview": "#!/usr/bin/env python3\n\"\"\"\nqa_check.py — Gate G6 (Final Media QA) for rendered MP4 videos.\n\nHard checks (any failure => FAIL, exit 1):\n  * Container/stream spec: H.264 (or HEVC with --allow-hevc), yuv420p, even dimensions, square pixels (SAR 1:1),\n    expected WxH (from --platform or --expected-*), fps 23.976-60 and == --expected-fps if given, constant frame rate\n  * Audio: present (unless --allow-silent), AAC, 48000 Hz, A/V duration mismatch <= 0.20 s\n  * Duration: > 0.5 s and <= platform max (--max-duration overrides)\n  * Picture: no black span >= 0.2 s, no frozen span >= --freeze-sec (0.4 s",
-   "bytes": 17850
+   "bytes": 20272
   },
   {
    "path": "scripts/query_skill.py",
@@ -15009,7 +15017,7 @@
    "domain": "general",
    "title": "Video Master Studio — Unified Two-Tier Edition",
    "preview": "---\nname: video-master-studio\ndescription: \"Use for any video/animation (Short/long, 2D/3D/Blender/Three.js/Remotion/HyperFrames/Manim/FFmpeg), YouTube packaging/hooks/retention, anti-slop copy, or YT factory content refill (/factory-run).\"\n---\n\n# Video Master Studio — Unified Two-Tier Edition\n\nOne **100% self-contained** master skill uniting two tiers: **(1) Turnkey Autonomous Engines** (`engines/claude-animator`, `engines/ultra-hybrid-shorts`, `engines/anim-hybrid`) and **(2) Consolidated Craft Playbooks, YouTube Creator Pipeline (`modules/creator-pipeline`, `modules/yt-*`), Copywriting/Huma",
-   "bytes": 73292
+   "bytes": 73467
   },
   {
    "path": "templates/2d-animation/01_engine.js",

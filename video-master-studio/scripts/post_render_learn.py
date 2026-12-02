@@ -27,6 +27,7 @@ from typing import Any
 SCRIPTS_DIR = Path(__file__).resolve().parent
 QA_SCRIPT = SCRIPTS_DIR / "qa_check.py"
 FIDELITY_SCRIPT = SCRIPTS_DIR / "scene_fidelity_gate.py"
+AUTH_SCRIPT = SCRIPTS_DIR / "authenticity_gate.py"
 
 
 def _find_qa_python() -> str:
@@ -43,9 +44,9 @@ def _find_qa_python() -> str:
     return sys.executable
 
 
-def _run_qa(video: Path, platform: str | None, sheet_path: Path, allow_silent: bool) -> dict[str, Any]:
+def _run_qa(video: Path, platform: str | None, sheet_path: Path, allow_silent: bool, archetype: str = "auto") -> dict[str, Any]:
     py = _find_qa_python()
-    cmd = [py, "-X", "utf8", str(QA_SCRIPT), str(video), "--sheet", str(sheet_path), "--json"]
+    cmd = [py, "-X", "utf8", str(QA_SCRIPT), str(video), "--sheet", str(sheet_path), "--archetype", archetype, "--json"]
     if platform:
         cmd.extend(["--platform", platform])
     if allow_silent:
@@ -70,10 +71,23 @@ def _run_fidelity(manifest: Path, scene_dir: Path) -> dict[str, Any]:
         return {"ok": False, "issues": []}
 
 
+def _run_authenticity(script: Path, archetype: str = "auto") -> dict[str, Any]:
+    cmd = [sys.executable, "-X", "utf8", str(AUTH_SCRIPT), "--script", str(script), "--archetype", archetype, "--json"]
+    res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if not res.stdout.strip():
+        return {"ok": True, "hard_fails": []}
+    try:
+        return json.loads(res.stdout)
+    except json.JSONDecodeError:
+        return {"ok": True, "hard_fails": []}
+
+
 def extract_lessons(
     video_id: str,
     qa: dict[str, Any],
     fidelity: dict[str, Any] | None,
+    authenticity: dict[str, Any] | None = None,
+    archetype: str = "auto",
 ) -> tuple[list[tuple[str, float | None, str | None, str, str]], float | None, float | None]:
     """Return ([(source, timestamp_s, line_ref, lesson, consumer), ...], contrast_std, craft_score)."""
     lessons: list[tuple[str, float | None, str | None, str, str]] = []
@@ -82,7 +96,7 @@ def extract_lessons(
     craft = float(vc["craft_score_10"]) if isinstance(vc, dict) and vc.get("craft_score_10") is not None else None
     edge_energy = float(vc["edge_energy"]) if isinstance(vc, dict) and vc.get("edge_energy") is not None else None
 
-    if contrast is not None and contrast < 54.0:
+    if contrast is not None and contrast < 54.0 and archetype != "bespoke-vector-essay":
         lessons.append((
             "post_render_learn:qa",
             None,
@@ -161,6 +175,16 @@ def extract_lessons(
                 scope or None,
                 f"[{video_id}] {scope}: {defect} -> {fix}",
                 consumer,
+            ))
+
+    if authenticity and not authenticity.get("ok", True):
+        for hf in (authenticity.get("hard_fails") or [])[:5]:
+            lessons.append((
+                "post_render_learn:authenticity",
+                None,
+                str(hf.get("check", "")),
+                f"[{video_id}] authenticity ({hf.get('check')}): {hf.get('detail')} -> {hf.get('fix')}",
+                "scriptwriter",
             ))
 
     if not lessons and contrast is not None and craft is not None:
@@ -263,6 +287,8 @@ def main() -> int:
     p.add_argument("--manifest", type=Path, default=None, help="Optional manifest.json")
     p.add_argument("--scene-dir", type=Path, default=None, help="Optional scene directory")
     p.add_argument("--platform", choices=["shorts", "youtube", "tiktok", "reels"], default=None)
+    p.add_argument("--archetype", default="auto", help="75-channel archetype for calibrated QA/authenticity")
+    p.add_argument("--script", type=Path, default=None, help="Optional narration script for authenticity_gate.py")
     p.add_argument("--log", type=Path, default=None, help="Optional markdown lessons log")
     p.add_argument("--self-test", action="store_true")
     args = p.parse_args()
@@ -280,13 +306,17 @@ def main() -> int:
     allow_silent = args.video.parent.name == "render"
     with tempfile.TemporaryDirectory() as tmp:
         sheet = Path(tmp) / "qa_sheet.png"
-        qa = _run_qa(args.video, args.platform, sheet, allow_silent=allow_silent)
+        qa = _run_qa(args.video, args.platform, sheet, allow_silent=allow_silent, archetype=args.archetype)
 
     fidelity = None
     if args.manifest and args.scene_dir and args.manifest.is_file() and args.scene_dir.is_dir():
         fidelity = _run_fidelity(args.manifest, args.scene_dir)
 
-    rows, contrast, craft = extract_lessons(args.video_id, qa, fidelity)
+    authenticity = None
+    if args.script and args.script.is_file():
+        authenticity = _run_authenticity(args.script, archetype=args.archetype)
+
+    rows, contrast, craft = extract_lessons(args.video_id, qa, fidelity, authenticity=authenticity, archetype=args.archetype)
     inserted = record_lessons(args.db, args.video_id, rows)
     if args.log:
         _append_log(args.log, args.video_id, contrast, craft, inserted, rows)

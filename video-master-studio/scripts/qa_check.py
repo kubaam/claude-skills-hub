@@ -139,9 +139,25 @@ def make_contact_sheet(video_path: Path, out_img: Path, duration: float, cols: i
         raise RuntimeError(f"contact sheet failed: {res.stderr.strip()}")
 
 
-def check_visual_craft(sheet_img: Path) -> dict:
+ARCHETYPES = (
+    "auto",
+    "ricks-toon",
+    "zack-cutaway",
+    "lowpoly-story",
+    "fern-doc",
+    "paint-2d",
+    "archival-edit",
+    "deadpan-stick",
+    "bespoke-vector-essay",
+    "tactical-map-history",
+    "atmospheric-doc",
+    "uncanny-auteur",
+)
+
+
+def check_visual_craft(sheet_img: Path, archetype: str = "auto") -> dict:
     """Luminance contrast, edge/detail energy and colour richness on the contact sheet —
-    catches flat untextured primitives and washed-out renders."""
+    calibrated per 75-channel archetype so lineless vector or ink-on-paper styles are scored fairly."""
     try:
         from PIL import Image, ImageFilter, ImageStat
     except ImportError:
@@ -157,21 +173,51 @@ def check_visual_craft(sheet_img: Path) -> dict:
     center_std = float(ImageStat.Stat(gray.crop(center_box)).stddev[0])
 
     warnings = []
-    if edge_energy < 12.0:
-        warnings.append(f"low_detail_or_flat_primitives (edge_energy {edge_energy:.1f} < 12.0): add texture, "
-                        f"ink outlines, rim light, or secondary props")
-    if contrast_std < 32.0:
-        warnings.append(f"low_contrast (contrast_std {contrast_std:.1f} < 32.0; 75-ch winner target 50+): deepen shadows / brighten key")
-    if center_std < max(18.0, contrast_std * 0.55):
-        warnings.append(f"weak_center_hero (center_std {center_std:.1f} vs global {contrast_std:.1f}): frame hero at 40-70% of height")
-    if sat_mean < 22.0:
-        warnings.append(f"flat_or_washed_color (saturation_mean {sat_mean:.1f} < 22.0): apply the palette accent")
+    if archetype == "bespoke-vector-essay":
+        if edge_energy < 6.0:
+            warnings.append(f"low_detail (edge_energy {edge_energy:.1f} < 6.0): sharpen shapes or metaphor contrast")
+        if contrast_std < 26.0:
+            warnings.append(f"low_contrast (contrast_std {contrast_std:.1f} < 26.0): separate foreground vs backdrop")
+        if sat_mean < 45.0:
+            warnings.append(f"flat_palette (saturation_mean {sat_mean:.1f} < 45.0): enrich bespoke vector palette")
+        c_pts = min(3.5, (contrast_std / 35.0) * 3.5)
+        e_pts = min(2.5, (edge_energy / 8.5) * 2.5)
+        s_pts = min(4.0, (sat_mean / 140.0) * 4.0)
+    elif archetype == "deadpan-stick":
+        if edge_energy < 10.0:
+            warnings.append(f"low_ink_definition (edge_energy {edge_energy:.1f} < 10.0): thicken ink strokes")
+        if contrast_std < 45.0:
+            warnings.append(f"low_contrast (contrast_std {contrast_std:.1f} < 45.0): sharpen ink vs paper contrast")
+        c_pts = min(4.5, (contrast_std / 60.0) * 4.5)
+        e_pts = min(4.5, (edge_energy / 14.0) * 4.5)
+        s_pts = min(1.0, (sat_mean / 25.0) * 1.0) if sat_mean > 0 else 0.5
+    elif archetype in ("tactical-map-history", "atmospheric-doc"):
+        if edge_energy < 10.0:
+            warnings.append(f"low_detail (edge_energy {edge_energy:.1f} < 10.0): clarify map/diagram callouts")
+        if contrast_std < 38.0:
+            warnings.append(f"low_contrast (contrast_std {contrast_std:.1f} < 38.0): deepen slate backdrop vs highlights")
+        if sat_mean < 20.0:
+            warnings.append(f"flat_or_washed_color (saturation_mean {sat_mean:.1f} < 20.0): add unit/callout accent")
+        c_pts = min(4.0, (contrast_std / 52.0) * 4.0)
+        e_pts = min(3.5, (edge_energy / 14.0) * 3.5)
+        s_pts = min(2.5, (sat_mean / 60.0) * 2.5)
+    else:
+        if edge_energy < 12.0:
+            warnings.append(f"low_detail_or_flat_primitives (edge_energy {edge_energy:.1f} < 12.0): add texture, "
+                            f"ink outlines, rim light, or secondary props")
+        if contrast_std < 32.0:
+            warnings.append(f"low_contrast (contrast_std {contrast_std:.1f} < 32.0; 75-ch winner target 50+): deepen shadows / brighten key")
+        if center_std < max(18.0, contrast_std * 0.55):
+            warnings.append(f"weak_center_hero (center_std {center_std:.1f} vs global {contrast_std:.1f}): frame hero at 40-70% of height")
+        if sat_mean < 22.0:
+            warnings.append(f"flat_or_washed_color (saturation_mean {sat_mean:.1f} < 22.0): apply the palette accent")
+        c_pts = min(3.5, (contrast_std / 55.0) * 3.5)
+        e_pts = min(4.0, (edge_energy / 24.0) * 4.0)
+        s_pts = min(2.5, (sat_mean / 75.0) * 2.5)
 
-    c_pts = min(3.5, (contrast_std / 55.0) * 3.5)
-    e_pts = min(4.0, (edge_energy / 24.0) * 4.0)
-    s_pts = min(2.5, (sat_mean / 75.0) * 2.5)
     return {
         "available": True,
+        "archetype": archetype,
         "contrast_std": round(contrast_std, 2),
         "center_contrast_std": round(center_std, 2),
         "edge_energy": round(edge_energy, 2),
@@ -199,6 +245,8 @@ def main() -> int:
     p.add_argument("--freeze-sec", type=float, default=0.4, help="Minimum frozen span duration to flag (s)")
     p.add_argument("--sheet", type=Path, default=None, help="Write a 4x3 contact sheet here and score visual craft")
     p.add_argument("--min-craft", type=float, default=6.5, help="Minimum visual craft score /10 (needs --sheet)")
+    p.add_argument("--archetype", choices=ARCHETYPES, default="auto",
+                   help="75-channel archetype for calibrated visual craft scoring")
     p.add_argument("--allow-silent", action="store_true", help="Do not fail when there is no audio stream")
     p.add_argument("--allow-hevc", action="store_true", help="Accept HEVC/H.265 in addition to H.264")
     p.add_argument("--json", action="store_true", help="Print only JSON on stdout (no summary line)")
@@ -300,7 +348,7 @@ def main() -> int:
     if args.sheet:
         try:
             make_contact_sheet(args.video, args.sheet, info["duration_sec"])
-            visual_craft = check_visual_craft(args.sheet)
+            visual_craft = check_visual_craft(args.sheet, archetype=args.archetype)
         except RuntimeError as e:
             failures.append(str(e))
         if visual_craft and visual_craft.get("available"):

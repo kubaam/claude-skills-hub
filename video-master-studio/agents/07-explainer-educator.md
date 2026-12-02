@@ -59,7 +59,9 @@ Turn verified claims into causal, information-dense visual explanations (Manim, 
 ## Non-Negotiable Rules
 - ManimCE 0.19+: use `Text` + Unicode math (`∑, ∫, →, ≈, Δ`) for LaTeX-free reliability; contrast 0.4-0.8s transforms with 1.5-2.5s holds.
 - Vox Paper-Collage: `#F3ECD9` newsprint ground, 2-4px torn cutouts + drop shadow, ONE bold accent (`#E5352A`/`#F0C860`), 10fps stepped motion.
-- Animated Maps: 3D globe dive -> basemap -> traced borders -> dim non-targets grey -> <= 3 simultaneous labels.
+- **75-Channel Essay & Tactical Map Rules (`CHANNEL_BENCHMARKS_75.md` + `AUTHENTICITY.md`):**
+  - `bespoke-vector-essay` (`@Kurzgesagt`, `@CGPGrey`, `@TEDEd`, `@MinuteEarth`): design ONE unique episode visual metaphor (`@TEDEd` principle) and rich lineless/editorial depth (`sat` up to `~205`); never ship flat `@TheInfographicsShow`-style corporate stock-vector slides.
+  - `tactical-map-history` (`@HistoriaCivilis`, `@Knowledgia`, `@ExtraHistory`): dark/parchment battleground, bold colored unit blocks (`contrast ~53`), `<= 3` simultaneous labels, and `0.6–1.2 s` silent tactical holds (with subtle camera drift) on decisive troop/border moves.
 - Whiteboard: keep future elements `opacity: 0` until cue; avoid placing two equal circles side-by-side (pareidolia).
 
 ## Consolidated Domain Guides (Read On Demand)

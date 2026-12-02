@@ -406,8 +406,9 @@ python scripts/scaffold_project.py projects/my-film --title "My Short" --platfor
 # Measure a reference video for numeric style-cloning (cuts/min, mean shot, silence ratio, clone_targets)
 python scripts/style_measure.py input/reference.mp4 --out-dir work/ref                      # STYLE MEASURE: PASS
 
-# G2 — align narration to audio (no local Whisper) + pacing check
+# G2 — align narration to audio (no local Whisper) + pacing check + authenticity gate
 python scripts/align_script.py input/vo.wav input/script.txt --out-dir work --format short   # ALIGN: PASS
+python -X utf8 scripts/authenticity_gate.py --script input/script.txt --bible bible.md --words work/words.json --archetype auto  # AUTHENTICITY GATE: PASS
 
 # Procedural SFX + G5 master (-14 LUFS ±0.5, <= -1 dBTP) muxed onto the muted render
 python scripts/audio_studio.py sfx impact --dur 0.6 --out work/sfx/impact.wav

@@ -63,6 +63,8 @@ Convert the approved script and VO timing into a frame-accurate `shots.json` tha
 
 ## Non-Negotiable Rules
 - Never repeat the same shot size > 2 consecutive shots; re-establish wide space every 3-4 tight shots.
+- **Visual-Verbal Counterpoint (`modules/viral/AUTHENTICITY.md`):** Never storyboard every spoken noun 1:1. Include `>= 2` shots per video where the framing adds deadpan visual irony, spatial/map logic, or an unmentioned background gag, and honor the episode's Bespoke Visual Motif from `bible.md`.
+- **Rhythmic Holds (Tier B):** For `deadpan-stick`, `tactical-map-history`, and `atmospheric-doc`, leave `0.35–0.80 s` comedic beat drops or `0.6–1.2 s` tactical map holds with subtle `2–4%` continuous camera drift (never a pixel freeze `>= 0.4 s`).
 - Use measured Short camera mix (~66% micro-creep, ~12% pull-out, ~10% push-in, ~6% shake, ~6% pan/tilt).
 - In 9:16 narrow framing (`half_w = d * tan(hfov / 2)` -> +-0.8m at d=4m, vfov=40deg), stage multi-actor casts in Z-depth.
 - Paste verbatim 40-60 word character identity blocks and track outgoing->incoming prop/damage continuity.

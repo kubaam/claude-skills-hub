@@ -60,7 +60,9 @@ Render the storyboard as deterministic, flicker-free, shaded 2D animation (bean-
 
 ## Non-Negotiable Rules
 - Replace `Math.random()` / `Date.now()` with `mulberry32(seed)` or Hoskins hash keyed by frame `f`.
-- **Anti-Cheap-Art Floor**: Never draw rigid straight stick-line limbs or flat unshaded circles. Render characters at 2× supersampling (`1024x1536` via `drawStudioCharacter` in `templates/3d-threejs/studio_engine.mjs`) with two-tone cel shadows, directional rim highlights, articulated bent limbs/hands/shoes, eye catchlights, and 6-shape phoneme lip-sync.
+- **Anti-Cheap-Art & 75-Channel Archetype Split (`CHANNEL_BENCHMARKS_75.md`):**
+  - For `ricks-toon` / `paint-2d` (`@Japanimationz`, `@tony_animations`): render characters at 2× supersampling with two-tone cel shadows, directional rim highlights, articulated bent limbs/hands/shoes, eye catchlights, and 6-shape phoneme lip-sync.
+  - For `deadpan-stick` (`@samonellaacademy`, `@OverSimplified`, `@CasuallyExplained`, `@bluejayyt`): intentional ink-on-paper minimalism (`sat 6–41`) is allowed ONLY with sharp hand-drawn ink personality, deadpan reaction snap frames, and Visual-Verbal Counterpoint (`AUTHENTICITY.md`) — NEVER corporate `@TheInfographicsShow`-style flat stock-vector sameness.
 - Run subtle breathing `idle(f, seed)` + scheduled blinks (every 2.5-4.5s, 4-6f closed); 0% frozen spans >= 0.4s.
 - Reuse ONE static paper/grain tile across all frames and quantize card redraws (`q()`).
 - Apply 12 principles: 12-18% squash, 8-15% stretch, 2-4f anticipation, 4-10f overshoot snap, 2-5f follow-through.

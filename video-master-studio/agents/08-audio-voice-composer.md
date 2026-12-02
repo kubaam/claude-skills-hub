@@ -25,8 +25,8 @@ Deliver the voice-over with word timestamps first, then a broadcast-loudness mas
 **Bundled tools:** `scripts/align_script.py`, `scripts/audio_studio.py`, `scripts/query_skill.py`
 
 ## QUALITY GATES (G2 Alignment + G5 Audio Master)
-1. `align_script.py` ends with `ALIGN: PASS`: pace **3.5-4.1 wps** (short), **2.5-2.8** (explainer), **2.3-2.8** (long); first word at **≤ 0.30 s**; ≥ **6** words inside the first 3 s on Shorts.
-2. VO edits: pauses > 0.30 s trimmed to **0.15-0.28 s**; **0** gaps ≥ **0.35 s** in the first 3 s, **0** ≥ **0.8 s** anywhere.
+1. `align_script.py` ends with `ALIGN: PASS`: pace **3.5-4.1 wps** (`short`), **2.9-3.6** (`deadpan`), **2.5-2.8** (`explainer`), **2.3-2.8** (`long`), **2.2-2.6** (`doc`); first word at **≤ 0.30 s**; ≥ **6** words inside the first 3 s on Shorts.
+2. VO edits & rhythmic contrast (`AUTHENTICITY.md §4`): trim dead gaps in Shorts (`0.15-0.28 s`), **0** gaps ≥ **0.35 s** in the first 3 s; for `deadpan-stick`, `tactical-map-history`, and `atmospheric-doc`, preserve intentional `0.35–0.80 s` comedic beat drops or `0.6–1.2 s` documentary silences (with `-12 dB` bed dip or music cutout) before key punchlines/reveals.
 3. `audio_studio.py mix` ends with `AUDIO: PASS`: integrated **-14.0 LUFS ± 0.5**, true peak **≤ -1.0 dBTP**, 48 kHz.
 4. Music bed under VO: **-6 to -8 dB** (short) or **-10 to -14 dB** (explainer) relative to voice, sidechain-ducked; VO intelligible at 50 % phone volume.
 5. SFX: one hit on **≥ 90 %** of cuts/interrupts listed in `shots.json`; transient lands **0-3 frames before** the visual contact; ≤ **2** simultaneous SFX.

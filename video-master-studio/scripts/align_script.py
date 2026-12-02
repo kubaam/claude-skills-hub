@@ -146,7 +146,13 @@ def write_srt(words: list[dict], out_srt: Path, words_per_cue: int = 3) -> None:
     out_srt.write_text("\n".join(lines), encoding="utf-8")
 
 
-PACE = {"short": (3.5, 4.1), "explainer": (2.5, 2.8), "long": (2.3, 2.8)}
+PACE = {
+    "short": (3.5, 4.1),
+    "explainer": (2.5, 2.8),
+    "long": (2.3, 2.8),
+    "deadpan": (2.9, 3.6),
+    "doc": (2.2, 2.6),
+}
 
 
 def main() -> int:
@@ -161,7 +167,7 @@ def main() -> int:
     parser.add_argument("--min-silence", type=float, default=0.18, help="Minimum pause (s) treated as a phrase gap")
     parser.add_argument("--words-per-cue", type=int, default=3, help="Words per SRT caption cue")
     parser.add_argument("--format", choices=sorted(PACE), default="short",
-                        help="Pacing target: short 3.5-4.1 wps, explainer 2.5-2.8 wps, long 2.3-2.8 wps")
+                        help="Pacing target: short 3.5-4.1, deadpan 2.9-3.6, explainer 2.5-2.8, long 2.3-2.8, doc 2.2-2.6 wps")
     parser.add_argument("--no-pace-fail", action="store_true", help="Report pacing problems as warnings only")
     args = parser.parse_args()
 
@@ -196,6 +202,9 @@ def main() -> int:
     lo, hi = PACE[args.format]
     first = words[0]["start"] if words else duration
     hook_words = len([w for w in words if w["start"] < 3.0])
+    beat_pauses = sum(
+        1 for i in range(len(words) - 1) if 0.35 <= (words[i + 1]["start"] - words[i]["end"]) <= 1.20
+    )
     problems = []
     if not lo <= wps <= hi:
         direction = "tighten pauses or speed up delivery" if wps < lo else "slow delivery or trim copy"
@@ -210,7 +219,8 @@ def main() -> int:
         "duration_sec": round(duration, 3),
         "format": args.format,
         "pacing": {"words_per_sec": wps, "target_wps": [lo, hi], "speech_sec": round(speech_dur, 3),
-                   "first_word_sec": round(first, 3), "hook_words_first_3s": hook_words, "problems": problems},
+                   "first_word_sec": round(first, 3), "hook_words_first_3s": hook_words,
+                   "beat_pauses_035_120": beat_pauses, "problems": problems},
         "speech_segments": [{"start": round(s, 3), "end": round(e, 3)} for s, e in segments],
         "word_count": len(words),
         "words": words,

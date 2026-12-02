@@ -70,7 +70,8 @@ All scripts: `--help` on every flag, input validation (exit 2 on bad input), fin
 | `query_skill.py` | — | Live search over all skill files (title/kind/domain inference), `--build-manifest` writes `MANIFEST.json` | `QUERY: PASS` |
 | `scaffold_project.py` | G3 | Project scaffolder: `--platform`, retention beat skeleton in `shots.json`, `bible.md` Viral Score table, 2D/3D deterministic renderers → `work/video_muted.mp4`, README with all gate commands | `SCAFFOLD: PASS` |
 | `style_measure.py` | — | Reference analysis: cuts/min, shot lengths, LUFS, silence ratio, `clone_targets`, contact sheet | `STYLE MEASURE: PASS` |
-| `align_script.py` | G2 | Script-to-audio alignment → `words.json` + `captions.srt`; pacing check per `--format` (short 3.5-4.1 wps), first word ≤ 0.30 s | `ALIGN: PASS` |
+| `align_script.py` | G2 | Script-to-audio alignment → `words.json` + `captions.srt`; pacing check per `--format` (`short`/`deadpan`/`explainer`/`long`/`doc`), first word ≤ 0.30 s | `ALIGN: PASS` |
+| `authenticity_gate.py` | G2/G8 | Anti-generic voice & slop gate: checks AI-slop, banned openers, template clones, rhythmic cadence/beat pauses, locked Voice Persona & shots variety | `AUTHENTICITY GATE: PASS` |
 | `audio_studio.py` | G5 | Procedural SFX; VO chain + sidechain-ducked bed + two-pass loudnorm + true-peak limiter → −14 LUFS ± 0.5 / ≤ −1 dBTP; muxes onto muted video | `AUDIO: PASS` |
 | `captions_burn.py` | — | Safe-zone ASS karaoke captions (baseline y 1380 on 9:16, ≤ 18 chars/cue), burn or chroma export | `CAPTIONS: PASS` |
 | `sheet.py` | G4 | Contact sheet from a stills folder or a video | `SHEET: PASS` |
