@@ -263,24 +263,26 @@ def _number_present(num_token: str, corpus: str) -> bool:
     return any(v in corpus for v in variants)
 
 
-def _analyze_json_scene(raw_code: str, sid: str) -> tuple[int, int, int, int, bool] | None:
-    """Parse declarative JSON scenes (`codedraw`, `reachmora`). Returns (cuts, props, actors, motion, is_card)."""
+def _analyze_json_scene(raw_code: str, sid: str, scene_idx: int = 0) -> tuple[int, int, int, int, bool] | None:
+    """Parse declarative JSON scenes (`codedraw`, `reachmora`, `kinetic-text`). Returns (cuts, props, actors, motion, is_card)."""
     try:
         obj = json.loads(raw_code)
     except json.JSONDecodeError:
         return None
     if not isinstance(obj, dict):
         return None
+    if isinstance(obj.get("scenes"), list) and 0 <= scene_idx < len(obj["scenes"]) and isinstance(obj["scenes"][scene_idx], dict):
+        obj = obj["scenes"][scene_idx]
 
     shot_val = str(obj.get("shot", "")).lower()
-    kind_val = str(obj.get("kind", "")).lower()
+    kind_val = str(obj.get("kind", obj.get("type", ""))).lower()
     is_card = (
         shot_val in {"title", "card", "intertitle"}
-        or kind_val in {"title", "card", "intertitle"}
+        or kind_val in {"title", "card", "intertitle", "hook", "stat", "item", "quote", "end", "text"}
         or "title" in sid.lower()
         or "card" in sid.lower()
     )
-    is_graphic_shot = kind_val in {"icon", "list", "counter", "chart", "versus", "table", "title", "polaroid", "skyline", "crowd"}
+    is_graphic_shot = kind_val in {"icon", "list", "counter", "chart", "versus", "table", "title", "polaroid", "skyline", "crowd", "hook", "stat", "item", "quote", "end", "text"}
 
     props_list = obj.get("props") if isinstance(obj.get("props"), list) else []
     labels_list = obj.get("labels") if isinstance(obj.get("labels"), list) else []
@@ -296,6 +298,8 @@ def _analyze_json_scene(raw_code: str, sid: str) -> tuple[int, int, int, int, bo
         1 for k in (
             "set", "shot", "calendar", "tag", "chart", "iris", "background",
             "text", "stamp", "who", "lower_third", "left", "right", "value", "caption", "icon", "bubble",
+            "big", "highlight", "label", "title", "sub", "rank", "author", "prefix", "suffix",
+            "topic", "you_room", "threat", "threat_at", "danger_room", "camera_name", "eyes", "push",
         )
         if obj.get(k)
     )
@@ -313,6 +317,8 @@ def _analyze_json_scene(raw_code: str, sid: str) -> tuple[int, int, int, int, bo
             if isinstance(obj.get(side_key), dict):
                 prop_hits += len(obj[side_key])
     actor_count = len(chars_list) + len(actors_list) + (1 if obj.get("who") else 0) + crowd_count
+    if str(obj.get("style", "")).lower() == "rules-horror":
+        actor_count += 2 if str(obj.get("threat", "none")).lower() != "none" else 1
     for side_key in ("left", "right"):
         if isinstance(obj.get(side_key), dict) and obj[side_key].get("who"):
             actor_count += 1
@@ -391,7 +397,7 @@ def evaluate_factory(manifest_path: Path, scene_dir: Path, fmt_override: str | N
     default_min_props = 2 if is_kinetic else 3
     is_char_fmt = fmt in CHARACTER_DRIVEN_FORMATS
 
-    for scene in scenes:
+    for scene_idx, scene in enumerate(scenes):
         sid = str(scene.get("id", "unknown"))
         start_s = float(scene.get("start_s", 0.0) or 0.0)
         end_s = float(scene.get("end_s", 0.0) or 0.0)
@@ -419,7 +425,7 @@ def evaluate_factory(manifest_path: Path, scene_dir: Path, fmt_override: str | N
         else:
             code = raw_code
 
-        json_metrics = _analyze_json_scene(code, sid) if src_path.suffix.lower() == ".json" else None
+        json_metrics = _analyze_json_scene(code, sid, scene_idx) if src_path.suffix.lower() == ".json" else None
         is_card = False
 
         if json_metrics is not None:
