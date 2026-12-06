@@ -126,7 +126,7 @@ ACTOR_PATTERNS = (
     r"\bpuppet\b",
     r"\bpresenter\b",
     r"\bhost\b",
-    r"<(?:Stickman|Figure|Character|Actor|Person|Crowd)\b",
+    r"<(?:Stickman|Stick|Figure|Character|Actor|Person|Crowd|Dog)\b",  # Stick/Dog = stickman-remotion kit rigs
 )
 
 MOTION_PATTERNS = (
