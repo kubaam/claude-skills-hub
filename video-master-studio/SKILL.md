@@ -55,6 +55,7 @@ This skill works identically in **Claude Code, Antigravity, Codex, Cursor, Winds
 - **Pre-Flight Checklist (`PREFLIGHT.md`)**: Mandatory always-good-results gate before any render.
 - **12 Specialist Agents (`agents/`)**: Distilled role contracts (`01-director-strategist.md` ... `12-noter-fleet-animator.md`).
 - **Domain Modules (`modules/`)**: 9 consolidated craft playbooks + `writing-video` (copywriting, anti-slop humanizer, motion doctrine, ads/CRO) + `video-studio` (3D stack & audio export).
+- **Video Skills Catalog (`modules/video-skills-catalog.md`)**: 623 security-graded open-source video skills by type, mapped to our kits/formats, with not-allowed flags and selection rules.
 - **On-Demand Retrieval**: `python -X utf8 scripts/query_skill.py "<keywords>" [--domain <domain>] [--snippet]`
 
 ---

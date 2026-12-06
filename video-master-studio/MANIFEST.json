@@ -1,13 +1,13 @@
 {
  "skill": "video-master-studio",
- "file_count": 1993,
+ "file_count": 1994,
  "counts": {
   "agent": 13,
   "core": 5,
   "template": 205,
   "script": 100,
   "engine": 4,
-  "guide": 1657,
+  "guide": 1658,
   "playbook": 9
  },
  "items": [
@@ -14306,6 +14306,14 @@
    "title": "Social Content",
    "preview": "---\nname: social\ndescription: \"When the user wants help creating, scheduling, or optimizing social media content for LinkedIn, Twitter/X, Instagram, TikTok, or Facebook, or wants to do social listening and engagement triage. Also use when the user mentions 'LinkedIn post,' 'Twitter thread,' 'social media,' 'content calendar,' 'social scheduling,' 'engagement,' 'viral content,' 'what should I post,' 'repurpose this content,' 'tweet ideas,' 'LinkedIn carousel,' 'social media strategy,' 'grow my following,' 'TikTok video,' 'Reels,' 'Shorts,' 'video script,' 'video hook,' 'short-form video,' 'crea",
    "bytes": 18769
+  },
+  {
+   "path": "modules/video-skills-catalog.md",
+   "kind": "guide",
+   "domain": "general",
+   "title": "Module: video skills catalog (awesome-claude-video-skills) mapped onto our stack",
+   "preview": "# Module: video skills catalog (awesome-claude-video-skills) mapped onto our stack\n\nSource: `zhuyansen/awesome-claude-video-skills` (catalog list CC0 1.0; data `data/skills.json` generated 2026-12-05,\n623 entries, grades by Agent Skills Hub). Read via `gh api` only; nothing from it or from listed repos was cloned,\ninstalled or run. Each listed project keeps its own licence: check it before reusing any code.\n\nUse this module to answer \"is there an open-source skill for X, and do we already have it?\". Stars are from the\ncatalog snapshot. Grade: SAFE / CAUTION (Agent Skills Hub grade of README + ",
+   "bytes": 14784
   },
   {
    "path": "modules/video/evals/evals.json",

@@ -16,6 +16,7 @@
 - [`modules/viral/AUTHENTICITY.md`](modules/viral/AUTHENTICITY.md) — **Authenticity & Anti-Generic Playbook**: 6 Authorial Voice Personas, Visual-Verbal Counterpoint, rhythmic silence/contrast, 5-Point Authenticity Gate (`>= 7/10`)
 - [`modules/viral/CHANNEL_BENCHMARKS_75.md`](modules/viral/CHANNEL_BENCHMARKS_75.md) — **75-Channel Viral & Authenticity Benchmarks**: 75 audited channels across **11 Master Archetypes** (Tier A High-Velocity Shorts + Tier B Authorial Long-Form & Essays)
 - [`modules/viral/CHANNEL_BENCHMARKS_31.md`](modules/viral/CHANNEL_BENCHMARKS_31.md) — *(Legacy subset, superseded by `CHANNEL_BENCHMARKS_75.md`)* 31-channel Shorts/3D benchmark audit ([`archetypes_proof_sheet.jpg`](modules/viral/archetypes_proof_sheet.jpg))
+- [`modules/video-skills-catalog.md`](modules/video-skills-catalog.md) — **Open-source video skills catalog** (623 security-graded repos by type) mapped to our kits/formats; flags local-model/paid-API repos as not allowed
 - [`AGENTS.md`](AGENTS.md) — Pipeline & file contract, failure protocol (3 attempts per gate, escalation, routing) & 13-agent roster
 - [`CLAUDE.md`](CLAUDE.md) — Claude Code adapter: load order, gate table, done-criteria
 - [`.cursorrules`](.cursorrules) — Thin adapter for Cursor / Windsurf
