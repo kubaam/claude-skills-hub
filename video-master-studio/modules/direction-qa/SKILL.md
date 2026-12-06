@@ -5,4 +5,6 @@ description: "Use for director storyboards, camera grammar, hook gates, anti-fli
 
 # direction-qa
 
-Read `PLAYBOOK.md` in this folder (and sibling guides / `templates/direction-qa/`) for full rules and recipes.
+Moved: storyboard/camera rules are in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/storyboard/modules/video-types.md; QA gates and critic in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/video-director/modules/qa-critic.md.
+
+Not moved (stays here): `hooks-and-scripts.md`, code templates in `templates/direction-qa/` (index `TEMPLATES.md`).

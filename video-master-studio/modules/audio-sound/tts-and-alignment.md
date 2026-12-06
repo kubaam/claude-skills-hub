@@ -1,5 +1,7 @@
 # audio-sound — Tts And Alignment
 
+Moved: canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/editing/modules/mix-master.md (the audio rules of this file). Non-project fragments not merged follow.
+
 > Consolidated best-of-all rules, numeric specs & code recipes (mined from `311` domain files across `81` repos).
 
 ## 12. Export, collisions and pitfalls
@@ -12,7 +14,6 @@ python verify.py film.html mp4 60 --scale 2    # 60 fps 4K master
 python verify.py film.html mp4 --vo vo.mp3     # a voiceover mixed over the ducked score
 ```
 - `mp4` renders the score in a fresh page load, then streams every frame (seek, screenshot) into FFmpeg. Nothing plays in real time, so the result is frame-accurate on any machine.
-- Use −14 LUFS for the web, YouTube and social. The file gets `+faststart`, so it starts playing before it has fully downloaded.
 - Check the result: `ffprobe -v error -show_entries stream=codec_name,width,height,duration -of compact film.mp4`, plus a look at `film.jpg`.
 
 **CSS collision audit** (whenever you reuse an existing stylesheet):
@@ -33,7 +34,6 @@ for sel, body in re.findall(r'([^{}]+)\{([^{}]*)\}', base):
 - **Camera zooms.** New items must appear inside the frame. Pull back in stages, each on a beat.
 - **Timing budgets.** An element on screen for 0.66 s must finish all its internal motion inside 0.6 s. Scale the durations (`prepCard(c, stagger, speed)`).
 - **Transitions.** Sequence motion so elements never pass through each other: the headline clears the area before the product rises.
-- **Sidechain automation.** Put ducking on a separate gain node, never on the envelope gain, and ramp it (never jump) to avoid clicks.
 - **Offline vs live audio.** `renderWav()` replaces the live audio context, so run it in its own `?record` page load (which `verify.py wav` does).
 - **Edits.** When the user asks for one change ("only change X"), make a surgical edit and keep a backup first. Re-verify those frames and their neighbours, and change nothing else.
 - **Asking.** Don't ask what you can decide. Report what you verified, what you assumed (sample data, story devices like a clock), and how to watch it (sound on, Chrome or Edge).

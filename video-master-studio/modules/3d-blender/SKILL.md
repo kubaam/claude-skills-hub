@@ -5,4 +5,4 @@ description: "Use for headless Blender 4.x/5.x bpy animation, claymation, grease
 
 # 3d-blender
 
-Read `PLAYBOOK.md` in this folder (and sibling guides / `templates/3d-blender/`) for full rules and recipes.
+Moved: canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/blender-3d/SKILL.md (modules in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/blender-3d/modules/). Templates stay in `templates/3d-blender/`.

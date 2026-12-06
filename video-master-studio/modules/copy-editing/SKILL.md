@@ -28,6 +28,8 @@ Good copy editing improves what's already there. Each pass focuses on one dimens
 
 ## The Seven Sweeps Framework
 
+Video scripts: narration version of the sweeps in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/anti-slop/modules/edit-sweeps.md. The framework below stays for marketing copy.
+
 Edit copy through seven sequential passes, each focusing on one dimension. After each sweep, loop back to check previous sweeps aren't compromised.
 
 ### Sweep 1: Clarity

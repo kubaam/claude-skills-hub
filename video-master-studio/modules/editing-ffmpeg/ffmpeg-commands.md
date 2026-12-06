@@ -1,6 +1,9 @@
 # editing-ffmpeg — Ffmpeg Commands
 
-> Consolidated best-of-all rules, numeric specs & code recipes (mined from `896` domain files across `134` repos).
+Moved: canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/editing/modules/ffmpeg-recipes.md (ffmpeg, export and frame-piping rules).
+
+Audio master sections (Master loudness x2, 18. Mix and master): moved to C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/editing/modules/mix-master.md.
+Everything else below is upstream non-project material (HTML-film tools, spotlight footage.py plan, world.ts, site.mjs, lights, core.js, studio-finish copy rules, starter.html), kept as is.
 
 ## Task 2: `footage.py check`
 *Source: `AmirSbss` | signal=48.8*
@@ -93,31 +96,6 @@ def main():
 ---
 
 
-## Master loudness (own BS.1770-4 meter)
-*Source: `fahniazz` | signal=39.6*
-
-- Integrated **-15.0 LUFS**, true peak **-1.2 dBTP**, LRA 2.6 LU, max momentary -9.0 LUFS, max short-term -12.5 LUFS
-- Stems: voice -15.4 LUFS, music -25.8 LUFS, sfx -29.1 LUFS (voice gain +1.20 dB, same gain on every stem)
-- Master limiter (4x oversampled look-ahead, ceiling -1.2 dBTP): max gain reduction 1.45 dB, active (>0.1 dB) on 3.53 % of samples, >0.5 dB on 0.63 %
-
-ffmpeg ebur128 cross-check:
-```
-Summary:
-  Integrated loudness:
-    I:         -15.0 LUFS
-    Threshold: -25.0 LUFS
-  Loudness range:
-    LRA:         2.6 LU
-    Threshold: -35.0 LUFS
-    LRA low:   -16.2 LUFS
-    LRA high:  -13.6 LUFS
-  True peak:
-    Peak:       -1.2 dBFS
-```
-
----
-
-
 ## 12. Export, collisions and pitfalls
 *Source: `Neelshah1810` | signal=38.7*
 
@@ -159,35 +137,6 @@ for sel, body in re.findall(r'([^{}]+)\{([^{}]*)\}', base):
   - Don't put key text in the bottom 20% (platform UI).
   - Don't start with the logo.
   - Keep claims true; ad platforms reject exaggerated claims.
-
----
-
-
-## Master loudness
-*Source: `Jwrede` | signal=37.6*
-
-- Own BS.1770-4 meter: integrated **-14.0 LUFS**, true peak **-1.2 dBTP**, LRA 2.0 LU, max momentary -9.5, max short-term -12.3 LUFS
-- Stems: voice -13.5, music -25.5, sfx -33.8 LUFS (master gain +3.07 dB on all)
-- Voice before the master: -16.6 LUFS, true peak 0.0 dBTP; music rides: 28.62-29.30 s -5 dB
-- Limiter (4x oversampled look-ahead, 30 ms release, ceiling -1.2 dBTP): max gain reduction 4.58 dB, active on 22.89 % of samples
-
-ffmpeg ebur128:
-```
-Summary:
-
-  Integrated loudness:
-    I:         -14.0 LUFS
-    Threshold: -24.1 LUFS
-
-  Loudness range:
-    LRA:         2.0 LU
-    Threshold: -34.1 LUFS
-    LRA low:   -15.0 LUFS
-    LRA high:  -13.0 LUFS
-
-  True peak:
-    Peak:       -1.2 dBFS
-```
 
 ---
 
@@ -331,80 +280,6 @@ reference .52-.74). The soft rim is the outer 28 % of the radius, ≈ 0.1 m, whi
 - In day the cards do not cast: with az 75 the sun is only 15° off the card plane, so the card would cast a thin sliver of a shadow. Reference day frames show blobs instead.
 - In golden they cast long silhouettes plus a light contact blob, as in s01-s04.
 - This refines characters.md's "keep the cast shadow + blob".
-
----
-
-
-## 2. `tools/render_frames.mjs` (the renderer)
-*Source: `EGSECDA` | signal=36.8*
-
-Drives any page that exposes `window.ready` (Promise) and `window.renderFrame(t)` through headless Edge/Chrome **with the GPU**, captures every frame and pipes it into ffmpeg. Frame `n` (absolute) always shows `t = n / fps`; the range is `[round(start·fps), round(end·fps))`.
-
-```bash
-node tools/render_frames.mjs --url engine/index.html --out render/test.mp4 --start 62.5 --end 66 --mode blob --workers 1
-node tools/render_frames.mjs --url "engine/index.html?tl=tests/rain.js" --start 62.5 --end 66.2 --mode blob --out render/tests/rain.mp4 --audio audio/song.wav
-node tools/render_frames.mjs --url engine/index.html --out render/frames/ --start 70 --end 71        # a directory = PNG sequence
-```
-Main options (`--help` for all): `--url` · `--start/--end` (seconds, `375f` frames, or `m:ss.xxx`; default end = `window.__zankoMeta.duration`) · `--fps 30` · `--width/--height` · `--out` (.mp4/.mkv/.mov or a directory) · `--workers N` (contiguous segments in parallel) · `--browsers M` · `--channel` · `--mode` · `--codec nvenc|x264|hevc|none` · `--cq 17` · `--crf 15` · `--preset` · `--audio` + `--audio-offset` · `--preview` (half resolution, NVENC p3 CQ 23) · `--selector canvas` · `--stats FILE` · `--keep-parts` · `--allow-software` · `--verbose`.
-
-Capture modes:
-| mode | how | notes |
-|---|---|---|
-| **`blob`** | `canvas.toBlob(PNG)` in the page → POST to the local server → ffmpeg `image2pipe` | **used for 残光**; works for WebGL and 2D canvases, robust |
-| `raw` (default) | `gl.readPixels` → raw RGBA → ffmpeg `rawvideo` (vflip) | WebGL canvas only |
-| `rawpbo` | async readback through 3 pixel-pack buffers + fences | WebGL only |
-| `rawvf` | `VideoFrame.copyTo` RGBA | 2D or WebGL |
-| `webcodecs` | in-page H.264 `VideoEncoder` (`--wc-bitrate`) | no ffmpeg encode quality control |
-| `dataurl`, `cdpshot`, `screenshot` | debugging fall-backs | slow |
-
-Measured (RTX 3080, Edge, ANGLE D3D11, 6796 frames): **blob, 3 workers → 30.9 fps** at 1920×1080 (render ≈ 5.4–6.0 ms/frame, PNG readback ≈ 85–90 ms/frame, ffmpeg write ≈ 2.3 ms; 220 s render + 1 s mux); the 9:16 build ran at **36.4 fps** (render ≈ 7 ms, readback ≈ 72 ms). Readback dominates, so more workers help until the GPU or CPU saturates (3 was the sweet spot); page load ≈ 3 s per worker.
-
-What it does for determinism and quality:
-- Injects a per-frame reseedable `Math.random` (`__zankoSeed(f)` before every frame) on top of the page's own seeded shim.
-- Aborts if the page is software-rendered (SwiftShader / WARP / llvmpipe) unless `--allow-software` — software WebGL is ~10× slower and can differ.
-- Explicit **BT.709 limited-range** RGB→YUV conversion (`scale=out_color_matrix=bt709:out_range=tv`; swscale's default would be BT.601) and BT.709 container tags.
-- NVENC: `h264_nvenc -preset p7 -tune hq -rc vbr -cq <cq> -b:v 0 -maxrate 120M -bufsize 240M -profile:v high -spatial-aq 1 -temporal-aq 1 -aq-strength 8 -rc-lookahead 32 -bf 3 -b_ref_mode middle -g <2·fps> -pix_fmt yuv420p`. x264 fallback: `-preset slow -crf <crf> -tune film -profile:v high -g <2·fps> -keyint_min <2·fps> -sc_threshold 0`.
-- Each worker writes a segment; segments are concatenated with `-c copy` (keyframe interval = segment start by construction) and the audio is muxed (`-ss start+offset`, `apad` to the video length, AAC 320 k 48 kHz).
-
----
-
-
-## 18. Mix and master: loudness, range, peaks, width and brightness · `mix-master`
-*Source: `VisualxIntelligence` | signal=36.8*
-
-Family: mix. See `finishing.md` (the loudness pass and the mux).
-
-**Job.** Loudness and range are part of the character: a quiet, dark master reads premium and calm; a loud, narrow master reads social and
-aggressive. The range should come from the arrangement (gaps, breakdowns), not from unlimited peaks.
-
-**Numbers.** Integrated -19 to -14 LUFS (aim -15; -23 to -7 by character); loudness range 0.4-16 LU (aim about 2.4); ship -1 dBTP; side/mid -21
-to -4 dB (aim -12 to -15; a wide mix -5 to -8.5); brightness (spectral centroid) dark 280-450 Hz to bright 1.8-3.4 kHz; effects 6-20 dB over the
-bed, 15-35 dB in bare passages, 20-49 dB for strong accents after gaps.
-
-**Presets.**
-- *Huge range.* -10 LUFS integrated with a 15.7 LU range from a long quiet breakdown in the middle.
-- *Effects over a constant bed.* Effects +8 to +20 dB over the bed at their onset; the bed never ducks.
-- *Pops over the bed.* UI pops 6-12 dB over the bed; the bed ducked only for the voice.
-- *Quiet, dark master.* About -22 LUFS integrated with a dark centroid: premium and calm.
-- *Loud, narrow master.* About -7 LUFS with a 0.4 LU range: social, aggressive.
-
-**Rich.** A target set by the film's character; range from the arrangement; -1 dBTP; effects mono centre and the bed wide; brightness matched to
-the picture (a dark film, a dark master).
-
-**Cheap.** Everything slammed to -9 LUFS with no range; clipping; effects louder than the bed's accents everywhere; a bright, harsh master on a dark
-film.
-
-**Level.** A two-pass loudness normalisation to the target, then a true-peak limiter at -1 dBTP.
-
-```ts
-// two-pass EBU R128 normalisation with CPU ffmpeg; run pass 1, read its JSON, run pass 2 (linear when possible)
-export const pass1 = (inp: string, I: number, LRA = 7) => `ffmpeg -hide_banner -i ${inp} -af loudnorm=I=${I}:TP=-1.0:LRA=${LRA}:print_format=json -f null -`;
-export const pass2 = (inp: string, out: string, I: number, m: { input_i: string; input_tp: string; input_lra: string; input_thresh: string; target_offset: string }, LRA = 7, lowpassHz?: number) =>
-  `ffmpeg -y -i ${inp} -af "${lowpassHz ? `lowpass=f=${lowpassHz}:p=1,` : ''}loudnorm=I=${I}:TP=-1.0:LRA=${LRA}:measured_I=${m.input_i}:measured_TP=${m.input_tp}:` +
-  `measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}:offset=${m.target_offset}:linear=true,alimiter=limit=0.89:level=false" -ar 48000 ${out}`;
-// targets by character
-export const TARGETS = { calmPremium: { I: -19, LRA: 4 }, standard: { I: -14.8, LRA: 3 }, arranged: { I: -12, LRA: 10 }, socialLoud: { I: -9, LRA: 2 }, dark: { I: -22, LRA: 2, lowpassHz: 9000 } };
-```
 
 ---
 

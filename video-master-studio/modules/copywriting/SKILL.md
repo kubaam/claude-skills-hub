@@ -135,6 +135,8 @@ For thorough line-by-line review, use the **copy-editing** skill after your draf
 
 ## No AI Tells
 
+Video narration: canonical narration version in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/anti-slop/modules/ai-tells.md. The rules below stay for marketing copy.
+
 Clients and buyers reject copy that reads as AI-written, and a reader who spots a tell tends to doubt the claims around it. Write like a senior copywriter: specific, uneven in rhythm, and built from facts rather than formulas.
 
 ### Never write these

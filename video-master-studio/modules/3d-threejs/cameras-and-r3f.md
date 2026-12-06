@@ -1,6 +1,8 @@
 # 3d-threejs — Cameras And R3F
 
-> Consolidated best-of-all rules, numeric specs & code recipes (mined from `1553` domain files across `88` repos).
+Moved: canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/threejs/modules/scene-renderer.md (audit checklists, re-layout and staging rules, physical truth) and C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/threejs/modules/post-fx.md + C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/threejs/modules/animation.md (3D recipe).
+
+Not merged (kept below as is): the style prompt (handoff: film-styles / motion-graphics), third-party project code and logs (img2threejs/cinematic templates, round log: not used by the factory), the vertical layout table with its own caption zone (handoff: captions; conflicts with the captions hub zones), the game-map route variant and the 2D transition parameters (handoff: motion-graphics / fmt-vox-maps-explainer).
 
 ## 提示词
 *Source: `VisualxIntelligence` | signal=43.8*
@@ -118,69 +120,6 @@ const set = {
 type K = { t: number; at: [number, number]; yaw?: number };
 // slow and labored, 0.8 m/s at most: toward us across the plaza (the dive ends with him at the origin at 6.4 s), a stumble at 10.8 s, a stop with a hand on the knee
 // f
-
-*(truncated for brevity)*
-
----
-
-
-## 4. The independent audit (a fresh agent, never the builder)
-*Source: `VisualxIntelligence` | signal=33.6*
-
-The auditor runs the analysis itself (`comp_analysis.py frame` and `cuts`, `reads_metric.py`) on every frame and cut
-and judges against `composition-analysis.md` §C–§G, so the checks are shared code, not prose. It writes an audit JSON
-(frames, shots, cuts, counts) and marked act sheets, one report per act. Verdicts: pass / fix / replace /
-cut_or_merge, each with the issue, a concrete fix (with its content direction, `shots-and-script.md` §7) and the
-measurements.
-
-**Frame checklist (where the faults hide; look here first):**
-1. The subject sliced by the frame edge (a nick, not a bold crop), or a logotype cut through its letters (G2, G5).
-2. Rivals: a prop brighter, sharper or more contrasty than the subject, especially cut by an edge (a patterned box, a
-   pale surface, a bright bar behind the set) (G4, E2). Fix it with the camera, or move it plausibly like a
-   photographer and log it; never hide a visible prop, and never remove a glass cover (`lighting.md` §6). Only objects
-   no ray reaches over the whole move may be hidden.
-3. A glass cover that doesn't read: the camera behind the product (azimuth > 100° off its front) or nothing bright on
-   the cover's mirror ray. Re-angle to the front or three-quarter front.
-4. Dead-black thirds and shapeless dark faces (the dead-zone gate).
-5. Edges in the "almost" band: long edges 0.5–10° off level or plumb (a cover edge, a window pane) (G7).
-6. Focus off the subject: on a surface behind the subject's visible face, or on a neighbouring part (G3).
-7. The subject too small to win (≈ 0.1 % of the frame), or the colour accent not registering in the render (G1, E3).
-8. Placement drifting near an anchor, or a dominant line on the 50 % line (D1, D3).
-9. The key light's side flipping between neighbouring shots without an ellipsis (E4).
-10. The spec's LAST not reached (the part meant to fill a third stays small).
-11. Material traps in the light: black lacquer reads grey-beige in flat low sun around 15°; use a lower sun (≈ 5°) or
-    a card.
-
-**Shot checklist (motion):**
-- The ends are the move's outcomes: FIRST and LAST computed from the chosen move, not posed separately (§1).
-- The shot rules (`composition-analysis.md` §G2): explored or relayed; the subject moves ≤ 15 % W between frames or
-  along a visible line; every 12th in-between keeps G5 and G6; focus targets unoccluded on every frame.
-- Speeds against R5 (`greybox-animation.md`): push ≤ 10 %/s of the field (medium; 6 slow), arc ≤ 4°/s, truck and pan
-  ≤ 6.5 % W/s, judder ceiling 14.3 % W/s at 24 fps. **First-draft moves typically run 2–5× over** because durations
-  are set before move sizes. Set each move's size from its duration, or lengthen the shot to 8–10 s when the move is
-  the story. Compute the speeds numerically before rendering the FKL.
-- One change per shot: several changes in one short shot (a swing, an aim change, a push, an aperture ramp and a rack
-  in ≈ 5 s) fails.
-- Hacks: aperture ramps, lens changes mid-move, a LAST sized by fill fraction that hides a pull-out, a reversing zoom,
-  a crane whip at the cut (a burst of > 10°/s in the first half second).
-
-**Cut checklist (N LAST → N+1 FIRST; measured with `comp_analysis.py cuts`, definitions in `composition-analysis.md`
-§G3):**
-- eye jump ≤ ~25 % W (15–19 % is the limit when motivated); screen direction kept; the brightest region moves
-  ≤ 50 % W unless the cut is a light cut;
-- **no jump cut:** scale ≥ ×1.5 or angle ≥ 30°, or the cut is an act break on a light change;
-- **pose continuity, numerically:** every mechanism's state in N's LAST (each hinge angle, each pivoting part's swing and
-  lift, each rotor's state, which side of a two-sided part faces up) equals N+1's FIRST. An action is split at the cut and
-  matched on action, never replayed across it;
-- **a planned match cut shares its framing** (the same elevation, or plan views on both sides): the match breaks when
-  one side leaves it;
-- **a mechanism in motion at the cut:** the A shot ends where the B shot picks up. If A's LAST shows the part at rest at
-  full travel while B's FIRST shows it still moving mid-travel, the part jumps back. Cut A mid-travel, at the value B
-  enters on.
-
-**Light checklist (every frame):** run `scripts/reads_metric.py <ids> --root=<shots dir>` (R7). R1 void share > 0.30
-fails (warn > 0.20); R2 outline separation < 0.20 fails when the product is the frame's main shape (warn < 0.40); R3
-subject is warn-only. Brightness doesn't separate reads from fails, so the fix is a light fr
 
 *(truncated for brevity)*
 
@@ -347,81 +286,6 @@ Run the measured pass, then the stills, then the eye pass, then the video. If th
 ---
 
 
-## Physical truth (the shot must mean what the voice says)
-*Source: `alifmahmudashik` | signal=31.9*
-
-A shot can pass the safe-area check and still be wrong, because that check only
-looks at the objects you hand it. These are the failures that keep reaching
-finished videos, and each one now has a check that stops the build.
-
-**Declare, then assert.** Every shot states what it claims is true and calls
-`assertScene` from `templates/bridge/framing.ts` before it renders. A shot that
-cannot pass is a shot that is wrong; fix the geometry, never lower the limit.
-
-**The copied template contains no assertions.** `templates/bridge/` ships the
-checks in `framing.ts` and not one call to them, so a freshly copied video is
-entirely unchecked until you write them. Writing them is the first build task,
-not the last, and `tools/check_scene.py` fails until every shot in `SHOTS` has
-its call. Run it before the test clip and again before the full render:
-
-```
-python3 tools/check_scene.py src/videos/<name> --selftest
-```
-
-It also fails a file that paints text with a typed font size and never calls
-`fitText`. Both failures are the ones that reached finished videos.
-
-```ts
-import {assertScene} from './framing';
-
-assertScene(7, {
-  camera,
-  items: [{name: 'thief', obj: thief, role: 'must-fit'}],
-  read:  [{name: 'final report', obj: reportPaper}],        // the viewer must read it
-  facing:[{name: 'crowd', obj: crowd, target: paintingWall}], // they look where the voice says
-  held:  [{name: 'canvas', prop: canvas, hand: thiefHand, body: thiefTorso}],
-});
-```
-
-- **Eyelines.** If the narration says someone looks at, stares at, watches or
-  turns to something, the character must actually face it: `checkFacing` allows
-  35 degrees off, which is a glance, and nothing more. A crowd facing the camera
-  while the voice says they are staring at a painting is the single most
-  noticeable kind of lie in this format.
-- **Aim.** A gun, a pointing arm, a telescope, a thrown object: `checkAim`
-  allows 6 degrees, because a barrel that is visibly off the target reads as a
-  mistake rather than a joke. Aim it with `lookAt` at the target object, never
-  by typing a rotation that looked right once.
-- **Held things are parented to the hand and sit in front of the body.** A
-  carried painting, sign or tool is a child of the hand, and it must be nearer
-  the camera than the torso, or the body draws over it and it reads as being
-  inside the character. `checkHeld` tests both the gap to the hand and the
-  depth against the body.
-- **Anything the viewer must read is listed in `read`.** It must be whole,
-  inside the safe area and at least 10 % of the frame height. A close-up tight
-  enough to crop the sign it is showing has defeated its own purpose: pull the
-  camera back. Never fix a cropped sign by shrinking its text.
-- **Text is fitted to the prop, never typed at a size that looked right.** Use
-  `fitText` or `drawFittedText` from `framing.ts` for every sign, label,
-  document and headline painted onto a prop: they measure the string and shrink
-  it until it fits the face with a margin. Typing a size is what puts "ROUNDS"
-  over the end of the board and "FINAL REPORT" past the edge of the paper. Text
-  belongs to the prop, so it wraps and shrinks with it.
-- **Contact shadows follow the object.** Anything resting on a surface gets its
-  shadow at its own base, in the direction of the key light for that place. A
-  prop lifted, carried or thrown keeps its shadow under where it now is, not
-  where it started.
-- **Zoom is decided by what must be legible,** not by how close you can get.
-  Frame the thing the beat is about, with its whole bounding box plus a margin,
-  and only then make it prettier.
-
-Self-test: `npx tsx templates/scripts/framing_selftest.ts` proves each check
-catches the failure it is for, including the eyeline, the aim, the held prop,
-the cropped sign and the overflowing text.
-
----
-
-
 ## Variant B (9:16, 1080x1920): "Game-map route"
 *Source: `echris6` | signal=31.8*
 
@@ -450,45 +314,6 @@ the cropped sign and the overflowing text.
 - 4.35 to 4.81 s: the target ring opens into an **836 px window** (r 86 to 418, moving to x 504, y 900, back.out) straight onto `v02-mountain-hikers-h` at 0.94 to 1.0x (sharp, never upscaled), while the map grades down to a bed (brightness .6, contrast 1.12, saturation .72, 4 px blur). The label rides above the window. As the window opens, both arrows pull back out of frame along their own axes (0.3 s, power3.in), so the end frame is title, window and route only. The piece ends on that window at 5.67 s (the shot's full length), with no full-frame 9:16 footage.
 
 **Payoff.** The red arrow slams at 2.36 s (squash, sheen, map shake), and the ring swings in at 2.58 s. At the lock (2.76 s) the title slams on: opacity on in one frame, scale 1.2 to 1 with back.out(2.6). That comes with `Look.impact` (flash 0), a ripple, and a warm #FFE2A8 summit bloom (520 px, 0.8, held 3 frames). The ring is a lit band: a white rim, a red gradient band, a white specular arc, a dark edge line and a drop shadow. Hero: 3.3 s.
-
----
-
-
-## The 3D recipe (what made the rich version rich)
-*Source: `ouerf-man` | signal=31.7*
-
-```js
-// setup(): one stage, one scene per chapter
-st = PF.three.stage($("#three"), { width: W, height: H, fov: 50, env: true,
-  bloom: { strength: 0.9, radius: 0.6, threshold: 1.0 }, exposure: 0.95 });
-const s = st.newScene();
-s.background = new st.THREE.Color(BRAND.bg);
-s.fog = new st.THREE.Fog(BRAND.bg, 7, 30);      // depth, towards the background colour
-s.environmentIntensity = 0.55;                   // reflections without washing out
-PF.three.lights(st, { scene: s, key: 1.6, fill: 0.5, keyPos: [-4, 8, 6] });
-const curve = PF.three.tube(st, points, { radius: 0.14, material: PF.three.mat("gloss", "#FFFFFF"), scene: s });
-const point = new st.THREE.Mesh(new st.THREE.SphereGeometry(0.26, 48, 32), PF.three.mat("glow", BRAND.accent));
-const dust = PF.three.particles(st, 700, { scene: s, size: 0.06, pos: (i, t, o) => { /* from t */ } });
-// draw(t)
-st.use(s); curve.draw(p); dust.update(t);
-PF.three.shots(st.camera, t, [
-  { at: b(1, 1), azimuth: -30, elevation: 12, radius: 9, target: [0, 1, 0], drift: { azimuth: 10, radius: -1 } },
-  { at: b(1, 3), azimuth: 20, elevation: 8, radius: 4, target: head, drift: { azimuth: -6 } },
-]);
-st.render();
-```
-
-- **Bloom only on the highlight.** Threshold 1.0 or more, and only the `glow` material (emissive above 1) crosses it. A threshold under 1 blooms the whole bright scene into milk.
-- **Environment, not more lights.** `env: true` gives glossy surfaces something to reflect; keep `environmentIntensity` around 0.5 and exposure just under 1, or every colour drifts to pastel.
-- **Exact brand colours stay exact.** Anything that must read as the brand swatch (a sheet of paper, a sticker, a UI card) is unlit: `MeshBasicMaterial` with `toneMapped = false`, or `PF.three.card(st, tex, w)` (unlit by default). Lit materials are for the objects that should shine.
-- **Colour ramps inside the palette.** `PF.three.ramp([darkest, main, lightest])(u)` (three brand hexes) for fields and particles, so depth reads without inventing colours.
-- **9:16 is narrow.** A 50 degree vertical fov gives about 30 degrees across. Scale the subject in x or pull the camera back, then check a still. A camera that looks "away" from the subject in a still means the target is behind the drawn part: put the camera ahead of the draw head, looking back.
-- **Camera: cuts, not one long orbit.** A new shot every 2 beats (`PF.three.shots`), each with a small drift, reads as an edit and costs nothing.
-- **Headlines only over wide shots.** A giant word over a close shot of detailed material is two things fighting. Slam the words over a wide shot (subject low in frame, clean colour on top), then cut to the close shot when the words leave. If the subject must sit under words, put a gradient scrim of the background colour behind the headline band (`data-layout-ignore`).
-- **Words and stickers in the DOM, over the canvas.** Crisp at any size, measurable by `check`. 3D stickers (`PF.three.sticker`) only for stickers that must turn with the camera.
-- **Every scene has a showpiece with internal motion:** a tube drawing itself, columns settling onto a function, a ball riding a curve, particles converging. A static object under a moving camera is a slideshow.
-- **Make the 3D mean something.** The field of columns settles into the product's own function; the particles become the logo. 3D that turns into the subject is the showpiece; 3D that only decorates is noise.
-- **Deterministic:** everything from `t`, `PF.random(seed)` for scatter, pixel ratio 1, render with `st.render()` inside `draw(t)`. Keep instances in the low thousands; no shadows; no effects that need previous frames (no TAA, no afterimage).
 
 ---
 

@@ -1,18 +1,13 @@
 # Audio, Voice & Mastering (Alignment, Procedural SFX, -14 LUFS / -1.0 dBTP Mastering)
 
-- **Domain ID**: `audio-sound`
-- **Consolidated Guides**: `3` focused markdown guides (distilled from `311` raw docs across `81` repos)
-- **Curated Production Templates**: `12` best-of-all templates in `templates/audio-sound/`
+Moved: canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/editing/modules/mix-master.md.
+
+Non-project VMS tooling kept below.
 
 ## Quick Query
 ```bash
 python scripts/query_skill.py "<keyword>" --domain audio-sound --snippet
 ```
-
-## Consolidated Domain Guides
-- [`tts-and-alignment.md`](tts-and-alignment.md) — 11 top-scored deduplicated sections (43 KB)
-- [`sfx-foley-and-music.md`](sfx-foley-and-music.md) — 10 top-scored deduplicated sections (44 KB)
-- [`mastering-lufs.md`](mastering-lufs.md) — 20 top-scored deduplicated sections (45 KB)
 
 ## Top Curated Templates & Code Recipes
 - [`templates/audio-sound/01_koubo.py`](../../templates/audio-sound/01_koubo.py) — usr/bin/env python3 (`423 lines`, from `alchaincyf`)
@@ -37,34 +32,3 @@ python scripts/query_skill.py "<keyword>" --domain audio-sound --snippet
 4. Mix + master: `python scripts/audio_studio.py mix --voice input/vo.wav --music work/bed.wav --sfx work/sfx_stem.wav --mode short --out-wav work/master.wav --video-in work/video_muted.mp4 --video-out work/final_nocap.mp4` → `AUDIO: PASS`.
 5. Listen once on phone speakers and once on headphones; log both in `gate_log.md`.
 
-## Quality Gates (measurable)
-| # | Check | PASS |
-|---|---|---|
-| 1 | Integrated loudness | −14 LUFS ±0.5 (master), ±1.0 at QA |
-| 2 | True peak | ≤ −1.0 dBTP |
-| 3 | Format | 48 kHz, 24-bit WAV master; AAC 192 kbps in MP4 |
-| 4 | Pace (`align_script.py`) | 3.5-4.1 wps short; 2.5-2.8 explainer; 2.3-2.8 long |
-| 5 | Music under VO | ducked −6 to −8 dB (short) / −10 to −14 dB (explainer) |
-| 6 | SFX timing | 0-3 frames before the visual event; 0 late SFX |
-| 7 | Silence | none ≥ 0.35 s in 0-3 s; none ≥ 0.8 s anywhere |
-| 8 | Alignment | 100 % of script words present in `words.json` |
-
-## Viral Rules (from [`modules/viral/VIRAL.md`](../viral/VIRAL.md))
-- Hook audio starts at 0.0 s: first word or impact SFX inside the first 0.2 s (VIRAL.md §1 Signal 1).
-- Use SFX hits as audio pattern interrupts on every 6-9 s visual interrupt (§3).
-- Silence Echo loop: a 0.2-0.3 s drop to silence right before the punchline, never longer than 0.35 s in the hook (§5 Recipe 4).
-- The video must still work sound-off (captions carry it); audio is the amplifier, not the crutch (§9).
-
-## Anti-Patterns — NEVER
-1. Single-pass `loudnorm` or a master outside −14 ±0.5 LUFS.
-2. Music bed louder than the voice, or un-ducked under speech.
-3. SFX landing after the cut (feels laggy) or on every single word (fatigue).
-4. Copyrighted music without a licence; use procedural SFX or licensed beds.
-5. Re-aligning captions after the edit changes timing without re-running `align_script.py`.
-6. Clipping (> −1.0 dBTP) or 44.1 kHz assets mixed into the 48 kHz chain.
-
-## Worked Example
-*Shorts, 28 s VO, 106 words.*
-- `align_script.py --format short` → 3.8 wps, `ALIGN: PASS`.
-- SFX: impact at 0.00 s, 4 whooshes on cuts (2 frames early), riser 1.2 s before the reveal at 19.4 s, sting at 26.9 s.
-- `audio_studio.py mix --mode short` → bed ducked −7 dB, master −14.1 LUFS / −1.3 dBTP, `AUDIO: PASS`.

@@ -1,6 +1,6 @@
 # editing-ffmpeg — Talking Head And Cuts
 
-> Consolidated best-of-all rules, numeric specs & code recipes (mined from `896` domain files across `134` repos).
+Moved: canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/editing/modules/cut-pacing.md (cut, pacing, drop and edit-mode ingest rules). The sections left below are non-project material (other repos' pipelines, SFX library tables, Remotion sync code) or belong to other hubs: caption occlusion -> captions, story rules (2b) -> script, metadata (Steps 6) -> packaging-seo, hw-boil -> hyperframes.
 
 ## Task 6: SKILL.md, mode references, critic and quality bar, docs consistency test
 *Source: `AmirSbss` | signal=50.8*
@@ -345,61 +345,6 @@ A spring with no overshoot only approaches 1, so `delayTo(…, 1)` returns the f
 ---
 
 
-## 3. The drop: the beat enters on the turn after a sparse opening · `drop`
-*Source: `VisualxIntelligence` | signal=36.0*
-
-Family: structure.
-
-**Job.** Problem in sparse sound, answer with a beat. The drop is the moment the product appears; the film starts moving. Holding the
-beat back for 2-7 s makes the arrival a reward.
-
-**Numbers.**
-- Position: 7-50 % of the runtime (up to 80 % for a late payoff).
-- Before it: a gap of 0.3-0.85 s, a riser of 0.4-2 s, or a 1 s build.
-- The drop hit: +20 to +43 dB over the preceding bed; a kick at 50-60 Hz with a pitch drop from 140-196 Hz in 30-40 ms, or an 808 on
-  the key root.
-- Intro -20 to -36 LUFS momentary; body -12 to -15 LUFS.
-
-**Presets.**
-- *Voice first.* 7 s of voice with UI plops, ticks and chimes and no beat, a 0.85 s gap, then glitch hop / tech house at about 108 BPM.
-- *Glitch intro.* A sparse intro of ticks and bloops at -36 to -24 LUFS with a rising sweep (filtered noise plus a sine rise), then the
-  first kick on the reveal.
-- *Ping and silence.* A ping, near silence, nine high ticks on card pops, a thin sustained tone, then the beat 2 frames before the cut.
-- *Quiet intro.* An intro at -21 LUFS with a handful of onsets, then the drop at 1.5 s.
-- *Build after the breakdown.* The short-term level climbs -26 -> -14 LUFS over 1 s, a low boom, a pop, the drop.
-
-**Rich.** A designed intro (ticks, bloops, pings that answer the picture), not an empty one; the drop on the reveal frame with a gap or
-a riser before it; the beat after the drop is the body of the film.
-
-**Cheap.** A beat from frame 0 to the end with nothing held back; a drop on an arbitrary frame; a riser that ends somewhere near the cut.
-
-**Placement.** The drop kick on the reveal frame (0 f); or the beat starting 2 f before the cut so the downbeat and the cut fuse; a
-riser ends on the drop (`riser-swell`).
-
-**Level.** Intro -20 to -36 LUFS momentary (-16 with a voice), body -12 to -15 LUFS; a step of 5-20 LU.
-
-```ts
-import { tone, noise, mix, norm, sat, st } from './sfx-kit';
-// the drop kick: sine body with a fast pitch drop + 2-3 ms click; soft-clipped
-export function dropKick(o = { root: 98, from: 196, dropMs: 30, decayS: 0.8, peakDb: -3 }) {
-  const body = tone({ f0: o.from, f1: o.root, glide: o.dropMs / 1000, a: 0.001, tau: o.decayS / 4.6, len: o.decayS + 0.05, partials: [[2, -18]] });
-  const click = noise({ len: 0.004, type: 'hp', f: () => 2500, env: (t) => Math.exp(-t / 0.0008), seed: 11 });
-  return norm(sat(mix(norm(body, 0), norm(click, -10)), 1.6), o.peakDb);
-}
-// Beat kick: sine 150 -> 55 Hz over 60 ms + 3 ms click, decay 110 ms
-export const beatKick = () => dropKick({ root: 55, from: 150, dropMs: 60, decayS: 0.11, peakDb: -6 });
-// arrangement: intro pieces (designed ticks / bloops) -> riser (`riser-swell`) ending on DROP -> beat from DROP
-export const DROP = 110;                 // (25 fps)
-export const cuesDrop = (fps: number) => [
-  { f: DROP, make: () => dropKick(), gainDb: 0 },
-  { f: DROP - Math.round(1.52 * fps), make: () => riserTo(1.52), gainDb: -6 },   // the sweep ends on the drop
-];
-declare function riserTo(len: number): Float32Array;   // = riser() of `riser-swell`
-```
-
----
-
-
 ## Pre-render occlusion + frame-overflow gate
 *Source: `edenfunf` | signal=34.8*
 
@@ -438,71 +383,6 @@ When the checker reports a per-word obliteration (≥65%), apply this **3-step d
 - key letters of a climax word are eaten (e.g. "STARTUP" with the S gone reads as "TARTUP" — the partial-letter pattern matters more than the whole-word percentage)
 
 **Real examples
-
-*(truncated for brevity)*
-
----
-
-
-## 4. WORKFLOW (edit mode)
-*Source: `pihu26112005` | signal=34.8*
-
-**Step 1 — Ingest and analyse.**
-- Run `ffprobe` for size, fps, duration, audio.
-- Detect scene cuts with `select='gt(scene,0.3)'`; if none, retry 0.12–0.2; confirm each cut visually.
-- Look at 2–4 frames per scene (view them).
-- Build the scene table:
-
-| Scene | Start–End | Shot type | Subject | Face box (x,y,w,h as fractions) | Face bottom edge | Key subject band (hands, product, UI) | Best lane (centre y) |
-|---|---|---|---|---|---|---|---|
-
-- Find the lane per shot (moments.md 1.3 and 1.7): speaker lane 0.695H under the chin; faceless B-roll lane 0.50H or the emptiest band.
-- Speech timing: use speech-to-text word timestamps only to time the user's own words. Otherwise run `silencedetect=n=-30dB:d=0.12` and spread the words by syllable weight, with a 0.15 s pause at commas and 0.3 s at full stops. No speech: spread the phrases across each shot (1.0–2.5 s each).
-
-**Step 2 — Safe zones and framing plan per scene.** Face never covered while speaking. Decide per scene the lane centre y and the number of lines that fit (moments.md 1.7).
-
-**Step 3 — Caption chunks.**
-- Chunk rules: 3–6 words per chunk, 1–3 lines, each line ≤ 0.84W wide, split at punctuation, never end on an article, preposition or conjunction, 1.0–1.8 s per chunk, chunk changes on cuts when possible. Choose C1 (two lines), C2 (one line, 2–3 words) or C3 (three lines) by what fits.
-- Optional K1 solo word: ≤ 2 per video, ≥ 3 s apart.
-- Output a caption table: `# | Start–End | Moment | Text | Lane y | Lines`. Run the caption audit.
-
-**Step 4 — Hook points.**
-
-| Hook point | How to spot it | Typical moments |
-|---|---|---|
-| Opening line | First sentence, first 0.5 s | T1, C1 |
-| Theme or topic word | The noun the whole video is about | T1 title words, K1 |
-| Contrast or turn | "but", "isn't", "instead", "never", "the truth" | K1 |
-| Person → B-roll cut | Scene table | X1 + L1 (lane to 0.50H or empty band) |
-| B-roll → person cut | Scene table | X1 + L1 (lane to 0.695H) |
-| Any later cut | Scene table | X1 |
-| List or steps | "first", "second", numbered items, 3+ parallel phrases | T2 per item, C1 per item |
-| Numbers, amounts, names | Digits, proper nouns | K1 |
-| Long static shot (> 2 s) | Scene table | lane shift, new chunk |
-| Section change without a cut | Pause, new topic word | T2 |
-| Payoff or call to action | Last line | K1, E1 |
-
-**Step 5 — Choose moments.**
-- Signature moments are mandatory in every output: **C1** (the outline-fill caption system; C2 and C3 as shape variants), **L1** (lane choice per shot) and **X1** (every cut, with the chunk and lane switched on the cut frame). T1 is optional and used only when the opening line names a topic. Unless physically impossible: for a video shorter than 3 s, use one chunk.
-- A visible change every ~1.5–3 s (new chunk, new phrase, title, cut). Never two titles at once. Never a title entrance within 0.3 s after a cut.
-- Variety: K1 at most 2× and ≥ 3 s apart; T2 only for a real new topic; vary C1, C2 and C3 by phrase length; different videos get different plans.
-- Output the plan table:
-
-| # | Moment ID | Start–End | ✎ Text/content | ✎ Position/anchor | Reason (because the caption says… / because the shot shows…) |
-|---|---|---|---|---|---|
-
-**Step 6 — Adapt.** Copy each moment's spec; change only the ✎ fields. Check every frame of the plan: faces safe, captions readable and inside the frame (≥ 0.04W from the edges), titles not over the face, the block not over the key subject.
-
-**Step 7 — Build.**
-- Python + ffmpeg: decode raw frames one at a time, composite per frame with Pillow and NumPy, encode with `libx264 -crf 16 -preset slow -pix_fmt yuv420p -r <src fps>`, `-map 1:a -c:a copy`.
-- Pre-render static assets (every word's outline and fill mask, every chunk layout) once.
-- Use the exact timings of the moments. Lay out each chunk completely before it appears so no word moves.
-- Draw text at 2× and downscale. Download fonts (Bebas Neue) from the Google Fonts GitHub repo if missing, else use Anton or Barlow Condensed Bold. Measure text before drawing.
-- Keep the render script in a scratch folder.
-- Style-specific notes: font size 0.127W, line pitch 0.90 em, word gap 0.25 em; outline = dilate minus erode of the glyph mask; fill snaps over 2 f at the word's spoken start; soft shadow behind every word (needed on bright footage); lines centred on x = 0.50W.
-- No code execution: write an editor build sheet instead (layers, keyframes, text, CapCut or After Effects steps, SRT).
-
-**Step 8 — Check before deliv
 
 *(truncated for brevity)*
 

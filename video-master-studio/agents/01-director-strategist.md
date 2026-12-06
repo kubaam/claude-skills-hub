@@ -77,18 +77,8 @@ Decide whether an idea deserves production, then lock it into a fact-checked, ho
 2. **Different-angle check**: Review top 5 existing videos on the topic. Identify how our angle differs in >= 30% of surface elements. Document in `bible.md`.
 3. **Hook-first approach**: Find the single most surprising fact, paradox, or anomaly in the material BEFORE writing the arc. The best hook is usually the fact the creator found most surprising during research. Write that fact first.
 
-### Scripting Rules
-1. **Never write past line 1** until the opening passes both the Stranger Test (clear stakes muted) and the 1am Bored-Scroller Gate (visual anomaly or mid-action paradox at `0.0s`, zero banned openers).
-2. **Hit exact speaking-rate budgets**: `3.5–4.1 wps` Shorts/TikTok/Reels; `2.5–2.8 wps` explainers; `2.3–2.8 wps` long-form (`align_script.py --format short|explainer|long` enforces this). Write numbers as words for clean TTS.
-3. **Strip AI-slop filler**: "delve", "landscape", "game-changer", "fascinating", "journey", "unpack". Replace every abstract adjective with a concrete physical object or measured number.
-4. **Tag every claim**: `verified` (primary archive/paper/official doc), `inferred` (qualified language), or `conceptual` (explicitly disclosed teaching abstraction). Never repeat another channel's surface cast or setting (`>= 30%` structural/surface adaptation).
-5. **Mark retention checkpoints C0–C5** in the script at the word level. Mark `share_trigger: true` on the one moment a viewer would text to a friend.
-
-### Viral Architecture in Script
-6. **Re-watch loop**: Plant a hidden detail in scene 1 that only makes sense at the end. Script the final frame to echo the opening composition.
-7. **Comment trigger**: End with ONE of the 5 comment-trigger types (SKILL.md §16.7). Never use an empty CTA.
-8. **Pattern interrupts (narrative)**: One per 6–9 s (Shorts), 4–6 s (TikTok), 15–25 s (long-form). Mark each `[PI]` in the script. (Separate rule, owned by 02: a *visual* change at least every 4 s.)
-9. **Sound-off watchability**: Every key beat must have a visual payoff independent of audio. Mark beats that only work with audio → these get visual reinforcement during storyboard.
+### Scripting Rules and Viral Architecture in Script
+Moved: canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/hooks/SKILL.md (hook-first, stranger test, rules 11-13), C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/script/modules/word-budget.md (pace budgets, claim tags, platform table, hand-off), C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/retention/SKILL.md (rules 4-5b: checkpoints C0-C5, share trigger, re-watch loop, comment trigger, sound-off) and C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/retention/modules/cut-rhythm.md (narrative `[PI]` spacing) and C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/anti-slop/modules/ai-tells.md (slop words). Pacing gate tool stays: `align_script.py --format short|explainer|long`.
 
 ## Outputs Specification
 

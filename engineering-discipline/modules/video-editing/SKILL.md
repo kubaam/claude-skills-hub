@@ -6,6 +6,8 @@ license: MIT
 
 # Video Editing
 
+Moved: canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/editing/modules/cut-pacing.md (layer 2 organisation/EDL, layer 3 FFmpeg cuts, reframing, scene and silence detection) and C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/editing/modules/long-to-short.md (highlight extraction). The layers below (Screen Studio, Remotion composition, ElevenLabs/fal.ai, Descript/CapCut) are non-project material and stay here.
+
 AI-assisted editing for real footage. Not generation from prompts. Editing existing video fast.
 
 ## When to Activate
@@ -42,69 +44,6 @@ Collect the source material:
 - **Desktop capture via VideoDB**: session recording with real-time context (see `videodb` skill)
 
 Output: raw files ready for organization.
-
-## Layer 2: Organization (Claude / Codex)
-
-Use Claude Code or Codex to:
-- **Transcribe and label**: generate transcript, identify topics and themes
-- **Plan structure**: decide what stays, what gets cut, what order works
-- **Identify dead sections**: find pauses, tangents, repeated takes
-- **Generate edit decision list**: timestamps for cuts, segments to keep
-- **Scaffold FFmpeg and Remotion code**: generate the commands and compositions
-
-```
-Example prompt:
-"Here's the transcript of a 4-hour recording. Identify the 8 strongest segments
-for a 24-minute vlog. Give me FFmpeg cut commands for each segment."
-```
-
-This layer is about structure, not final creative taste.
-
-## Layer 3: Deterministic Cuts (FFmpeg)
-
-FFmpeg handles the boring but critical work: splitting, trimming, concatenating, and preprocessing.
-
-### Extract segment by timestamp
-
-```bash
-ffmpeg -i raw.mp4 -ss 00:12:30 -to 00:15:45 -c copy segment_01.mp4
-```
-
-### Batch cut from edit decision list
-
-```bash
-#!/bin/bash
-# cuts.txt: start,end,label
-while IFS=, read -r start end label; do
-  ffmpeg -i raw.mp4 -ss "$start" -to "$end" -c copy "segments/${label}.mp4"
-done < cuts.txt
-```
-
-### Concatenate segments
-
-```bash
-# Create file list
-for f in segments/*.mp4; do echo "file '$f'"; done > concat.txt
-ffmpeg -f concat -safe 0 -i concat.txt -c copy assembled.mp4
-```
-
-### Create proxy for faster editing
-
-```bash
-ffmpeg -i raw.mp4 -vf "scale=960:-2" -c:v libx264 -preset ultrafast -crf 28 proxy.mp4
-```
-
-### Extract audio for transcription
-
-```bash
-ffmpeg -i raw.mp4 -vn -acodec pcm_s16le -ar 16000 audio.wav
-```
-
-### Normalize audio levels
-
-```bash
-ffmpeg -i segment.mp4 -af loudnorm=I=-16:TP=-1.5:LRA=11 -c:v copy normalized.mp4
-```
 
 ## Layer 4: Programmable Composition (Remotion)
 
@@ -228,58 +167,6 @@ The last layer is human. Use a traditional editor for:
 - **Export**: platform-specific formats and quality settings
 
 This is where taste lives. AI clears the repetitive work. You make the final calls.
-
-## Social Media Reframing
-
-Different platforms need different aspect ratios:
-
-| Platform | Aspect Ratio | Resolution |
-|----------|-------------|------------|
-| YouTube | 16:9 | 1920x1080 |
-| TikTok / Reels | 9:16 | 1080x1920 |
-| Instagram Feed | 1:1 | 1080x1080 |
-| X / Twitter | 16:9 or 1:1 | 1280x720 or 720x720 |
-
-### Reframe with FFmpeg
-
-```bash
-# 16:9 to 9:16 (center crop)
-ffmpeg -i input.mp4 -vf "crop=ih*9/16:ih,scale=1080:1920" vertical.mp4
-
-# 16:9 to 1:1 (center crop)
-ffmpeg -i input.mp4 -vf "crop=ih:ih,scale=1080:1080" square.mp4
-```
-
-### Reframe with VideoDB
-
-```python
-# Smart reframe (AI-guided subject tracking)
-reframed = video.reframe(start=0, end=60, target="vertical", mode=ReframeMode.smart)
-```
-
-## Scene Detection and Auto-Cut
-
-### FFmpeg scene detection
-
-```bash
-# Detect scene changes (threshold 0.3 = moderate sensitivity)
-ffmpeg -i input.mp4 -vf "select='gt(scene,0.3)',showinfo" -vsync vfr -f null - 2>&1 | grep showinfo
-```
-
-### Silence detection for auto-cut
-
-```bash
-# Find silent segments (useful for cutting dead air)
-ffmpeg -i input.mp4 -af silencedetect=noise=-30dB:d=2 -f null - 2>&1 | grep silence
-```
-
-### Highlight extraction
-
-Use Claude to analyze transcript + scene timestamps:
-```
-"Given this transcript with timestamps and these scene change points,
-identify the 5 most engaging 30-second clips for social media."
-```
 
 ## What Each Tool Does Best
 

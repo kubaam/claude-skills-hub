@@ -12,6 +12,8 @@ metadata:
 
 # Humanizer: remove AI writing patterns
 
+Video narration (YT factory scripts, on-screen text): use C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/anti-slop/modules/ai-tells.md, which merges these patterns with the factory lint. This module stays the general-purpose prose editor.
+
 Rewrite AI-sounding text so it reads like the writer, not a chatbot. Keep what it says. Do not make anything up.
 
 ## Why AI text sounds the way it does

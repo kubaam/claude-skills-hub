@@ -46,12 +46,39 @@ Every video's world, props, lighting, and staging MUST be authored specifically 
 
 ---
 
+## Project-canonical routing (2026-12-06)
+
+The YT factory skills are canonical for these topics; the matching VMS modules are pointer stubs. Read the project
+skill (`C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/<name>/SKILL.md` and its `modules/`), not the stub. Map: `docs/SKILLS-MERGE-MAP.md` in the factory repo.
+
+| Topic | Canonical project skill |
+|---|---|
+| scripts, narration word budget | `script` |
+| hooks, hook formulas (`hookscore.py` stays in VMS) | `hooks` |
+| retention curves, cut rhythm, Shorts arc (`retention.py` stays in VMS) | `retention` |
+| anti-slop, AI tells, edit sweeps | `anti-slop`; plain words: `cz-en-style` |
+| titles, thumbnails, descriptions, chapters, comments | `packaging-seo` |
+| viral mechanics, Shorts from long, channel audit | `youtube-growth` |
+| outliers, ideation | `ideation` |
+| captions and overlays | `captions` |
+| edit/master: cut pacing, ducking, SFX levels, loudness, ffmpeg, long-to-short | `editing` |
+| SFX/music cue names | `audio-cues` |
+| motion principles, easing, Disney 12 | `motion-principles` |
+| motion graphics recipes, GSAP API, seams, data viz | `motion-graphics` |
+| storyboard, director, QA critic | `storyboard`, `video-director` |
+| explainers, 2D styles | `explainer`, `film-styles` |
+| Remotion | `remotion`; HyperFrames: `hyperframes`; three.js: `threejs`; Manim: `fmt-manim-explainer` |
+| Blender production, assets, anim QC | `blender-3d`; rigs: `fmt-stickman-short` |
+
+VMS keeps: engines, `studio.py`, `bespoke_blender_lib.py`, `query_skill.py`, `finish_render.py`, `PREFLIGHT.md`
+(G1-G8), scripts indexed in `MANIFEST.json`, and non-project content (ads, blog, marketing, paid-API generators).
+
 ## 0. Progressive Disclosure Architecture
 
 This skill works identically in **Claude Code, Antigravity, Codex, Cursor, Windsurf, Gemini CLI, and any LLM**:
 - **Master Router (`SKILL.md`)**: Universal decision matrix, craft laws, viral engine, prompt library, QA gates.
 - **Turnkey Engines (`engines/`)**: Drop-in automated studios — `claude-animator` (JSON/Wikipedia → Blender toon + 2D cast + edge-tts + closed-world QA) and `ultra-hybrid-shorts` (Three.js + Remotion + InkBeat postFX + critic loop).
-- **Viral Engine (`modules/viral/VIRAL.md`)**: Full retention curve, re-watch loop, share trigger, and platform algorithm systems.
+- **Viral Engine (`C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/youtube-growth/modules/viral.md`)**: Full retention curve, re-watch loop, share trigger, and platform algorithm systems.
 - **Pre-Flight Checklist (`PREFLIGHT.md`)**: Mandatory always-good-results gate before any render.
 - **12 Specialist Agents (`agents/`)**: Distilled role contracts (`01-director-strategist.md` ... `12-noter-fleet-animator.md`).
 - **Domain Modules (`modules/`)**: 9 consolidated craft playbooks + `writing-video` (copywriting, anti-slop humanizer, motion doctrine, ads/CRO) + `video-studio` (3D stack & audio export).
@@ -607,7 +634,7 @@ ffmpeg -i input.mp4 -af "silencedetect=noise=-40dB:d=0.3" -f null - 2>&1 | grep 
 
 ## 16. Viral Mechanics & Retention Engineering ← NEW
 
-> **Full deep-dive in `modules/viral/VIRAL.md`.** This section is the actionable summary.
+> **Full deep-dive in `C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/youtube-growth/modules/viral.md`.** This section is the actionable summary.
 
 ### 16.1 Five-Signal Viral Score (Run before scripting — gate: >= 12/20 to proceed)
 
@@ -893,4 +920,4 @@ When refilling content or running the YT factory (`C:\Users\jakub\Desktop\chacke
 
 ---
 
-*This skill consolidates 372 repositories and is updated continuously. For detailed viral mechanics, see `modules/viral/VIRAL.md`. For the complete always-good-results checklist, see `PREFLIGHT.md`.*
+*This skill consolidates 372 repositories and is updated continuously. For detailed viral mechanics, see `C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/youtube-growth/modules/viral.md`. For the complete always-good-results checklist, see `PREFLIGHT.md`.*

@@ -24,13 +24,7 @@ Copywriting, anti-slop humanizer, marketing, ads, emails, CRO, HyperFrames, Remo
 - Specific numbers ($14,280 not "over $10k"). Verifiable case studies.
 - Real limits: time/cohort constraints, not fake urgency.
 
-**Anti-Slop**: 8th-grade reading level, active voice, short sentences. Ban: unleash, delve, game-changer, tapestry, robust, leverage, synergy.
-
-**Video Retention**:
-- 0:00–0:03: visual movement + audio hook + on-screen text.
-- Pattern interrupt every 3.5–5s (cut, zoom, b-roll, kinetic text, sound).
-- Subtitles: 1–3 words/frame, high contrast, safe zone.
-- Open loop in first 15s; re-hooks at 33%, 50%, 75% runtime.
+**Anti-Slop and Video Retention**: moved. Canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/anti-slop/SKILL.md (+ modules/ai-tells.md) and C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/retention/SKILL.md (+ modules/cut-rhythm.md). Marketing copy keeps the PAS/AIDA rules above.
 
 ## 2. Module Routing
 
