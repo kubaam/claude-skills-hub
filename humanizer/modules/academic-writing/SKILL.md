@@ -1,6 +1,6 @@
 ---
 name: academic-writing
-description: Use when writing school or thesis text from sources: synthesis across sources, paraphrase with a citation for every borrowed idea, short marked quotes, citation completeness check.
+description: End-to-end academic and school writing (AMBIS rules, citations, structure, Word/PDF export) from sources with paraphrase checks, humanizer pass, and verification.
 ---
 
 # ROLE A CÍL
@@ -53,4 +53,16 @@ Před výstupem projdi text odstavec po odstavci:
 Nalezené mezery vypiš uživateli pod text jako krátký seznam k doplnění.
 
 ## 8. Styl
-Na hotový text použij pravidla rytmu a odbourání AI vaty z nadřazeného `humanizer/SKILL.md`. Akademický registr ale zachovej: žádná hovorová slovesa ani řečnické otázky tam, kde je obor nepoužívá. Citace, odborné termíny a údaje stylistickými úpravami neměň.
+Na hotový text použij pravidla rytmu a odbourání AI vaty z nadřazeného `humanizer/SKILL.md` (včetně Kroku 4 pro automatickou kontrolu AI detektory, pokud jde o delší práci nebo o ni uživatel požádá). Akademický registr ale zachovej: žádná hovorová slovesa ani řečnické otázky tam, kde je obor nepoužívá. Citace, odborné termíny a údaje stylistickými úpravami neměň.
+
+# END-TO-END POSTUP (OD ZADÁNÍ PO FINÁLNÍ DOCX/PDF)
+Při zpracování školního úkolu, formuláře nebo kvalifikační práce postupuj samostatně od začátku do konce bez zbytečného doptávání (ptej se jen na chybějící podklady nebo údaje, které nelze vyčíst ze souborů ve workspace):
+
+1. **Fáze 1 – Načtení zadání a šablony:** Najdi a přečti zadání (`.pdf`/`.docx`), hodnotící kritéria, povinný rozsah slov, požadovaný citační styl (ČSN ISO 690 / APA 7 / Harvard), formulářovou šablonu a podklady uživatele.
+2. **Fáze 2 – Osnova, syntéza a citace:** Postav osnovu přesně podle zadání, pracuj výhradně s ověřenými primárními zdroji (AI se nikdy necituje jako primární zdroj), parafrázuj vlastními slovy a průběžně cituj.
+3. **Fáze 3 – AMBIS compliance & jazykový audit:**
+   - **OZ-R-13/2023 (`smernice_AI.pdf`):** AI slouží ke strukturování, rešerši, stylistice, gramatice a srozumitelnosti; fakta vždy ověřena v primárních zdrojích; nikdy nevkládat citlivá data ani licencované texty třetích stran.
+   - **VP-R-12/2022 (`vp-r-12-2022-zamezeni-plagiatorstvi.pdf`):** přímé doslovné citace max. **10 %** rozsahu práce; skutečná parafráze (nikoli pouhá kosmetická změna slovosledu); překlady cizojazyčných pasáží řádně ocitovány; 1:1 shoda citací v textu a v seznamu literatury; u závěrečných prací připomenout kontrolu shody v Úschovně IS před odevzdáním.
+   - **AMBIS `Pravidla_psani.pdf`:** jedna věta = jedna myšlenka, psát jednoznačně pro neinformovaného čtenáře; bez vycpávek (*je skutečně známo, že; zkrátka a dobře; konec konců; více méně*), bez mnohomluv (*nutně musí, oba dva, prakticky nedochází, soustředěná pozornost*), bez pleonasmů (*jedinečný unikát, ustálená fráze*), bez anakolutu a zeugmatu; správný 2. pád po *většina/spousta* (*většině lidí*); bez hromadění předložek a bez hovorových/expresivních výrazů (*víc jak* → *více než*, *kus textu* → *část textu*).
+4. **Fáze 4 – Styl a čistota (`humanizer`):** Aplikuj Krok 2–4 z nadřazeného `humanizer/SKILL.md` při zachování odborného registru, 100 % faktů, skóre, dat a citací.
+5. **Fáze 5 – Export a ověření:** Pokud je k dispozici šablona `.docx`, nejdřív zálohuj původní soubor, doplň text se zachováním stylů, tučných popisků a tabulek, vyexportuj `.pdf` přes Word COM (`SaveAs2(..., 17)`), spočítej přesný počet slov (celkem i po sekcích proti limitu zadání) a ověř čitelnost výstupního PDF.

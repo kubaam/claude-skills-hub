@@ -723,7 +723,7 @@ Use when writing or rewriting prose (articles, posts, emails, descriptions, scho
 
 | Module (`humanizer/modules/<m>/SKILL.md`) | Use for |
 |---|---|
-| `academic-writing` | Use when writing school or thesis text from sources: synthesis across sources, paraphrase with a citation f... |
+| `academic-writing` | End-to-end academic and school writing (AMBIS rules, citations, structure, Word/PDF export) from sources wi... |
 | `natural-writing-style` | Upravuje a formuluje texty tak, aby byly srozumitelné, věcné, stylisticky čisté a zbavené prázdných frází č... |
 
 ## `instagram`
