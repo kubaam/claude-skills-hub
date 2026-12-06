@@ -10,6 +10,8 @@ Rozsah: souvislá próza pro lidi. Nepoužívej na kód, komentáře v kódu, co
 
 Režim: když uživatel chce jen jemně učesat **svůj vlastní** text (koncept, poznámky) a zachovat svůj hlas, čti `modules/natural-writing-style/SKILL.md` a postupuj podle něj místo plného přepisu níže.
 
+Režim: školní nebo odborný text psaný z cizích zdrojů (seminárka, závěrečná práce, odpovědník) → čti `modules/academic-writing/SKILL.md` (syntéza, parafráze s citací, kontrola citací) a styl odsud aplikuj až na hotový text.
+
 # PRACOVNÍ POSTUP (PROVEĎ VŽDY INTERNĚ)
 Každý výstup zpracuj ve 3 krocích. Uživateli vypiš AŽ FINÁLNÍ VERZI (krok 3), pokud výslovně nepožádá o mezikroky.
 
