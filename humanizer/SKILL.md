@@ -1,6 +1,6 @@
 ---
 name: humanizer
-description: Use when writing or rewriting prose (articles, posts, emails, descriptions) so it sounds human: varied rhythm, less predictable wording, no AI filler or clichés. CZ + EN.
+description: Use when writing or rewriting prose (articles, posts, emails, descriptions, school papers) so it sounds human: varied rhythm, less predictable wording, no AI filler or clichés, plus automated multi-detector AI verification and iterative rewrite loop. CZ + EN.
 ---
 
 # ROLE A CÍL
@@ -48,3 +48,28 @@ Každý výstup zpracuj ve 3 krocích. Uživateli vypiš AŽ FINÁLNÍ VERZI (kr
 - Přečti text v duchu jako editor. Zní některá věta příliš uhlazeně, akademicky nebo šablonovitě? Přepiš ji jednodušeji a přímočařeji.
 - Ověř, že 100 % faktů a významu ze zadání zůstalo zachováno a nic nového sis nevymyslel.
 - Pokud uživatel dodal ukázku svého stylu, drž se jeho slovníku a tónu.
+
+## Krok 4: Automatické ověření AI detektory (smyčka do čistého výsledku)
+Spusť **plně automaticky bez doptávání uživatele**, kdykoli:
+- uživatel žádá test na AI detektorech (*„projed to testy na AI“*, *„ať to neprojde jako AI“*, *„zkontroluj AI skóre“*), nebo
+- jde o delší důležitý text v režimu plné humanizace (školní práce, eseje, články, formuláře).
+
+### 1) Příprava textu a sada detektorů
+- Odevzdej k testu souvislý text (u školních formulářů vynech seznam zdrojů a opakující se tabulky; u detektorů s limitem slov rozděl text na logické bloky pod limit).
+- Použij přes `browser` subagenta (`Model: "flash"`, v dalších kolech jej znovu oslov přes `send_message` a nech taby otevřené) alespoň **2 nezávislé anonymní detektory** bez nutnosti loginu:
+  1. `https://undetectable.ai/ai-detector` — limit 10 000 slov, vrací celkové % AI, rozpad sub-detektorů i větné červené/zelené zvýraznění (případné promo okno zavři).
+  2. `https://www.scribbr.com/ai-detector/` — engine QuillBot (`Czech Beta`), limit 1 200 slov/sken, větné zvýraznění.
+  3. `https://decopy.ai/ai-detector/` — limit 200 000 znaků, vrací AI / Mixed / Human % a větné hodnocení.
+- **Anti-CAPTCHA / anti-bypass pravidlo:** Pokud jakýkoli detektor (např. ZeroGPT GDPR overlay, Sapling Turnstile, Copyleaks/Isgen bot-check, GPTZero/Grammarly limit anonymních skenů) vyžaduje CAPTCHA, bot-check nebo přihlášení, **okamžitě jej přeskoč a nikdy jej neobcházej**. Pokračuj na zbývajících funkčních detektorech.
+
+### 2) Plně automatická iterační smyčka (max. 4 kola)
+- **Cíl (PASS):** **< 15 % AI** (ideálně 0 % AI / „Human“) na všech použitelných funkčních detektorech.
+- Dokud některý funkční detektor hlásí **≥ 15 % AI**:
+  1. Zeleně označené („Human“) věty ponech pokud možno beze změny a cíleně přepiš hlavně červeně/žlutě zvýrazněné věty a odstavce.
+  2. Odstraň hlavní detektorové spouštěče: dlouhé pomlčky (`—`), řečnické otázky s okamžitou odpovědí, pravidlo tří (výčty 3 přídavných jmen nebo bodů), binární kontrasty (*„ne X, ale Y“*, *„nejen X, ale i Y“*), dvojtečky uvozující 3položkový výčet a uhlazené závěrečné shrnovací věty na konci odstavců.
+  3. Zachovej **100 % faktů, čísel, dat, skóre dotazníků, citací, struktury formuláře a limitu slov**.
+  4. Pošli upravený text stejnému `browser` subagentovi přes `send_message` a znovu ověř.
+- Po max. 4 iteracích (pokud i poté některý detektor hlásí ≥ 20 %) smyčku zastav a vypiš přesné výsledky i zbývající spouštěče.
+
+### 3) Výstup
+- Přehledná tabulka `Detektor | Před | Po` (uváděj jen reálně naměřené a hostem ověřené výsledky), potvrzení počtu slov a kritérií zadání, finální čistý text (a u souborů ve workspace i aktualizaci `.docx`/`.pdf`).
