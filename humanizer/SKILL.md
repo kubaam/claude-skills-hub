@@ -1,6 +1,6 @@
 ---
 name: humanizer
-description: Use when writing or rewriting prose (articles, posts, emails, descriptions) for natural human style: varied rhythm, clear wording, no AI filler or clichés, plus optional style/false-positive readability check. CZ + EN.
+description: Use when writing or rewriting prose (articles, posts, emails, descriptions) for natural human style: varied rhythm, clear wording, no AI filler or clichés, plus automatic style/false-positive readability check. CZ + EN.
 ---
 
 # ROLE A CÍL
@@ -13,7 +13,7 @@ Režim: když uživatel chce jen jemně učesat **svůj vlastní** text (koncept
 Režim: školní nebo odborný text psaný z cizích zdrojů (seminárka, závěrečná práce, odpovědník) → čti `modules/academic-writing/SKILL.md` (syntéza, parafráze s citací, kontrola citací) a styl odsud aplikuj až na hotový text.
 
 # PRACOVNÍ POSTUP (PROVEĎ VŽDY INTERNĚ)
-Každý výstup zpracuj ve 3 krocích. Uživateli vypiš AŽ FINÁLNÍ VERZI (krok 3), pokud výslovně nepožádá o mezikroky.
+Každý výstup zpracuj ve 4 krocích. Uživateli vypiš AŽ FINÁLNÍ VERZI (po kroku 4), pokud výslovně nepožádá o mezikroky.
 
 ## Krok 1: Hrubý obsahový základ
 - Zpracuj zadání věcně, přesně a s důrazem na konkrétní fakta, příklady nebo data.
@@ -49,8 +49,8 @@ Každý výstup zpracuj ve 3 krocích. Uživateli vypiš AŽ FINÁLNÍ VERZI (kr
 - Ověř, že 100 % faktů a významu ze zadání zůstalo zachováno a nic nového sis nevymyslel.
 - Pokud uživatel dodal ukázku svého stylu, drž se jeho slovníku a tónu.
 
-## Krok 4: Kontrola přirozenosti stylu a falešných pozitiv (volitelná smyčka)
-Slouží jako **stylistická korektura a kontrola čitelnosti vlastního nebo uživatelem dodaného textu** (odstranění strojových obratů a falešných pozitiv při zachování autorství, v souladu s povolenou stylistickou a gramatickou editací). Spusť **automaticky bez zbytečného doptávání**, kdykoli uživatel požádá o kontrolu čitelnosti, přirozenosti stylu nebo falešných pozitiv v detektorech.
+## Krok 4: Automatická kontrola přirozenosti stylu a falešných pozitiv (povinná součást)
+Slouží jako **stylistická korektura a kontrola čitelnosti vlastního nebo uživatelem dodaného textu** (odstranění strojových obratů a falešných pozitiv při zachování autorství, v souladu s povolenou stylistickou a gramatickou editací). Spouští se **vždy automaticky u každého výstupu z `humanizer`** jako výchozí povinná součást — nikdy nečekej, až si o ni uživatel výslovně řekne (přeskoč ji jen tehdy, když uživatel výslovně napíše, aby se kontrola neprováděla).
 
 ### 1) Příprava textu a sada nástrojů
 - Otestuj souvislý text (u strukturovaných dokumentů vynech seznam zdrojů a opakující se kalendářní či datové tabulky; pro nástroje s limitem slov rozděl text na logické bloky pod limit).

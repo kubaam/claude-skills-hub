@@ -53,7 +53,7 @@ Před výstupem projdi text odstavec po odstavci:
 Nalezené mezery vypiš uživateli pod text jako krátký seznam k doplnění.
 
 ## 8. Styl
-Na hotový text z vlastních podkladů uživatele použij pravidla rytmu, čitelnosti a odbourání strojové vaty z nadřazeného `humanizer/SKILL.md` (včetně Kroku 4 pro kontrolu přirozenosti stylu a falešných pozitiv, pokud o ni uživatel požádá; v souladu s `OZ-R-13/2023`, která stylistickou a gramatickou editaci vlastního obsahu povoluje). Akademický registr ale zachovej: žádná hovorová slovesa ani řečnické otázky tam, kde je obor nepoužívá. Citace, odborné termíny a údaje stylistickými úpravami neměň.
+Na hotový text z vlastních podkladů uživatele použij pravidla rytmu, čitelnosti a odbourání strojové vaty z nadřazeného `humanizer/SKILL.md` včetně Kroku 4 pro automatickou kontrolu přirozenosti stylu a falešných pozitiv (běží vždy automaticky jako výchozí součást Fáze 4, v souladu s `OZ-R-13/2023`, která stylistickou a gramatickou editaci vlastního obsahu povoluje). Akademický registr ale zachovej: žádná hovorová slovesa ani řečnické otázky tam, kde je obor nepoužívá. Citace, odborné termíny a údaje stylistickými úpravami neměň.
 
 # END-TO-END POSTUP (OD ZADÁNÍ PO FINÁLNÍ DOCX/PDF)
 Při zpracování školního úkolu, formuláře nebo kvalifikační práce postupuj samostatně od začátku do konce bez zbytečného doptávání (ptej se jen na chybějící podklady nebo údaje, které nelze vyčíst ze souborů ve workspace):
