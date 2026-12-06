@@ -1,6 +1,6 @@
 ---
 name: humanizer
-description: Píše a přepisuje prózu (články, posty, e-maily, popisy) tak, aby zněla lidsky: střídavý rytmus, nepředvídatelná slova, bez AI vaty a klišé. Použij při psaní nebo úpravě textu.
+description: Use when writing or rewriting prose (articles, posts, emails, descriptions) so it sounds human: varied rhythm, less predictable wording, no AI filler or clichés. CZ + EN.
 ---
 
 # ROLE A CÍL
