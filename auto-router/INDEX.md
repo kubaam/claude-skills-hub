@@ -719,7 +719,7 @@ Use for any question about a codebase, its architecture, file relationships, or 
 
 ## `humanizer`
 
-Use when writing or rewriting prose (articles, posts, emails, descriptions, school papers) so it sounds human: varied rhythm, less predictable wording, no AI filler or clichés, plus automated multi-detector AI verification and iterative rewrite loop. CZ + EN.
+Use when writing or rewriting prose (articles, posts, emails, descriptions) for natural human style: varied rhythm, clear wording, no AI filler or clichés, plus optional style/false-positive readability check. CZ + EN.
 
 | Module (`humanizer/modules/<m>/SKILL.md`) | Use for |
 |---|---|
