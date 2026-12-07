@@ -1,0 +1,74 @@
+# claude-skills-hub
+
+**998 agent skills behind 26 entry points. One folder, four agents: Claude Code, Codex, Gemini CLI and Antigravity.**
+
+Most skill collections dump hundreds of `SKILL.md` files into your agent. Every one of them costs context on every session, and the agent picks the wrong one half the time. This repo does it differently:
+
+- **26 hubs are listed. 998 modules are not.** A hub's `SKILL.md` is a short routing table; the agent opens `modules/<name>/SKILL.md` only when the task needs it. You pay context for 26 descriptions, not 998.
+- **One router.** `auto-router` maps a task to 1–3 hubs, and a generated `INDEX.md` lists every module with a one-line "use for".
+- **One tree, every agent.** `link_platforms.py` points Claude Code, Codex (`~/.agents/skills`), Gemini CLI and Antigravity at the same folder: junctions on Windows, symlinks on macOS/Linux. Edit a skill once, every agent sees it.
+
+## Install
+
+```bash
+git clone https://github.com/kubaam/claude-skills-hub ~/.claude/skills
+python ~/.claude/skills/auto-router/scripts/link_platforms.py
+```
+
+Already have `~/.claude/skills`? Clone elsewhere and copy the hubs you want. Check links any time:
+
+```bash
+python ~/.claude/skills/auto-router/scripts/link_platforms.py --check
+```
+
+After adding or editing a skill, rebuild the index (PowerShell 7, any OS):
+
+```bash
+pwsh -NoProfile -File ~/.claude/skills/auto-router/scripts/build-index.ps1
+```
+
+## What's inside
+
+| Hub | Modules | Use for |
+|---|---:|---|
+| `engineering-discipline` | 345 | Minimal diffs, TDD, debugging, review, architecture, security, performance |
+| `video-master-studio` | 217 + 3 engines | Video and animation: Blender, Three.js, Remotion, Manim, FFmpeg; YouTube hooks, retention, packaging |
+| `big-projects` | 113 | PRD, architecture, epics, QA, ship, retro; autonomous loops (Ralph, autoresearch) |
+| `trading` | 91 | Backtests, screeners (CANSLIM, VCP, PEAD, ORB), Monte Carlo, Kelly sizing, risk gates |
+| `design-visuals` | 51 | Web UI, design systems, brand, diagrams, slide decks |
+| `dev-workflows` | 45 | Scaffold, deploy, webhooks/APIs/MCP, incidents, Playwright QA, Streamlit |
+| `seo` | 33 | Technical SEO, Core Web Vitals, schema, GEO/AI citability, backlinks |
+| `game-security` | 31 | Anti-cheat, anti-tamper, binary analysis, kernel telemetry (defensive research) |
+| `agy-toolkit` | 19 | Configure Claude Code / Antigravity: skills, hooks, MCP, plugins; find new skills |
+| `research-understanding` | 15 | Codebase tours, doc-to-markdown, web recon, social platform reading |
+| `instagram` | 13 | Reels, carousels, captions, profile audits, outliers |
+| `systems-engineering` | 10 | C/C++/Rust, Win32/NT, SIMD, lock-free, WinDbg/GDB, profiling |
+| `noter` | 6 | Author's YouTube factory (example of a project hub) |
+| `gemini` | 5 | Google Gemini API code |
+| `cli-tools` | 4 | Pick the right CLI: ffmpeg, yt-dlp, pandoc, ast-grep, duckdb… |
+| `humanizer` | 2 | Rewrite prose without AI tells (CZ + EN) |
+| `auto-router`, `block-pipeline`, `delegate`, `graphify`, `secure-release`, `ship-it`, `task-observer`, `token-stack`, `game-modding-engine`, `unity-csharp-scripting` | — | Playbooks and single-purpose skills |
+
+Full list: [`INDEX.md`](INDEX.md). Each hub's `MODULES.md` names every module and where it came from.
+
+## How a hub works
+
+```
+engineering-discipline/
+├── SKILL.md        # ~30-line routing table: task → best module + alternates
+├── MODULES.md      # every module, with source
+└── modules/
+    ├── diagnosing-bugs/SKILL.md
+    ├── refactor-safely/SKILL.md
+    └── … 343 more
+```
+
+The agent loads the hub description at startup, reads `SKILL.md` when the task matches, then opens exactly one module. Merging rule used here: exact duplicates are collapsed into one module; near-duplicates stay as alternates in the routing table.
+
+## Licenses
+
+Original routing, hubs and scripts: MIT (see [`LICENSE`](LICENSE)). Many modules are collected from open-source skill repos and keep their own license files and terms; see [`NOTICE.md`](NOTICE.md). If you own a module and want it credited differently or removed, open an issue.
+
+## Contributing
+
+PRs welcome: new modules go into the hub that fits, with a one-line `description:` starting "Use for …". Run `build-index.ps1 -Check` before opening the PR.

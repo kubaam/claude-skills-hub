@@ -94,7 +94,7 @@ Reduce the findings to first principles:
   missing canonical) that gates everything else.)
 - What does **Google's primary-source guidance** say about the
   recommendation? When community claims and Google contradict, defer
-  to Google (see `C:/Users/jakub/AppData/Local/Temp/claude/C--/6becef11-e27b-490d-ba0b-9ce3c401e698/scratchpad/home/.claude/~/.claude/skills/seo/modules/seo-geo/references/google-ai-optimization-guide.md`).
+  to Google (see `~/AppData/Local/Temp/claude/C--/6becef11-e27b-490d-ba0b-9ce3c401e698/scratchpad/home/.claude/~/.claude/skills/seo/modules/seo-geo/references/google-ai-optimization-guide.md`).
 
 **Discipline:** the highest-leverage constraint goes first in the action
 plan, even if it's less interesting than the "growth" recommendations.

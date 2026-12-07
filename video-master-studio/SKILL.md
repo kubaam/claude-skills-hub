@@ -899,7 +899,7 @@ If any gate fails, follow this priority order:
 
 ## 19. YT Factory Runway Refill (`/factory-run` — Claude Code & Antigravity)
 
-When refilling content or running the YT factory (`C:\Users\jakub\Desktop\chackere\!_AI\uzvicneplsnotere`), both **Claude Code** and **Antigravity** use this merged skill alongside `RUN.md` and `.agents/skills/factory-run/SKILL.md`:
+When refilling content or running the YT factory (`~/Desktop\chackere\!_AI\uzvicneplsnotere`), both **Claude Code** and **Antigravity** use this merged skill alongside `RUN.md` and `.agents/skills/factory-run/SKILL.md`:
 
 1. **Orchestrate (`orchestrator`)**: `uv run factory sync-editors` → `uv run factory skills-validate` → `uv run factory doctor` → `uv run factory run [--channel ...] [--days ...] [--formats ...]` → loop `uv run factory work --once` + `llm-claim`/`llm-submit` by role until `runs/<YYYY-MM-DD>/REPORT.md` exists.
 2. **Format → 75-Channel Archetype Routing (`modules/viral/CHANNEL_BENCHMARKS_75.md` + `AUTHENTICITY.md`)**:

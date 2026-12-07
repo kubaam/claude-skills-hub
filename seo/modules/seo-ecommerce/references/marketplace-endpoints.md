@@ -114,6 +114,6 @@ Use `"~/.claude/skills/seo/scripts/claude-seo" run dataforseo_normalize.py --mod
 
 ## Cost Reference
 
-See `C:/Users/jakub/AppData/Local/Temp/claude/C--/6becef11-e27b-490d-ba0b-9ce3c401e698/scratchpad/home/.claude/~/.claude/skills/seo/modules/seo-dataforseo/references/cost-tiers.md` for the full pricing table,
+See `~/AppData/Local/Temp/claude/C--/6becef11-e27b-490d-ba0b-9ce3c401e698/scratchpad/home/.claude/~/.claude/skills/seo/modules/seo-dataforseo/references/cost-tiers.md` for the full pricing table,
 budget presets, and cost reduction tips. All Merchant endpoints are $0.02/call
 on standard queue.

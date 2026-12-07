@@ -49,6 +49,6 @@ Report when used: "log triage by gpt-oss-120b, verified vs 3 traces". Never unve
 
 ## Troubleshoot
 
-- All failed: `curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:3001/` (should be 200). Autostart: `Startup\FreeLLMAPI.lnk` or `wscript C:\Users\jakub\freellmapi\start-hidden.vbs`. Log: `~/freellmapi/server.log`.
+- All failed: `curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:3001/` (should be 200). Autostart: `Startup\FreeLLMAPI.lnk` or `wscript ~/freellmapi\start-hidden.vbs`. Log: `~/freellmapi/server.log`.
 - Junk answers (1B/guard/LoRA): 70 models disabled `fallback_config.enabled=0` in `~/freellmapi/server/data/freeapi.db`. Groq 8k TPM: max ~4 parallel, `--chunk-chars 9000`.
 - Config: `~/freellmapi/freellmapi.config.json` re-applied on boot. Strategy `smartest`. Timeouts: 120s NVIDIA/Kilo/OVH, 60s Groq/Cloudflare, 300s client.

@@ -299,8 +299,8 @@ After completing any backlink analysis command, always offer:
 ## Reference Documentation
 
 Load on demand (do NOT load at startup):
-- `C:/Users/jakub/AppData/Local/Temp/claude/C--/6becef11-e27b-490d-ba0b-9ce3c401e698/scratchpad/home/.claude/~/.claude/skills/seo/references/backlink-quality.md` -- Detailed toxic link patterns and scoring methodology (shared reference, load when analyzing toxic links or spam scores)
-- `C:/Users/jakub/AppData/Local/Temp/claude/C--/6becef11-e27b-490d-ba0b-9ce3c401e698/scratchpad/home/.claude/~/.claude/skills/seo/references/free-backlink-sources.md` -- Source comparison, confidence weighting, setup guides (shared reference, load when configuring free backlink APIs)
+- `~/AppData/Local/Temp/claude/C--/6becef11-e27b-490d-ba0b-9ce3c401e698/scratchpad/home/.claude/~/.claude/skills/seo/references/backlink-quality.md` -- Detailed toxic link patterns and scoring methodology (shared reference, load when analyzing toxic links or spam scores)
+- `~/AppData/Local/Temp/claude/C--/6becef11-e27b-490d-ba0b-9ce3c401e698/scratchpad/home/.claude/~/.claude/skills/seo/references/free-backlink-sources.md` -- Source comparison, confidence weighting, setup guides (shared reference, load when configuring free backlink APIs)
 
 ## Security
 

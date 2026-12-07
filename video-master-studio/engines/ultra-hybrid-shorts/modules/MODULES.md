@@ -7,7 +7,7 @@ paid image/video APIs, desktop apps). Merging those engines into one project wou
 how to run the original when the user wants that format.
 
 How to use: when the user asks for a format that is not the core one, open the matching module, say which route it is
-and what it needs (tools, accounts, costs), and follow it. Original kits stay in `C:\Users\jakub\Desktop\FIND MORE\`
+and what it needs (tools, accounts, costs), and follow it. Original kits stay in `~/Desktop\FIND MORE\`
 (paths below are relative to that folder). Licences matter: MIT kits may be copied with their notice; AGPL/GPL and
 non-commercial kits are used as separate tools only; kits with no licence are the user's private material and are
 only described here, never redistributed.
