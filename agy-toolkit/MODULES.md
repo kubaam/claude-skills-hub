@@ -16,3 +16,6 @@
 | `ui-extension` | Build, package, run, and debug UI extensions for Antigravity: interactive web |
 | `ui-plugin-navigation` | Discover UI plugin panels relevant to the current task and surface a one-click pill in chat to open (toggle) them in the side pane. Use when a running UI plugin's panel would help with what the user is doing, or right af |
 | `workflow_skill_creator` | Distills a completed user workflow or interaction into a reusable agent |
+- `find-skills` — install skills from the open ecosystem
+- `gepeto` — build Pinokio 1-click launchers
+- `pinokio` — discover/launch Pinokio apps (no local AI models)

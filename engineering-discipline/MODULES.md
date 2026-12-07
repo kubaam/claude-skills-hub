@@ -333,3 +333,6 @@
 | `visual-edit-precision` | wshobson-agents | Use when making UI/frontend changes guided by visual context, when the user |
 | `workflow-orchestration-patterns` | wshobson-agents | Design durable workflows with Temporal for distributed systems. Covers workflow vs activity separation, saga patterns, state management, and determinism constraints. Use when building long-running processes, distributed  |
 | `workflow-patterns` | wshobson-agents | Use this skill when implementing tasks according to Conductor's TDD workflow, handling phase checkpoints, managing git commits for tasks, or understanding the verification protocol. |
+- `debug-issue` — graph-powered bug navigation (callers, flows, impact)
+- `refactor-safely` — refactor with dependency analysis
+- `review-changes` — diff review via change detection and impact

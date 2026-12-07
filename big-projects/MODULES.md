@@ -111,3 +111,5 @@
 | `bmod-core-tools` | BMAD-METHOD | Required bmod metadata. Never invoke this skill. |
 | `bmod-method` | BMAD-METHOD | Required bmod metadata. Never invoke this skill. |
 | `bmod-toolsmith` | BMAD-METHOD | Required bmod metadata. Never invoke this skill. |
+- `ralph-wiggum` — spec-driven autonomous coding loop
+- `autoresearch` — metric-driven experiment loop

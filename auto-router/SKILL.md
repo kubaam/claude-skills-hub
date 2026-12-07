@@ -26,30 +26,31 @@ Shared tree: `~/.claude/skills` (Claude Code) = `~/.gemini/config/skills` (junct
 | Anti-cheat/RE/kernel/exploit | `game-security` |
 | BeamNG/JBeam | `game-modding-engine` (+`kinetic-modding`) |
 | Vehicle thermo/powertrain | `kinetic-modding` |
-| Web intel/recon/forensics | `deep-recon-intel` |
+| Web intel/recon/forensics | `research-understanding` (`modules/deep-recon-intel`) |
 | Spec→prod autonomous | `omni-auto` |
 | Stocks/crypto/backtest | `trading` |
 | UI/design/diagram/slides | `design-visuals` |
-| Streamlit | `developing-with-streamlit` |
+| Streamlit | `dev-workflows` (`modules/developing-with-streamlit`) |
 | Copy/marketing/video/ffmpeg/animation | `video-master-studio` (`modules/humanizer`, `modules/copywriting`, `engines/*`) |
 | SEO/schema/CWV | `seo` |
 | YouTube / hooks / retention / packaging | `video-master-studio` (`modules/creator-pipeline`, `modules/yt-*`) |
 | YT factory / refill content / fill the runway / /factory-run | `video-master-studio` + `factory-run` (`uzvicneplsnotere\.agents\skills\factory-run\SKILL.md`) |
 | Instagram | `instagram` or `video-master-studio` |
+| Noter factory (code, live, YT edits, virality, audio) | `noter` |
 | Codebase/diff/research | `research-understanding` |
 | Large repo/graphify-out | `graphify` |
 | PDF/Office/HTML/audio | `research-understanding`→`markitdown` |
 | Video series/Remotion/Blender/3D | `video-master-studio` (`modules/code-video-series`, `modules/remotion`, `engines/*`) |
-| Social content read | `agent-reach` |
+| Social content read | `research-understanding` (`modules/agent-reach`) |
 | Gemini API | `gemini` |
 | Cross-app bridge / handoff / peer review | `agy-toolkit` (`modules/agy-bridge`) + `agy-bridge` MCP |
 | Config/skill/hooks | `agy-toolkit` |
 | Security audit pre-release | `secure-release` |
-| Missing capability | `find-skills` |
+| Missing capability | `agy-toolkit` (`modules/find-skills`) |
 
 ## Playbooks
 
-`omni-auto`: recon→arch→TDD→loop→fuzz→audit→canary. `ship-it`: plan→TDD→debug→verify→review→commit. `deep-recon-intel`: discover→scrape→AST→verify→dossier. `kinetic-modding`: thermo→JBeam→Lua→dedupe→diagnostics. `video-master-studio`: research→viral-score→script→VO-align→stills→render→-14LUFS→QA→viral-gate→critic. `secure-release`: threat→review→deps→harden→report.
+`omni-auto`: recon→arch→TDD→loop→fuzz→audit→canary. `ship-it`: plan→TDD→debug→verify→review→commit. `research-understanding/modules/deep-recon-intel`: discover→scrape→AST→verify→dossier. `kinetic-modding`: thermo→JBeam→Lua→dedupe→diagnostics. `video-master-studio`: research→viral-score→script→VO-align→stills→render→-14LUFS→QA→viral-gate→critic. `secure-release`: threat→review→deps→harden→report.
 
 ## Maintenance
 

@@ -1,5 +1,5 @@
 ---
-name: noter-virality
+name: virality
 description: "Use for noter virality work: audit hook and packaging scores across noter channels, research web trends, optimize hooks, refill faceless packs, and enqueue viral Markdown series while preserving anti-slop doctrine."
 ---
 

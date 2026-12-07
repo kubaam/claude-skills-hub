@@ -1,5 +1,5 @@
 ---
-name: noter-audio
+name: audio
 description: "Use for noter audio jobs: high-performance word-level timing, SRT subtitle generation, and UVR audio vocal/instrumental stem separation using native local tools and free Gemini Web Proxy."
 ---
 

@@ -11,3 +11,6 @@
 | `understand-onboard` | Understand-Anything | Use when you need to generate an onboarding guide for new team members joining a project |
 | `last30days` | last30days-skill | Research what people actually say about any topic in the last 30 days. Pulls posts and engagement from Reddit, X, YouTube, TikTok, Hacker News, Polymarket, GitHub, and the web. Includes a doctor health check to diagnose  |
 | `career-ops` | career-ops |  |
+- `explore-codebase` — knowledge-graph tour of an unfamiliar repo
+- `deep-recon-intel` — live web research and claim verification
+- `agent-reach` — read X/Reddit/YouTube/Bilibili/XHS/LinkedIn when web tools fail

@@ -1,9 +1,9 @@
 ---
-name: noter-live
+name: live
 description: "Use for live nervous system control of Noter: async task engine, multi-agent lease locking, interactive browser control across all persistent profiles, YouTube Studio switching, channel customization, and deep analytics."
 ---
 
-# noter-live — Live Nervous System & Omnipresent Control Plane
+# noter live — Live Nervous System & Omnipresent Control Plane
 
 Unified autonomous operating system for **Claude Code (`[claude]`)** and **Antigravity (`[antigravity]`)** across all 6 YouTube channels, all persistent browser profiles, all 4 Google AI Pro accounts, YouTube Data API v3 & Analytics, and local media production.
 

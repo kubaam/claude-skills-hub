@@ -1,5 +1,5 @@
 ---
-name: noter-research
+name: research
 description: "Use for noter research: exhaustive multi-source web, YouTube outlier transcript, RSS trend, codebase, and unlimited-thinking synthesis skill for dev, virality, and channel growth."
 ---
 
