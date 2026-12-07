@@ -10,6 +10,19 @@ Most skill collections dump hundreds of `SKILL.md` files into your agent. Every 
 
 ## Install
 
+### As Claude Code plugins
+
+Every hub is its own plugin; `skills-hub-all` installs all of them.
+
+```
+/plugin marketplace add kubaam/claude-skills-hub
+/plugin install skills-hub-all@claude-skills-hub
+```
+
+Or pick hubs: `/plugin install engineering-discipline@claude-skills-hub`, `/plugin install trading@claude-skills-hub`, … (plugin name = hub name in the table below).
+
+### As one shared folder (Claude Code, Codex, Gemini CLI, Antigravity)
+
 ```bash
 git clone https://github.com/kubaam/claude-skills-hub ~/.claude/skills
 python ~/.claude/skills/auto-router/scripts/link_platforms.py
@@ -71,4 +84,4 @@ Original routing, hubs and scripts: MIT (see [`LICENSE`](LICENSE)). Many modules
 
 ## Contributing
 
-PRs welcome: new modules go into the hub that fits, with a one-line `description:` starting "Use for …". Run `build-index.ps1 -Check` before opening the PR.
+PRs welcome: new modules go into the hub that fits, with a one-line `description:` starting "Use for …". Before opening the PR run `build-index.ps1 -Check`, and after adding a hub run `python auto-router/scripts/build_marketplace.py` to regenerate the plugin list.

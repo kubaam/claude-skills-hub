@@ -1,0 +1,333 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "claude-skills-hub",
+  "description": "998 agent skills behind 26 hubs. Install one hub or all of them.",
+  "owner": {
+    "name": "kubaam",
+    "url": "https://github.com/kubaam"
+  },
+  "plugins": [
+    {
+      "name": "skills-hub-all",
+      "description": "All 26 hubs (998+ modules) with the auto-router. One install for everything.",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./agy-toolkit",
+        "./auto-router",
+        "./big-projects",
+        "./block-pipeline",
+        "./cli-tools",
+        "./delegate",
+        "./design-visuals",
+        "./dev-workflows",
+        "./engineering-discipline",
+        "./game-modding-engine",
+        "./game-security",
+        "./gemini",
+        "./graphify",
+        "./humanizer",
+        "./instagram",
+        "./noter",
+        "./research-understanding",
+        "./secure-release",
+        "./seo",
+        "./ship-it",
+        "./systems-engineering",
+        "./task-observer",
+        "./token-stack",
+        "./trading",
+        "./unity-csharp-scripting",
+        "./video-master-studio"
+      ],
+      "category": "productivity",
+      "homepage": "https://github.com/kubaam/claude-skills-hub"
+    },
+    {
+      "name": "agy-toolkit",
+      "description": "Use for configure, debug or extend Antigravity and Claude Code: skills, rules, hooks, MCP, plugins, automations, new skill authoring.",
+      "source": "./agy-toolkit",
+      "strict": false,
+      "skills": [
+        "./"
+      ],
+      "category": "productivity",
+      "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/agy-toolkit"
+    },
+    {
+      "name": "auto-router",
+      "description": "Use for router over all skills and modules (Claude Code + Antigravity). Use at the start of every task to pick 1-3 skills from the lane table or INDEX.md; also after adding or editing a skill.",
+      "source": "./auto-router",
+      "strict": false,
+      "skills": [
+        "./"
+      ],
+      "category": "productivity",
+      "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/auto-router"
+    },
+    {
+      "name": "big-projects",
+      "description": "Use for multi-phase projects with fewer tokens: product plans, CEO/eng reviews, PRD, architecture, epics, QA, ship, retro, caveman terse mode, context save.",
+      "source": "./big-projects",
+      "strict": false,
+      "skills": [
+        "./"
+      ],
+      "category": "productivity",
+      "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/big-projects"
+    },
+    {
+      "name": "block-pipeline",
+      "description": "Use for any multi-step change (rename + migration, audit + UI fix, refactors, features with 2+ parts). Coordinates block tracking and commits in .claude/blocks.md so state survives auto-compact; a Stop hook continues to the next pending block automatically. Use specialized subagents, MCP connectors, and CLI tools inside blocks whenever they fit.",
+      "source": "./block-pipeline",
+      "strict": false,
+      "skills": [
+        "./"
+      ],
+      "category": "productivity",
+      "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/block-pipeline"
+    },
+    {
+      "name": "cli-tools",
+      "description": "Use for picking the right installed CLI program for a job (video/audio, downloads, docs conversion, images/metadata, structural code search/rewrite, diffs, data/SQL, YAML/JSON, HTTP, benchmarks, lint, secret scan, archives) instead of writing ad-hoc scripts. Claude Code and Antigravity.",
+      "source": "./cli-tools",
+      "strict": false,
+      "skills": [
+        "./"
+      ],
+      "category": "productivity",
+      "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/cli-tools"
+    },
+    {
+      "name": "delegate",
+      "description": "Use for offload bulk low-judgment reading or drafting (>300 lines: files, logs, diffs, pages, transcripts, boilerplate) to free models via cheap-llm, then verify. Never secrets or final judgment.",
+      "source": "./delegate",
+      "strict": false,
+      "skills": [
+        "./"
+      ],
+      "category": "productivity",
+      "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/delegate"
+    },
+    {
+      "name": "design-visuals",
+      "description": "UI and visuals: web UI build/polish, design systems, brand, banners, diagrams, slide decks. Use for any UI, design review, diagram or deck.",
+      "source": "./design-visuals",
+      "strict": false,
+      "skills": [
+        "./"
+      ],
+      "category": "design",
+      "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/design-visuals"
+    },
+    {
+      "name": "dev-workflows",
+      "description": "Delivery: scaffold, deploy, webhooks/APIs/MCP, incidents, systematic debugging, screenshot QA, Playwright testing. Use for bugs, failing tests, deploys, web QA.",
+      "source": "./dev-workflows",
+      "strict": false,
+      "skills": [
+        "./"
+      ],
+      "category": "development",
+      "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/dev-workflows"
+    },
+    {
+      "name": "engineering-discipline",
+      "description": "Senior coding process: minimal diffs, plan, TDD, debugging, verification, review, architecture, security, performance. Use for any feature, refactor, bugfix or review.",
+      "source": "./engineering-discipline",
+      "strict": false,
+      "skills": [
+        "./"
+      ],
+      "category": "development",
+      "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/engineering-discipline"
+    },
+    {
+      "name": "game-modding-engine",
+      "description": "Use for any BeamNG.drive work (the one BeamNG skill): JBeam node-beam structure, powertrain and engine thermodynamics (EA211, turbo, torque curves), GE/vehicle Lua, DAE meshes, physics tuning, log diagnostics.",
+      "source": "./game-modding-engine",
+      "strict": false,
+      "skills": [
+        "./"
+      ],
+      "category": "development",
+      "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/game-modding-engine"
+    },
+    {
+      "name": "game-security",
+      "description": "Use for game security and RE: anti-tamper, anti-cheat, memory integrity, binary analysis, packet validation, kernel telemetry, DMA defense, overlays. Defensive and authorized research only.",
+      "source": "./game-security",
+      "strict": false,
+      "skills": [
+        "./"
+      ],
+      "category": "security",
+      "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/game-security"
+    },
+    {
+      "name": "gemini",
+      "description": "Google Gemini API code: generateContent, Interactions, Live API, Omni Flash video, generative UI. Use when code calls google-genai.",
+      "source": "./gemini",
+      "strict": false,
+      "skills": [
+        "./"
+      ],
+      "category": "development",
+      "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/gemini"
+    },
+    {
+      "name": "graphify",
+      "description": "Use for any question about a codebase, its architecture, file relationships, or project content — especially when graphify-out/ exists, where the question should be treated as a graphify query first. Turns any input (code, docs, papers, images, videos) into a persistent knowledge graph with god nodes, community detection, and query/path/explain tools.",
+      "source": "./graphify",
+      "strict": false,
+      "skills": [
+        "./"
+      ],
+      "category": "development",
+      "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/graphify"
+    },
+    {
+      "name": "humanizer",
+      "description": "Use when writing or rewriting prose (articles, posts, emails, descriptions) for natural human style: varied rhythm, clear wording, no AI filler or clichés, plus automatic style/false-positive readability check. CZ + EN.",
+      "source": "./humanizer",
+      "strict": false,
+      "skills": [
+        "./"
+      ],
+      "category": "marketing",
+      "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/humanizer"
+    },
+    {
+      "name": "instagram",
+      "description": "Use for Instagram reels, carousels, stories, captions, DMs, comments, profile audit, weekly plan, viral outliers, repurposing.",
+      "source": "./instagram",
+      "strict": false,
+      "skills": [
+        "./"
+      ],
+      "category": "marketing",
+      "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/instagram"
+    },
+    {
+      "name": "noter",
+      "description": "Use for any noter YouTube factory work: engineering, live control, YouTube channel edits, virality, research, audio/SRT. Routes to modules/.",
+      "source": "./noter",
+      "strict": false,
+      "skills": [
+        "./"
+      ],
+      "category": "development",
+      "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/noter"
+    },
+    {
+      "name": "research-understanding",
+      "description": "Use for understand code and documents: codebase/diff explanation, onboarding, MarkItDown doc-to-markdown, last-30-days research, jobs/CV.",
+      "source": "./research-understanding",
+      "strict": false,
+      "skills": [
+        "./"
+      ],
+      "category": "development",
+      "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/research-understanding"
+    },
+    {
+      "name": "secure-release",
+      "description": "Use for pre-release security playbook: threat model, code review, dependency audit, hardening, report. Use before shipping code that touches input, auth, files, network, secrets or payments.",
+      "source": "./secure-release",
+      "strict": false,
+      "skills": [
+        "./"
+      ],
+      "category": "security",
+      "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/secure-release"
+    },
+    {
+      "name": "seo",
+      "description": "SEO: technical audit, Core Web Vitals, schema, sitemaps, local, programmatic pages, GEO/AI citability, backlinks, keywords. Use for any URL or search-performance task.",
+      "source": "./seo",
+      "strict": false,
+      "skills": [
+        "./"
+      ],
+      "category": "marketing",
+      "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/seo"
+    },
+    {
+      "name": "ship-it",
+      "description": "The one build-to-ship playbook: clarify, plan, TDD, debug, verify, review + security, commit/deploy; mission-critical mode adds recon, fuzzing, hardening and canary. Use when a feature, app or fix must be finished and tested, not for one-line edits.",
+      "source": "./ship-it",
+      "strict": false,
+      "skills": [
+        "./"
+      ],
+      "category": "development",
+      "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/ship-it"
+    },
+    {
+      "name": "systems-engineering",
+      "description": "Native C/C++/Rust and Win32/NT: memory, pointers, SIMD, IOCP, lock-free, syscalls, WinDbg/GDB, profiling (VTune/ETW/Tracy). Use for low-level or performance work.",
+      "source": "./systems-engineering",
+      "strict": false,
+      "skills": [
+        "./"
+      ],
+      "category": "development",
+      "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/systems-engineering"
+    },
+    {
+      "name": "task-observer",
+      "description": "Capture lessons, corrections and repeated friction during work and persist them to CLAUDE.md or skill rules. Always-on background layer; use when the user corrects you or a non-obvious lesson appears.",
+      "source": "./task-observer",
+      "strict": false,
+      "skills": [
+        "./"
+      ],
+      "category": "productivity",
+      "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/task-observer"
+    },
+    {
+      "name": "token-stack",
+      "description": "Use when output, files or searches could be large, or to pick how to read code, run commands or answer tersely: which token tool owns which job (RTK, context-mode, headroom, serena, caveman...).",
+      "source": "./token-stack",
+      "strict": false,
+      "skills": [
+        "./"
+      ],
+      "category": "productivity",
+      "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/token-stack"
+    },
+    {
+      "name": "trading",
+      "description": "Quant trading: crypto/equity execution, backtests, screeners (CANSLIM, VCP, PEAD, ORB), Monte Carlo, Kelly sizing, risk gates. Use for any market or strategy task.",
+      "source": "./trading",
+      "strict": false,
+      "skills": [
+        "./"
+      ],
+      "category": "finance",
+      "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/trading"
+    },
+    {
+      "name": "unity-csharp-scripting",
+      "description": "Use for Unity 6.3 LTS C# gameplay scripts: MonoBehaviour lifecycle, serialization, .meta/GUID, command-line tests, 'Missing script' or a field missing from the Inspector.",
+      "source": "./unity-csharp-scripting",
+      "strict": false,
+      "skills": [
+        "./"
+      ],
+      "category": "development",
+      "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/unity-csharp-scripting"
+    },
+    {
+      "name": "video-master-studio",
+      "description": "Use for any video/animation (Short/long, 2D/3D/Blender/Three.js/Remotion/HyperFrames/Manim/FFmpeg), YouTube packaging/hooks/retention, anti-slop copy, or YT factory content refill (/factory-run).",
+      "source": "./video-master-studio",
+      "strict": false,
+      "skills": [
+        "./"
+      ],
+      "category": "design",
+      "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/video-master-studio"
+    }
+  ]
+}
