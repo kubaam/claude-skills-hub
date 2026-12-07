@@ -54,4 +54,5 @@ Shared tree: `~/.claude/skills` (Claude Code) = `~/.gemini/config/skills` (junct
 
 ## Maintenance
 
-After skill edits: `powershell -NoProfile -File ~/.claude/skills/auto-router/scripts/build-index.ps1` (regenerates `INDEX.md`, validates). `-Check` validates only. New skill: `~/.claude/skills/<name>/SKILL.md`, name=folder. Commit in repo.
+After skill edits: `pwsh -NoProfile -File ~/.claude/skills/auto-router/scripts/build-index.ps1` (PowerShell 7, any OS) (regenerates `INDEX.md`, validates). `-Check` validates only. New skill: `~/.claude/skills/<name>/SKILL.md`, name=folder. Commit in repo.
+Cross-platform links (Claude Code, Antigravity, Gemini CLI, Codex via `~/.agents/skills`; junctions on Windows, symlinks on macOS/Linux): `python ~/.claude/skills/auto-router/scripts/link_platforms.py` after adding, moving or merging a skill; `--check` only reports.

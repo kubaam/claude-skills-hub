@@ -7,7 +7,7 @@ description: "UI and visuals: web UI build/polish, design systems, brand, banner
 
 One best module per job. Read `modules/<module>/SKILL.md`. Use alternates only when the best pick does not fit.
 
-YT factory use: see C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/packaging-seo/modules/thumbnail-craft.md (thumbnails), .agents/skills/motion-graphics (charts, diagrams), .agents/skills/film-styles and storyboard (looks, frame composition), .agents/skills/prompt-catalog (image/video prompts).
+YT factory use: see ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/packaging-seo/modules/thumbnail-craft.md (thumbnails), .agents/skills/motion-graphics (charts, diagrams), .agents/skills/film-styles and storyboard (looks, frame composition), .agents/skills/prompt-catalog (image/video prompts).
 
 | Job | Best pick | Alternates |
 |---|---|---|

@@ -4,4 +4,4 @@ description: Use p5.js/canvas for local procedural character effects: particles,
 license: MIT
 ---
 
-Moved: canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/motion-principles/modules/animated-backgrounds.md.
+Moved: canonical content is in ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/motion-principles/modules/animated-backgrounds.md.

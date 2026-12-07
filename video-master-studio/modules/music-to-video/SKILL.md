@@ -3,5 +3,5 @@ name: music-to-video
 description: "Use when the user has a music track (an audio file, or a video to pull audio from) and wants a beat-synced HyperFrames video, calm to hard-hitting. The music drives everything: one analyzer reads it once, the orchestrator lays out the frames and fills a per-frame plan, and one sub-agent builds each frame. Typography and templates are the floor — a complete video needs zero assets — but any images or videos the user supplies are cut into the frames on the same beat grid (beat-cut / ken-burns). The genre (lyric video, slideshow, kinetic promo) falls out of the per-frame choices; the pipeline never branches on it."
 ---
 
-Moved: canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/hyperframes/modules/video-types.md (section Beat-synced music video).
+Moved: canonical content is in ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/hyperframes/modules/video-types.md (section Beat-synced music video).
 Vendored upstream reference files in this folder stay here; the project hub links them.

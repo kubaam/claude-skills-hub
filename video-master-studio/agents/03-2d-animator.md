@@ -25,7 +25,7 @@ Render the storyboard as deterministic, flicker-free, shaded 2D animation (bean-
 **Bundled tools:** `scripts/scaffold_project.py`, `scripts/sheet.py`, `scripts/query_skill.py`
 
 ## QUALITY GATES, ANTI-PATTERNS, PLATFORM RULES, NON-NEGOTIABLES
-Moved: canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/film-styles/modules/2d-character-craft.md.
+Moved: canonical content is in ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/film-styles/modules/2d-character-craft.md.
 
 ## HANDOFF
 - To **10** (G4): `work/stills_sheet.jpg` + `work/preview_stills/` before the full render.
@@ -38,11 +38,11 @@ Moved: canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsno
 
 ## Consolidated Domain Guides (Read On Demand)
 - [`modules/viral/VIRAL.md`](../modules/viral/VIRAL.md) — viral rules, retention benchmarks (mandatory)
-- `C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/film-styles/modules/cartoon-and-handdrawn-cookbook.md`
-- `C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/film-styles/modules/pixel-and-stopmotion-cookbook.md`
-- `C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/film-styles/modules/2d-character-craft.md`
-- `C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/film-styles/modules/stickman-and-rigs-cookbook.md`
-- `C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/film-styles/modules/styles-and-palettes-cookbook.md`
+- `~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/film-styles/modules/cartoon-and-handdrawn-cookbook.md`
+- `~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/film-styles/modules/pixel-and-stopmotion-cookbook.md`
+- `~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/film-styles/modules/2d-character-craft.md`
+- `~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/film-styles/modules/stickman-and-rigs-cookbook.md`
+- `~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/film-styles/modules/styles-and-palettes-cookbook.md`
 - [`templates/2d-animation/TEMPLATES.md`](../templates/2d-animation/TEMPLATES.md)
 
 ## CLI Lookup

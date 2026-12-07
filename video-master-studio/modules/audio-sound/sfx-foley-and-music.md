@@ -1,6 +1,6 @@
 # audio-sound — Sfx Foley And Music
 
-Moved: canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/editing/modules/mix-master.md.
+Moved: canonical content is in ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/editing/modules/mix-master.md.
 
 Non-project fragments not merged:
 

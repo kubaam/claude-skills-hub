@@ -49,7 +49,7 @@ Every video's world, props, lighting, and staging MUST be authored specifically 
 ## Project-canonical routing (2026-12-06)
 
 The YT factory skills are canonical for these topics; the matching VMS modules are pointer stubs. Read the project
-skill (`C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/<name>/SKILL.md` and its `modules/`), not the stub. Map: `docs/SKILLS-MERGE-MAP.md` in the factory repo.
+skill (`~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/<name>/SKILL.md` and its `modules/`), not the stub. Map: `docs/SKILLS-MERGE-MAP.md` in the factory repo.
 
 | Topic | Canonical project skill |
 |---|---|
@@ -78,7 +78,7 @@ VMS keeps: engines, `studio.py`, `bespoke_blender_lib.py`, `query_skill.py`, `fi
 This skill works identically in **Claude Code, Antigravity, Codex, Cursor, Windsurf, Gemini CLI, and any LLM**:
 - **Master Router (`SKILL.md`)**: Universal decision matrix, craft laws, viral engine, prompt library, QA gates.
 - **Turnkey Engines (`engines/`)**: Drop-in automated studios — `claude-animator` (JSON/Wikipedia → Blender toon + 2D cast + edge-tts + closed-world QA) and `ultra-hybrid-shorts` (Three.js + Remotion + InkBeat postFX + critic loop).
-- **Viral Engine (`C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/youtube-growth/modules/viral.md`)**: Full retention curve, re-watch loop, share trigger, and platform algorithm systems.
+- **Viral Engine (`~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/youtube-growth/modules/viral.md`)**: Full retention curve, re-watch loop, share trigger, and platform algorithm systems.
 - **Pre-Flight Checklist (`PREFLIGHT.md`)**: Mandatory always-good-results gate before any render.
 - **12 Specialist Agents (`agents/`)**: Distilled role contracts (`01-director-strategist.md` ... `12-noter-fleet-animator.md`).
 - **Domain Modules (`modules/`)**: 9 consolidated craft playbooks + `writing-video` (copywriting, anti-slop humanizer, motion doctrine, ads/CRO) + `video-studio` (3D stack & audio export).
@@ -634,7 +634,7 @@ ffmpeg -i input.mp4 -af "silencedetect=noise=-40dB:d=0.3" -f null - 2>&1 | grep 
 
 ## 16. Viral Mechanics & Retention Engineering ← NEW
 
-> **Full deep-dive in `C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/youtube-growth/modules/viral.md`.** This section is the actionable summary.
+> **Full deep-dive in `~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/youtube-growth/modules/viral.md`.** This section is the actionable summary.
 
 ### 16.1 Five-Signal Viral Score (Run before scripting — gate: >= 12/20 to proceed)
 
@@ -920,4 +920,4 @@ When refilling content or running the YT factory (`C:\Users\jakub\Desktop\chacke
 
 ---
 
-*This skill consolidates 372 repositories and is updated continuously. For detailed viral mechanics, see `C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/youtube-growth/modules/viral.md`. For the complete always-good-results checklist, see `PREFLIGHT.md`.*
+*This skill consolidates 372 repositories and is updated continuously. For detailed viral mechanics, see `~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/youtube-growth/modules/viral.md`. For the complete always-good-results checklist, see `PREFLIGHT.md`.*

@@ -4,4 +4,4 @@ description: Official GSAP skill for the core API — gsap.to(), from(), fromTo(
 license: MIT
 ---
 
-Moved: canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/motion-graphics/modules/gsap-api.md.
+Moved: canonical content is in ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/motion-graphics/modules/gsap-api.md.

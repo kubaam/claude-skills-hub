@@ -1,5 +1,5 @@
 # AUTHENTICITY.md — Anti-Generic Craft & Authorial Voice Playbook
-> Canonical factory copy (2026-12-06): C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/script/modules/authenticity.md. Edit there; this file is kept until every reference is repointed.
+> Canonical factory copy (2026-12-06): ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/script/modules/authenticity.md. Edit there; this file is kept until every reference is repointed.
 
 > **Why this file exists:** Pure viral engineering (`VIRAL.md`) optimizes retention curves and thumb-stop mechanics, but when applied blindly across every video it produces **generic "AI-factory" slop** — interchangeable scripts, breathless nonstop TTS, literal noun-for-noun cartoons, and soulless corporate vector graphics.
 > This playbook distills what separates **75 audited benchmark channels** (from `@RicksClips3000` to `@samonellaacademy`, `@HistoriaCivilis`, `@Kurzgesagt`, `@CGPGrey`, `@BrickImmortar`, `@OverSimplified`, `@Cool3DWorld`, `@Brew`, and `@Tapakapa`) from forgettable content-farm clones.

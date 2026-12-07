@@ -8,7 +8,7 @@ metadata:
 
 # Agent Reach
 
-YT factory use: see C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/ideation/modules/research-sources.md
+YT factory use: see ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/ideation/modules/research-sources.md
 
 一个命令读所有平台：`agent-reach`。只读，JSON输出。
 

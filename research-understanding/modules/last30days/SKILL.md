@@ -72,7 +72,7 @@ metadata:
 
 # last30days v3.31.0: Research Any Topic from the Last 30 Days
 
-YT factory use: see C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/ideation/modules/research-sources.md
+YT factory use: see ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/ideation/modules/research-sources.md
 
 ## Skill contract
 

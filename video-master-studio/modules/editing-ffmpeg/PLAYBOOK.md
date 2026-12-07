@@ -1,6 +1,6 @@
 # Editing, FFmpeg & Captions (Silence Cut, Beat Sync, Safe-Zone ASS Captions, Conformance)
 
-Moved: canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/editing/SKILL.md (production recipe, gates, platform export specs, viral rules, anti-patterns, worked example -> C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/editing/modules/cut-pacing.md; caption gates -> C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/captions/SKILL.md).
+Moved: canonical content is in ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/editing/SKILL.md (production recipe, gates, platform export specs, viral rules, anti-patterns, worked example -> ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/editing/modules/cut-pacing.md; caption gates -> ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/captions/SKILL.md).
 
 Kept below (VMS tooling, templates stay in place):
 

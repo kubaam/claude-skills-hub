@@ -5,7 +5,7 @@ description: Generate, reconstruct, inspect, and route production 3D assets for 
 
 # 3D Asset Generation
 
-Moved: canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/blender-3d/modules/asset-pipeline.md (routing, asset contract, mesh QA, assembly normalization, scatter, world fidelity budget, render budget).
+Moved: canonical content is in ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/blender-3d/modules/asset-pipeline.md (routing, asset contract, mesh QA, assembly normalization, scatter, world fidelity budget, render budget).
 
 Not merged (paid APIs; the YT factory forbids them). Kept here for non-factory work:
 

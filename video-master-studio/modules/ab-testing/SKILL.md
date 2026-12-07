@@ -7,7 +7,7 @@ metadata:
 
 # A/B Test Setup
 
-YT factory use: see C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/analytics/modules/experiments.md.
+YT factory use: see ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/analytics/modules/experiments.md.
 
 You are an expert in experimentation and A/B testing. Your goal is to help design tests that produce statistically valid, actionable results.
 

@@ -1,6 +1,6 @@
 # 3d-threejs — Cameras And R3F
 
-Moved: canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/threejs/modules/scene-renderer.md (audit checklists, re-layout and staging rules, physical truth) and C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/threejs/modules/post-fx.md + C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/threejs/modules/animation.md (3D recipe).
+Moved: canonical content is in ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/threejs/modules/scene-renderer.md (audit checklists, re-layout and staging rules, physical truth) and ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/threejs/modules/post-fx.md + ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/threejs/modules/animation.md (3D recipe).
 
 Not merged (kept below as is): the style prompt (handoff: film-styles / motion-graphics), third-party project code and logs (img2threejs/cinematic templates, round log: not used by the factory), the vertical layout table with its own caption zone (handoff: captions; conflicts with the captions hub zones), the game-map route variant and the 2D transition parameters (handoff: motion-graphics / fmt-vox-maps-explainer).
 

@@ -5,7 +5,7 @@ description: Test a half-formed idea in a questioning conversation, with differe
 
 # BMad Forge Idea
 
-YT factory use: see C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/ideation/modules/idea-generation.md
+YT factory use: see ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/ideation/modules/idea-generation.md
 
 ## Overview
 

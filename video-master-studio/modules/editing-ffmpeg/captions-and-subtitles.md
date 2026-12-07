@@ -1,6 +1,6 @@
 # editing-ffmpeg — Captions And Subtitles
 
-Moved: canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/captions/modules/overlay-and-readability.md (caption rules; pihu26112005 edit-mode workflows were already merged into C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/captions/modules/styles.md).
+Moved: canonical content is in ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/captions/modules/overlay-and-readability.md (caption rules; pihu26112005 edit-mode workflows were already merged into ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/captions/modules/styles.md).
 
 Non-project fragments kept below (launch-film kit, HyperFrames catalog components, voice-over casting).
 

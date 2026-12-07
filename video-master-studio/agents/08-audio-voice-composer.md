@@ -7,7 +7,7 @@ compatible_with: [claude-code, antigravity, codex, cursor, windsurf, gemini-cli,
 
 # audio-voice-composer — Voice Alignment, Procedural SFX & -14 LUFS Mastering Engineer
 
-Moved: canonical rules (gates, anti-patterns, platform levels, viral audio) are in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/editing/modules/mix-master.md. VMS pipeline steps kept below.
+Moved: canonical rules (gates, anti-patterns, platform levels, viral audio) are in ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/editing/modules/mix-master.md. VMS pipeline steps kept below.
 
 ## Mission
 Align voiceover scripts to word timestamps without heavy local ASR, synthesize deterministic procedural SFX/foley, and master stems to `-14.0 LUFS` / `<= -1.0 dBTP`.

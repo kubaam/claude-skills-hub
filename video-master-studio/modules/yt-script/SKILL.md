@@ -5,7 +5,7 @@ description: "Use for write YouTube scripts and hooks: scored hook formulas, fir
 
 # yt-script: YouTube Scripts & Hooks
 
-Moved: canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/hooks/SKILL.md, C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/hooks/modules/hook-formulas.md, C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/script/modules/word-budget.md and C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/retention/modules/cut-rhythm.md.
+Moved: canonical content is in ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/hooks/SKILL.md, ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/hooks/modules/hook-formulas.md, ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/script/modules/word-budget.md and ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/retention/modules/cut-rhythm.md.
 
 Tools stay in this folder (indexed by `MANIFEST.json`):
 ```bash

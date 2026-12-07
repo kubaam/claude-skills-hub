@@ -8,5 +8,5 @@ description: |
   NOT for Manim Community Edition (which uses `manim` imports and `manim` CLI).
 ---
 
-Moved: canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/fmt-manim-explainer/modules/manim-ce-api.md.
+Moved: canonical content is in ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/fmt-manim-explainer/modules/manim-ce-api.md.
 Vendored upstream reference files in this folder stay here; the project hub links them.

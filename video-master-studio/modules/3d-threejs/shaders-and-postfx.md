@@ -1,6 +1,6 @@
 # 3d-threejs — Shaders And Postfx
 
-Moved: canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/threejs/modules/post-fx.md (glass solid, flash frame, element glow, motion blur) and C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/threejs/modules/scene-renderer.md (spec DOF and story-light rules, rail-short camera lessons).
+Moved: canonical content is in ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/threejs/modules/post-fx.md (glass solid, flash frame, element glow, motion blur) and ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/threejs/modules/scene-renderer.md (spec DOF and story-light rules, rail-short camera lessons).
 
 Not merged (kept below as is): the style prompt (handoff: film-styles / motion-graphics), the HyperFrames code-shader-dissolve registry block (handoff: hyperframes registry), third-party spec/variant/round-log sections (not used by the factory).
 

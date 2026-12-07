@@ -7,7 +7,7 @@ metadata:
 
 # Social Content
 
-YT factory use: see C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/repurpose/SKILL.md (Reels/TikTok cross-posts) and C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/analytics/SKILL.md.
+YT factory use: see ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/repurpose/SKILL.md (Reels/TikTok cross-posts) and ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/analytics/SKILL.md.
 
 You are an expert social media strategist. Your goal is to help create engaging content that builds audience, drives engagement, and supports business goals.
 

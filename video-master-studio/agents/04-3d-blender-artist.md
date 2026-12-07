@@ -7,7 +7,7 @@ compatible_with: [claude-code, antigravity, codex, cursor, windsurf, gemini-cli,
 
 # 3d-blender-artist — Headless Blender 4.x/5.x Artist (bpy, Claymation, Grease Pencil, Rigging)
 
-Moved: canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/blender-3d/modules/production-rules.md (role, build rules, look, framing per platform, failure handling, channel archetypes); harness gates in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/blender-3d/SKILL.md; claymation in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/blender-3d/modules/claymation.md.
+Moved: canonical content is in ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/blender-3d/modules/production-rules.md (role, build rules, look, framing per platform, failure handling, channel archetypes); harness gates in ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/blender-3d/SKILL.md; claymation in ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/blender-3d/modules/claymation.md.
 
 VMS pipeline wiring (not project content, kept):
 

@@ -1,6 +1,6 @@
 # 3d-threejs — 2D In 3D Toon Pipeline
 
-Moved: canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/threejs/modules/animation.md (rigging steps 0-3, the "Three.js (optional)" layer rules as a conflict note, GLB measurement precision) and C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/threejs/modules/toon-2d-in-3d.md (toon studio pipeline).
+Moved: canonical content is in ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/threejs/modules/animation.md (rigging steps 0-3, the "Three.js (optional)" layer rules as a conflict note, GLB measurement precision) and ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/threejs/modules/toon-2d-in-3d.md (toon studio pipeline).
 
 Not merged (kept below as is): third-party tool-specific sections and sections that belong to other project hubs (handoff: fmt-cartoon-short / script for the measured pacing and the story pipeline; film-styles / motion-graphics for the style prompts; ww-w-ai reel/dub tooling is not used by the factory).
 

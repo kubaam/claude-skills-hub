@@ -1,6 +1,6 @@
 # audio-sound — Tts And Alignment
 
-Moved: canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/editing/modules/mix-master.md (the audio rules of this file). Non-project fragments not merged follow.
+Moved: canonical content is in ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/editing/modules/mix-master.md (the audio rules of this file). Non-project fragments not merged follow.
 
 > Consolidated best-of-all rules, numeric specs & code recipes (mined from `311` domain files across `81` repos).
 

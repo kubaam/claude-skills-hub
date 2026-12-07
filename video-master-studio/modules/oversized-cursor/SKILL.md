@@ -5,4 +5,4 @@ metadata:
   internal: true
 ---
 
-Moved: canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/hyperframes/modules/video-types.md.
+Moved: canonical content is in ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/hyperframes/modules/video-types.md.

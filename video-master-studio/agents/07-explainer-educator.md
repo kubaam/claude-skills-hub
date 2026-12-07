@@ -24,7 +24,7 @@ Turn verified claims into causal, information-dense visual explanations (Manim, 
 **Bundled tools:** `scripts/scaffold_project.py`, `scripts/sheet.py`, `scripts/query_skill.py`
 
 ## QUALITY GATES, ANTI-PATTERNS, PLATFORM RULES, NON-NEGOTIABLES
-Moved: canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/explainer/SKILL.md.
+Moved: canonical content is in ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/explainer/SKILL.md.
 
 ## HANDOFF
 - To **10** (G4): `work/stills_sheet.jpg` + `work/visual_claims.md` (fact-check evidence).
@@ -37,10 +37,10 @@ Moved: canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsno
 
 ## Consolidated Domain Guides (Read On Demand)
 - [`modules/viral/VIRAL.md`](../modules/viral/VIRAL.md) — viral rules, retention benchmarks (mandatory)
-- `C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/explainer/modules/manim-stem-cookbook.md`
-- `C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/explainer/SKILL.md`
-- `C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/explainer/modules/vox-collage-and-maps-cookbook.md`
-- `C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/explainer/modules/whiteboard-and-blueprints-cookbook.md`
+- `~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/explainer/modules/manim-stem-cookbook.md`
+- `~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/explainer/SKILL.md`
+- `~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/explainer/modules/vox-collage-and-maps-cookbook.md`
+- `~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/explainer/modules/whiteboard-and-blueprints-cookbook.md`
 - [`templates/explainers/TEMPLATES.md`](../templates/explainers/TEMPLATES.md)
 
 ## CLI Lookup

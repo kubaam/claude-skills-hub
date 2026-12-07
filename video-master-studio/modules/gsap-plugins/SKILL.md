@@ -4,7 +4,7 @@ description: Official GSAP skill for GSAP plugins — registration, ScrollToPlug
 license: MIT
 ---
 
-Moved: canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/motion-graphics/modules/gsap-api.md.
+Moved: canonical content is in ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/motion-graphics/modules/gsap-api.md.
 
 Not merged (web interaction only, kept here):
 

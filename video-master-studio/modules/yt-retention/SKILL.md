@@ -5,7 +5,7 @@ description: "Use for diagnose YouTube retention: parse Studio CSV, map drop-off
 
 # yt-retention: YouTube Retention Diagnostics
 
-Moved: canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/retention/modules/curve-diagnostics.md (benchmarks, hook leak / cliff / slide, report protocol) and C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/retention/SKILL.md (dips -> lessons).
+Moved: canonical content is in ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/retention/modules/curve-diagnostics.md (benchmarks, hook leak / cliff / slide, report protocol) and ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/retention/SKILL.md (dips -> lessons).
 
 Tool stays in this folder (indexed by `MANIFEST.json`):
 ```bash

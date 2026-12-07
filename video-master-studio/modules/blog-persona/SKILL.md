@@ -15,7 +15,7 @@ license: MIT
 ---
 
 # Blog Persona - Writing Voice Management
-YT factory use: see C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/script/modules/authenticity.md (voice personas and tone sliders).
+YT factory use: see ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/script/modules/authenticity.md (voice personas and tone sliders).
 
 Bundled paths below use host Markdown substitution of `${CLAUDE_SKILL_DIR}`;
 it is not an exported shell variable. Resolve them before execution, quote

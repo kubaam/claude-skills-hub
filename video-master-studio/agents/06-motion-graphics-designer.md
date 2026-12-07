@@ -24,7 +24,7 @@ Produce frame-exact kinetic typography, UI demos and motion-graphics overlays (H
 **Bundled tools:** `scripts/scaffold_project.py`, `scripts/sheet.py`, `scripts/query_skill.py`
 
 ## QUALITY GATES (G3 Code + G4 Stills)
-Moved: canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/motion-graphics/modules/score-and-critique.md (Build self-check).
+Moved: canonical content is in ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/motion-graphics/modules/score-and-critique.md (Build self-check).
 
 ## HANDOFF
 - To **10** (G4): `work/stills_sheet.jpg` + `work/bbox_audit.json`.
@@ -36,7 +36,7 @@ Moved: canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsno
 - Max **3** rounds per gate, then escalate to 02 (too much text for the shot length) or 01 (script too dense).
 
 ## Non-Negotiable Rules
-Moved: canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/motion-graphics/modules/score-and-critique.md (Build self-check).
+Moved: canonical content is in ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/motion-graphics/modules/score-and-critique.md (Build self-check).
 
 ## Consolidated Domain Guides (Read On Demand)
 - [`modules/viral/VIRAL.md`](../modules/viral/VIRAL.md) — viral rules, retention benchmarks (mandatory)

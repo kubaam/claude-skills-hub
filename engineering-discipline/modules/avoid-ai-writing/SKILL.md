@@ -3,7 +3,7 @@ name: avoid-ai-writing
 description: Audit and rewrite prose so it stops reading as machine-generated. Use this skill when asked to remove AI-isms, clean up AI writing, edit a draft for AI tells, audit a README, changelog, release note, PR description, or blog post for machine-sounding prose, or make text sound less like AI. Supports a detect-only mode, a rewrite mode, and an edit-in-place mode, with optional voice and context profiles.
 ---
 
-YT factory use: see C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/anti-slop/modules/ai-tells.md (narration, captions, descriptions)
+YT factory use: see ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/anti-slop/modules/ai-tells.md (narration, captions, descriptions)
 
 # Avoid AI Writing
 

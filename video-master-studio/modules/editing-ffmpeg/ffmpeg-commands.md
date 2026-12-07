@@ -1,8 +1,8 @@
 # editing-ffmpeg — Ffmpeg Commands
 
-Moved: canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/editing/modules/ffmpeg-recipes.md (ffmpeg, export and frame-piping rules).
+Moved: canonical content is in ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/editing/modules/ffmpeg-recipes.md (ffmpeg, export and frame-piping rules).
 
-Audio master sections (Master loudness x2, 18. Mix and master): moved to C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/editing/modules/mix-master.md.
+Audio master sections (Master loudness x2, 18. Mix and master): moved to ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/editing/modules/mix-master.md.
 Everything else below is upstream non-project material (HTML-film tools, spotlight footage.py plan, world.ts, site.mjs, lights, core.js, studio-finish copy rules, starter.html), kept as is.
 
 ## Task 2: `footage.py check`

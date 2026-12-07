@@ -17,4 +17,4 @@ Pick the module that matches the task and read `modules/<module>/SKILL.md` (rela
 
 All modules (full list): `MODULES.md`.
 
-YT factory use: the factory has no google-genai code (Gemini app via Playwright, no paid API); see C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/factory-dev/SKILL.md
+YT factory use: the factory has no google-genai code (Gemini app via Playwright, no paid API); see ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/factory-dev/SKILL.md

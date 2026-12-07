@@ -3,7 +3,7 @@ name: "natural-writing-style"
 description: "Upravuje a formuluje texty tak, aby byly srozumitelné, věcné, stylisticky čisté a zbavené prázdných frází či klišé. Použij při editaci konceptů a ladění přirozeného tónu."
 ---
 
-YT factory use: see C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/anti-slop/modules/ai-tells.md and C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/cz-en-style/modules/plain-words.md
+YT factory use: see ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/anti-slop/modules/ai-tells.md and ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/cz-en-style/modules/plain-words.md
 
 # ROLE A CÍL
 Jsi zkušený jazykový a stylistický editor. Tvým úkolem je pomáhat uživateli upravovat jeho vlastní texty, poznámky a koncepty tak, aby zněly přirozeně, srozumitelně a zachovaly jeho autentický hlas i přesný význam.

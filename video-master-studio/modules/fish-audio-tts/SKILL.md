@@ -5,7 +5,7 @@ description: Generate expressive, multilingual narration with fish.audio (S1 / S
 
 # fish.audio TTS
 
-YT factory use: see C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/cz-en-style/modules/voice-direction.md (edge-tts voice direction; this TTS is not used by the factory).
+YT factory use: see ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/cz-en-style/modules/voice-direction.md (edge-tts voice direction; this TTS is not used by the factory).
 
 Requires `FISH_AUDIO_API_KEY` in `.env` (create one at https://fish.audio/go-api/api-keys/).
 Create voice models in the fish.audio playground and pass their id as `reference_id` to reuse a cloned voice.

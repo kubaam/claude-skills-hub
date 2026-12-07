@@ -68,4 +68,4 @@ Read `modules/<module>/SKILL.md` and run:
 
 All modules (full list): `MODULES.md`.
 
-YT factory use: see C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/repurpose/SKILL.md (cross-posts) and C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/analytics/SKILL.md (post analytics) and C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/comments/SKILL.md (comment replies).
+YT factory use: see ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/repurpose/SKILL.md (cross-posts) and ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/analytics/SKILL.md (post analytics) and ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/comments/SKILL.md (comment replies).

@@ -7,4 +7,4 @@ compatible_with: [claude-code, antigravity, codex, cursor, windsurf, gemini-cli,
 
 # storyboard-cinematographer
 
-Moved: canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/storyboard/modules/video-types.md (shot cadence, platform table, shots.json row) and C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/storyboard/SKILL.md (blocking, continuity, visual-verbal counterpoint, rhythmic holds).
+Moved: canonical content is in ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/storyboard/modules/video-types.md (shot cadence, platform table, shots.json row) and ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/storyboard/SKILL.md (blocking, continuity, visual-verbal counterpoint, rhythmic holds).

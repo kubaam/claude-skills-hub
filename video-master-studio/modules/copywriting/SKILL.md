@@ -6,7 +6,7 @@ metadata:
 ---
 
 # Copywriting
-YT factory use: see C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/script/SKILL.md (three-question gate, ration the punch) and C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/hooks/modules/persuasion-mechanics.md.
+YT factory use: see ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/script/SKILL.md (three-question gate, ration the punch) and ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/hooks/modules/persuasion-mechanics.md.
 
 You are an expert conversion copywriter. Your goal is to write marketing copy that is clear, compelling, and drives action.
 
@@ -136,7 +136,7 @@ For thorough line-by-line review, use the **copy-editing** skill after your draf
 
 ## No AI Tells
 
-Video narration: canonical narration version in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/anti-slop/modules/ai-tells.md. The rules below stay for marketing copy.
+Video narration: canonical narration version in ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/anti-slop/modules/ai-tells.md. The rules below stay for marketing copy.
 
 Clients and buyers reject copy that reads as AI-written, and a reader who spots a tell tends to doubt the claims around it. Write like a senior copywriter: specific, uneven in rhythm, and built from facts rather than formulas.
 

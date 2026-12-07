@@ -1,10 +1,10 @@
 # 3D Blender Headless (bpy 4.x/5.x, Claymation, Grease Pencil, Rigging, Lightmaps)
 
-Moved: canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/blender-3d/modules/production-rules.md.
+Moved: canonical content is in ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/blender-3d/modules/production-rules.md.
 
-- Harness contract and gates: C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/blender-3d/SKILL.md
-- Guides: C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/blender-3d/modules/ref-modeling-geonodes.md, ref-rigging-animation.md, ref-grease-pencil-claymation.md, ref-lighting-render.md
-- Claymation: C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/blender-3d/modules/claymation.md
+- Harness contract and gates: ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/blender-3d/SKILL.md
+- Guides: ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/blender-3d/modules/ref-modeling-geonodes.md, ref-rigging-animation.md, ref-grease-pencil-claymation.md, ref-lighting-render.md
+- Claymation: ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/blender-3d/modules/claymation.md
 - Templates stay here: `templates/3d-blender/` (index `TEMPLATES.md`, incl. `bespoke_blender_lib.py`).
 - Quick query: `python scripts/query_skill.py "<keyword>" --domain 3d-blender --snippet`
 

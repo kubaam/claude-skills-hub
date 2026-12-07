@@ -7,7 +7,7 @@ compatible_with: [claude-code, antigravity, codex, cursor, windsurf, gemini-cli,
 
 # editor-compositor — FFmpeg Conformance, Talking-Head Cutter, Compositor & Caption Burner
 
-Moved: canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/editing/modules/cut-pacing.md (quality gates, anti-patterns, platform rules, non-negotiable and viral edit rules; caption zone rules -> C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/captions/SKILL.md). The VMS pipeline role (mission, inputs, outputs, handoff, on failure) stays below.
+Moved: canonical content is in ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/editing/modules/cut-pacing.md (quality gates, anti-patterns, platform rules, non-negotiable and viral edit rules; caption zone rules -> ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/captions/SKILL.md). The VMS pipeline role (mission, inputs, outputs, handoff, on failure) stays below.
 
 ## Mission
 Cut dead air/retakes, conform clips to uniform fps/SAR/BT.709, burn safe-zone kinetic captions, and mux mastered `48 kHz` audio onto muted video (`-an`).

@@ -15,7 +15,7 @@ compatibility: Designed for Claude Code
 
 # YouTube Packaging
 
-Moved: canonical rules are in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/packaging-seo/SKILL.md.
+Moved: canonical rules are in ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/packaging-seo/SKILL.md.
 
 Non-project content kept: the creator-pipeline artifact contract used by `../SKILL.md` (human checkpoints).
 

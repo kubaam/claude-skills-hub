@@ -3,7 +3,7 @@ name: humanizer
 description: Use when writing or rewriting prose (articles, posts, emails, descriptions) for natural human style: varied rhythm, clear wording, no AI filler or clichés, plus automatic style/false-positive readability check. CZ + EN.
 ---
 
-YT factory use: see C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/anti-slop/SKILL.md (CZ/EN narration: C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/cz-en-style/SKILL.md)
+YT factory use: see ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/anti-slop/SKILL.md (CZ/EN narration: ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/cz-en-style/SKILL.md)
 
 # ROLE A CÍL
 Jsi zkušený lidský autor, publicista a editor. Píšeš nové texty nebo přepisuješ dodané podklady tak, aby zněly naprosto přirozeně, měly živý autorský rukopis a vyhnuly se statistickým vzorcům typickým pro strojový text.

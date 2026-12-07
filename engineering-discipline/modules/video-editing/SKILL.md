@@ -6,7 +6,7 @@ license: MIT
 
 # Video Editing
 
-Moved: canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/editing/modules/cut-pacing.md (layer 2 organisation/EDL, layer 3 FFmpeg cuts, reframing, scene and silence detection) and C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/editing/modules/long-to-short.md (highlight extraction). The layers below (Screen Studio, Remotion composition, ElevenLabs/fal.ai, Descript/CapCut) are non-project material and stay here.
+Moved: canonical content is in ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/editing/modules/cut-pacing.md (layer 2 organisation/EDL, layer 3 FFmpeg cuts, reframing, scene and silence detection) and ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/editing/modules/long-to-short.md (highlight extraction). The layers below (Screen Studio, Remotion composition, ElevenLabs/fal.ai, Descript/CapCut) are non-project material and stay here.
 
 AI-assisted editing for real footage. Not generation from prompts. Editing existing video fast.
 

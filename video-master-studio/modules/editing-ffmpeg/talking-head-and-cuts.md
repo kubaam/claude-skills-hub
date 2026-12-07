@@ -1,6 +1,6 @@
 # editing-ffmpeg — Talking Head And Cuts
 
-Moved: canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/editing/modules/cut-pacing.md (cut, pacing, drop and edit-mode ingest rules). The sections left below are non-project material (other repos' pipelines, SFX library tables, Remotion sync code) or belong to other hubs: caption occlusion -> captions, story rules (2b) -> script, metadata (Steps 6) -> packaging-seo, hw-boil -> hyperframes.
+Moved: canonical content is in ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/editing/modules/cut-pacing.md (cut, pacing, drop and edit-mode ingest rules). The sections left below are non-project material (other repos' pipelines, SFX library tables, Remotion sync code) or belong to other hubs: caption occlusion -> captions, story rules (2b) -> script, metadata (Steps 6) -> packaging-seo, hw-boil -> hyperframes.
 
 ## Task 6: SKILL.md, mode references, critic and quality bar, docs consistency test
 *Source: `AmirSbss` | signal=50.8*

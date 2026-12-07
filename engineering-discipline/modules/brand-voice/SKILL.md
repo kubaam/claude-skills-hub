@@ -4,7 +4,7 @@ description: Build a source-derived writing style profile from real posts, essay
 license: MIT
 ---
 
-YT factory use: see C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/cz-en-style/modules/voice-cards.md (narration voice card per channel)
+YT factory use: see ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/cz-en-style/modules/voice-cards.md (narration voice card per channel)
 
 # Brand Voice
 

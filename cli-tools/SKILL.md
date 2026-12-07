@@ -6,9 +6,9 @@ description: Use for picking the right installed CLI program for a job (video/au
 # CLI tools: one program per job
 
 `uv` missing or not on PATH: `cli-tools/modules/uv/SKILL.md`.
-ffmpeg encode presets, NVENC, 9:16 scale/pad/blur-fill, cuts, concat/xfade, captions, GIF, thumbnails, probing: `C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/editing/modules/ffmpeg-recipes.md` (YT factory editing hub, canonical).
-ffmpeg audio: two-pass loudnorm (linear rule), true-peak limiter, exact music ducking, voice chains, atempo, silence: `C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/editing/modules/mix-master.md` (YT factory editing hub, canonical).
-ffmpeg pitfalls: colour/HDR tone-map, FFmpeg 7.1+ BT.709 tagging, VFR, fonts/emoji, Windows quoting (Git Bash, PowerShell), version bugs, devices: `C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/editing/modules/ffmpeg-recipes.md` (pitfalls sections).
+ffmpeg encode presets, NVENC, 9:16 scale/pad/blur-fill, cuts, concat/xfade, captions, GIF, thumbnails, probing: `~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/editing/modules/ffmpeg-recipes.md` (YT factory editing hub, canonical).
+ffmpeg audio: two-pass loudnorm (linear rule), true-peak limiter, exact music ducking, voice chains, atempo, silence: `~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/editing/modules/mix-master.md` (YT factory editing hub, canonical).
+ffmpeg pitfalls: colour/HDR tone-map, FFmpeg 7.1+ BT.709 tagging, VFR, fonts/emoji, Windows quoting (Git Bash, PowerShell), version bugs, devices: `~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/editing/modules/ffmpeg-recipes.md` (pitfalls sections).
 
 Prefer these over hand-written Python/Node one-offs. All on PATH, upgraded daily by `~/.claude/hooks/maintenance.sh` (winget/uv). Pipe big output through RTK/context-mode as usual.
 

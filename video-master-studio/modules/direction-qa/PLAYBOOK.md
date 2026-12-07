@@ -1,6 +1,6 @@
 # Direction, Storyboard, Script & QA
 
-Moved: canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/storyboard/modules/video-types.md (G2 storyboard cadence) and C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/video-director/modules/qa-critic.md (G4-G8 gates, anti-patterns, worked example). Mined compilations: C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/storyboard/modules/storyboards-and-camera-cookbook.md, C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/video-director/modules/qa-gates-cookbook.md.
+Moved: canonical content is in ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/storyboard/modules/video-types.md (G2 storyboard cadence) and ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/video-director/modules/qa-critic.md (G4-G8 gates, anti-patterns, worked example). Mined compilations: ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/storyboard/modules/storyboards-and-camera-cookbook.md, ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/video-director/modules/qa-gates-cookbook.md.
 
 Not moved (stays here):
 - [`hooks-and-scripts.md`](hooks-and-scripts.md) - hook and script compilation.

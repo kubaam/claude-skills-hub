@@ -4,7 +4,7 @@ description: "Deep research and fact verification: live web sources, code forens
 ---
 
 # deep-recon-intel: Autonomous Intelligence & Fact Verification Engine
-YT factory use: see C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/script/modules/wiki-factcheck.md (claim verification for narration scripts).
+YT factory use: see ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/script/modules/wiki-factcheck.md (claim verification for narration scripts).
 
 Zero-hallucination fact verification, live web intelligence, forensic codebase auditing, attack surface discovery. Multi-source corroboration, AST taint flow, cross-verification matrix.
 

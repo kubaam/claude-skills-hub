@@ -1,7 +1,7 @@
 # Motion Graphics playbook
 
-Moved: canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/motion-graphics/modules/score-and-critique.md (recipe, gates, viral rules, worked example).
-Guides: `kinetic-type-and-ui.md` -> C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/motion-graphics/modules/kinetic-type-and-ui-cookbook.md; `hyperframes-gsap.md` -> hyperframes hub; `remotion-patterns.md` -> remotion hub.
+Moved: canonical content is in ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/motion-graphics/modules/score-and-critique.md (recipe, gates, viral rules, worked example).
+Guides: `kinetic-type-and-ui.md` -> ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/motion-graphics/modules/kinetic-type-and-ui-cookbook.md; `hyperframes-gsap.md` -> hyperframes hub; `remotion-patterns.md` -> remotion hub.
 
 ## Top Curated Templates & Code Recipes
 - [`templates/motion-graphics/01_UiStripAwayOutro.tsx`](../../templates/motion-graphics/01_UiStripAwayOutro.tsx) — ui-strip-away-outro —— framer-ai 33–36.5s (`357 lines`, from `howznguyen`)

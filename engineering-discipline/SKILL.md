@@ -33,4 +33,4 @@ Cross-references `engineering-discipline/modules/<x>` point into this bundle.
 
 All other modules (full list with sources): `MODULES.md`. Auto-applies; never wait for a slash command — module docs that mention `/command` mean: run that module's workflow directly.
 
-YT factory use: see C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/factory-dev/SKILL.md
+YT factory use: see ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/factory-dev/SKILL.md

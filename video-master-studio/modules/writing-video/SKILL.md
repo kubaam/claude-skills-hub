@@ -24,7 +24,7 @@ Copywriting, anti-slop humanizer, marketing, ads, emails, CRO, HyperFrames, Remo
 - Specific numbers ($14,280 not "over $10k"). Verifiable case studies.
 - Real limits: time/cohort constraints, not fake urgency.
 
-**Anti-Slop and Video Retention**: moved. Canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/anti-slop/SKILL.md (+ modules/ai-tells.md) and C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/retention/SKILL.md (+ modules/cut-rhythm.md). Marketing copy keeps the PAS/AIDA rules above.
+**Anti-Slop and Video Retention**: moved. Canonical content is in ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/anti-slop/SKILL.md (+ modules/ai-tells.md) and ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/retention/SKILL.md (+ modules/cut-rhythm.md). Marketing copy keeps the PAS/AIDA rules above.
 
 ## 2. Module Routing
 

@@ -8,5 +8,5 @@ description: |
   NOT for ManimGL/3b1b version (which uses `manimlib` imports and `manimgl` CLI).
 ---
 
-Moved: canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/fmt-manim-explainer/modules/manim-ce-api.md.
+Moved: canonical content is in ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/fmt-manim-explainer/modules/manim-ce-api.md.
 Vendored upstream reference files in this folder stay here; the project hub links them.

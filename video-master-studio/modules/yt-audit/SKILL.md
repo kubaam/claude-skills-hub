@@ -5,7 +5,7 @@ description: "Use for audit a YouTube channel: packaging, consistency, first 15 
 
 # yt-audit
 
-Moved: canonical content is in C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/youtube-growth/modules/channel-audit.md (tools: ../yt-package/title.py, ../yt-script/hookscore.py).
+Moved: canonical content is in ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/youtube-growth/modules/channel-audit.md (tools: ../yt-package/title.py, ../yt-script/hookscore.py).
 
 ## Non-project content kept (personal creator use, not the YT factory)
 - Read `~/.claude/youtube/voice.md` first if it exists (the creator's voice profile); if not, infer it from three
