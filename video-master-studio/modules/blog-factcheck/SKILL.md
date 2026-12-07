@@ -17,6 +17,7 @@ license: MIT
 ---
 
 # Blog Fact-Check
+YT factory use: see C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/script/modules/wiki-factcheck.md (claim verification for scripts).
 
 Bundled paths below use host Markdown substitution of `${CLAUDE_SKILL_DIR}`;
 it is not an exported shell variable. Resolve them before execution, quote

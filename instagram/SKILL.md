@@ -67,3 +67,5 @@ Read `modules/<module>/SKILL.md` and run:
 - Concrete metrics, tangible stakes, specific names—no vague claims.
 
 All modules (full list): `MODULES.md`.
+
+YT factory use: see C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/repurpose/SKILL.md (cross-posts) and C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/analytics/SKILL.md (post analytics) and C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/comments/SKILL.md (comment replies).

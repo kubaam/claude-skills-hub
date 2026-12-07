@@ -4,6 +4,8 @@ description: Write articles, guides, blog posts, tutorials, newsletter issues, a
 license: MIT
 ---
 
+YT factory use: see C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/script/SKILL.md and C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/anti-slop/SKILL.md
+
 # Article Writing
 
 Write long-form content that sounds like an actual person with a point of view, not an LLM smoothing itself into paste.

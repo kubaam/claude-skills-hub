@@ -8,6 +8,8 @@ metadata: {"openclaw": {"requires": {"env": ["AZURE_SPEECH_KEY", "AZURE_SPEECH_R
 
 # Azure AI Speech — Text-to-Speech
 
+YT factory use: see C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/cz-en-style/modules/voice-direction.md (edge-tts voice direction; this TTS is not used by the factory).
+
 Generate narration with **Azure neural TTS** — high-quality multilingual voices,
 SSML prosody control, and express-as styles, served synchronously by the REST
 `/cognitiveservices/v1` endpoint (no token exchange, Blob storage, or job

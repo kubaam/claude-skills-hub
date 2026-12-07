@@ -5,6 +5,8 @@ description: "Use for noter audio jobs: high-performance word-level timing, SRT 
 
 # Noter Audio Acceleration Skill
 
+YT factory use: see C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/cz-en-style/modules/voice-direction.md (edge-tts word timings -> captions/SRT; the factory uses no Whisper).
+
 Accelerate subtitle generation (`wordtimes.py`, `captions.py`) and vocal/BGM stem separation (`clipper/video_processor.py`) using local CTranslate2/faster-whisper, ffmpeg, and Kokoro TTS.
 
 ## Scope & Prohibitions

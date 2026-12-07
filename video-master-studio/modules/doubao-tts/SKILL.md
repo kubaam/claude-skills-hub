@@ -5,6 +5,8 @@ description: Generate Mandarin and multilingual narration with Volcengine Doubao
 
 # Doubao TTS
 
+YT factory use: see C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/cz-en-style/modules/voice-direction.md (edge-tts voice direction; this TTS is not used by the factory).
+
 Requires `DOUBAO_SPEECH_API_KEY` in `.env`.
 Set `DOUBAO_SPEECH_VOICE_TYPE` for the default voice, or pass `voice_id` to the tool.
 

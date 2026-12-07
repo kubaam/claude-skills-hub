@@ -16,3 +16,5 @@ Pick the module that matches the task and read `modules/<module>/SKILL.md` (rela
 | `generative_ui` | How to render rich interactive HTML widgets inline in the chat or as standalone artifacts. Use this skill when you want to show the user diagrams, dat… |
 
 All modules (full list): `MODULES.md`.
+
+YT factory use: the factory has no google-genai code (Gemini app via Playwright, no paid API); see C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/factory-dev/SKILL.md

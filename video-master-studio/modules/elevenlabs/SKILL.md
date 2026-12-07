@@ -5,6 +5,8 @@ description: Generate AI voiceovers, sound effects, and music using ElevenLabs A
 
 # ElevenLabs Audio Generation
 
+YT factory use: see C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/cz-en-style/modules/voice-direction.md (edge-tts voice direction; this TTS is not used by the factory).
+
 ## Current v4 transports
 
 For v4, v4 Turbo, Instant Soundtracks and realtime models, read

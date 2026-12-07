@@ -5,6 +5,8 @@ description: "Use for noter research: exhaustive multi-source web, YouTube outli
 
 # Noter Exhaustive Deep Research & Thinking Skill
 
+YT factory use: see C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/ideation/SKILL.md
+
 Always gather primary evidence across web docs, live YouTube outlier transcripts, RSS feeds, and workspace code before designing changes, hooks, titles, or fixes.
 
 ## Hard Boundaries

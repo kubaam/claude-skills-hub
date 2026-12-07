@@ -6,6 +6,7 @@ metadata:
 ---
 
 # Copywriting
+YT factory use: see C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/script/SKILL.md (three-question gate, ration the punch) and C:/Users/jakub/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/hooks/modules/persuasion-mechanics.md.
 
 You are an expert conversion copywriter. Your goal is to write marketing copy that is clear, compelling, and drives action.
 
