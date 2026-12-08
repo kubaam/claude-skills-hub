@@ -111,6 +111,9 @@ PROP_PATTERNS = (
     r"\bK\.[a-zA-Z_]+\s*\(",
     r"\bM\.[a-zA-Z_]+\s*\(",
     r"\b(?:slab|rr|inked|line|text)\s*\(",
+    # bespoke Blender harness (fmt-signature): snake_case builders and revolved meshes; make_empty is only a pivot
+    r"\bmake_(?:box|cyl|cone)\s*\(",
+    r"\blathe\s*\(",
 )
 
 ACTOR_PATTERNS = (
@@ -220,7 +223,7 @@ def _count_pattern_hits(code: str, patterns: tuple[str, ...]) -> int:
 
 def _count_actor_mentions(code: str) -> int:
     calls = len(re.findall(
-        r"\b(?:S\.character|makeRicksToonActor|makeLowPolyCharacter|makeZackCutawayRig|makeFernMannequin)\s*\(",
+        r"\b(?:S\.character|sig\.character|makeRicksToonActor|makeLowPolyCharacter|makeZackCutawayRig|makeFernMannequin)\s*\(",
         code,
     ))
     if calls > 0:
