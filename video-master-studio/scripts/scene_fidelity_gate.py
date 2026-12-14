@@ -114,6 +114,9 @@ PROP_PATTERNS = (
     # bespoke Blender harness (fmt-signature): snake_case builders and revolved meshes; make_empty is only a pivot
     r"\bmake_(?:box|cyl|cone)\s*\(",
     r"\blathe\s*\(",
+    # why-diorama (wdk) kit builders: diorama props, vehicles, architecture, number carriers & primitives
+    r"\b(?:box|cyl|ball|capsule|plane|polygon_prism|ground|sea|hills|cloud|building|town_row|pier|tank|pipe|truck|car|forklift|boat|ship|crane|container|crate|barrel|cone|bench|bollard|lamp_post|bunting|fence|palm|tree|sheep|extra|crowd|sign_post|gauge|newspaper|phone|arrow|beach_ball|foam_balls|xray)\s*\(",
+    r"\bS\.(?:board|hud)\s*\(",
 )
 
 ACTOR_PATTERNS = (
@@ -358,6 +361,20 @@ def _aggregate_sibling_code(scene_dir: Path) -> str:
     return "\n".join(parts)
 
 
+def _load_local_imports(code: str, scene_dir: Path) -> str:
+    """Include local sibling helper modules imported by a scene (e.g. `from _harbor import ...` in wdk)."""
+    parts: list[str] = []
+    seen: set[str] = set()
+    for mod in re.findall(r"^\s*(?:from|import)\s+(_[A-Za-z0-9_]+)\b", code, re.MULTILINE):
+        if mod in seen:
+            continue
+        seen.add(mod)
+        helper = scene_dir / f"{mod}.py"
+        if helper.is_file():
+            parts.append(helper.read_text(encoding="utf-8", errors="ignore"))
+    return "\n".join(parts)
+
+
 def evaluate_factory(manifest_path: Path, scene_dir: Path, fmt_override: str | None = None) -> GateReport:
     data = json.loads(manifest_path.read_text(encoding="utf-8"))
     fmt = fmt_override or str(data.get("format", ""))
@@ -438,7 +455,8 @@ def evaluate_factory(manifest_path: Path, scene_dir: Path, fmt_override: str | N
         else:
             internal_cuts = _count_pattern_hits(code, CUT_PATTERNS)
             effective_cuts = max(1, internal_cuts)
-            prop_hits = _count_pattern_hits(code, PROP_PATTERNS)
+            helper_code = _load_local_imports(code, scene_dir) if src_path.suffix.lower() == ".py" else ""
+            prop_hits = _count_pattern_hits(code + ("\n" + helper_code if helper_code else ""), PROP_PATTERNS)
             actor_count = _count_actor_mentions(code)
             motion_hits = _count_pattern_hits(code, MOTION_PATTERNS)
             min_props = default_min_props
@@ -758,6 +776,43 @@ def _run_self_test() -> int:
         )
         rep_st = evaluate_studio(st_dir / "shots.json", st_dir / "script.txt", st_dir / "src", "short")
         assert rep_st.ok, f"Expected studio PASS, got issues: {rep_st.issues}"
+
+        # 5. Passing why-diorama (wdk) scene importing shared _set.py helper
+        wdk_dir = root / "wdk_case"
+        (wdk_dir / "scene").mkdir(parents=True)
+        manifest_wdk = {
+            "format": "fmt-why-diorama",
+            "engine": "why-diorama",
+            "kind": "short",
+            "duration_s": 16.0,
+            "scenes": [
+                {"id": "s1", "start_s": 0.0, "end_s": 8.0, "source_file": "s1.py"},
+                {"id": "s2", "start_s": 8.0, "end_s": 16.0, "source_file": "s2.py"},
+            ],
+            "lines": [
+                {"id": "l1", "scene_id": "s1", "text": "He dropped 90 psi on the rail."},
+                {"id": "l2", "scene_id": "s2", "text": "The yard cheered."},
+            ],
+        }
+        (wdk_dir / "manifest.json").write_text(json.dumps(manifest_wdk), encoding="utf-8")
+        (wdk_dir / "scene" / "_yard.py").write_text(
+            "def yard(S):\n    ground((80, 80))\n    building('depot', (0, 8, 0))\n    truck('t1', (4, 2, 0))\n",
+            encoding="utf-8",
+        )
+        (wdk_dir / "scene" / "s1.py").write_text(
+            "from _yard import yard\nfrom wdk import *\nS = Scene('day')\nyard(S)\n"
+            "gauge('rail_gauge', (0, 0, 1), '90 PSI')\nS.shot(0, 3, (0, -5, 2), (0, 0, 1))\n"
+            "S.shot(3, 6, (1, -4, 2), (0, 0, 1))\nS.shot(6, 8, (-1, -4, 2), (0, 0, 1))\nS.done()\n",
+            encoding="utf-8",
+        )
+        (wdk_dir / "scene" / "s2.py").write_text(
+            "from _yard import yard\nfrom wdk import *\nS = Scene('day')\nyard(S)\n"
+            "S.shot(0, 3, (0, -5, 2), (0, 0, 1))\nS.shot(3, 6, (1, -4, 2), (0, 0, 1))\n"
+            "S.shot(6, 8, (-1, -4, 2), (0, 0, 1))\nS.done()\n",
+            encoding="utf-8",
+        )
+        rep_wdk = evaluate_factory(wdk_dir / "manifest.json", wdk_dir / "scene")
+        assert rep_wdk.ok, f"Expected why-diorama PASS, got issues: {rep_wdk.issues}"
 
     print("SELF-TEST: PASS")
     return 0
