@@ -117,6 +117,11 @@ PROP_PATTERNS = (
     # why-diorama (wdk) kit builders: diorama props, vehicles, architecture, number carriers & primitives
     r"\b(?:box|cyl|ball|capsule|plane|polygon_prism|ground|sea|hills|cloud|building|town_row|pier|tank|pipe|truck|car|forklift|boat|ship|crane|container|crate|barrel|cone|bench|bollard|lamp_post|bunting|fence|palm|tree|sheep|extra|crowd|sign_post|gauge|newspaper|phone|arrow|beach_ball|foam_balls|xray)\s*\(",
     r"\bS\.(?:board|hud)\s*\(",
+    # countdown-survival (cs) kit builders: HDRI/dark worlds, set pieces, X-ray/hologram bodies, HUD overlays
+    r"\bsets\.(?:box|rod|slab|ice_hole|splash|arrow|rings|grid_floor|water_line|footprints)\s*\(",
+    r"\bxray\.(?:xray_body|hologram|heat|skeleton|organs)\s*\(",
+    r"\blook\.(?:world|dark_world)\s*\(",
+    r"\bS\.hud\.(?:timer|check|tag|meter|board|big|result)\s*\(",
 )
 
 ACTOR_PATTERNS = (
@@ -362,10 +367,10 @@ def _aggregate_sibling_code(scene_dir: Path) -> str:
 
 
 def _load_local_imports(code: str, scene_dir: Path) -> str:
-    """Include local sibling helper modules imported by a scene (e.g. `from _harbor import ...` in wdk)."""
+    """Include local sibling helper modules imported by a scene (e.g. `_harbor.py` in wdk, `common.py` in cs)."""
     parts: list[str] = []
     seen: set[str] = set()
-    for mod in re.findall(r"^\s*(?:from|import)\s+(_[A-Za-z0-9_]+)\b", code, re.MULTILINE):
+    for mod in re.findall(r"^\s*(?:from|import)\s+([A-Za-z_][A-Za-z0-9_]*)\b", code, re.MULTILINE):
         if mod in seen:
             continue
         seen.add(mod)
@@ -488,7 +493,7 @@ def evaluate_factory(manifest_path: Path, scene_dir: Path, fmt_override: str | N
 
         spoken_text = " ".join(lines_by_scene.get(sid, []))
         ost_text = " ".join(ost_by_scene.get(sid, []))
-        search_corpus = f"{raw_code}\n{code}\n{ost_text}\n{all_ost_text}"
+        search_corpus = f"{raw_code}\n{code}\n{helper_code}\n{ost_text}\n{all_ost_text}" if json_metrics is None else f"{raw_code}\n{code}\n{ost_text}\n{all_ost_text}"
         corpus_lower = _strip_accents_basic(search_corpus)
 
         if spoken_text.strip():
@@ -813,6 +818,44 @@ def _run_self_test() -> int:
         )
         rep_wdk = evaluate_factory(wdk_dir / "manifest.json", wdk_dir / "scene")
         assert rep_wdk.ok, f"Expected why-diorama PASS, got issues: {rep_wdk.issues}"
+
+        # 6. Passing countdown-survival (cs) scene importing sibling common.py
+        cs_dir = root / "cs_case"
+        (cs_dir / "scene").mkdir(parents=True)
+        manifest_cs = {
+            "format": "fmt-countdown-survival",
+            "engine": "countdown-survival",
+            "kind": "short",
+            "duration_s": 10.0,
+            "scenes": [
+                {"id": "s01", "start_s": 0.0, "end_s": 5.0, "source_file": "s01.py"},
+                {"id": "s02", "start_s": 5.0, "end_s": 10.0, "source_file": "s02.py"},
+            ],
+            "lines": [
+                {"id": "l01", "scene_id": "s01", "text": "You hit cold water. Keep 60 seconds."},
+                {"id": "l02", "scene_id": "s02", "text": "Float on your back."},
+            ],
+        }
+        (cs_dir / "manifest.json").write_text(json.dumps(manifest_cs), encoding="utf-8")
+        (cs_dir / "scene" / "common.py").write_text(
+            "def ocean(S):\n    look.world(S, 'winter_lake')\n    sets.water_line(0.0)\n"
+            "def hud(S):\n    S.hud.timer(60, S.v(0.0))\n    S.hud.check(1, 'FLOAT ON BACK', 'do', S.v('float'))\n",
+            encoding="utf-8",
+        )
+        (cs_dir / "scene" / "s01.py").write_text(
+            "import common as C\nimport cs\nS = cs.Scene()\nC.ocean(S)\nC.hud(S)\n"
+            "sets.splash(S, (0, 0, 0), 0.2)\nS.shot(0, (0, -2, 1), (0, 0, 0), 35)\n"
+            "S.shot(2.0, (1, -2, 1), (0, 0, 0), 40)\nS.shot(3.5, (-1, -2, 1), (0, 0, 0), 40)\nS.done()\n",
+            encoding="utf-8",
+        )
+        (cs_dir / "scene" / "s02.py").write_text(
+            "import common as C\nimport cs\nS = cs.Scene()\nC.ocean(S)\nC.hud(S)\n"
+            "xray.xray_body(S, h, bpm=120)\nS.shot(0, (0, -2, 1), (0, 0, 0), 35)\n"
+            "S.shot(2.0, (1, -2, 1), (0, 0, 0), 40)\nS.shot(3.5, (-1, -2, 1), (0, 0, 0), 40)\nS.done()\n",
+            encoding="utf-8",
+        )
+        rep_cs = evaluate_factory(cs_dir / "manifest.json", cs_dir / "scene")
+        assert rep_cs.ok, f"Expected countdown-survival PASS, got issues: {rep_cs.issues}"
 
     print("SELF-TEST: PASS")
     return 0
