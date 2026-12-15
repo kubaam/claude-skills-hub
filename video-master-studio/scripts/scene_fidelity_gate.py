@@ -274,14 +274,40 @@ def _number_present(num_token: str, corpus: str) -> bool:
     return any(v in corpus for v in variants)
 
 
-def _analyze_json_scene(raw_code: str, sid: str, scene_idx: int = 0) -> tuple[int, int, int, int, bool] | None:
-    """Parse declarative JSON scenes (`codedraw`, `reachmora`, `kinetic-text`). Returns (cuts, props, actors, motion, is_card)."""
+def _analyze_shot_list(shots: list[dict[str, Any]], world: dict[str, Any]) -> tuple[int, int, int, int, bool]:
+    """this-world scene (`{"shots": [...]}` + sibling world.json): every shot is a cut with its own cast and move."""
+    places_raw = world.get("places")
+    places: dict[str, Any] = places_raw if isinstance(places_raw, dict) else {}
+    set_props = 0
+    for name in {str(s.get("set", "")) for s in shots if s.get("set")}:
+        place = places.get(name)
+        if isinstance(place, dict) and isinstance(place.get("props"), list):
+            set_props += len(place["props"])
+    overlays = sum(1 for s in shots for k in ("sticker", "big", "pop") if s.get(k))
+    who: set[str] = set()
+    crowd = 0
+    motion = 0
+    for s in shots:
+        actors = [a for a in s.get("actors", []) if isinstance(a, dict)] if isinstance(s.get("actors"), list) else []
+        who.update(str(a["who"]) for a in actors if a.get("who"))
+        if isinstance(s.get("crowd"), dict) and isinstance(s["crowd"].get("n"), int):
+            crowd = max(crowd, s["crowd"]["n"])
+        if s.get("move") or any(a.get("anim") for a in actors):
+            motion += 1
+    return len(shots), set_props + overlays, len(who) + crowd, motion, False
+
+
+def _analyze_json_scene(raw_code: str, sid: str, scene_idx: int = 0,
+                        world: dict[str, Any] | None = None) -> tuple[int, int, int, int, bool] | None:
+    """Parse declarative JSON scenes (`codedraw`, `reachmora`, `kinetic-text`, `this-world`). Returns (cuts, props, actors, motion, is_card)."""
     try:
         obj = json.loads(raw_code)
     except json.JSONDecodeError:
         return None
     if not isinstance(obj, dict):
         return None
+    if isinstance(obj.get("shots"), list) and obj["shots"] and all(isinstance(s, dict) for s in obj["shots"]):
+        return _analyze_shot_list(obj["shots"], world or {})
     if isinstance(obj.get("scenes"), list) and 0 <= scene_idx < len(obj["scenes"]) and isinstance(obj["scenes"][scene_idx], dict):
         obj = obj["scenes"][scene_idx]
 
@@ -421,6 +447,12 @@ def evaluate_factory(manifest_path: Path, scene_dir: Path, fmt_override: str | N
     is_kinetic = fmt == "fmt-kinetic-text"
     default_min_props = 2 if is_kinetic else 3
     is_char_fmt = fmt in CHARACTER_DRIVEN_FORMATS
+    world_path = scene_dir / "world.json"  # this-world: places (with their props) shared by every scene file
+    try:
+        world_obj = json.loads(world_path.read_text(encoding="utf-8")) if world_path.is_file() else {}
+    except json.JSONDecodeError:
+        world_obj = {}
+    world: dict[str, Any] = world_obj if isinstance(world_obj, dict) else {}
 
     for scene_idx, scene in enumerate(scenes):
         sid = str(scene.get("id", "unknown"))
@@ -450,7 +482,7 @@ def evaluate_factory(manifest_path: Path, scene_dir: Path, fmt_override: str | N
         else:
             code = raw_code
 
-        json_metrics = _analyze_json_scene(code, sid, scene_idx) if src_path.suffix.lower() == ".json" else None
+        json_metrics = _analyze_json_scene(code, sid, scene_idx, world) if src_path.suffix.lower() == ".json" else None
         is_card = False
 
         if json_metrics is not None:
