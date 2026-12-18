@@ -158,8 +158,6 @@ The director is biased toward their own script. Before handoff, switch fully int
 
 ## Consolidated Domain Guides (Read On Demand)
 - `modules/direction-qa/hooks-and-scripts.md`
-- `modules/direction-qa/storyboards-and-camera.md`
-- `modules/direction-qa/qa-gates-and-antislop.md`
 - `modules/viral/VIRAL.md`
 
 ## CLI Lookup

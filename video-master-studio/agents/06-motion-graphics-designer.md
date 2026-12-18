@@ -41,7 +41,6 @@ Moved: canonical content is in ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/
 ## Consolidated Domain Guides (Read On Demand)
 - [`modules/viral/VIRAL.md`](../modules/viral/VIRAL.md) — viral rules, retention benchmarks (mandatory)
 - [`modules/motion-graphics/hyperframes-gsap.md`](../modules/motion-graphics/hyperframes-gsap.md)
-- [`modules/motion-graphics/kinetic-type-and-ui.md`](../modules/motion-graphics/kinetic-type-and-ui.md)
 - [`modules/motion-graphics/PLAYBOOK.md`](../modules/motion-graphics/PLAYBOOK.md)
 - [`modules/motion-graphics/remotion-patterns.md`](../modules/motion-graphics/remotion-patterns.md)
 - [`templates/motion-graphics/TEMPLATES.md`](../templates/motion-graphics/TEMPLATES.md)

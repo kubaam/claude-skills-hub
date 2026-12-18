@@ -51,11 +51,9 @@
 ## 9 Consolidated Domain Modules (`modules/` & `templates/`)
 | Domain | Raw Mined | Merged Guides | Curated Templates | Playbook |
 |---|---:|---:|---:|---|
-| `2d-animation` | 966 | 4 | 12 | [`PLAYBOOK.md`](modules/2d-animation/PLAYBOOK.md) |
 | `3d-blender` | 992 | 4 | 12 | [`PLAYBOOK.md`](modules/3d-blender/PLAYBOOK.md) |
 | `3d-threejs` | 1553 | 3 | 12 | [`PLAYBOOK.md`](modules/3d-threejs/PLAYBOOK.md) |
 | `motion-graphics` | 2158 | 3 | 12 | [`PLAYBOOK.md`](modules/motion-graphics/PLAYBOOK.md) |
-| `explainers` | 1225 | 3 | 12 | [`PLAYBOOK.md`](modules/explainers/PLAYBOOK.md) |
 | `editing-ffmpeg` | 896 | 3 | 12 | [`PLAYBOOK.md`](modules/editing-ffmpeg/PLAYBOOK.md) |
 | `audio-sound` | 311 | 3 | 12 | [`PLAYBOOK.md`](modules/audio-sound/PLAYBOOK.md) |
 | `direction-qa` | 1711 | 3 | 12 | [`PLAYBOOK.md`](modules/direction-qa/PLAYBOOK.md) |

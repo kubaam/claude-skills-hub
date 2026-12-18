@@ -62,11 +62,9 @@ All gate results are appended to `gate_log.md` as `<UTC time> <agent> <gate> att
 - [`PREFLIGHT.md`](PREFLIGHT.md) — 5-stage binary always-good-results checklist (G1-G8) with a remediation per item + emergency fixes
 
 ## 9 Domain Playbooks (`modules/`)
-- [`modules/2d-animation/PLAYBOOK.md`](modules/2d-animation/PLAYBOOK.md) — 2D Animation (Stickman, Bean-Head Cartoon, Hand-Drawn, Pixel, Stop-Motion) (4 guides, 12 templates)
 - [`modules/3d-blender/PLAYBOOK.md`](modules/3d-blender/PLAYBOOK.md) — 3D Blender Headless (bpy 4.x/5.x, Claymation, Grease Pencil, Rigging, Lightmaps) (4 guides, 12 templates)
 - [`modules/3d-threejs/PLAYBOOK.md`](modules/3d-threejs/PLAYBOOK.md) — 3D Three.js / R3F / WebGL / GLSL (2D-in-3D Toon, Normal+Depth Ink, Shaders) (3 guides, 12 templates)
 - [`modules/motion-graphics/PLAYBOOK.md`](modules/motion-graphics/PLAYBOOK.md) — Motion Graphics (HyperFrames HTML/GSAP, Remotion TSX, Kinetic Type, Lottie) (3 guides, 12 templates)
-- [`modules/explainers/PLAYBOOK.md`](modules/explainers/PLAYBOOK.md) — Explainers & Maps (ManimCE, Vox Paper-Collage, Kurzgesagt, Mapcast, Whiteboard, Blueprint) (3 guides, 12 templates)
 - [`modules/editing-ffmpeg/PLAYBOOK.md`](modules/editing-ffmpeg/PLAYBOOK.md) — Editing, FFmpeg & Captions (Silence Cut, Beat Sync, Safe-Zone ASS Captions, Conformance) (3 guides, 12 templates)
 - [`modules/audio-sound/PLAYBOOK.md`](modules/audio-sound/PLAYBOOK.md) — Audio, Voice & Mastering (Alignment, Procedural SFX, -14 LUFS / -1.0 dBTP Mastering) (3 guides, 12 templates)
 - [`modules/direction-qa/PLAYBOOK.md`](modules/direction-qa/PLAYBOOK.md) — Direction, Storyboard, Script & QA (Hook Gate, Shot Ladder, Anti-Flicker, 7-Axis Critic) (3 guides, 12 templates)
