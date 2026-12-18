@@ -1,6 +1,6 @@
 ---
 name: ship-it
-description: "The one build-to-ship playbook: clarify, plan, TDD, debug, verify, review + security, commit/deploy; mission-critical mode adds recon, fuzzing, hardening and canary. Use when a feature, app or fix must be finished and tested, not for one-line edits."
+description: "Use when a feature, app or fix must be finished and tested: clarify, plan, TDD, debug, review, security, commit, deploy. Not for one-line edits."
 ---
 
 # ship-it

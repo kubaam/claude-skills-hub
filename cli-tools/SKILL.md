@@ -1,6 +1,6 @@
 ---
 name: cli-tools
-description: Use for picking the right installed CLI program for a job (video/audio, downloads, docs conversion, images/metadata, structural code search/rewrite, diffs, data/SQL, YAML/JSON, HTTP, benchmarks, lint, secret scan, archives) instead of writing ad-hoc scripts. Claude Code and Antigravity.
+description: "Use for picking the right installed CLI (media, docs, images, code search/rewrite, diffs, data, HTTP, lint, secrets, archives) instead of an ad-hoc script."
 ---
 
 # CLI tools: one program per job

@@ -1,6 +1,6 @@
 ---
 name: block-pipeline
-description: Use for any multi-step change (rename + migration, audit + UI fix, refactors, features with 2+ parts). Coordinates block tracking and commits in .claude/blocks.md so state survives auto-compact; a Stop hook continues to the next pending block automatically. Use specialized subagents, MCP connectors, and CLI tools inside blocks whenever they fit.
+description: "Use for any multi-step change (refactor, migration, 2+ part feature): tracks blocks in .claude/blocks.md, one test and commit per block, a Stop hook continues to the next."
 ---
 
 # Block pipeline

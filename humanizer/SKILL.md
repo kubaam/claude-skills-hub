@@ -1,6 +1,6 @@
 ---
 name: humanizer
-description: Use when writing or rewriting prose (articles, posts, emails, descriptions) for natural human style: varied rhythm, clear wording, no AI filler or clichés, plus automatic style/false-positive readability check. CZ + EN.
+description: "Use when writing or rewriting prose (articles, posts, emails) in CZ or EN: natural rhythm, clear wording, no AI filler, plus a readability check."
 ---
 
 YT factory use: see ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/anti-slop/SKILL.md (CZ/EN narration: ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/cz-en-style/SKILL.md)
