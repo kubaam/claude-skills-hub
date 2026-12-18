@@ -85,6 +85,10 @@ CUT_PATTERNS = (
     r"<Cam\b",
     r"\bwordAt\s*\(",
     r"\b(?:cam|zoom|at)\s*:",
+    r"\bE\.camera\s*\(",
+    r"\bE\.assemble\s*\(",
+    r"\bE\.label\s*\(",
+    r"\bE\.outline\s*\(",
 )
 
 PROP_PATTERNS = (
@@ -159,6 +163,8 @@ MOTION_PATTERNS = (
     r"\buseCurrentFrame\s*\(",
     r"\bcamera\b",
     r"\bwordAt\s*\(",
+    r"\bE\.(?:assemble|grow|fade|camera|part)\s*\(",
+    r"\b\.do\s*\(",
     r"\b(?:lerp|eo|eio|seg|draw)\s*\(",
 )
 
@@ -393,14 +399,16 @@ def _aggregate_sibling_code(scene_dir: Path) -> str:
 
 
 def _load_local_imports(code: str, scene_dir: Path) -> str:
-    """Include local sibling helper modules imported by a scene (e.g. `_harbor.py` in wdk, `common.py` in cs)."""
+    """Include local sibling/subpackage helper modules imported by a scene (e.g. `_harbor.py` in wdk,
+    `common.py` in cs, `lib.episode` in junk-build)."""
     parts: list[str] = []
     seen: set[str] = set()
-    for mod in re.findall(r"^\s*(?:from|import)\s+([A-Za-z_][A-Za-z0-9_]*)\b", code, re.MULTILINE):
+    for mod in re.findall(r"^\s*(?:from|import)\s+([A-Za-z_][A-Za-z0-9_.]*)\b", code, re.MULTILINE):
         if mod in seen:
             continue
         seen.add(mod)
-        helper = scene_dir / f"{mod}.py"
+        rel_parts = mod.split(".")
+        helper = scene_dir.joinpath(*rel_parts[:-1], f"{rel_parts[-1]}.py")
         if helper.is_file():
             parts.append(helper.read_text(encoding="utf-8", errors="ignore"))
     return "\n".join(parts)
@@ -490,12 +498,15 @@ def evaluate_factory(manifest_path: Path, scene_dir: Path, fmt_override: str | N
             effective_cuts = internal_cuts
             min_props = 1 if is_card else default_min_props
         else:
-            internal_cuts = _count_pattern_hits(code, CUT_PATTERNS)
-            effective_cuts = max(1, internal_cuts)
             helper_code = _load_local_imports(code, scene_dir) if src_path.suffix.lower() == ".py" else ""
-            prop_hits = _count_pattern_hits(code + ("\n" + helper_code if helper_code else ""), PROP_PATTERNS)
-            actor_count = _count_actor_mentions(code)
-            motion_hits = _count_pattern_hits(code, MOTION_PATTERNS)
+            # Thin wrapper scenes that delegate to a shared episode module (e.g. junk-build `from lib.episode import build`)
+            # carry their camera, props, and motion in the imported module.
+            combined_code = code + ("\n" + helper_code if helper_code else "")
+            internal_cuts = _count_pattern_hits(combined_code, CUT_PATTERNS)
+            effective_cuts = max(1, internal_cuts)
+            prop_hits = _count_pattern_hits(combined_code, PROP_PATTERNS)
+            actor_count = _count_actor_mentions(combined_code)
+            motion_hits = _count_pattern_hits(combined_code, MOTION_PATTERNS)
             min_props = default_min_props
 
         total_cuts += 1 if shared_txt_mode else effective_cuts
