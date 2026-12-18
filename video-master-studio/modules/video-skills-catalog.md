@@ -45,7 +45,7 @@ Chinese-market or talking-head editing tools that do not fit faceless channels.
 
 | Repo | Stars | Grade | Technique | Ours |
 |---|---:|---|---|---|
-| heygen-com/hyperframes | 96.1k | SAFE | HTML + GSAP pages rendered to MP4 | `modules/hyperframes*`, factory `hyperframes` |
+| heygen-com/hyperframes | 96.1k | SAFE | HTML + GSAP pages rendered to MP4 | `modules/hyperframes-*`, factory `hyperframes` |
 | OpenMontageInc/OpenMontage | 85.7k | CAUTION | 12 pipelines, 700+ production-knowledge files | `kit:openmontage` (review scripts before use) |
 | hypit-ai/hypit | 32.5k | SAFE | clone a viral video's structure, mass variants | `kit:hypit`; face swap part NOT ALLOWED HERE |
 | nexu-io/openmotion | 18.8k | SAFE | reference video to editable motion graphics | `kit:openmotion` |
@@ -144,7 +144,7 @@ faceless channels. `modules/heygen` and `modules/avatar-video` stay reference on
 
 | Repo | Stars | Grade | Technique | Ours |
 |---|---:|---|---|---|
-| diffusionstudio/lottie | 5.9k | SAFE | production Lottie animations | `kit:lottie-skill`, `modules/lottie-bodymovin` |
+| diffusionstudio/lottie | 5.9k | SAFE | production Lottie animations | `kit:lottie-skill` |
 | alexgreensh/anidoodle | 2.7k | SAFE | deterministic code art and scored films | `kit:anidoodle` |
 | pyang5166/gbro-collage-broll | 2.1k | SAFE | halftone paper-collage B-roll | `kit:gbro-collage-broll`; Gemini Omni step uses existing subscription only |
 | deenukhan/animation-styles | 344 | SAFE | 39 styles of one 5 s film | `kit:animation-styles` |

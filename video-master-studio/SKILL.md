@@ -110,7 +110,7 @@ This skill works identically in **Claude Code, Antigravity, Codex, Cursor, Winds
 | **Talking-Head / Reel Edit / Silence Cut / Captions / Beat-Sync** | Python + FFmpeg + HyperFrames / Remotion overlays | §2, §7G, §9, §10, §17 |
 | **AI-Hybrid Diorama / Flow / Veo 3.1 / Seedance 2.0–2.5** | Google Flow / Nano Banana / Veo / Seedance + FFmpeg | §2, §4, §9, §10, §11, §16 |
 | **Hook Audit / Packaging / Titles / Thumbnails / Retention** | `modules/creator-pipeline/SKILL.md` + `modules/yt-*` + Viral Engine | §4, §16, §17, §18 |
-| **Copywriting / Anti-Slop Humanizer / Motion Doctrine / Ads** | `modules/writing-video/SKILL.md` (`modules/humanizer`, `modules/copywriting`, `modules/seam-craft`, `modules/cut-the-curve`, `modules/motion-doctrine`) | §2.11, §4 |
+| **Copywriting / Anti-Slop Humanizer / Motion Doctrine / Ads** | `modules/writing-video/SKILL.md` (`modules/humanizer`, `modules/copywriting`, `modules/cut-the-curve`, `modules/motion-doctrine`) | §2.11, §4 |
 | **Viral Short (Algorithm Optimized)** | Any engine + Viral Engine overlay | §4, §16, §17, §18 |
 
 ### 1.2 The 75-Channel Viral & Authenticity Matrix (`modules/viral/CHANNEL_BENCHMARKS_75.md` + `AUTHENTICITY.md`)

@@ -40,7 +40,7 @@ Shared tree: `~/.claude/skills` (Claude Code) = `~/.gemini/config/skills` (junct
 | Codebase/diff/research | `research-understanding` |
 | Large repo/graphify-out | `graphify` |
 | PDF/Office/HTML/audio | `research-understanding`→`markitdown` |
-| Video series/Remotion/Blender/3D | `video-master-studio` (`modules/code-video-series`, `modules/remotion`, `engines/*`) |
+| Video series/Remotion/Blender/3D | `video-master-studio` (`modules/remotion`, `engines/*`) |
 | Social content read | `research-understanding` (`modules/agent-reach`) |
 | Gemini API | `gemini` |
 | Cross-app bridge / handoff / peer review | `agy-toolkit` (`modules/agy-bridge`) + `agy-bridge` MCP |
