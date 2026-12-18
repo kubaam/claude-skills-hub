@@ -52,7 +52,7 @@ Current root layers are README.md, .claude/skills/, wiki/, description/, archive
 scripts/ and .github/workflows/. Individual skill installation may omit the rest.
 Check available files and use verified upstream sources when a local layer is absent.
 A corresponding wiki page is not guaranteed for every skill. Check
-[the catalog](../../../../wiki/index.md) or the directory before constructing a path.
+[the catalog](../../../wiki/index.md) or the directory before constructing a path.
 
 ## Produce a Useful Selection
 
@@ -105,13 +105,13 @@ are retained here so source lookup does not depend on loading another skill.
 
 ### 0. Compiled Wiki
 
-Start with [wiki/index.md](../../../../wiki/index.md) for topical synthesis and
-cross-project connections. [Wiki schema](../../../../wiki/AGENTS.md) describes its
+Start with [wiki/index.md](../../../wiki/index.md) for topical synthesis and
+cross-project connections. [Wiki schema](../../../wiki/AGENTS.md) describes its
 structure. Generated wiki pages are discovery aids; follow their original
 citations before adopting technical claims.
 
 Raw catalog: [wiki/index.md](https://raw.githubusercontent.com/gmh5225/awesome-game-security/refs/heads/main/wiki/index.md).
-For this domain, read [wiki/overviews/overview.md](../../../../wiki/overviews/overview.md).
+For this domain, read [wiki/overviews/overview.md](../../../wiki/overviews/overview.md).
 Raw URL: [overview overview](https://raw.githubusercontent.com/gmh5225/awesome-game-security/refs/heads/main/wiki/overviews/overview.md).
 
 A direct project question can start with its README entry or description below;

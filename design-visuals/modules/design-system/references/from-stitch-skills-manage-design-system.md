@@ -113,7 +113,7 @@ See [examples/metadata.json](examples/metadata.json) for the format.
 
 ## Schema Reference
 
-See [reference/tool-schema.md](reference/tool-schema.md) for the full
+See [reference/tool-schema.md](from-stitch-skills-manage-design-system/reference/tool-schema.md) for the full
 `designSystem` object schema with all available options.
 
 ## 💡 Best Practices

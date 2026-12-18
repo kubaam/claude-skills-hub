@@ -155,9 +155,9 @@ MongoDB     - BSON documents with specific header
 +--------+--------+--------+--------+
 ```
 
-Before binary protocol or encryption analysis, read [parsers, structure identification, and TLS techniques](references/binary-encryption-analysis.md).
+Before binary protocol or encryption analysis, read [parsers, structure identification, and TLS techniques](from-wshobson-agents-protocol-reverse-engineering/references/binary-encryption-analysis.md).
 
-Before documenting a protocol or writing a dissector, read [the specification template and Lua example](references/protocol-documentation.md).
+Before documenting a protocol or writing a dissector, read [the specification template and Lua example](from-wshobson-agents-protocol-reverse-engineering/references/protocol-documentation.md).
 
 ## Active Testing
 

@@ -61,7 +61,7 @@ pwsh -NoProfile -File ~/.claude/skills/auto-router/scripts/build-index.ps1
 | `humanizer` | 2 | Rewrite prose without AI tells (CZ + EN) |
 | `auto-router`, `block-pipeline`, `delegate`, `graphify`, `secure-release`, `ship-it`, `task-observer`, `token-stack`, `game-modding-engine`, `unity-csharp-scripting` | — | Playbooks and single-purpose skills |
 
-Full list: [`INDEX.md`](INDEX.md). Each hub's `MODULES.md` names every module and where it came from.
+Full list: [`INDEX.md`](auto-router/INDEX.md). Each hub's `MODULES.md` names every module and where it came from.
 
 ## How a hub works
 
