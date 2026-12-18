@@ -122,7 +122,7 @@ Mostly for real footage and talking heads. We are faceless, so this has low prio
 ## Avatars (10)
 
 All are presenter/lip-sync tools (HeyGen, MiniMax H3, cloud avatars): **NOT ALLOWED HERE** and off-format for
-faceless channels. `modules/heygen` and `modules/avatar-video` stay reference only.
+faceless channels. `modules/avatar-video` stay reference only.
 
 ## Stories & animation (41)
 

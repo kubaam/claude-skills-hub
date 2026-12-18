@@ -52,15 +52,15 @@ Always use [prompt-optimizer.md](references/prompt-optimizer.md) guidelines to s
 **Without MCP tools (direct API):**
 1. Write an optimized prompt using [prompt-optimizer.md](references/prompt-optimizer.md) → [visual-styles.md](references/visual-styles.md)
 2. `POST /v1/video_agent/generate` — see [video-agent.md](references/video-agent.md)
-3. `GET /v2/videos/<id>` — see [video-status.md](references/video-status.md)
+3. `GET /v2/videos/<id>` — see [video-status.md](../avatar-video/references/video-status.md)
 
 ## Quick Reference
 
 | Task | MCP Tool | Read |
 |------|----------|------|
 | Generate video from prompt | `mcp__heygen__generate_video_agent` | [prompt-optimizer.md](references/prompt-optimizer.md) → [visual-styles.md](references/visual-styles.md) → [video-agent.md](references/video-agent.md) |
-| Check video status / get download URL | `mcp__heygen__get_video` | [video-status.md](references/video-status.md) |
-| Upload reference files for prompt | — | [assets.md](references/assets.md) |
+| Check video status / get download URL | `mcp__heygen__get_video` | [video-status.md](../avatar-video/references/video-status.md) |
+| Upload reference files for prompt | — | [assets.md](../avatar-video/references/assets.md) |
 
 ## When to Use This Skill vs Avatar Video
 
@@ -85,11 +85,11 @@ If the user needs **precise control** over specific avatars, exact scripts, per-
 - [references/video-agent.md](references/video-agent.md) - Video Agent API endpoint details
 
 ### Foundation
-- [references/video-status.md](references/video-status.md) - Polling patterns and download URLs
-- [references/webhooks.md](references/webhooks.md) - Webhook endpoints and events
-- [references/assets.md](references/assets.md) - Uploading images, videos, audio as references
-- [references/dimensions.md](references/dimensions.md) - Resolution and aspect ratios
-- [references/quota.md](references/quota.md) - Credit system and usage limits
+- [references/video-status.md](../avatar-video/references/video-status.md) - Polling patterns and download URLs
+- [references/webhooks.md](../avatar-video/references/webhooks.md) - Webhook endpoints and events
+- [references/assets.md](../avatar-video/references/assets.md) - Uploading images, videos, audio as references
+- [references/dimensions.md](../avatar-video/references/dimensions.md) - Resolution and aspect ratios
+- [references/quota.md](../avatar-video/references/quota.md) - Credit system and usage limits
 
 ## Best Practices
 

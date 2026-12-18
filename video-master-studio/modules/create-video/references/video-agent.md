@@ -290,7 +290,7 @@ Video Agent returns a `video_id` - use the standard status endpoint to check pro
 const videoUrl = await waitForVideo(videoId);
 ```
 
-See [video-status.md](video-status.md) for polling implementation.
+See [video-status.md](../../avatar-video/references/video-status.md) for polling implementation.
 
 ## Comparison: Video Agent vs Standard API
 
