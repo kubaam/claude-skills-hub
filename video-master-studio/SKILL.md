@@ -69,6 +69,7 @@ skill (`~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/<name>/SKILL.md`
 | explainers, 2D styles | `explainer`, `film-styles` |
 | Remotion | `remotion`; HyperFrames: `hyperframes`; three.js: `threejs`; Manim: `fmt-manim-explainer` |
 | Blender production, assets, anim QC | `blender-3d`; rigs: `fmt-stickman-short` |
+| `bpy` technique reference (rigging, materials, lighting, sim, export, asset QA; Blender 5.2/5.3). Factory rules above win | `modules/blender-*` (start: `modules/blender-core`) |
 
 VMS keeps: engines, `studio.py`, `bespoke_blender_lib.py`, `query_skill.py`, `finish_render.py`, `PREFLIGHT.md`
 (G1-G8), scripts indexed in `MANIFEST.json`, and non-project content (ads, blog, marketing, paid-API generators).

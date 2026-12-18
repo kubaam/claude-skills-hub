@@ -22,6 +22,8 @@ One best module per job. Read `modules/<module>/SKILL.md`. Use alternates only w
 | Debug a bug | `diagnosing-bugs` | debugging-and-error-recovery; deep: dev-workflows/modules/trace/systematic-debugging |
 | Done? prove it | `verification-before-completion` | verification-loop |
 | Code review | `code-review` | requesting/receiving-code-review, code-review-and-quality, ponytail-review |
+| What else a change could break | `blast-radius` | change-impact |
+| Report a benchmark or speedup | `benchmark-checklist` | benchmark-methodology |
 | Architecture / design | `improve-codebase-architecture` | codebase-design, domain-modeling, api-and-interface-design |
 | Security | `security-and-hardening` | security-review |
 | Performance | `performance-optimization` | benchmark-methodology |

@@ -11,3 +11,6 @@ __pycache__/
 .env.*
 trader/
 
+
+# third-party brand marks used as local reference, not redistributed
+design-visuals/modules/logo-design/assets/library/*.svg

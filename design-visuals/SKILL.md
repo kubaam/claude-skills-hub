@@ -12,6 +12,8 @@ YT factory use: see ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/pack
 | Job | Best pick | Alternates |
 |---|---|---|
 | Build/polish UI (non-generic) | `impeccable` | design-taste-frontend, frontend-design |
+| Audit/fix AI-looking UI, web and mobile | `unslop-anything` | impeccable |
+| Logo or brand mark design | `logo-design` | brand |
 | Design knowledge / styles / palettes | `ui-ux-pro-max` | design, ui-styling |
 | Design system / brand | `design-system` | brand, banner-design |
 | Architecture / idea diagram (live) | `archify` | archify-review, archify-tuning |
