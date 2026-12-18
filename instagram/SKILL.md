@@ -5,6 +5,8 @@ description: "Use for Instagram reels, carousels, stories, captions, DMs, commen
 
 # instagram: Reels, Carousels, Stories, Captions, DMs, Profile, Viral Outliers
 
+Names below are module folders: open `modules/<name>/SKILL.md`, or `modules/<name>/GUIDE.md` when it has no `SKILL.md`. Families (start here): `ig`.
+
 Reels, carousels, stories, captions, DMs, comments, profile audit, weekly plan, viral outliers, repurposing. Auto-execute `modules/<module>/SKILL.md`, never slash commands. Every draft filtered through `ig-human` before delivery.
 
 ## 1. Meta Algorithm

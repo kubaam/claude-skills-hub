@@ -11,7 +11,7 @@ Runs a coding goal from request to verified commit. Each step names the module t
 
 ## 0. Size the task
 
-- One file, obvious change -> skip to step 3 with `big-projects/modules/surgical-patch`.
+- One file, obvious change -> skip to step 3 with `engineering-discipline/modules/ponytail`.
 - Multi-file or unclear -> full chain.
 
 ## 1. Clarify (only if requirements are genuinely ambiguous)
@@ -20,7 +20,7 @@ Runs a coding goal from request to verified commit. Each step names the module t
 
 ## 2. Plan
 
-- `engineering-discipline/modules/writing-plans`: steps, touched files, risks, verification commands. Product-scale work -> `big-projects/modules/autoplan`.
+- `engineering-discipline/modules/writing-plans`: steps, touched files, risks, verification commands. Product-scale work -> `engineering-discipline/modules/planning`.
 - Read existing code paths before planning; never plan against guessed APIs.
 
 ## 3. Implement test-first

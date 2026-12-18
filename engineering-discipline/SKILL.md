@@ -1,9 +1,11 @@
 ---
 name: engineering-discipline
-description: "Senior coding process: minimal diffs, plan, TDD, debugging, verification, review, architecture, security, performance. Use for any feature, refactor, bugfix or review."
+description: "Use for coding discipline and delivery: minimal diffs, planning, PRD, architecture, TDD, debugging, review, security, performance, git/CI and language patterns."
 ---
 
 # engineering-discipline
+
+Names below are module folders: open `modules/<name>/SKILL.md`, or `modules/<name>/GUIDE.md` when it has no `SKILL.md`. Families (start here): `agents`, `app-platforms`, `architecture`, `business-research`, `data-search`, `debugging`, `delivery`, `docs-skills`, `kiro`, `ml-llm`, `native-langs`, `planning`, `ponytail`, `pptx`, `python`, `review`, `security-payments`, `testing`, `tlc`, `web-js`.
 
 One best module per job. Read `modules/<module>/SKILL.md`. Use alternates only when the best pick does not fit.
 

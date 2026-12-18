@@ -250,7 +250,7 @@ Implementation: `scripts/generate_hero.py`. Always writes `hero-credit.txt` next
 ## Iteration Loop
 
 Step 7 of the canonical sequence drives the retry loop. The orchestrator
-(`~/.claude/skills/writing-video/modules/blog/SKILL.md`) holds the counter, and `--repair-attempt` on
+(`~/.claude/skills/writing-video/modules/blog/GUIDE.md`) holds the counter, and `--repair-attempt` on
 `blog_preflight.py` enforces the cap of 3. Sub-skills never loop themselves;
 that would risk infinite loops if two sub-skills disagree.
 

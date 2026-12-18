@@ -28,7 +28,7 @@ def words(prefix: str) -> str:
 def main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
-        limits = {"max_skills": 3, "max_hubs": 1, "max_hub_description": 50, "max_added_kb": 8}
+        limits = {"max_skills": 3, "max_listed": 3, "max_hubs": 1, "max_hub_description": 50, "max_added_kb": 8}
         (root / "auto-router").mkdir()
         (root / "auto-router" / "budget.json").write_text(json.dumps(limits), encoding="utf-8")
         write(root, "hub/SKILL.md", "Use for hub.", words("hub"))
@@ -54,6 +54,12 @@ def main() -> None:
         errors = check(root, "HEAD")
         for expected in ("2 hubs", "description 60 chars", "pointer stub", "KB >"):
             assert any(expected in e for e in errors), (expected, errors)
+        guide = root / "hub" / "modules" / "d" / "GUIDE.md"
+        guide.parent.mkdir(parents=True)
+        guide.write_text("---\nname: d\n---\n" + words("beta"), encoding="utf-8")
+        git(root, "add", "-A")
+        errors = check(root, "HEAD")
+        assert any("d/GUIDE.md" in e and "same as" in e for e in errors), errors
     print("check_budget: all assertions passed")
 
 

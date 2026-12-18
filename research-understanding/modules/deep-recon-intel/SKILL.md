@@ -17,14 +17,14 @@ Zero-hallucination fact verification, live web intelligence, forensic codebase a
 ## Five-Phase Reconnaissance Pipeline
 
 **Phase 1: Attack Surface Discovery & Topology Mapping**
-- Chained modules: `big-projects/modules/bmad-deep-recon`, `research-understanding/modules/understand`, `big-projects/modules/investigate-first`
+- Chained modules: `research-understanding/modules/understand`
 - Catalog repo structure, entry points, config profiles, environment schemas
 - Map dependency trees: npm, pip, cargo, nuget, maven; lockfiles
 - Extract exposed interfaces: REST, GraphQL, gRPC, CLI, IPC
 - Identify auth gates, session handlers, authz boundaries
 
 **Phase 2: Live Network & Real-Time Intelligence**
-- Chained modules: `big-projects/modules/browse`, `big-projects/modules/scrape`, `agent-reach`, `research-understanding/modules/last30days`
+- Chained modules: `agent-reach`, `research-understanding/modules/last30days`
 - Real-time web crawl: current docs, release notes, deprecations
 - Query vulnerability registries: NVD, GitHub Security Advisories for discovered deps/versions
 - Search technical discussions: GitHub Issues, PR threads, forums for known unpatched defects

@@ -222,7 +222,7 @@ def cmd_doctor(_: argparse.Namespace) -> int:
         ("video-master-studio", STUDIO_ROOT / "SKILL.md"),
         ("engine claude-animator", STUDIO_ROOT / "engines" / "claude-animator" / "SKILL.md"),
         ("engine ultra-hybrid-shorts", STUDIO_ROOT / "engines" / "ultra-hybrid-shorts" / "SKILL.md"),
-        ("module video-studio", STUDIO_ROOT / "modules" / "video-studio" / "SKILL.md"),
+        ("module video-studio", STUDIO_ROOT / "modules" / "video-studio" / "GUIDE.md"),
     ):
         checks.append((label, p.is_file(), str(p)))
     lib = Path.home() / ".claude" / "animator-lib"

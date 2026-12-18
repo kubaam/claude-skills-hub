@@ -21,7 +21,7 @@ Shared tree: `~/.claude/skills` (Claude Code) = `~/.gemini/config/skills` (junct
 |---|---|
 | Feature/refactor/bug/review | `engineering-discipline` (+`ship-it` if end-to-end) |
 | Bug/test/crash/deploy/QA | `dev-workflows` |
-| PRD/arch/epics/ship/retro | `big-projects` |
+| PRD/arch/epics/ship/retro | `engineering-discipline` (`planning`) |
 | Native/debugger/SIMD/Win32/CI | `systems-engineering` |
 | Anti-cheat/RE/kernel/exploit | `game-security` |
 | BeamNG/JBeam | `game-modding-engine` (+`kinetic-modding`) |

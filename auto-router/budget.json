@@ -1,6 +1,7 @@
 {
- "max_skills": 949,
- "max_hubs": 25,
+ "max_skills": 885,
+ "max_listed": 186,
+ "max_hubs": 24,
  "max_hub_description": 200,
  "max_added_kb": 2048
 }
