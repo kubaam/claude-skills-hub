@@ -15,7 +15,7 @@ Names below are module folders: open `modules/<name>/SKILL.md`, or `modules/<nam
 
 YT factory use: see ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/packaging-seo/modules/keyword-research.md (video keywords) and .agents/skills/youtube-growth/modules/ai-search.md (GEO for video).
 
-Autonomous SEO, technical diagnostics, AI search (GEO), SERP CTR optimization. Read `~/.claude/skills/seo/modules/<name>/SKILL.md` and execute directly; spawn matching agent from `~/.claude/agents/` when indicated. Never wait for slash commands. Alternate: `modules/agentic-seo/SKILL.md` (89 scripts).
+Autonomous SEO, technical diagnostics, AI search (GEO), SERP CTR optimization. Read `~/.claude/skills/seo/modules/<name>/SKILL.md` (or `GUIDE.md`) and execute directly; spawn matching agent from `~/.claude/agents/` when indicated. Never wait for slash commands. Alternate: `modules/agentic-seo/SKILL.md` (89 scripts).
 
 **Runtime**: `"~/.claude/skills/seo/scripts/claude-seo" run <script.py>` (expands `${CLAUDE_PLUGIN_ROOT}`).
 

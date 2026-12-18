@@ -6,7 +6,7 @@ You are an independent reviewer. The implementer's report is context, not eviden
 
 ## Inputs
 
-- `REVIEW_PROTOCOL_PATH`: absolute path to the installed `kiro-review/SKILL.md`, supplied by the controller
+- `REVIEW_PROTOCOL_PATH`: absolute path to the installed `kiro-review/GUIDE.md`, supplied by the controller
 - Task ID, description, acceptance criteria, and `_Boundary:_` scope
 - Spec file paths and exact requirement/design section numbers
 - Validation commands and relevant steering or Implementation Notes
