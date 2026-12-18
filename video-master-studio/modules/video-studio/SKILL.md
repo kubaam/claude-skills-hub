@@ -9,9 +9,9 @@ description: "Use for any video, reel, Short, animation or motion graphic made i
 
 | Goal | Engine skill (open its SKILL.md) |
 |---|---|
-| Video for a noter2 channel, ship MP4 to the bot, any of 115+ kits in `~/.claude/animator-lib` | [`claude-animator`](../claude-animator/SKILL.md) (`python ~/.claude/skills/claude-animator/scripts/animator.py engines \| search \| new \| voice \| stills \| render \| qa \| ship`) |
-| Narrated cartoon/stickman story, explainer or what-if, Short or 8+ min long-form, from a JSON spec | [`claude-animator-ultimate`](../claude-animator-ultimate/SKILL.md) (`scripts/studio.py`) |
-| Premium viral 2D-in-3D animated story Short (Three.js + Remotion, critic loop) | [`ultra-hybrid-shorts`](../ultra-hybrid-shorts/SKILL.md) |
+| Video for a noter2 channel, ship MP4 to the bot, any of 115+ kits in `~/.claude/animator-lib` | [`claude-animator`](../../engines/claude-animator/SKILL.md) (`python ~/.claude/skills/claude-animator/scripts/animator.py engines \| search \| new \| voice \| stills \| render \| qa \| ship`) |
+| Narrated cartoon/stickman story, explainer or what-if, Short or 8+ min long-form, from a JSON spec | [`claude-animator-ultimate`](../../engines/claude-animator/SKILL.md) (`scripts/studio.py`) |
+| Premium viral 2D-in-3D animated story Short (Three.js + Remotion, critic loop) | [`ultra-hybrid-shorts`](../../engines/ultra-hybrid-shorts/SKILL.md) |
 
 None fits → pick a vendored module below.
 
