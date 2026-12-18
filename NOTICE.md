@@ -13,7 +13,6 @@ Modules collected from other projects keep their original license. A module's ow
 - [`research-understanding`](research-understanding/MODULES.md)
 - [`seo`](seo/MODULES.md)
 - [`systems-engineering`](systems-engineering/MODULES.md)
-- [`trading`](trading/MODULES.md)
 
 Modules with their own license file:
 
@@ -323,8 +322,6 @@ Modules with their own license file:
 - `seo/modules/seo-sitemap`
 - `seo/modules/seo-technical`
 - `task-observer`
-- `trading/modules/tradingagents-astock`
-- `trading/skills/tradingagents-astock`
 - `video-master-studio/modules/ab-testing`
 - `video-master-studio/modules/ad-creative`
 - `video-master-studio/modules/ads`

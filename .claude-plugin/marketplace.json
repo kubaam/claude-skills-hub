@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "claude-skills-hub",
-  "description": "998 agent skills behind 26 hubs. Install one hub or all of them.",
+  "description": "914 agent skills behind 25 hubs. Install one hub or all of them.",
   "owner": {
     "name": "kubaam",
     "url": "https://github.com/kubaam"
@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "skills-hub-all",
-      "description": "All 26 hubs (998+ modules) with the auto-router. One install for everything.",
+      "description": "All 25 hubs (914+ modules) with the auto-router. One install for everything.",
       "source": "./",
       "strict": false,
       "skills": [
@@ -36,7 +36,6 @@
         "./systems-engineering",
         "./task-observer",
         "./token-stack",
-        "./trading",
         "./unity-csharp-scripting",
         "./video-master-studio"
       ],
@@ -295,17 +294,6 @@
       ],
       "category": "productivity",
       "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/token-stack"
-    },
-    {
-      "name": "trading",
-      "description": "Quant trading: crypto/equity execution, backtests, screeners (CANSLIM, VCP, PEAD, ORB), Monte Carlo, Kelly sizing, risk gates. Use for any market or strategy task.",
-      "source": "./trading",
-      "strict": false,
-      "skills": [
-        "./"
-      ],
-      "category": "finance",
-      "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/trading"
     },
     {
       "name": "unity-csharp-scripting",

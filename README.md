@@ -1,10 +1,10 @@
 # claude-skills-hub
 
-**998 agent skills behind 26 entry points. One folder, four agents: Claude Code, Codex, Gemini CLI and Antigravity.**
+**914 agent skills behind 25 entry points. One folder, four agents: Claude Code, Codex, Gemini CLI and Antigravity.**
 
 Most skill collections dump hundreds of `SKILL.md` files into your agent. Every one of them costs context on every session, and the agent picks the wrong one half the time. This repo does it differently:
 
-- **26 hubs are listed. 998 modules are not.** A hub's `SKILL.md` is a short routing table; the agent opens `modules/<name>/SKILL.md` only when the task needs it. You pay context for 26 descriptions, not 998.
+- **25 hubs are listed. 914 modules are not.** A hub's `SKILL.md` is a short routing table; the agent opens `modules/<name>/SKILL.md` only when the task needs it. You pay context for 26 descriptions, not 914.
 - **One router.** `auto-router` maps a task to 1–3 hubs, and a generated `INDEX.md` lists every module with a one-line "use for".
 - **One tree, every agent.** `link_platforms.py` points Claude Code, Codex (`~/.agents/skills`), Gemini CLI and Antigravity at the same folder: junctions on Windows, symlinks on macOS/Linux. Edit a skill once, every agent sees it.
 
@@ -19,7 +19,7 @@ Every hub is its own plugin; `skills-hub-all` installs all of them.
 /plugin install skills-hub-all@claude-skills-hub
 ```
 
-Or pick hubs: `/plugin install engineering-discipline@claude-skills-hub`, `/plugin install trading@claude-skills-hub`, … (plugin name = hub name in the table below).
+Or pick hubs: `/plugin install engineering-discipline@claude-skills-hub`, `/plugin install video-master-studio@claude-skills-hub`, … (plugin name = hub name in the table below).
 
 ### As one shared folder (Claude Code, Codex, Gemini CLI, Antigravity)
 
@@ -47,7 +47,6 @@ pwsh -NoProfile -File ~/.claude/skills/auto-router/scripts/build-index.ps1
 | `engineering-discipline` | 345 | Minimal diffs, TDD, debugging, review, architecture, security, performance |
 | `video-master-studio` | 217 + 3 engines | Video and animation: Blender, Three.js, Remotion, Manim, FFmpeg; YouTube hooks, retention, packaging |
 | `big-projects` | 113 | PRD, architecture, epics, QA, ship, retro; autonomous loops (Ralph, autoresearch) |
-| `trading` | 91 | Backtests, screeners (CANSLIM, VCP, PEAD, ORB), Monte Carlo, Kelly sizing, risk gates |
 | `design-visuals` | 51 | Web UI, design systems, brand, diagrams, slide decks |
 | `dev-workflows` | 45 | Scaffold, deploy, webhooks/APIs/MCP, incidents, Playwright QA, Streamlit |
 | `seo` | 33 | Technical SEO, Core Web Vitals, schema, GEO/AI citability, backlinks |

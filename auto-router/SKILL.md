@@ -28,7 +28,6 @@ Shared tree: `~/.claude/skills` (Claude Code) = `~/.gemini/config/skills` (junct
 | Vehicle thermo/powertrain | `kinetic-modding` |
 | Web intel/recon/forensics | `research-understanding` (`modules/deep-recon-intel`) |
 | Spec→prod autonomous | `omni-auto` |
-| Stocks/crypto/backtest | `trading` |
 | UI/design/diagram/slides | `design-visuals` |
 | Streamlit | `dev-workflows` (`modules/developing-with-streamlit`) |
 | Copy/marketing/video/ffmpeg/animation | `video-master-studio` (`modules/humanizer`, `modules/copywriting`, `engines/*`) |

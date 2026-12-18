@@ -15,8 +15,4 @@ trader/
 # third-party brand marks used as local reference, not redistributed
 design-visuals/modules/logo-design/assets/library/**/*.svg
 
-# junction to trading/modules (git would index every file twice)
-/trading/skills
 
-# local test cache
-trading/.cache/
