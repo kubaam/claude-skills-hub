@@ -19,6 +19,10 @@ One best module per job. Read `modules/<module>/SKILL.md`. Use alternates only w
 | Payments (Stripe/PayPal/PCI) | `stripe-integration` | paypal-integration, pci-compliance, billing-automation |
 | Execute a plan | `subagent-driven-development` | executing-plans, implement, incremental-implementation |
 | TDD | `test-driven-development` | tdd, tdd-workflow |
+| Security review of a diff / PR | `differential-review` | - |
+| Is this security finding real? | `fp-check` | - |
+| Property-based tests | `property-based-testing` | - |
+| AI agents in GitHub Actions | `agentic-actions-auditor` | - |
 | Debug a bug | `diagnosing-bugs` | debugging-and-error-recovery; deep: dev-workflows/modules/trace/systematic-debugging |
 | Done? prove it | `verification-before-completion` | verification-loop |
 | Code review | `code-review` | requesting/receiving-code-review, code-review-and-quality, ponytail-review |
