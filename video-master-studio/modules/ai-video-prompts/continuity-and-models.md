@@ -52,14 +52,14 @@ stereotype**: the same brief got the same display face 67–80% on repeat, 60% a
 ## 3. Differences seen on the earlier hosted API used in the original tests
 *Source: `VisualxIntelligence` | signal=14.1*
 
-All 242 sends in `templates/*/sent.json` were made on an earlier hosted Seedance API whose field names differ from Tein's (the mapping is in [tein-endpoint.md](tein-endpoint.md#names-in-sentjson)). What differed, as seen in those tests:
+All 242 sends in `templates/*/sent.json` were made on an earlier hosted Seedance API whose field names differ from Tein's (the mapping is in tein-endpoint.md (`tein-endpoint.md#names-in-sentjson`, not included)). What differed, as seen in those tests:
 
 - **The route.** It was asynchronous: `POST /queue` returned a request id and needed a `webhook_url`; `POST /status` returned `PENDING`, `IN_QUEUE`, `IN_PROGRESS`, `COMPLETED` or `FAILED`. Results were polled every 30 s up to 1,800 s. A failed job was refunded. Local files were uploaded to a temporary host right before each send, because the links lasted about 5 minutes.
 - **A draft** was `is_draft: true` with `resolution: "1080p"`; the service rendered it at 480p. A request with `resolution: "480p"` was not a draft and could not be finalized. The final was a second request with only the draft's id, and drafts expired after 7 days.
 - **The final re-renders the same take.** The 29 s film's draft and final were compared every 3 s and matched; a second draft and its 1080p upgrade matched on 7 sampled frames. The final draws the texture again, so fine detail can change: cracks in paving sat in different places, a glance direction changed in a car shot, and neon lettering read differently between 1080p and 4K. Camera, poses, timing, faces and sound carry over. Never finalize until the draft is right.
 - **4K.** The final ignored the 4K field (see [the 4K section](#4k)).
 - **Seed.** No seed parameter; the sent records say "seed: not sent (the provider picks one)". Rewriting the prompt with the exact words of a loved take produced a different take, with different faces and a cut at 12 to 13 s.
-- **Rates.** The provider's rate table of 11 Oct listed 487.3 and 292.8 credits for 1080p; the bills matched 675.4 and 406.1 ([costs.md](costs.md)).
+- **Rates.** The provider's rate table of 11 Oct listed 487.3 and 292.8 credits for 1080p; the bills matched 675.4 and 406.1 (`costs.md`).
 
 ---
 
@@ -246,7 +246,7 @@ curl -s "https://api.tein.ai/v1/pricing/models?model=seedance-2-5" \
 - `draft: true` renders a 480p draft. It cannot be combined with `priority` or `return_last_frame`.
 - Finalize a draft: `POST /v1/generate` with `{"model": "seedance-2-5", "finalize": "<draft id>"}`. The result is 1080p by default.
 - A draft can be finalized for 7 days. After that the answer is 410 `draft_expired`.
-- **4K.** Tein documents finalizing a draft at `4k`, and says some drafts cannot be finalized at 4K (finalize those at 1080p) ([tein/limits.md](tein/limits.md)). The authors did not test this on Tein, so a true 4K of an existing take is UNPROVEN on Tein. On the earlier hosted API the final ignored the 4K field and returned 1080p. Test with one 4 s draft before you rely on it. The paragraph with the test is in [seedance-notes.md](seedance-notes.md#4k).
+- **4K.** Tein documents finalizing a draft at `4k`, and says some drafts cannot be finalized at 4K (finalize those at 1080p) (`tein/limits.md`). The authors did not test this on Tein, so a true 4K of an existing take is UNPROVEN on Tein. On the earlier hosted API the final ignored the 4K field and returned 1080p. Test with one 4 s draft before you rely on it. The paragraph with the test is in seedance-notes.md (`seedance-notes.md#4k`, not included).
 - Rule from the tests: never finalize until the draft is right. A final re-renders the same generation at higher resolution, and small details change.
 
 ---
@@ -402,7 +402,7 @@ The response shape is:
 *Source: `VisualxIntelligence` | signal=6.8*
 
 - Building the 3D for the 30 s film took about 1 hour 20 minutes, with 34 minutes to the first full render, and the Seedance draft took about 3 minutes (measured on the author's run, not included).
-- A 7 s draft from a pill clip cost about 1,020 credits at 480p on the earlier hosted API used in the original tests. The rates, the per-length table and a link to Tein's prices are in [costs.md](costs.md). Read the current price at tein.ai/pricing before you send.
+- A 7 s draft from a pill clip cost about 1,020 credits at 480p on the earlier hosted API used in the original tests. The rates, the per-length table and a link to Tein's prices are in `costs.md`. Read the current price at tein.ai/pricing before you send.
 
 ---
 
@@ -776,7 +776,7 @@ Do not add workflow-only items to `model-catalog.md`. Public docs say "workflow"
 ## Seedance 2.5 notes
 *Source: `VisualxIntelligence` | signal=5.4*
 
-What the project learned about the model and the services it was sent through. Sources: Tein's docs (tein.ai/docs, read 7 Nov 2026), the video provider's own documentation pages as read on 7 Nov 2026, the receipts and result logs of the original tests (measured on the author's runs, not included), and the checks in [qa-prompt-and-video.md](qa-prompt-and-video.md). Rates and limits change. Where two sources disagree the page says so.
+What the project learned about the model and the services it was sent through. Sources: Tein's docs (tein.ai/docs, read 7 Nov 2026), the video provider's own documentation pages as read on 7 Nov 2026, the receipts and result logs of the original tests (measured on the author's runs, not included), and the checks in `qa-prompt-and-video.md`. Rates and limits change. Where two sources disagree the page says so.
 
 Nothing in this repo sends anything. A send costs credits and needs a yes for that exact request.
 
@@ -835,9 +835,9 @@ The video took two generations, both in Claude Code:
 - use the Clawd character design
 - give each lyric interesting visuals and transitions
 
-[`ANIMATION_GUIDE.md`](ANIMATION_GUIDE.md) was written by Opus to brief the subagents it ran in parallel.
+`ANIMATION_GUIDE.md` was written by Opus to brief the subagents it ran in parallel.
 
-[`STORYBOARD.md`](STORYBOARD.md) was also written by Opus after the first generation, after being instructed to use P5 brushstrokes, make each scene visually interesting, and make every scene transition into the next.
+`STORYBOARD.md` was also written by Opus after the first generation, after being instructed to use P5 brushstrokes, make each scene visually interesting, and make every scene transition into the next.
 
 ---
 

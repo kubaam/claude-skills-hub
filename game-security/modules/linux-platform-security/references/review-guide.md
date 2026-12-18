@@ -76,8 +76,8 @@ are retained here so source lookup does not depend on loading another skill.
 
 ### 0. Compiled Wiki
 
-Start with [wiki/index.md](../../../../wiki/index.md) for topical synthesis and
-cross-project connections. [Wiki schema](../../../../wiki/AGENTS.md) describes its
+Start with [wiki/index.md](../../../wiki/index.md) for topical synthesis and
+cross-project connections. [Wiki schema](../../../wiki/AGENTS.md) describes its
 structure. Generated wiki pages are discovery aids; follow their original
 citations before adopting technical claims.
 

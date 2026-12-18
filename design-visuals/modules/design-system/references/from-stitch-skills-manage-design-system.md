@@ -109,11 +109,11 @@ Use `apply_design_system` to apply a design system to existing screens.
 
 After writing `.stitch/DESIGN.md`, also create or update `.stitch/metadata.json`
 to track the `projectId`, `title`, all known screens, and design system summary.
-See [examples/metadata.json](examples/metadata.json) for the format.
+See `examples/metadata.json` for the format.
 
 ## Schema Reference
 
-See [reference/tool-schema.md](reference/tool-schema.md) for the full
+See [reference/tool-schema.md](from-stitch-skills-manage-design-system/reference/tool-schema.md) for the full
 `designSystem` object schema with all available options.
 
 ## 💡 Best Practices

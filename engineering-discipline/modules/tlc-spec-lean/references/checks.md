@@ -101,7 +101,7 @@ Proof: browser - reach the state, save `captures/admin.running.png`
 Checks that end in the same captured state name the same file. A state no capture draws gets no
 picture: its proof is a test, or `walk` when only a visit shows it. So does an existing screen the
 feature does not change, reached through the nav: the author's `**Walked:**` line names the visit.
-[SKILL.md](../SKILL.md) rule 9.
+[SKILL.md](../GUIDE.md) rule 9.
 
 ```markdown
 **C41** - The nav still opens Items (AC 2)

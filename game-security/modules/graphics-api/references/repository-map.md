@@ -17,7 +17,7 @@ The README contains:
 For repository selection, load the [graphics resource guide](repository-resources.md)
 on demand. Use shared [repository navigation](../../overview/references/repository-navigation.md)
 for local lookup, casing, missing snapshots, and current-source verification.
-The [compiled graphics overview](../../../../wiki/overviews/graphics-api.md) is a discovery
+The [compiled graphics overview](../../../wiki/overviews/graphics-api.md) is a discovery
 map; generated summaries are not independent evidence of capability or behavior.
 
 ## Data Source
@@ -29,13 +29,13 @@ are retained here so source lookup does not depend on loading another skill.
 
 ### 0. Compiled Wiki
 
-Start with [wiki/index.md](../../../../wiki/index.md) for topical synthesis and
-cross-project connections. [Wiki schema](../../../../wiki/AGENTS.md) describes its
+Start with [wiki/index.md](../../../wiki/index.md) for topical synthesis and
+cross-project connections. [Wiki schema](../../../wiki/AGENTS.md) describes its
 structure. Generated wiki pages are discovery aids; follow their original
 citations before adopting technical claims.
 
 Raw catalog: [wiki/index.md](https://raw.githubusercontent.com/gmh5225/awesome-game-security/refs/heads/main/wiki/index.md).
-For this domain, read [wiki/overviews/graphics-api.md](../../../../wiki/overviews/graphics-api.md).
+For this domain, read [wiki/overviews/graphics-api.md](../../../wiki/overviews/graphics-api.md).
 Raw URL: [graphics-api overview](https://raw.githubusercontent.com/gmh5225/awesome-game-security/refs/heads/main/wiki/overviews/graphics-api.md).
 
 A direct project question can start with its README entry or description below;

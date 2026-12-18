@@ -196,7 +196,7 @@ gives the literal shape the next person copies and the alternative rejected, wit
 that disqualified it. Scope and rules with no persisted mechanism are not doors. Identifier width,
 uniqueness, nullability over a populated table and a field a consumer binds to are doors.
 `None - <why nothing here is one-way>` is complete. A door that reaches past this feature also goes
-in `.specs/STATE.md` `## Decisions` ([SKILL.md](../SKILL.md), Decisions and lessons).
+in `.specs/STATE.md` `## Decisions` ([SKILL.md](../GUIDE.md), Decisions and lessons).
 
 # Before presenting
 

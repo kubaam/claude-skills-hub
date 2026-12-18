@@ -41,7 +41,7 @@ for local discovery layers, case-sensitive paths, missing snapshots and current
 upstream verification. Generated summaries are discovery aids, not independent
 evidence.
 
-The compiled [anti-cheat overview](../../../../wiki/overviews/anti-cheat.md)
+The compiled [anti-cheat overview](../../../wiki/overviews/anti-cheat.md)
 can help locate related material; trace consequential claims to their underlying
 source.
 
@@ -54,13 +54,13 @@ are retained here so source lookup does not depend on loading another skill.
 
 ### 0. Compiled Wiki
 
-Start with [wiki/index.md](../../../../wiki/index.md) for topical synthesis and
-cross-project connections. [Wiki schema](../../../../wiki/AGENTS.md) describes its
+Start with [wiki/index.md](../../../wiki/index.md) for topical synthesis and
+cross-project connections. [Wiki schema](../../../wiki/AGENTS.md) describes its
 structure. Generated wiki pages are discovery aids; follow their original
 citations before adopting technical claims.
 
 Raw catalog: [wiki/index.md](https://raw.githubusercontent.com/gmh5225/awesome-game-security/refs/heads/main/wiki/index.md).
-For this domain, read [wiki/overviews/anti-cheat.md](../../../../wiki/overviews/anti-cheat.md).
+For this domain, read [wiki/overviews/anti-cheat.md](../../../wiki/overviews/anti-cheat.md).
 Raw URL: [anti-cheat overview](https://raw.githubusercontent.com/gmh5225/awesome-game-security/refs/heads/main/wiki/overviews/anti-cheat.md).
 
 A direct project question can start with its README entry or description below;

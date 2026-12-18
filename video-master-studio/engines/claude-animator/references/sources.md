@@ -37,7 +37,7 @@ _Idea to Three.js 3D visualization with camera moves_
 - `3dviz-pro-max/README.md` [RULE] A standalone agent skill for creative 3D visualization: shape the world, model its rules, make it interactive, and check what actually appears on screen. It ships a ten-step workflow, a searchable catalog of recipes and reusable knowledge, runnable Three.js te
 - `3dviz-pro-max/docs/compatibility.md` [RULE] Compatibility is an observation tied to a version and test, not a promise inferred from the folder format. This foundation does not yet claim end-to-end host certification.
 - `3dviz-pro-max/docs/contributing-data.md` [RULE] Author records in the canonical [`skills/3dviz-pro-max/`](../skills/3dviz-pro-max/) tree. Read the current schema and nearby records before editing; their actual fields and allowed values define the machine contract. This guide defines the evidence and editori
-- `3dviz-pro-max/docs/dataset-coverage.md` [RULE] The [generated catalog](../skills/3dviz-pro-max/data/catalog-summary.json) is the count source of truth. A populated direction means it has authored recipes; it does not mean all subjects within it are covered or rendered.
+- `3dviz-pro-max/docs/dataset-coverage.md` [RULE] The generated catalog (`../skills/3dviz-pro-max/data/catalog-summary.json`, not included) is the count source of truth. A populated direction means it has authored recipes; it does not mean all subjects within it are covered or rendered.
 - `3dviz-pro-max/docs/handbook-coverage.md` [RULE] Initially compared on 2026-09-07 against the maintainer-supplied `3d-art-visualization-and-simulation-handbook-en.md` at 144 recipes and 262 knowledge records. Updated through the Blender/glTF/Three.js craft, scientific and applied-subject collections: current
 - `3dviz-pro-max/docs/installation.md` [RULE] The canonical skill is the complete [`skills/3dviz-pro-max/`](../skills/3dviz-pro-max/) directory. Folder copying is the initial installation path. A packaged archive or plugin is not host-tested merely because it can be built or extracted.
 - `3dviz-pro-max/docs/prompt-gallery.md` [PROMPT] These English prompts are starting points for evaluation, not claims of completed or one-shot results. Use the skill name explicitly when trying a host for the first time. The agent should preserve your existing stack when appropriate and report what it actual
@@ -126,13 +126,13 @@ _Real browser capture, branded composition & local render_
 - `aaitor-video-studio/.claude/skills/devrel-video/references/production-notes.md` [RULE] Hard-won environment facts and the roadmap. The full design rationale is in the repo-root guide
 - `aaitor-video-studio/brands/acme/DESIGN.md` [RULE] A **fictional placeholder brand** so the template renders out of the box. For a real video, replace it:
 - `aaitor-video-studio/docs/branding.md` [RULE] The header follows the shared repository format: **diagonal-drift (1a)**, seed `7`, with the title `Video Studio Skill` and handle `@aaitor`. The README points at a commit-pinned banner in [aaitor/assets](https://github.com/aaitor/assets); a local copy is kept
-- `aaitor-video-studio/docs/configuration.md` [RULE] A video is configured by `projects/<slug>/brief.yaml`; start from the [brief template](../.claude/skills/devrel-video/templates/brief.example.yaml). The [worked brief](../projects/example-walkthrough/brief.yaml) shows a complete project. Brand assets live unde
+- `aaitor-video-studio/docs/configuration.md` [RULE] A video is configured by `projects/<slug>/brief.yaml`; start from the brief template (`../.claude/skills/devrel-video/templates/brief.example.yaml`, not included). The worked brief (`../projects/example-walkthrough/brief.yaml`, not included) shows a complete project. Brand assets live unde
 - `aaitor-video-studio/docs/installation.md` [RULE] The repository is now `aaitor/skill-video-studio`. Existing clones can update their remote:
 - `aaitor-video-studio/docs/licensing.md` [RULE] The studio's original code, documentation, and example sources are published under the [MIT license](../LICENSE), matching the shared repository format. Preserve its copyright and license notice when redistributing substantial portions.
 - `aaitor-video-studio/docs/security-and-privacy.md` [RULE] Capture public fixtures or a dedicated sanitized demo environment. Check for personal data, credentials, wallets, host paths, private URLs, and authentication popups before recording or sharing. Review screenshots/contact sheets and the final exported media.
 - `aaitor-video-studio/docs/troubleshooting.md` [RULE] | Symptom | Check |
 - `aaitor-video-studio/docs/usage.md` [RULE] Paste any of these to Claude Code:
-- `aaitor-video-studio/docs/workflow.md` [RULE] The real skill entrypoint is [.claude/skills/devrel-video/SKILL.md](../.claude/skills/devrel-video/SKILL.md). It orchestrates existing capture, composition, and mastering tools.
+- `aaitor-video-studio/docs/workflow.md` [RULE] The real skill entrypoint is .claude/skills/devrel-video/SKILL.md (`../.claude/skills/devrel-video/SKILL.md`, not included). It orchestrates existing capture, composition, and mastering tools.
 - `aaitor-video-studio/examples/README.md` [RULE] The committed recording and generated brief predate the repository rename to `skill-video-studio`. Their original URLs redirect to the current repository; the commands below and recording tape use the new name.
 - `aaitor-video-studio/projects/example-cli-tour/README.md` [RULE] [![Terminal → browser → terminal walkthrough](renders/demo.gif)](https://raw.githubusercontent.com/aaitor/skill-video-studio/a926d97b19a8453a3a88fe37fe00734773f657f4/assets/default-demo.mp4)
 - `aaitor-video-studio/projects/example-walkthrough/README.md` [RULE] The studio's worked example: a product tour recorded, framed, and chaptered by the `/devrel-video` pipeline.
@@ -140,7 +140,7 @@ _Real browser capture, branded composition & local render_
 
 ## adu-motion-video (lib: 1 skills, 1 styles, 0 prompts, 0 recipes, 125 rules)
 _Code-level motion templates in .motion format for explainers_
-- `adu-motion-video/AGENTS.md` [RULE] 用户选择“模板 01 的 B 风格”或 `01-B` 等编号时，先按[模板与风格目录](references/template-catalog.md)查找一级模板、二级风格和对应版本。需要辅助动画素材时，可使用[阿杜导演公开素材 API](references/lottie-assets.md)，下载到本期工程并检查渲染与来源；素材库不代替本期真人或真实证据。
+- `adu-motion-video/AGENTS.md` [RULE] 用户选择“模板 01 的 B 风格”或 `01-B` 等编号时，先按模板与风格目录 (`references/template-catalog.md`, not included)查找一级模板、二级风格和对应版本。需要辅助动画素材时，可使用阿杜导演公开素材 API (`references/lottie-assets.md`, not included)，下载到本期工程并检查渲染与来源；素材库不代替本期真人或真实证据。
 - `adu-motion-video/README.md` [RULE] > **全系列模板已升级为面向 AI 创作的 MotionGit `.motion` 开放格式。**
 - `adu-motion-video/SKILL.md` [SKILL] 使用完整动画工程包，把新口播、文案与自有素材制作成可编辑动效视频和 60fps MP4；也支持轻量 TPL、手绘续接、字幕与改旧片。支持 Windows、macOS、Linux，以及 Codex、Claude Code、豆包、DeepSeek、WorkBuddy 等可读写文件并运行命令的助手。
 - `adu-motion-video/THIRD_PARTY.md` [RULE] This package contains reusable DOM/CSS/JavaScript motion-video recipes and an original Canvas2D hand-drawn continuity example, with workflow and code assistance from Claude and Codex. The public packaging adapts host-specific paths into explicit inputs, remove
@@ -155,14 +155,14 @@ _Code-level motion templates in .motion format for explainers_
 - `adu-motion-video/adapters/vibrant-color/pack-readme.md` [RULE] 06-A 原生竖屏1080×1920/60fps，四组原编舞：答案划除后提出问题、四步骤归一、回声标题聚焦、三项成本累积到结论。显式 `layout:"portrait"`；尚未提供横屏，不通过舞台缩放伪造支持。
 - `adu-motion-video/adapters/vivid-sticker/README.md` [RULE] 只接入已登记的vivid-sticker-response修订。`python3 adapters/vivid-sticker/extract.py SOURCE_RECORD adapters/vivid-sticker/proposal.json NEW_PACK` 固定全部运行源码、原块和前置口播姿态；抽取三个独立初始化的完整演出，保留source-time绘制/output-time口播、Canvas、源效果与SFX。人物/贴纸/纹理/字体/原曲不分发。
 - `adu-motion-video/adapters/vivid-sticker/pack-readme.md` [RULE] 三组保留完整动作与源 SFX：关键词光环递进 → 金色结论；两位准备者 → 笔记本交接 → 三位接收者 → 盖章；三条反馈 → 汇入容器 → 版本升级。
-- `adu-motion-video/assets/demos/README.md` [RULE] [九风格竖屏构图示意](portrait-layouts.webp) 是 3.7.0 原生布局预览的静帧拼图：仅自制 SVG 占位素材与系统字体，不含真人或原配音。它不是九部新口播成片，也不改变下表原样片的验收范围。可交互的占位预览生成方式见[开发预览页](../../examples/portrait-catalog/README.md)。
+- `adu-motion-video/assets/demos/README.md` [RULE] [九风格竖屏构图示意](portrait-layouts.webp) 是 3.7.0 原生布局预览的静帧拼图：仅自制 SVG 占位素材与系统字体，不含真人或原配音。它不是九部新口播成片，也不改变下表原样片的验收范围。可交互的占位预览生成方式见开发预览页 (`../../examples/portrait-catalog/README.md`, not included)。
 - `adu-motion-video/examples/README.md` [RULE] 先运行不依赖用户媒体的示例，再把所需动作带入自己的工程。所有演示文案、评论和数字都是布局占位，发布前替换为自己的内容与真实数据。
 - `adu-motion-video/examples/adaptation/README.md` [RULE] 这三份 brief 都用于 `classic-performance@1.0.0`，不是可直接生成成片的素材包。文案为新写内容示意，没有真实录音或私人素材路径。关键词锚点保持空值，证据视频保持 `null`；对应报告必须明确未解决，不能回填原片文字和源时间。
 - `adu-motion-video/examples/gallery/README.md` [RULE] 首页预览图与“播放示例视频”指向本页，使用仓库已公开的 GIF/MP4。提供原生视频控制、进度拖动、全屏和示例下载；没有外部播放器或统计脚本。
 - `adu-motion-video/examples/portrait-catalog/README.md` [RULE] 这是开发检查用的占位素材预览。用真实 macro runtime 播放 29 个完整组，保留原动作时间；人物和证据均为自制 SVG，占位页没有原口播声音或私人影片。
 - `adu-motion-video/examples/vivid-sticker-preview/README.md` [RULE] 本目录 SVG 为本次编写的简化矢量示意，可随 MIT 示例分发。它们只说明角色与物件槽位，不是原视频 3D 贴纸复刻，也不证明本期真实人物、音乐或字幕通过验收。公开预览不包含源工程人物、原插图或原录音。
-- `adu-motion-video/packs/anim3/README.md` [RULE] 这个包保存了源工程的 **12 个完整 DOM 场景**：每段里的画面对象、进出场、镜头位移、遮罩、数字变化、角色动作、跨阶段状态和 `S()` 音效调用都在 [`scenes.js`](scenes.js)。它不是从原片截出的 12 张卡片，也不是 9 个基础 `TPL` 的别名。`manifest.json` 为每段列出了原时间、原速动作窗、文字／数值／媒体槽；`audio_timeline.json` 记录了配乐章节和特殊音乐事件。原工程与模板的逐项差异见 [`SOURCE_AUDIT.md`](SOURCE
-- `adu-motion-video/packs/anim4/README.md` [RULE] 用户选择入口为 **03 · 深色 3D / 03-A · 多屏展陈**；[模板说明](../../references/dark-3d-template.md)整理视觉、九场演出、素材要求与直接调用方法。调用版本为 `anim4-showcase-macro@1.0.0`，当前保持 experimental，编号接入不改变验收状态。
+- `adu-motion-video/packs/anim3/README.md` [RULE] 这个包保存了源工程的 **12 个完整 DOM 场景**：每段里的画面对象、进出场、镜头位移、遮罩、数字变化、角色动作、跨阶段状态和 `S()` 音效调用都在 `scenes.js`。它不是从原片截出的 12 张卡片，也不是 9 个基础 `TPL` 的别名。`manifest.json` 为每段列出了原时间、原速动作窗、文字／数值／媒体槽；`audio_timeline.json` 记录了配乐章节和特殊音乐事件。原工程与模板的逐项差异见 [`SOURCE_AUDIT.md`](SOURCE
+- `adu-motion-video/packs/anim4/README.md` [RULE] 用户选择入口为 **03 · 深色 3D / 03-A · 多屏展陈**；模板说明 (`../../references/dark-3d-template.md`, not included)整理视觉、九场演出、素材要求与直接调用方法。调用版本为 `anim4-showcase-macro@1.0.0`，当前保持 experimental，编号接入不改变验收状态。
 - `adu-motion-video/packs/classic-performance/0.2.1-candidate/README.md` [RULE] `classic-performance@0.2.1-candidate`
 - `adu-motion-video/packs/classic-performance/1.0.0/README.md` [RULE] `classic-performance@1.0.0`
 - `adu-motion-video/packs/classic-performance/1.1.0-candidate/README.md` [RULE] 新版本 `classic-performance@1.1.0-candidate` 保留 `1.0.0` 的原始镜头组源码与全部音效、动作窗。横屏沿用原几何；竖屏通过各内容层的布局适配器构建。
@@ -210,7 +210,7 @@ _Code-level motion templates in .motion format for explainers_
 - `adu-motion-video/packs/vivid-sticker-performance/0.1.1-candidate/README.md` [RULE] 三组保留完整动作与源 SFX：关键词光环递进 → 金色结论；两位准备者 → 笔记本交接 → 三位接收者 → 盖章；三条反馈 → 汇入容器 → 版本升级。
 - `adu-motion-video/packs/vivid-sticker-performance/0.2.0-candidate/README.md` [RULE] 候选质量改版：保留原完整因果动作，新增结果阅读与独立收束。旧版本保持原字节。
 - `adu-motion-video/packs/vivid-sticker-performance/0.2.1-candidate/README.md` [RULE] 2026-10-11 竖屏人物窗口候选。人物小窗保持稳定落点和尺寸，移除源镜头弹跳和旋转对头像的影响。
-- `adu-motion-video/references/style.md` [STYLE] 这套值对应 1920×1080 DOM/SVG 模板，可按用户品牌调整；手绘卡通另见 [handdrawn-animation.md](handdrawn-animation.md)。相同片内保持层级和用色一致，竖屏必须重新排版。
+- `adu-motion-video/references/style.md` [STYLE] 这套值对应 1920×1080 DOM/SVG 模板，可按用户品牌调整；手绘卡通另见 `handdrawn-animation.md`。相同片内保持层级和用色一致，竖屏必须重新排版。
 - _...plus 0 more prompts, 0 more recipes, 110 more rules indexed in `index.json`._
 
 ## agent-storyboard (lib: 2 skills, 0 styles, 0 prompts, 0 recipes, 8 rules)
@@ -220,7 +220,7 @@ _Local-first MCP storyboard workbench for agents_
 - `agent-storyboard/README.md` [RULE] 一个本地优先的分镜工作台：Agent 负责写和生成，你在一张表里检查、调整、验收。</p>
 - `agent-storyboard/docs/2026-06-22-storyboard-mvp-design.md` [RULE] 验证一条最短闭环：
 - `agent-storyboard/docs/voice-runtime.md` [RULE] 当前配音通过 `voxcpm.mjs` 直接调用 VoxCPM 在线 Gradio 服务，不需要 Python、`gradio_client` 或 npm 第三方依赖。旧版 `voice/voxcpm.py` 和 `voice/vendor/voxcpm_tts.py` 已不再使用。
-- `agent-storyboard/docs/voice-smoke-results.md` [RULE] > 历史记录：以下结果来自旧版 Python / gradio_client 实现，保留当时的测试环境与结论。当前客户端已改为纯 Node.js；调用方法和当前依赖见 [配音运行说明](voice-runtime.md)。这些结果不代表当前版本已通过在线实测。
+- `agent-storyboard/docs/voice-smoke-results.md` [RULE] > 历史记录：以下结果来自旧版 Python / gradio_client 实现，保留当时的测试环境与结论。当前客户端已改为纯 Node.js；调用方法和当前依赖见 配音运行说明 (`voice-runtime.md`, not included)。这些结果不代表当前版本已通过在线实测。
 - `agent-storyboard/docs/superpowers/plans/2026-09-15-broll-template-priority.md` [RULE] > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 - `agent-storyboard/docs/superpowers/specs/2026-06-23-projects-and-media-design.md` [RULE] 在现有单项目分镜台基础上增加本地项目管理、手动素材上传和素材放大预览，同时保持当前原生前端与 Node 本地服务，不引入数据库或前端框架。
 - `agent-storyboard/plugins/agent-storyboard/skills/manage-storyboard-projects/SKILL.md` [SKILL] Create, find, inspect, update, or delete Agent Storyboard projects directly through MCP. Use when the user asks the agent (Codex or Claude Code) to write a new video script or storyboard into the local storyboard app, add or revise shots, rename a project, cha
@@ -701,7 +701,7 @@ _94 specialist Blender skills: modeling, rigging, animation, render, Grease Penc
 _Word-driven vertical animated explainers with Remotion_
 - `artemiimillier-cartoon-skill/README.md` [RULE] Say **“Cartoon”** in [Claude Code](https://code.claude.com/docs/en/overview) and turn an idea into a vertical animated explainer, with your own character, visual style, and voice. Use Viralex AI to find ideas gaining traction in your niche, then build scenes i
 - `artemiimillier-cartoon-skill/.claude/skills/cartoon/SKILL.md` [SKILL] Create a vertical animated explainer in your own style with your own character and voice. Use for "Cartoon", "Cartoon from this link…", "Cartoon about…", or "make a cartoon from this script". Includes Viralex AI MCP onboarding, niche trends, script approval, w
-- `artemiimillier-cartoon-skill/.claude/skills/cartoon/method.md` [RULE] Read this file before storyboarding or editing scenes. Setup and reference selection are in [SKILL.md](SKILL.md). Run commands from the working studio, `cartoon/`. Scenes inherit the visual system from `style/STYLE.md` and `src/theme.ts`, and the character fro
+- `artemiimillier-cartoon-skill/.claude/skills/cartoon/method.md` [RULE] Read this file before storyboarding or editing scenes. Setup and reference selection are in `SKILL.md`. Run commands from the working studio, `cartoon/`. Scenes inherit the visual system from `style/STYLE.md` and `src/theme.ts`, and the character fro
 - `artemiimillier-cartoon-skill/.claude/skills/cartoon/kit/examples/demo/storyboard.md` [RULE] Synthetic timing, no generated narration. This demonstrates rendering after setup; new production still requires Viralex AI MCP.
 - `artemiimillier-cartoon-skill/.claude/skills/cartoon/kit/style/STYLE.md` [STYLE] This document defines the studio's visual system, implemented in `src/theme.ts`. When adapting a reference, keep these sections and update both the document and code.
 
@@ -710,8 +710,8 @@ _Hand-picked, not AI-slop generated._
 - `awesome-agent-skills/awesome-agent-skills-main/README.md` [RULE] Hand-picked, not AI-slop generated.
 
 ## awesome-claude-video-skills (lib: 0 skills, 0 styles, 0 prompts, 0 recipes, 1 rules)
-_[中文](README.zh-CN.md)_
-- `awesome-claude-video-skills/awesome-claude-video-skills-main/README.md` [RULE] [中文](README.zh-CN.md)
+_中文 (`README.zh-CN.md`, not included)_
+- `awesome-claude-video-skills/awesome-claude-video-skills-main/README.md` [RULE] 中文 (`README.zh-CN.md`, not included)
 
 ## awesome-showreels (lib: 1 skills, 0 styles, 0 prompts, 1 recipes, 320 rules)
 _Premium 2D motion-graphics showreels skill_
@@ -875,7 +875,7 @@ _AI video agent with editable timeline, subtitles & cuts_
 - `baocut/.agents/skills/bcut-release/references/signing-backups.md` [RULE] Read the canonical [signing and recovery guide](../../../../docs/macos-signing.md)
 - `baocut/.agents/skills/bcut-release/references/tag-release.md` [RULE] An ordinary request to release/publish BaoCut selects this workflow. Prepare the
 - `baocut/.agents/skills/bcut-release/references/traditional-release.md` [RULE] Read this only when the user explicitly requests local packaging, a local-only
-- `baocut/apps/desktop/README.md` [RULE] BaoCut 的 Electron 桌面端：主进程（`src/main`）、preload 与渲染进程（`src/renderer`，界面来自 `@baocut/ui`）。主进程按需拉起 Runtime（`out/main/runtime.js`，以 `ELECTRON_RUN_AS_NODE` 运行），Runtime 再按需起各个 Rust Worker。运行与开发命令见[根 README](../../README.md)，验证入口见[开发流程 §2](../../docs/development-workfl
+- `baocut/apps/desktop/README.md` [RULE] BaoCut 的 Electron 桌面端：主进程（`src/main`）、preload 与渲染进程（`src/renderer`，界面来自 `@baocut/ui`）。主进程按需拉起 Runtime（`out/main/runtime.js`，以 `ELECTRON_RUN_AS_NODE` 运行），Runtime 再按需起各个 Rust Worker。运行与开发命令见根 README (`../../README.md`, not included)，验证入口见[开发流程 §2](../../docs/development-workfl
 - `baocut/apps/portal/README.md` [RULE] BaoCut 官网 [baocut.com](https://baocut.com)：一个静态单页（英文在 `/`，简体中文在 `/zh-hans/`），由 Cloudflare Worker 托管。Worker 负责首页按语言跳转、把页面里的版本号换成 GitHub Releases 上的最新版本、把 `/download/*` 跳到对应的安装包，并在 `/releases/download/*` 提供安装包的镜像（文件在 R2，见[安装包镜像](#安装包镜像)）。
 - `baocut/bindings/caption-gpu/README.md` [RULE] Optional browser GPU session over `ScenePlan` and `CaptionGpuRenderer`. This is a
 - `baocut/crates/audio-dsp/README.md` [RULE] 移植自 BaoCut v2 `bcut-audio-dsp`，算法与常量不变；下文提到的 `bcut-*` crate 都指 v2。
@@ -902,7 +902,7 @@ _AI video agent with editable timeline, subtitles & cuts_
 - `baocut/crates/speech-doc/tests/fixtures/align/golden/README.md` [RULE] 双语对齐的人工参考标注：Bead P/R/F1、Boundary F1、Path EM、sentence-level 降级率
 - `baocut/crates/speech-doc/tests/fixtures/subtitle-multilingual-cases/README.md` [RULE] 25 个合成场景，每个有润色、翻译两项任务，共 **50 个任务**。覆盖英文、中文、日文、韩文、阿拉伯文、德文、西班牙文、土耳其文、印地文、泰文、法文、葡萄牙文；泰文 3 个场景，其余各 2 个。目标语包括英语、简体中文、日语、韩语、阿拉伯语、法语、德语、西班牙语。
 - `baocut/crates/subtitle-render/assets/captions/LICENSES/README.md` [RULE] The six bundled texture tiles are original BaoCut assets generated from simple
-- `baocut/designs/baocut/AGENTS.md` [RULE] BaoCut 的浏览器高保真原型，两份入口共用一套组件：`BaoCut.html` 是桌面应用（App rail + Home + Space + 编辑器），`BaoCutWeb.html` 是从原原型带过来的 Web 入口（只有编辑器与导出，没有 AI 入口）。规范在 [`docs/`](../../docs/README.md)，界面以 [产品设计](../../docs/product/product-design.md) §2–§5 为准。先读 [`README.md`](README.md)（信息架构、入
+- `baocut/designs/baocut/AGENTS.md` [RULE] BaoCut 的浏览器高保真原型，两份入口共用一套组件：`BaoCut.html` 是桌面应用（App rail + Home + Space + 编辑器），`BaoCutWeb.html` 是从原原型带过来的 Web 入口（只有编辑器与导出，没有 AI 入口）。规范在 [`docs/`](../../docs/README.md)，界面以 [产品设计](../../docs/product/product-design.md) §2–§5 为准。先读 `README.md`（信息架构、入
 - `baocut/designs/baocut/README.md` [RULE] BaoCut 的浏览器高保真原型：**一个能真的点、能路由、能拖的应用**，不是若干张静态画板。规范在 [`docs/`](../../docs/README.md)，界面以 [产品设计](../../docs/product/product-design.md) §2–§5 为准，本目录是它的可运行对照面。
 - `baocut/designs/baocut/_ds/adobe-spectrum-2/_ds_prompt.md` [PROMPT] Anything drawn for `designs/baocut` follows this. It is a visual constraint, not a
 - `baocut/designs/baocut/_ds/adobe-spectrum-2/readme.md` [RULE] Machine-checkable Spectrum 2 source of truth for the BaoCut editor redesign prototype.
@@ -1061,7 +1061,7 @@ _Step-by-step animated blueprint drawing explainer_
 ## brief2mp4 (lib: 1 skills, 0 styles, 0 prompts, 2 recipes, 132 rules)
 _Brief to checked MP4 across 82 art forms, talking characters, 3D & explainers_
 - `brief2mp4/AGENTS.md` [RULE] This repository is the brief2mp4 skill for Claude Code and Codex: a written video brief goes in, a checked `final.mp4` comes out.
-- `brief2mp4/CLAUDE.md` [RULE] Read [AGENTS.md](AGENTS.md). It applies to Claude Code too: set up with [SETUP.md](SETUP.md), make videos with [plugin/skills/brief2mp4/SKILL.md](plugin/skills/brief2mp4/SKILL.md).
+- `brief2mp4/CLAUDE.md` [RULE] Read `AGENTS.md`. It applies to Claude Code too: set up with [SETUP.md](SETUP.md), make videos with [plugin/skills/brief2mp4/SKILL.md](plugin/skills/brief2mp4/SKILL.md).
 - `brief2mp4/README.md` [RULE] https://github.com/user-attachments/assets/40f4f310-5ce1-46b9-a899-ded3ba520e79
 - `brief2mp4/SETUP.md` [RULE] You are Claude Code or Codex, and the user asked you to set up brief2mp4 on this machine. Follow these steps in order. Ask before installing anything system-wide, show each command before you run it, and stop on the first step you cannot finish, saying exactly
 - `brief2mp4/docs/3d-walkthrough.md` [RULE] The first half of this guide follows example 04 from brief to checked MP4, so you can see what the agent does with the 3D pack and do the same by hand. The second half covers what the pack adds for Blender animation: [six tested motion recipes](#7-blender-moti
@@ -1254,11 +1254,11 @@ _Drive Blender 5.x like a senior 3D artist from Claude Code_
 
 ## chaojifeng-video-design (lib: 1 skills, 185 styles, 0 prompts, 10 recipes, 61 rules)
 _Storyline, storyboard, audio-visual pacing & delivery QA skill_
-- `chaojifeng-video-design/DIRECTOR.md` [RULE] 先读 [导演前期方法](references/director-method.md) 与 [设计方法](references/design-method.md)。导演意图、风格语法与实现技术分别决定内容、外观和可执行能力。
+- `chaojifeng-video-design/DIRECTOR.md` [RULE] 先读 导演前期方法 (`references/director-method.md`, not included) 与 设计方法 (`references/design-method.md`, not included)。导演意图、风格语法与实现技术分别决定内容、外观和可执行能力。
 - `chaojifeng-video-design/MAINTAINING.md` [RULE] 普通制作在用户项目内完成。新增或修改库本身的规范、能力和默认行为，先遵守宿主授权；单片的临时选择不自动成为长期规则。
 - `chaojifeng-video-design/README.md` [RULE] 让 AI Agent 把产品、音乐、主题和素材编排成视频，交付成片与可编辑工程。
 - `chaojifeng-video-design/SKILL.md` [SKILL] 设计和制作产品宣传（参考素材或模板名称两种入口）、产品演示、知识讲解（含 Rap／说唱）、外文访谈解读、资讯、图片成片、故事、功能动效、品牌短片与音乐视觉视频。支持选择或扩展视频风格、组合动效、强化前三秒、素材调度、音乐编排、参考片研究和局部修改；从导演意图到可编辑计划、制作、审片及可播放成片，也可只交方案或分镜。模型与引擎中立，按任务加载风格包和技术能力。
-- `chaojifeng-video-design/TECHNIQUE.md` [RULE] 创作计划采用 [plan-contract.md](references/plan-contract.md)，具体执行沿用 [runtime-and-delivery.md](references/runtime-and-delivery.md)。现有项目、素材、依赖缓存与工具优先，不以重装环境作为默认起点。
+- `chaojifeng-video-design/TECHNIQUE.md` [RULE] 创作计划采用 plan-contract.md (`references/plan-contract.md`, not included)，具体执行沿用 runtime-and-delivery.md (`references/runtime-and-delivery.md`, not included)。现有项目、素材、依赖缓存与工具优先，不以重装环境作为默认起点。
 - `chaojifeng-video-design/assets/music-world/starter/README.md` [RULE] project.json 保存音乐、主题、风格和规格。music-analysis.json 保存候选起音和逐帧能量，score.json 是本片有效事件表，public/job.json 由校验工具生成。
 - `chaojifeng-video-design/data/memory.md` [RULE] 公开版不附带私人运行记录。仅在实际任务完成后记录可核验的结果；未观看、未听审或未做观众测试的项目保持未验证。不要保存密钥、私人素材或原始长对话。
 - `chaojifeng-video-design/examples/showcase/README.md` [RULE] 本页按音乐视觉作品、说唱知识解说、音乐产品解说、产品宣传片四类汇总：前三类为高亮片段，产品宣传片为完整成片。点击播放器即可在本页观看，均保留原声。每条下方附一句话指令示例，把【】换成你的素材即可开始复刻。
@@ -1267,8 +1267,8 @@ _Storyline, storyboard, audio-visual pacing & delivery QA skill_
 - `chaojifeng-video-design/objects/water-liquid/OCEAN.md` [RULE] 用于海面近景、低掠镜头与开放海域。目标是在同一场景中形成大中小波形、随视角变化的太阳与天空反射、蓝绿水体层次和稳定的远景覆盖。海岸破碎、焦散、水下穿越和物体交互需要各自模块，不由此配方自动提供。
 - `chaojifeng-video-design/objects/water-liquid/QUALITY.md` [RULE] 三维液体任务在选型后、首个验证片段之前读取。已有工程指南解释机制，本指南规定如何把机制变成可见质感。使用三维引擎、FFT 或透射材质只是实现起点。
 - `chaojifeng-video-design/objects/water-liquid/runtime/PARAMETERS.md` [RULE] 本目录是原创 Blender 5.2.1 实现；不依赖历史 `.blend`、本机目录或网络素材。`scene.blend` 是可编辑的指定帧快照，直接拖动 Blender 时间线不会重算海面；`build_ocean.py` 是时间求值和动画渲染入口。配置是完整合同，未知字段、缺字段、非法范围或资源耦合错误均拒绝。
-- `chaojifeng-video-design/references/asset-motion-direction.md` [RULE] 已有图片、界面、图表、标志或媒体片段需要独立移动、装回、接力或跨镜复用时读取。先沿 [镜头生产统筹](shot-production.md) 明确要表达的变化，再判断哪些素材能安全操作；按实际准备结果调整镜头。方法适用于全部场景，不要求每张图片都分层或每镜都做大动作。
-- `chaojifeng-video-design/references/asset-routing.md` [RULE] 每个镜头先写观众新增什么，再选择已有素材、采集、生成或程序构建。一个镜头可以混合多类素材；来源可靠、允许使用、可编辑和适合本镜是不同判断。素材独立移动时再读 [素材表演与调度](asset-motion-direction.md)。
+- `chaojifeng-video-design/references/asset-motion-direction.md` [RULE] 已有图片、界面、图表、标志或媒体片段需要独立移动、装回、接力或跨镜复用时读取。先沿 镜头生产统筹 (`shot-production.md`, not included) 明确要表达的变化，再判断哪些素材能安全操作；按实际准备结果调整镜头。方法适用于全部场景，不要求每张图片都分层或每镜都做大动作。
+- `chaojifeng-video-design/references/asset-routing.md` [RULE] 每个镜头先写观众新增什么，再选择已有素材、采集、生成或程序构建。一个镜头可以混合多类素材；来源可靠、允许使用、可编辑和适合本镜是不同判断。素材独立移动时再读 素材表演与调度 (`asset-motion-direction.md`, not included)。
 - `chaojifeng-video-design/references/audio-capability-setup.md` [RULE] 供旁白生成、歌词转写、音乐理解／生成、分离人声任务使用。先判断缺的是哪种能力，再进入对应入口；四个入口独立，不要求全部安装，不把它们串成固定流水线。已有可用旁白、可信歌词稿、对齐结果或等效工具时先复用。此页是 Agent 工作指引，不是已运行的检测脚本或本机能力声明。
 - `chaojifeng-video-design/styles/README.md` [STYLE] 由 style.json 自动生成。新增或修改包后运行 `python3 scripts/stylepacks.py build`。
 - `chaojifeng-video-design/styles/cinematic-photo/STYLE.md` [STYLE] 让已有照片和影像主体承担叙事。
@@ -1457,13 +1457,13 @@ _Storyline, storyboard, audio-visual pacing & delivery QA skill_
 - `chaojifeng-video-design/styles/vivid-collage/STYLE.md` [STYLE] 用图片切块和尺度差建立节奏。
 - `chaojifeng-video-design/templates/asset-stage.md` [RECIPE] 适用镜头／版本：填写现有scene ID和当前计划版本。简单任务可省略本表，直接写已有方向或镜头笔记。
 - `chaojifeng-video-design/templates/direction.md` [RECIPE] - 观众与看完所得
-- `chaojifeng-video-design/templates/interview-commentary.md` [RECIPE] 配方 ID：`interview-commentary-explainer`，所属场景 `interview-commentary`。方法依据见 [访谈解读](../references/interview-commentary-direction.md)；脚本、配音、渲染与封面的可执行流水线在 `chaojifeng-interview-commentary`。数值一律从自己的素材推算，没有依据的格子写“无”，不要编。
-- `chaojifeng-video-design/templates/launch-beat-sheet.md` [RECIPE] 用在30秒级的产品发布片、宣传片或多功能串联上；单个功能的8–15秒片只填第0、3、5节。方法依据见 [发布片语法](../references/launch-film-grammar.md)，数值一律从自己的内容推算，不照抄参考片。没有依据的格子写“无”，不要编。
+- `chaojifeng-video-design/templates/interview-commentary.md` [RECIPE] 配方 ID：`interview-commentary-explainer`，所属场景 `interview-commentary`。方法依据见 访谈解读 (`../references/interview-commentary-direction.md`, not included)；脚本、配音、渲染与封面的可执行流水线在 `chaojifeng-interview-commentary`。数值一律从自己的素材推算，没有依据的格子写“无”，不要编。
+- `chaojifeng-video-design/templates/launch-beat-sheet.md` [RECIPE] 用在30秒级的产品发布片、宣传片或多功能串联上；单个功能的8–15秒片只填第0、3、5节。方法依据见 发布片语法 (`../references/launch-film-grammar.md`, not included)，数值一律从自己的内容推算，不照抄参考片。没有依据的格子写“无”，不要编。
 - `chaojifeng-video-design/templates/liquid-construction.md` [RECIPE] 在项目内填写。事件时间引用主计划，不建立第二条时间线；简单镜头可将这些内容合并进已有镜头笔记。
 - `chaojifeng-video-design/templates/music-direction.md` [RECIPE] 供歌曲主导视频使用；可合并到项目已有导演笔记，不要求另建同名文件。按本片需要填写，未知标待核实；本模板没有预设剧情、镜头数量、BPM 或切镜间隔。它指导 Agent 的决策，不是可直接渲染的执行格式，也不新增 plan.json 必填字段。
 - `chaojifeng-video-design/templates/music-shot-score.md` [RECIPE] 按需展开当前难段；简单任务直接写进现有 plan。此表是设计笔记，现有校验脚本不执行这些文字，也不检查主张、歌词正确性或听感。不新增计划必填字段。
 - `chaojifeng-video-design/templates/product-shot.md` [RECIPE] 只展开当前难镜头；简单场景写进scene.purpose/intent即可。以下是可选设计笔记，现有脚本不会验证主张、实际状态、音色或映射语义；实际动作/素材/声音仍写plan的原字段。
-- `chaojifeng-video-design/templates/product-source-explainer.md` [RECIPE] 配方 ID：`product-source-explainer`，所属场景 `product-promo`。方法依据见[源码说明片](../references/product-source-explainer.md)；账本写法见 [product-ledger.json](product-ledger.json)；版式沿用[极简左右讲解](product-split-explainer.md)。数值一律从产品和实际音频推算，没有依据的格子写“无”，不要编。
+- `chaojifeng-video-design/templates/product-source-explainer.md` [RECIPE] 配方 ID：`product-source-explainer`，所属场景 `product-promo`。方法依据见源码说明片 (`../references/product-source-explainer.md`, not included)；账本写法见 `product-ledger.json`；版式沿用极简左右讲解 (`product-split-explainer.md`, not included)。数值一律从产品和实际音频推算，没有依据的格子写“无”，不要编。
 - `chaojifeng-video-design/templates/product-split-explainer.md` [RECIPE] 模板 ID：`product-split-explainer`。所属大类：`product-promo` 产品宣传视频。精确名称和别名在 `catalog/recipes.json` 维护；这是完整影片编排模板，视觉基础复用 `product-minimal`，不另造渲染引擎。
 - _...plus 0 more prompts, 0 more recipes, 46 more rules indexed in `index.json`._
 
@@ -1510,7 +1510,7 @@ _Claude Code Skills video editing agent_
 - `chengfeng-videocut/plugins/chengfeng-videocut/skills/chengfeng-videocut-workbench/SKILL.md` [SKILL] 操作 chengfeng-videocut 剪辑工作台的已有工程，通过 Runtime CLI 查工程与词句位置、添加或替换画面覆盖层、移除画面、删除明确指定的词句或片段、拆分裁剪移动已有片段、调整画布比例并回读核验。用户说插入片段、删掉这句、移除动画、换个画面、调整顺序或管理时间线时使用；先区分画面覆盖与主轨顺延插入，不负责自动判断口误、创作动画、制作字幕、导出或排查安装故障。
 - `chengfeng-videocut/plugins/chengfeng-videocut/skills/chengfeng-videocut-workbench/references/connection.md` [RULE] 本方法要求 Runtime >=0.5.9，并实际提供所需 workbench commands 与服务 capabilities。2026-09-20 核验的公开 Plugin 配套 Runtime 0.4.11 缺少这些命令；安装 Skill 文件不等于功能可用。缺命令时停止工程操作，报告不兼容；不自动下载、升级或改动私有工程来绕过门槛。
 - `chengfeng-videocut/plugins/chengfeng-videocut/skills/chengfeng-videocut-workbench/references/deletion.md` [RULE] 删除是从工程移除，不删除磁盘原件、录音、模块文件或缓存。用户已明确对象与删除动作时直接执行相应流程，不机械重复确认；“删掉这一段”无法判断是遮盖画面还是口播内容时，先澄清对象。不要自行扩大到附近句子、其他 take 或关联画面。
-- `chengfeng-videocut/plugins/chengfeng-videocut/skills/chengfeng-videocut-workbench/references/operations.md` [RULE] 先按 [连接与提交](connection.md) 验证实际 CLI；以下请求仅是字段模板，所有占位必须来自当前工程回读或明确用户输入。删除见 [删除方法](deletion.md)。
+- `chengfeng-videocut/plugins/chengfeng-videocut/skills/chengfeng-videocut-workbench/references/operations.md` [RULE] 先按 连接与提交 (`connection.md`, not included) 验证实际 CLI；以下请求仅是字段模板，所有占位必须来自当前工程回读或明确用户输入。删除见 删除方法 (`deletion.md`, not included)。
 - `chengfeng-videocut/plugins/chengfeng-videocut/skills/chengfeng-visual/SKILL.md` [SKILL] 给剪好的口播配画面：在录屏上盖 HTML 层（圈重点标注 / 小黑整屏动画 / 推近），层绑字幕屏、由播放器逐帧驱动、直接在预览里看。用户说做分镜、配画面、加动画、圈重点、B-roll、做 storyboard 时使用。不要用于删词剪辑、字幕、物理剪切或成片渲染。
 - `chengfeng-videocut/plugins/chengfeng-videocut/skills/chengfeng-visual/animation-styles/ian-xiaohei-svg-motion/SKILL.md` [SKILL] Create Ian Xiaohei-style HTML/SVG motion illustrations for Chinese articles, scripts, storyboard scenes, workflow explanations, concept metaphors, and short video visual aids. Use when the user asks for 小黑 SVG、漫画感 HTML、分层 SVG 动效、把小黑生图做成 HTML/SVG、可编辑矢量动效、口播流程动画
 - `chengfeng-videocut/plugins/chengfeng-videocut/skills/chengfeng-visual/animation-styles/ian-xiaohei-svg-motion/assets/icons/README.md` [RULE] Reusable SVG icons for Xiaohei motion scenes.
@@ -1914,7 +1914,7 @@ _7 visual styles of code-drawn HTML/Canvas explainer animation_
 _Script/voice-driven motion graphics with 96 motion studies_
 - `derek-motion-96/ATTRIBUTION.md` [RULE] 本仓库不主张全部动效技法原创。目录里的“96项”指96个有编号的机制研究实现，不是96项发明。保留参考者与上游作者，不用脱敏删除公开署名。
 - `derek-motion-96/LICENSE_SCOPE.md` [RULE] 公开仓库不意味着把参考者的作品重新授权。作者授权本次公开发布并委托判断许可；依据已核查来源，采用**按目录划分的许可**。
-- `derek-motion-96/README.en.md` [RULE] [Release notes](https://github.com/derek-zhuolin/motion-skill/releases/tag/v1.2.0-beta.1) · [中文完整文档](README.md) · [FAQ (中文)](docs/FAQ.md) · [Contributing](CONTRIBUTING.md)
+- `derek-motion-96/README.en.md` [RULE] [Release notes](https://github.com/derek-zhuolin/motion-skill/releases/tag/v1.2.0-beta.1) · 中文完整文档 (`README.md`, not included) · [FAQ (中文)](docs/FAQ.md) · Contributing (`CONTRIBUTING.md`, not included)
 - `derek-motion-96/README.md` [RULE] **给有想法、想表达，但不想出镜的人：用文案或录音，让观点通过画面与动效被看见。**
 - `derek-motion-96/SKILL.md` [SKILL] 显式调用 Motion Skill / Motion video 时，优先继承已选影片的实际镜头与素材，制作连续品牌短片或原声解释视频；按需检查，不自动调用模型、上传或发布。
 - `derek-motion-96/assets/spec-templates/constitution.md` [RULE] 原件有来源；原声默认1×；语义和阅读优先；共享对象用实际画面证明；未知不编；本地预览、文件导出和发布分别记录。
@@ -1926,7 +1926,7 @@ _Script/voice-driven motion graphics with 96 motion studies_
 - `derek-motion-96/docs/CUSTOMIZATION.md` [RULE] 欢迎按自己的品牌与喜好修改。改完先看浅底、深底、字幕和 ending，再渲染整片。
 - `derek-motion-96/docs/DISCOVERABILITY.md` [RULE] 检查日期：2026-10-26。范围是公开 GitHub 仓库的描述、文档与入口；不是搜索排名或 AI 推荐效果测试。
 - `derek-motion-96/docs/EFFECTS.md` [RULE] Research mechanisms, not claims of original inventions. Run studies.html locally to play each one.
-- `derek-motion-96/docs/FAQ.md` [RULE] [回到首页](../README.md) · [开始制作](GETTING_STARTED.md) · [提示词](PROMPTS.md)
+- `derek-motion-96/docs/FAQ.md` [RULE] 回到首页 (`../README.md`, not included) · [开始制作](GETTING_STARTED.md) · [提示词](PROMPTS.md)
 - `derek-motion-96/docs/FEATURES.md` [RULE] 按工程边界列出12项能力，不把研究数量当自动生产能力。
 - `derek-motion-96/docs/PROMPTS.md` [PROMPT] > /motion-video 我不想出镜，但有想法想分享。把音频做成“实拍素材混剪＋MG 动效”：具体场景用实拍，抽象关系用动效。没有素材就让 Codex 联网找有使用许可的实拍并保留来源。保留原声，补同步底部字幕，片尾放大名称并停留至少三秒。
 - `derek-motion-96/examples/rhythm-playground/README.md` [RULE] 12 秒可拖动对照。两种内容变体（发票录入、库存整理）共享同一套命名事件与 `production/rhythm.ts`；两种编排（律动版、均匀版）保持同一素材、测试音和总时长。演示字段从资料进入表单，疑点保留并被镜头关注，避免用播放按钮表示一切动作。
@@ -2434,7 +2434,7 @@ _Editorial halftone paper-collage B-roll with 3-gate QA_
 ## genart-skill (lib: 1 skills, 0 styles, 0 prompts, 0 recipes, 19 rules)
 _Deterministic hash-seeded generative art and loops_
 - `genart-skill/AGENTS.md` [RULE] This repo IS a Claude Code plugin. Plugin users get `skills/genart/SKILL.md`
-- `genart-skill/README.md` [RULE] [![Plugin version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fcamilleroux%2Fgenart-skill%2Fmain%2F.claude-plugin%2Fplugin.json&query=%24.version&prefix=v&label=plugin&color=6f4fd8)](CHANGELOG.md)
+- `genart-skill/README.md` [RULE] ![Plugin version](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fcamilleroux%2Fgenart-skill%2Fmain%2F.claude-plugin%2Fplugin.json&query=%24.version&prefix=v&label=plugin&color=6f4fd8) (`CHANGELOG.md`, not included)
 - `genart-skill/.claude/CLAUDE.md` [RULE] @../AGENTS.md
 - `genart-skill/skills/genart/SKILL.md` [SKILL] Craft long-form generative art for onchain platforms — Art Blocks, ABX, 256ART, Verse, Highlight, Plottables, bootloader.art, or a self-hosted drop — and for screen diffusion channels such as Artpoint. Covers hash-seeded determinism, resolution-agnostic render
 - `genart-skill/skills/genart/references/determinism.md` [RULE] The contract: the same hash rebuilds the same artwork, on any machine, forever.
@@ -2500,7 +2500,7 @@ _Creative coding motion & anti-AI-slop interaction thesis_
 _Raw talking-head clip to finished reel across 19 styles_
 - `ghost-editor/README.md` [RULE] [![ghost-editor.dev](https://img.shields.io/badge/site-ghost--editor.dev-black?style=flat)](https://ghost-editor.dev)
 - `ghost-editor/SKILL.md` [SKILL] Open-source AI video editor for Claude Code. Turns a raw talking-head phone recording (retakes, pauses, false starts) into a finished vertical 1080x1920 reel for Instagram, TikTok or Shorts: the best take of each sentence, pause trimming, word-timed captions t
-- `ghost-editor/docs/HOW-IT-WORKS.md` [RULE] The technical side, for developers and curious agents. For setup, see [INSTALL.md](INSTALL.md).
+- `ghost-editor/docs/HOW-IT-WORKS.md` [RULE] The technical side, for developers and curious agents. For setup, see `INSTALL.md`.
 - `ghost-editor/docs/INSTALL.md` [RULE] The easy way: paste this into [Claude Code](https://claude.com/claude-code):
 - `ghost-editor/docs/PLAYBOOK.md` [RULE] The one-page inventory of this skill. Each style says how to ask for it.
 - `ghost-editor/docs/THIRD_PARTY/README.md` [RULE] One file per pack. Every piece of code copied or ported is MIT, Apache-2.0 or BSD; GPL/AGPL projects supplied ideas only.
@@ -2546,7 +2546,7 @@ _Raw talking-head clip to finished reel across 19 styles_
 
 ## gif-factory (lib: 6 skills, 13 styles, 2 prompts, 1 recipes, 82 rules)
 _Pixel, mascot, clay and lenticular animated GIF skill_
-- `gif-factory/GALLERY.md` [RULE] [返回首页](README.md) · [分类说明](styles/README.md) · [使用指南](GUIDE.md)
+- `gif-factory/GALLERY.md` [RULE] 返回首页 (`README.md`, not included) · 分类说明 (`styles/README.md`, not included) · 使用指南 (`GUIDE.md`, not included)
 - `gif-factory/GUIDE.md` [RULE] 把这句话发给 Codex 安装：
 - `gif-factory/README.md` [RULE] 把这句话发给 Codex 安装：
 - `gif-factory/SKILL.md` [SKILL] 根据图片或文字制作角色表情包、光栅变画卡、动态海报、动态签名、电影片头、文章封面配色、动态绘本、品牌短片及「vibe 知识大赏」系列知识短视频。按用途选择做法，保留用户已定的画风、素材和要求，导出并检查实际作品。
@@ -2558,9 +2558,9 @@ _Pixel, mascot, clay and lenticular animated GIF skill_
 - `gif-factory/examples/brand-films/manman-bakery/project/REVIEW.md` [RULE] Creative call: three five-second reads, rather than the original four scene montage. Clay character acting initiates the paper shop reveal. A single bread cluster travels from oven to one serving saucer and into branded packaging. The bag front, back and chara
 - `gif-factory/examples/brand-films/manman-bakery/project/SPEC.md` [RULE] 1920×1080 / 30fps / 15s。沿用已接受的三位原创黏土店员；参考 gbro-collage-broll 的视觉命题、空场组装、少物件和首尾态设计。此版使用可编辑分层合成，未调用 Gemini 视频生成。
 - `gif-factory/examples/dynamic-posters/p5-integrated/README.md` [RULE] 用 P5 式漫画印刷语言，把整幅海报一起设计：黑色与暖白打底，每个角色保留一种识别色，人物、网点阴影、斜切负空间和定制字形在同一画面中形成前后关系。不是把纸牌字贴在原来的彩色图上。
-- `gif-factory/examples/dynamic-posters/type-linked/README.md` [RULE] [返回风格说明](../../../styles/type-linked/STYLE.md) · [完整作品库](../../../GALLERY.md#动态海报展厅)
-- `gif-factory/examples/dynamic-signatures/README.md` [RULE] [制作方法](../../skills/dynamic-art-signature/SKILL.md) · [风格入口](../../styles/dynamic-signatures/STYLE.md)
-- `gif-factory/examples/illustrated-actions/README.md` [RULE] [插画动作风格与全部预览](../../styles/illustrated-actions/STYLE.md)
+- `gif-factory/examples/dynamic-posters/type-linked/README.md` [RULE] 返回风格说明 (`../../../styles/type-linked/STYLE.md`, not included) · 完整作品库 (`../../../GALLERY.md#动态海报展厅`, not included)
+- `gif-factory/examples/dynamic-signatures/README.md` [RULE] 制作方法 (`../../skills/dynamic-art-signature/SKILL.md`, not included) · 风格入口 (`../../styles/dynamic-signatures/STYLE.md`, not included)
+- `gif-factory/examples/illustrated-actions/README.md` [RULE] 插画动作风格与全部预览 (`../../styles/illustrated-actions/STYLE.md`, not included)
 - `gif-factory/examples/lenticular-cards/README.md` [RULE] 已补齐九个角色：蜘蛛侠、恶灵骑士、毒液、钢铁侠、蝙蝠侠、黑豹、金刚狼、美国队长、死侍。
 - `gif-factory/examples/mechanism-explainers/README.md` [RULE] 四个内置风格案例分别展示摄影纸艺、彩色贴纸风、复古档案记录和同屏实验，另收录一支使用外部 `lemo-opuscar` Skill 制作的立体剖面齿轮片。它们用于看画面、动作、旁白节奏与模型如何对应；并非所有题材和风格组合都已验证。
 - `gif-factory/examples/mechanism-explainers/copper-magnet-same-screen/README.md` [RULE] 两枚相同磁铁从相同高度同时释放。左侧铜管完整，右侧有贯通纵缝；先看下落差异，再用前壁透视、固定环带、感应电流、受力与能量图解释原因。
@@ -2569,7 +2569,7 @@ _Pixel, mascot, clay and lenticular animated GIF skill_
 - `gif-factory/examples/mechanism-explainers/highlights/README.md` [RULE] 用120秒看摄影纸艺、复古档案记录和彩色贴纸的效果：从拉链、机械表、弹子锁、差速器和按动笔，走到分期、市值、贷款与购物比较。13个片段来自11支既有成片，保留原男声与各自画面。
 - `gif-factory/examples/mechanism-explainers/loan-creation/README.md` [RULE] 摄影纸艺的方法样片。用柜台签约、两份凭证、天平、盖章还本和跨行结算讲清：贷款可以创造存款，等额债务也同时出现。本次随「vibe 知识大赏」Skill v0.4.0整理公开说明，沿用既有成片与旁白，没有重新渲染视频。
 - `gif-factory/examples/mechanism-explainers/unit-price-archive/README.md` [RULE] 复古档案记录的风格试作。用档案夹、暖色商品照片、账纸、红笔和核对章，依次提出问题、记下价格、统一单位、比较差额。照片与数字分层，价格和容量由可编辑模型提供。
-- `gif-factory/examples/storybooks/tea-party/README.md` [RULE] [返回首页](../../../README.md) · [风格说明](../../../styles/compact-storybook/STYLE.md) · [完整 Skill](../../../skills/compact-storybook/SKILL.md)
+- `gif-factory/examples/storybooks/tea-party/README.md` [RULE] 返回首页 (`../../../README.md`, not included) · 风格说明 (`../../../styles/compact-storybook/STYLE.md`, not included) · 完整 Skill (`../../../skills/compact-storybook/SKILL.md`, not included)
 - `gif-factory/skills/article-cover-palette/README.md` [RULE] 把下面这句话发给Codex安装：
 - `gif-factory/skills/article-cover-palette/SKILL.md` [SKILL] 根据文章内容、情绪和表达目的，从100套配色中推荐底色、标题字色和点缀色，支持指定编号、自定义HEX与现有配色评估，输出可交给Punk等封面Skill的配色方案。负责选色，不设计版式或生成封面。
 - `gif-factory/skills/article-cover-palette/templates/palette-handoff.md` [RECIPE] 本单只说明颜色和用法，封面构图、字体、主体、尺寸与出图由后续封面Skill或设计工具决定。
@@ -2578,20 +2578,20 @@ _Pixel, mascot, clay and lenticular animated GIF skill_
 - `gif-factory/skills/compact-storybook/references/prompts.md` [PROMPT] 先查看参考图，记录实际引用。按工具能力设置参考图、尺寸和透明背景参数，文字写透明不能代替真实alpha输出。替换以下方括号内容后使用。
 - `gif-factory/skills/dynamic-art-signature/SKILL.md` [SKILL] 设计中英文动态艺术签名，支持多种字体和自定义字稿，按实际字形适配快写、停顿、慢收锋与可选墨迹聚合，输出 MP4、GIF 或动态九宫格。适合新签名、换书体和乐器入字，不用于文件签署。
 - `gif-factory/skills/paper-mechanism-explainer/SKILL.md` [SKILL] 制作或续作「vibe 知识大赏」知识短视频，讲解生活机关、机械结构、物理现象与金融机制。内置摄影纸艺、彩色贴纸、复古档案和同屏实验；立体剖面联动调用外部 lemo-opuscar Skill。用于选题、分镜、成片、返修及 Clipchamp 配音；不用于聊天表情包、纯行情播报、投资推荐或微缩人偶动画。
-- `gif-factory/skills/paper-mechanism-explainer/references/prompts.md` [PROMPT] 本页主要用于摄影纸艺。彩色贴纸和复古档案的素材要求与提示词分别见[彩色贴纸](color-stickers.md)和[复古档案](retro-archive.md)，不要只替换下面提示词的颜色就切换风格。按分镜选需要的素材类型，不默认每期都出现银行、天平或人物。关键文字和数字在组合工程中排；准确运动件在统一几何模型里构造。外部服务依当前任务授权，以下提示词不授予任何服务的默认使用权限。
+- `gif-factory/skills/paper-mechanism-explainer/references/prompts.md` [PROMPT] 本页主要用于摄影纸艺。彩色贴纸和复古档案的素材要求与提示词分别见彩色贴纸 (`color-stickers.md`, not included)和复古档案 (`retro-archive.md`, not included)，不要只替换下面提示词的颜色就切换风格。按分镜选需要的素材类型，不默认每期都出现银行、天平或人物。关键文字和数字在组合工程中排；准确运动件在统一几何模型里构造。外部服务依当前任务授权，以下提示词不授予任何服务的默认使用权限。
 - `gif-factory/styles/README.md` [STYLE] 按想做的东西选，每类都能看案例和制作方法。画风放在各类里面选择。
-- `gif-factory/styles/clay-mascot/STYLE.md` [STYLE] [返回风格库](../README.md) · [查看原尺寸案例](../../examples/clay-bakery/01-croissant.gif)
-- `gif-factory/styles/comic-fusion/STYLE.md` [STYLE] [返回风格库](../README.md) · [查看原尺寸案例](../../examples/dynamic-posters/p5-integrated/04-yuki.gif)
-- `gif-factory/styles/compact-storybook/STYLE.md` [STYLE] [返回风格库](../README.md) · [看完整案例](../../examples/storybooks/tea-party/README.md) · [独立 Skill](../../skills/compact-storybook/SKILL.md)
-- `gif-factory/styles/dynamic-signatures/STYLE.md` [STYLE] [返回风格库](../README.md) · [四种风格的预览和做法](../../skills/dynamic-art-signature/references/styles.md) · [多字体 GIF](../../skills/dynamic-art-signature/assets/media/multifont/MultiFont_Nine_Grid.gif)
-- `gif-factory/styles/illustrated-actions/STYLE.md` [STYLE] [返回风格库](../README.md) · [查看原尺寸案例](../../examples/mixed-actions/02-二次元/005.gif)
-- `gif-factory/styles/lenticular/STYLE.md` [STYLE] [返回风格库](../README.md) · [查看原尺寸案例](../../examples/lenticular-cards/01-spider-man.gif)
+- `gif-factory/styles/clay-mascot/STYLE.md` [STYLE] 返回风格库 (`../README.md`, not included) · [查看原尺寸案例](../../examples/clay-bakery/01-croissant.gif)
+- `gif-factory/styles/comic-fusion/STYLE.md` [STYLE] 返回风格库 (`../README.md`, not included) · [查看原尺寸案例](../../examples/dynamic-posters/p5-integrated/04-yuki.gif)
+- `gif-factory/styles/compact-storybook/STYLE.md` [STYLE] 返回风格库 (`../README.md`, not included) · 看完整案例 (`../../examples/storybooks/tea-party/README.md`, not included) · 独立 Skill (`../../skills/compact-storybook/SKILL.md`, not included)
+- `gif-factory/styles/dynamic-signatures/STYLE.md` [STYLE] 返回风格库 (`../README.md`, not included) · 四种风格的预览和做法 (`../../skills/dynamic-art-signature/references/styles.md`, not included) · [多字体 GIF](../../skills/dynamic-art-signature/assets/media/multifont/MultiFont_Nine_Grid.gif)
+- `gif-factory/styles/illustrated-actions/STYLE.md` [STYLE] 返回风格库 (`../README.md`, not included) · [查看原尺寸案例](../../examples/mixed-actions/02-二次元/005.gif)
+- `gif-factory/styles/lenticular/STYLE.md` [STYLE] 返回风格库 (`../README.md`, not included) · [查看原尺寸案例](../../examples/lenticular-cards/01-spider-man.gif)
 - `gif-factory/styles/paper-mechanism-explainer/STYLE.md` [STYLE] 把一个原理变成观众能跟上的操作：零件怎样接触、怎样复位，一笔钱从哪里来、记到哪里、最后还剩多少。适合生活机关、机械结构、物理现象和金融机制的解释。
-- `gif-factory/styles/photo-people/STYLE.md` [STYLE] [返回风格库](../README.md) · [查看原尺寸案例](../../examples/public-figures-hd/001.gif)
-- `gif-factory/styles/photo-pets/STYLE.md` [STYLE] [返回风格库](../README.md) · [查看原尺寸案例](../../examples/pet-corgi/01-fun-and-work/001.gif)
-- `gif-factory/styles/pixel-actions/STYLE.md` [STYLE] [返回风格库](../README.md) · [查看原尺寸案例](../../examples/pixel-actions/boy/01.gif)
-- `gif-factory/styles/pixel-light/STYLE.md` [STYLE] [返回风格库](../README.md) · [查看原尺寸案例](../../examples/whale-maid/01-greetings/001.gif)
-- `gif-factory/styles/type-linked/STYLE.md` [STYLE] [返回风格库](../README.md) · [查看原尺寸案例](../../examples/dynamic-posters/type-linked/01-rin.gif)
+- `gif-factory/styles/photo-people/STYLE.md` [STYLE] 返回风格库 (`../README.md`, not included) · [查看原尺寸案例](../../examples/public-figures-hd/001.gif)
+- `gif-factory/styles/photo-pets/STYLE.md` [STYLE] 返回风格库 (`../README.md`, not included) · [查看原尺寸案例](../../examples/pet-corgi/01-fun-and-work/001.gif)
+- `gif-factory/styles/pixel-actions/STYLE.md` [STYLE] 返回风格库 (`../README.md`, not included) · [查看原尺寸案例](../../examples/pixel-actions/boy/01.gif)
+- `gif-factory/styles/pixel-light/STYLE.md` [STYLE] 返回风格库 (`../README.md`, not included) · [查看原尺寸案例](../../examples/whale-maid/01-greetings/001.gif)
+- `gif-factory/styles/type-linked/STYLE.md` [STYLE] 返回风格库 (`../README.md`, not included) · [查看原尺寸案例](../../examples/dynamic-posters/type-linked/01-rin.gif)
 - _...plus 0 more prompts, 0 more recipes, 67 more rules indexed in `index.json`._
 
 ## gta-components (lib: 0 skills, 0 styles, 0 prompts, 152 recipes, 107 rules)
@@ -2686,7 +2686,7 @@ _126 GTA video components in code: HUDs, wheels, maps, counters, comparison spli
 
 ## guizang-product-video (lib: 1 skills, 0 styles, 0 prompts, 0 recipes, 20 rules)
 _Product update promos reusing real UI components + SFX_
-- `guizang-product-video/COMMERCIAL_LICENSING.md` [RULE] 本项目采用 GNU AGPL-3.0 作为主许可证；CodePilot 默认样式具有单独的 BSL 许可，适用范围见 [README](README.md#license)。
+- `guizang-product-video/COMMERCIAL_LICENSING.md` [RULE] 本项目采用 GNU AGPL-3.0 作为主许可证；CodePilot 默认样式具有单独的 BSL 许可，适用范围见 README (`README.md#license`, not included)。
 - `guizang-product-video/README.md` [RULE] **软件更新了，顺手把宣传片也做了。**
 - `guizang-product-video/SKILL.md` [SKILL] 制作代码驱动的软件产品宣传片和版本更新片（product promo、release notes video、changelog promo）。从真实功能和产品设计出发定方向，用真实组件、GSAP/Three.js 动效、原创配乐和动作音效完成影片，每支片子的视觉手法都从产品本身推导，不套模板。
 - `guizang-product-video/assets/audio/SOURCE.md` [RULE] - `score-example-keys.py`：CodePilot 早期 48 秒宣传片的配乐部分（D 大调，和弦铺底、短音旋律、轻鼓），只依赖 Python 标准库和 FFmpeg。
@@ -2695,9 +2695,9 @@ _Product update promos reusing real UI components + SFX_
 - `guizang-product-video/assets/readme/SOURCE.md` [RULE] 三张图片均为“归藏 product video skill”介绍动画的实际 MP4 静帧，由代码渲染。
 - `guizang-product-video/assets/starter/src/adapters/README.md` [RULE] Display adapters for framework runtime modules (Next.js here). Alias them in
 - `guizang-product-video/extras/news-video/README.md` [RULE] 把一份文字简报（早报、周报、资讯整理）做成带配音、字幕、配乐和音效的横屏讲解视频。来源是「AI 早报视频」的实际制作流程，脚本已去掉个人路径、日期和具体新闻，改成命令行参数。
-- `guizang-product-video/references/audio-and-qa.md` [RULE] 先按 [配乐创作与音效查找](audio-sourcing.md) 完成选材：音乐默认用代码原创，音效先找与产品/动作相符的录音素材，缺哪一项才用内置音效补哪一项。先确定音乐气质、节拍和收束位置，再安排动作。原案例使用 120 BPM；其他产品按实际分镜选择速度、旋律和配器，不要求同一首曲子。
+- `guizang-product-video/references/audio-and-qa.md` [RULE] 先按 配乐创作与音效查找 (`audio-sourcing.md`, not included) 完成选材：音乐默认用代码原创，音效先找与产品/动作相符的录音素材，缺哪一项才用内置音效补哪一项。先确定音乐气质、节拍和收束位置，再安排动作。原案例使用 120 BPM；其他产品按实际分镜选择速度、旋律和配器，不要求同一首曲子。
 - `guizang-product-video/references/audio-sourcing.md` [RULE] 1. **用户给的曲子**，或用户有授权的曲库：直接用。按它的实际节拍重新对齐画面切点，节拍用 `audio.beatGrid` 记录。
-- `guizang-product-video/references/case-study.md` [RULE] 最终成片为 48 秒、1920×1080、30 FPS，14 镜头，120 BPM。真实 React 组件经 esbuild 打包形成画面，GSAP 驱动，HyperFrames 导出。音乐是代码原创器乐，另配来自本地素材库、来源标注为 Pixabay 的录制音效；早期第一版则连提示音也由代码合成。skill 的默认流程采用后期组合，来源和内置替代音效见 [声音来源](audio-sourcing.md)。以上是一个成功实例，不是所有产品的必选技术栈或时长。
+- `guizang-product-video/references/case-study.md` [RULE] 最终成片为 48 秒、1920×1080、30 FPS，14 镜头，120 BPM。真实 React 组件经 esbuild 打包形成画面，GSAP 驱动，HyperFrames 导出。音乐是代码原创器乐，另配来自本地素材库、来源标注为 Pixabay 的录制音效；早期第一版则连提示音也由代码合成。skill 的默认流程采用后期组合，来源和内置替代音效见 声音来源 (`audio-sourcing.md`, not included)。以上是一个成功实例，不是所有产品的必选技术栈或时长。
 - `guizang-product-video/references/component-pipeline.md` [RULE] 从实际页面/路由找到该功能使用的业务组件及组合关系，再追到主题、CSS、字体、图标、provider 与状态依赖。例如展示模型切换，应复用实际的模型选择器与选项；展示文件树，应复用文件树/节点组件，而不是导入一个 Button 后手写其余页面。
 - `guizang-product-video/references/cover.md` [RULE] 用户要发布影片时，或者明确要封面时再做；其他情况在交付时用一句话问一下即可。封面是影片的延伸，画面语言取自这支片子的 `DIRECTION.md`，不是一套通用模板：暗色舞台片的封面和浅色编辑器片的封面应该一眼看出是两回事。
 - `guizang-product-video/references/direction.md` [RULE] 决定一支片子好不好看的，是写代码之前的设计：它讲什么、看起来是什么气质、每个镜头的主角是谁、字多大、界面放大几倍。把这些写进 `DIRECTION.md`（初始化时已生成问题模板）再动手。
@@ -2706,9 +2706,9 @@ _Product update promos reusing real UI components + SFX_
 
 ## hand-drawn-video-prompts (lib: 1 skills, 0 styles, 2 prompts, 0 recipes, 8 rules)
 _Consistent 9:16 chibi storyboards, image prompts & animation prompts_
-- `hand-drawn-video-prompts/README.en.md` [RULE] [简体中文](README.md) · [**English**](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md)
-- `hand-drawn-video-prompts/README.es.md` [RULE] [简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [**Español**](README.es.md)
-- `hand-drawn-video-prompts/README.md` [RULE] [**简体中文**](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md)
+- `hand-drawn-video-prompts/README.en.md` [RULE] 简体中文 (`README.md`, not included) · **English** (`README.en.md`, not included) · 日本語 (`README.ja.md`, not included) · 한국어 (`README.ko.md`, not included) · Español (`README.es.md`, not included)
+- `hand-drawn-video-prompts/README.es.md` [RULE] 简体中文 (`README.md`, not included) · English (`README.en.md`, not included) · 日本語 (`README.ja.md`, not included) · 한국어 (`README.ko.md`, not included) · **Español** (`README.es.md`, not included)
+- `hand-drawn-video-prompts/README.md` [RULE] **简体中文** (`README.md`, not included) · English (`README.en.md`, not included) · 日本語 (`README.ja.md`, not included) · 한국어 (`README.ko.md`, not included) · Español (`README.es.md`, not included)
 - `hand-drawn-video-prompts/hand-drawn-video-prompts/SKILL.md` [SKILL] Use when a user provides a Chinese voiceover script and needs copy-ready vertical B-roll prompts or an assembled 9:16 video in a modern Q-version hand-drawn crayon style.
 - `hand-drawn-video-prompts/hand-drawn-video-prompts/SKILL.zh-CN.md` [RULE] Use when a user provides a Chinese voiceover script and needs either copy-ready vertical B-roll prompts or an automatically assembled 9:16 video with generated visuals, voiceover, captions and export in a modern Q-version hand-drawn crayon style.
 - `hand-drawn-video-prompts/hand-drawn-video-prompts/references/automation-workflow.md` [RULE] 本参考只在用户要求直接生成完整视频时读取。目标是：中文文稿 → 画面素材 → 动态片段 → 中文配音 → 字幕 → 时间线 → 导出视频。
@@ -2819,21 +2819,21 @@ _HeyGen avatar & video production skills_
 
 ## huashu-art-motion (lib: 1 skills, 0 styles, 0 prompts, 0 recipes, 100 rules)
 _35 art animation styles + 9 narration grammars in code_
-- `huashu-art-motion/README.en.md` [RULE] [简体中文](README.md) | **English** | [Bahasa Indonesia](README.id.md)
-- `huashu-art-motion/README.md` [RULE] **简体中文** | [English](README.en.md) | [Bahasa Indonesia](README.id.md)
+- `huashu-art-motion/README.en.md` [RULE] 简体中文 (`README.md`, not included) | **English** | Bahasa Indonesia (`README.id.md`, not included)
+- `huashu-art-motion/README.md` [RULE] **简体中文** | English (`README.en.md`, not included) | Bahasa Indonesia (`README.id.md`, not included)
 - `huashu-art-motion/SKILL.md` [SKILL] 艺术与视频动画：拆解复刻动画；36种既有实做风格＋16种可迁移研究配方；9种解说动画语法，8种可按口播参数渲片段；含口播整片参考代码及框景检查；人用AI生帧；可选已有录音、系统声音与语音复刻，按需配置。
 - `huashu-art-motion/assets/showcase/clawd-clips.md` [RULE] 从98秒成片《Clawd 博物馆奇妙夜》v2直接截取。完整成片（MP4，带配乐）在 Releases。这里不包含该片的工程。
 - `huashu-art-motion/assets/showcase/mario-clips.md` [RULE] 从65.02秒成片《花叔超级玛丽通关》直接截取，保留显像管画面。这里只收录案例展示GIF，不包含该关卡的工程或完整视频。
 - `huashu-art-motion/references/01-拆解.md` [RULE] 目标不是写观后感，是产出**能直接照着编程的规格**：每段的起止帧、转场机制和参数、镜内动作清单、计数器/字幕的数值曲线、构图坐标、音轨的网格与配器。文字是索引，数字和接触表才是正文。
 - `huashu-art-motion/references/02-机制.md` [RULE] 这一页是「速通/穿越」类片子的机制：同一个场景，换一路风格或年代（艺术史速通、一座城市的 100 年、一个人从十八岁到八十岁）。这类题材都能照这五层搭；解说片、故事片、单一风格的短片不照它搭，构图按题材设计。
-- `huashu-art-motion/references/03-一帧先行四条路线.md` [RULE] 涉及生图或角色图片时，先按[图片能力指南](images.md)选择当前可用工具或导入现有素材；私人角色素材和平台选择不作为所有用户的默认。
+- `huashu-art-motion/references/03-一帧先行四条路线.md` [RULE] 涉及生图或角色图片时，先按图片能力指南 (`images.md`, not included)选择当前可用工具或导入现有素材；私人角色素材和平台选择不作为所有用户的默认。
 - `huashu-art-motion/references/04-纯代码绘制.md` [RULE] 本页以纯代码绘制为主线：场景和物件通过程序与风格渲染器实现；人、拟人角色和机器人不用代码画进成片，生成帧方案见10号，交付线见`角色精细度.md`。本页是第一次做完 16 种风格后的方法总结；每种风格的具体参数在 `风格配方/<id>.md`。
 - `huashu-art-motion/references/05-节奏与配乐.md` [RULE] 拆解方法与可复用规律：`风格配方/_音轨_艺术史速通.md`（第 5 节「可复用规律」可以直接照抄）；合成脚本模板（原创示例乐谱）：`scripts/audio/synth_艺术史速通.py`。
 - `huashu-art-motion/references/06-口播驱动的艺术短片.md` [RULE] 目标：根据口播表达，使用选定的时代或艺术家画风，制作镜头与画面连贯的动画。最新整片方法见`12-口播整片与经验回流.md`。
 - `huashu-art-motion/references/07-正面经验.md` [RULE] 这里记录实践中可复用的做法、证据及适用条件。
 - `huashu-art-motion/references/08-风格作者规范.md` [RULE] > 替代早期绑死在复刻项目上的 `时代作者规范.md`。派 agent 画风格时，把本页路径给它，再加上「本项目」那一节的具体信息。
 - `huashu-art-motion/references/09-视频动画语法.md` [RULE] 做口播解说片的「动画段」时读这份。它是 8 张语法卡（`references/动画语法/`）的总目录、选型表、跨语法规律、库速查，以及给口播管线用的片段契约。
-- `huashu-art-motion/references/10-角色.md` [RULE] 涉及生图或角色图片时，先按[图片能力指南](images.md)选择当前可用工具或导入现有素材；私人角色素材和平台选择不作为所有用户的默认。
+- `huashu-art-motion/references/10-角色.md` [RULE] 涉及生图或角色图片时，先按图片能力指南 (`images.md`, not included)选择当前可用工具或导入现有素材；私人角色素材和平台选择不作为所有用户的默认。
 - `huashu-art-motion/references/11-长卷穿越片.md` [RULE] 《花叔穿越名画》（2026-10-05，123.7 秒，24 个世界）用的做法。和艺术史速通（同一个房间换画风）不同，这里是**一条横向长画卷**：每个世界是一段横向延展的画，首尾相接；主角一直往右走，跨过边界那一刻，他的画风和世界一起换。
 - `huashu-art-motion/scripts/engine/reference_films/painted_room/README.md` [RULE] 一个房间、一扇窗、一只背对观众的猫，从洞穴壁画一路画到像素，44.4 秒、16 种画法；可选一个角色走进来，每次换画法都是他亲手做的（拉过来、带着走、跳一下溅开、挥手刷出来），结尾 16 种画法同时落下。方法见 `references/18-媒介层与角色入画.md`。
 - `huashu-art-motion/scripts/engine/reference_films/spacex/README.md` [RULE] 包含混合风格、白板、Vox拼贴、讲解员四种表达的场景代码快照。用于学习并迁移镜头、关键词时间锚和布局方法，不是开箱可渲染的完整示范；不代表最新公开成片的完整工程。
@@ -2854,10 +2854,10 @@ _47 open-source motion cases, editable scenes & MP4 export_
 - `hype-claude-motion-47/skills/claude-motion/assets/cases/animate/plugins/animate/skills/animate/SKILL.md` [SKILL] Make a short procedural animation in any style — an explainer, a history, a little story — as a single-file canvas video with a synthesized score, rendered to MP4. Ships with styles (cut paper, crosshatch ink, riso print, sketchbook, manim-style math, pixel ar
 - `hype-claude-motion-47/skills/claude-motion/assets/cases/animate/plugins/animate/skills/animate/craft.md` [RULE] Each rule was learned the hard way on a real piece. Follow them unless the user asks otherwise; if one turns out wrong, propose a change.
 - `hype-claude-motion-47/skills/claude-motion/assets/cases/animate/plugins/animate/skills/animate/intake.md` [RULE] Ask only what you can't infer from the request. AskUserQuestion takes up to 4 questions per call: ask 1–4 first, then 5–8 in a second call (skip the ones the request already answers). Recommended option first. If the user said "just make it", use every default
-- `hype-claude-motion-47/skills/claude-motion/assets/cases/animate/plugins/animate/skills/animate/new-style.md` [RULE] Use this when the user names or shows a look that no style in [styles/](styles/README.md) covers. The output is a reusable style folder, made the same way the shipped ones were. Budget: a measure pass, the piece's 2–4 style frames matched against the reference
+- `hype-claude-motion-47/skills/claude-motion/assets/cases/animate/plugins/animate/skills/animate/new-style.md` [RULE] Use this when the user names or shows a look that no style in styles/ (`styles/README.md`, not included) covers. The output is a reusable style folder, made the same way the shipped ones were. Budget: a measure pass, the piece's 2–4 style frames matched against the reference
 - `hype-claude-motion-47/skills/claude-motion/assets/cases/animate/plugins/animate/skills/animate/examples/history-of-ai/brief.md` [RULE] Built through the storyboard check-ins: the 15 storyboard panels (`TIMELINE.board`) are the key frames, and their drawing code is the video's.
-- `hype-claude-motion-47/skills/claude-motion/assets/cases/animate/plugins/animate/skills/animate/grammar/FORMATS.md` [RULE] **Where it sits:** a piece = **grammar** ([STORY.md](STORY.md), rules every piece follows) + **a format** (this file: what drives the plot and how we get from one thing to the next) + **a style** (`styles/`: the medium) + **a subject** (something true).
-- `hype-claude-motion-47/skills/claude-motion/assets/cases/animate/plugins/animate/skills/animate/grammar/FRAME.md` [RULE] [STORY.md](STORY.md) and [FORMATS.md](FORMATS.md) cover structure: beats, pacing, transitions, sound. This file covers what a single key frame holds, in **any** style. Each style adds its own checklist in its `STYLE.md` (cut paper wants faces and background li
+- `hype-claude-motion-47/skills/claude-motion/assets/cases/animate/plugins/animate/skills/animate/grammar/FORMATS.md` [RULE] **Where it sits:** a piece = **grammar** (`STORY.md`, rules every piece follows) + **a format** (this file: what drives the plot and how we get from one thing to the next) + **a style** (`styles/`: the medium) + **a subject** (something true).
+- `hype-claude-motion-47/skills/claude-motion/assets/cases/animate/plugins/animate/skills/animate/grammar/FRAME.md` [RULE] `STORY.md` and `FORMATS.md` cover structure: beats, pacing, transitions, sound. This file covers what a single key frame holds, in **any** style. Each style adds its own checklist in its `STYLE.md` (cut paper wants faces and background li
 - `hype-claude-motion-47/skills/claude-motion/assets/cases/animate/plugins/animate/skills/animate/grammar/STORY.md` [RULE] **The one idea:** tell a *true process* as a story. The process gives the order, the hero carries you through it, and the pace changes with what each step means. Every cut or transition has a reason you could say out loud.
 - `hype-claude-motion-47/skills/claude-motion/assets/cases/animate/plugins/animate/skills/animate/styles/README.md` [STYLE] A style is a plug-in: the story, formats, timing, sound, renderer and tools stay the same, and the style supplies the look. A piece picks one with `"style": "<name>"` in its `piece.json`, and `tools/build.mjs` puts that style's `kit.js` into the built file.
 - `hype-claude-motion-47/skills/claude-motion/assets/cases/animate/plugins/animate/skills/animate/styles/crosshatch/STYLE.md` [STYLE] A sketchy ink line that boils on 2s, crosshatch and coloured-pencil shading clipped inside shapes, stipple, paper grain. Warm cream paper and wood by day; navy "inside the computer" worlds with periwinkle lines and glowing accents.
@@ -2871,7 +2871,7 @@ _47 open-source motion cases, editable scenes & MP4 export_
 - `hype-claude-motion-47/skills/claude-motion/assets/cases/animate/plugins/animate/skills/animate/templates/piece/brief.md` [RECIPE] - Format: <F2 morph chain / F4 mission / F5 journey / ...> because <the plot engine>
 - `hype-claude-motion-47/skills/claude-motion/assets/cases/lemo-opuscar/CREDITS-IMPORT.md` [RULE] Repository: https://github.com/lemomo-ai/lemo-opuscar
 - `hype-claude-motion-47/skills/claude-motion/assets/cases/lemo-opuscar/README.md` [RULE] **<!--n-->43<!--/n--> film styles, each with a short film made entirely in code.**<br>
-- `hype-claude-motion-47/skills/claude-motion/assets/cases/lemo-opuscar/core/README.md` [RULE] Command reference for `core/` and `tools/`. How the pieces fit together is in [`TECHNIQUE.md`](../TECHNIQUE.md). Run commands from the library root (`$LIB` in skill mode); Python is the library's `.venv/bin/python`. `<demo>` is any folder with an `index.html`.
+- `hype-claude-motion-47/skills/claude-motion/assets/cases/lemo-opuscar/core/README.md` [RULE] Command reference for `core/` and `tools/`. How the pieces fit together is in `TECHNIQUE.md` (`../TECHNIQUE.md`, not included). Run commands from the library root (`$LIB` in skill mode); Python is the library's `.venv/bin/python`. `<demo>` is any folder with an `index.html`.
 - `hype-claude-motion-47/skills/claude-motion/assets/cases/lemo-opuscar/core/assets/polyhaven/SOURCES.md` [RULE] - lythwood_lounge_2k.hdr — https://polyhaven.com/a/lythwood_lounge
 - `hype-claude-motion-47/skills/claude-motion/assets/cases/lemo-opuscar/core/audio/INSTRUMENTS.md` [RULE] 给 Lemo-Opuscar 各风格短片写**原创配乐**用。全部 numpy/soxr 离线合成，**48 kHz**，和 `sfx.py` 同一套约定（`SR`、`add()`、`limit()`）。
 - `hype-claude-motion-47/skills/claude-motion/assets/cases/lemo-opuscar/styles/README.md` [STYLE] Users may name a style in English, in Chinese, or by its folder. Find it here, then read `styles/<folder>/STYLE.md`.
@@ -2999,10 +2999,10 @@ _47 open-source motion cases, editable scenes & MP4 export_
 - `hype-claude-motion-47/skills/claude-motion/assets/scenes/animate-pixel/STYLE.md` [STYLE] Pixel art. Every picture is drawn at a low internal resolution — 90x160, 135x240, 180x320 for a 9:16 frame — with whole-pixel primitives in a limited palette, then scaled up nearest-neighbour to 1080x1920. Hard square pixels, ordered (Bayer) dithering instead 
 - `hype-claude-motion-47/skills/claude-motion/assets/scenes/animate-riso/STYLE.md` [STYLE] A three-ink risograph print on cream paper: halftone screens at their own angles, overprints instead of mixed colours, plates a few pixels off register, ink dropouts that sparkle in the darks. Flat, bright, a little worn, on 2s.
 - `hype-claude-motion-47/skills/claude-motion/assets/scenes/animate-sketchbook/STYLE.md` [STYLE] Graphite and one accent colour on a warm sketchbook page. Every line is drawn by hand and boils on 2s. Things get **pencilled in, inked over, then coloured with a quick scribble**, and hand lettering on the page does the narrating. The page is the world: its d
-- `hype-claude-motion-47/skills/claude-motion/assets/scenes/lemo-lowpoly-island/core/README.md` [RULE] Command reference for `core/` and `tools/`. How the pieces fit together is in [`TECHNIQUE.md`](../TECHNIQUE.md). Run commands from the library root (`$LIB` in skill mode); Python is the library's `.venv/bin/python`. `<demo>` is any folder with an `index.html`.
-- `hype-claude-motion-47/skills/claude-motion/assets/scenes/lemo-midcentury-toon/core/README.md` [RULE] Command reference for `core/` and `tools/`. How the pieces fit together is in [`TECHNIQUE.md`](../TECHNIQUE.md). Run commands from the library root (`$LIB` in skill mode); Python is the library's `.venv/bin/python`. `<demo>` is any folder with an `index.html`.
-- `hype-claude-motion-47/skills/claude-motion/assets/scenes/lemo-paper-popup/core/README.md` [RULE] Command reference for `core/` and `tools/`. How the pieces fit together is in [`TECHNIQUE.md`](../TECHNIQUE.md). Run commands from the library root (`$LIB` in skill mode); Python is the library's `.venv/bin/python`. `<demo>` is any folder with an `index.html`.
-- `hype-claude-motion-47/skills/claude-motion/assets/scenes/lemo-scifi-toon/core/README.md` [RULE] Command reference for `core/` and `tools/`. How the pieces fit together is in [`TECHNIQUE.md`](../TECHNIQUE.md). Run commands from the library root (`$LIB` in skill mode); Python is the library's `.venv/bin/python`. `<demo>` is any folder with an `index.html`.
+- `hype-claude-motion-47/skills/claude-motion/assets/scenes/lemo-lowpoly-island/core/README.md` [RULE] Command reference for `core/` and `tools/`. How the pieces fit together is in `TECHNIQUE.md` (`../TECHNIQUE.md`, not included). Run commands from the library root (`$LIB` in skill mode); Python is the library's `.venv/bin/python`. `<demo>` is any folder with an `index.html`.
+- `hype-claude-motion-47/skills/claude-motion/assets/scenes/lemo-midcentury-toon/core/README.md` [RULE] Command reference for `core/` and `tools/`. How the pieces fit together is in `TECHNIQUE.md` (`../TECHNIQUE.md`, not included). Run commands from the library root (`$LIB` in skill mode); Python is the library's `.venv/bin/python`. `<demo>` is any folder with an `index.html`.
+- `hype-claude-motion-47/skills/claude-motion/assets/scenes/lemo-paper-popup/core/README.md` [RULE] Command reference for `core/` and `tools/`. How the pieces fit together is in `TECHNIQUE.md` (`../TECHNIQUE.md`, not included). Run commands from the library root (`$LIB` in skill mode); Python is the library's `.venv/bin/python`. `<demo>` is any folder with an `index.html`.
+- `hype-claude-motion-47/skills/claude-motion/assets/scenes/lemo-scifi-toon/core/README.md` [RULE] Command reference for `core/` and `tools/`. How the pieces fit together is in `TECHNIQUE.md` (`../TECHNIQUE.md`, not included). Run commands from the library root (`$LIB` in skill mode); Python is the library's `.venv/bin/python`. `<demo>` is any folder with an `index.html`.
 - _...plus 0 more prompts, 0 more recipes, 136 more rules indexed in `index.json`._
 
 ## hyperframes-community-skills (lib: 8 skills, 0 styles, 0 prompts, 0 recipes, 31 rules)
@@ -3066,7 +3066,7 @@ _Official HyperFrames HTML-to-MP4 engine and 20 agent skills_
 - `hyperframes-official/DESIGN.md` [RULE] Use this guide to configure Mintlify docs or any other platform to match the HyperFrames brand.
 - `hyperframes-official/DOCS_GUIDELINES.md` [RULE] Standards for writing and maintaining Hyperframes documentation. Based on patterns from Remotion, Stripe, Tailwind CSS, and Astro.
 - `hyperframes-official/README.md` [RULE] HyperFrames is HeyGen's AI video editor for people and agents. Describe a video, bring your own footage, or remake a video you love, and get a real project you can change down to the frame: ask for a bigger title, a faster cut or new captions, and it changes j
-- `hyperframes-official/TRIAGE.md` [RULE] Use this guide to classify issues, choose contribution work, and run maintainer or agent triage. [CONTRIBUTING.md](CONTRIBUTING.md) covers setup and validation.
+- `hyperframes-official/TRIAGE.md` [RULE] Use this guide to classify issues, choose contribution work, and run maintainer or agent triage. `CONTRIBUTING.md` covers setup and validation.
 - `hyperframes-official/.agents/skills/README.md` [RULE] Skills in this directory are auto-discovered by Codex CLI (verified against
 - `hyperframes-official/.agents/skills/captions-overlay/SKILL.md` [SKILL] Overlay doctrine for captions in HyperFrames videos — the caption MODEL (drop / rail / embed) and the rule that captions are an OVERLAY composited on top of the film, never a reserved bottom band you shift content up to avoid. Load when adding captions/subtitl
 - `hyperframes-official/.agents/skills/changelog-video/SKILL.md` [SKILL] Turn a weekly changelog .md into a finished branded changelog video (square 1080, ~45-60s, Annie VO, animated brand background, mock-UI visualizations, lowkey captions). Use when the user provides a changelog/digest markdown and wants the weekly video, or says
@@ -3489,12 +3489,12 @@ _A skill that teaches Claude Code how to make **3D animated cartoon videos in Re
 
 ## kalem-multi-engine (lib: 2 skills, 0 styles, 0 prompts, 0 recipes, 6 rules)
 _Multi-engine router per scene (Paper.js, PixiJS, HyperFrames, Three.js)_
-- `kalem-multi-engine/README.en.md` [RULE] [Türkçe](README.md) | **English**
-- `kalem-multi-engine/README.md` [RULE] **Türkçe** | [English](README.en.md)
+- `kalem-multi-engine/README.en.md` [RULE] Türkçe (`README.md`, not included) | **English**
+- `kalem-multi-engine/README.md` [RULE] **Türkçe** | English (`README.en.md`, not included)
 - `kalem-multi-engine/.claude/skills/kalem/SKILL.md` [SKILL] Kodla video yaparken her sahnenin hangi motorla çizileceğine karar verir, sahneleri o motorlarla üretir, sayfa çevirme gibi geçişlerle birleştirir ve kareye kilitli efekt sesi ekler. "kodla video yap", "animasyon yap", "bu videoyu sahnelere böl", "hangi motorl
 - `kalem-multi-engine/.claude/skills/referans/SKILL.md` [SKILL] Beğenilen bir videoyu sahnelere böler, her sahneden kare çıkarır, kareleri görüp her sahne için ayrı bir İngilizce video istemi (prompt) yazar. Çıktı istemler.md ve kopyala düğmeli istemler.html. Videoyu üretmez, yalnız istem çıkarır. "bu videoyu isteme çevir"
-- `kalem-multi-engine/motorlar/levha/README.en.md` [RULE] [Türkçe](README.md) | **English**
-- `kalem-multi-engine/motorlar/levha/README.md` [RULE] **Türkçe** | [English](README.en.md)
+- `kalem-multi-engine/motorlar/levha/README.en.md` [RULE] Türkçe (`README.md`, not included) | **English**
+- `kalem-multi-engine/motorlar/levha/README.md` [RULE] **Türkçe** | English (`README.en.md`, not included)
 - `kalem-multi-engine/ornek/referans-melies/istemler.md` [RULE] Erken dönem siyah-beyaz bir sessiz film kesiti: dev bir top etrafında sahnelenen kutlama, yüzlü Ay'a inen mermi ve Ay yüzeyinde toplanan gezginler.
 - `kalem-multi-engine/ornek/ucan-makine/BRIEF.md` [RULE] Bu, YouTube bölümünde "her sahneyi başka bir motor çizer" fikrinin örnek videosu. Altı sahne, her biri kendi motoruyla.
 
@@ -3573,7 +3573,7 @@ _Hand-drawn animated architecture diagrams_
 
 ## lanshu-presenter (lib: 1 skills, 4 styles, 0 prompts, 0 recipes, 65 rules)
 _Verified AI presenter videos from script + authorized image_
-- `lanshu-presenter/README.md` [RULE] **English** | [简体中文](README.zh-CN.md)
+- `lanshu-presenter/README.md` [RULE] **English** | 简体中文 (`README.zh-CN.md`, not included)
 - `lanshu-presenter/SKILL.md` [SKILL] Turn a topic or finished script into a complete, publish-ready explainer video — led by an AI presenter from an authorized adult presenter image, or performed with no presenter in one of twelve explainer styles (nine visual styles and three narrative ones). No
 - `lanshu-presenter/explainer/GOTCHAS.md` [RULE] Collected while building the nine styles (HyperFrames 0.8.81). Each one cost a debugging round.
 - `lanshu-presenter/explainer/KITS.md` [RULE] Twelve styles for one narrated explainer — nine visual languages and three narrative styles (推演, 案卷, 小剧场: a look
@@ -3811,8 +3811,8 @@ _GSAP timelines, ScrollTrigger, easing & stagger patterns_
 - `mengto-gsap-skills/agent-skills/3d/3d-kasumidera-ultra-realism/REFERENCES.md` [RULE] - [Three.js technology reference](https://x.com/threejs/status/2121595453632610631)
 - `mengto-gsap-skills/agent-skills/3d/3d-kasumidera-ultra-realism/SKILL.md` [SKILL] Build or art-direct walkable Three.js environments in Kasumidera’s painterly ultra-realism style. Use for warm weathered architecture, layered mountain scenery, volumetric light, and close-up materials that hold up at player height and 200% optical zoom.
 - `mengto-gsap-skills/agent-skills/3d/3d-kasumidera-ultra-realism/demo/PROMPT.md` [PROMPT] Use $3d-kasumidera-ultra-realism to art-direct a walk from a vermilion torii across a warm timber bridge. Preserve my opening camera. Compare the lacquer, hinoki and near rock at 200% before you score the pass.
-- `mengto-gsap-skills/agent-skills/3d/3d-kasumidera-ultra-realism/references/creator-steering.md` [RULE] The opening entries come from the dated production notebook, in Singapore time. The later requests follow their conversation order. The original spelling is retained. Private canvas and attachment links are omitted. See [reusable versions](director-prompts.md)
-- `mengto-gsap-skills/agent-skills/3d/3d-kasumidera-ultra-realism/references/director-prompts.md` [PROMPT] These are reusable prompts distilled from the creator's requests. Substitute the setting, protected view and palette for another game. For the original image-generation wording, open [the model prompt archive](generation-prompts.md).
+- `mengto-gsap-skills/agent-skills/3d/3d-kasumidera-ultra-realism/references/creator-steering.md` [RULE] The opening entries come from the dated production notebook, in Singapore time. The later requests follow their conversation order. The original spelling is retained. Private canvas and attachment links are omitted. See reusable versions (`director-prompts.md`, not included)
+- `mengto-gsap-skills/agent-skills/3d/3d-kasumidera-ultra-realism/references/director-prompts.md` [PROMPT] These are reusable prompts distilled from the creator's requests. Substitute the setting, protected view and palette for another game. For the original image-generation wording, open the model prompt archive (`generation-prompts.md`, not included).
 - `mengto-gsap-skills/agent-skills/3d/3d-kasumidera-ultra-realism/references/frame-credits.md` [RULE] The six images are frames from the Kasumidera journal soundwalk recorded with DreamCut. The source is 3840 × 2160 at 60 fps. The study presents 1920 × 1080 copies. The 2× button inspects an image crop. To judge live perspective, set the game camera to 2× as de
 - `mengto-gsap-skills/agent-skills/3d/3d-kasumidera-ultra-realism/references/generation-prompts.md` [PROMPT] These are original text inputs from the production notebook and saved generation requests. Where a prompt refers to an attached image, supply your own locked frame, contact sheet or isolated specimen. The runtime game frames in the [visual study](../demo/index
 - `mengto-gsap-skills/agent-skills/3d/3d-kasumidera-ultra-realism/references/play-and-deliver.md` [RULE] In the sanctuary, moving the mouse controls the view. WASD walks, holding Shift runs, Q and E turn left and right. Keep look controls suspended while a modal owns the pointer. The HUD is compact HTML, the map opens on demand, and the game begins with a 3D fiel
@@ -4086,7 +4086,7 @@ _15 Opus 5.5 motion design styles with full code and prompts_
 
 ## minimal-zine-poster (lib: 1 skills, 0 styles, 1 prompts, 0 recipes, 5 rules)
 _Quiet editorial poster language for keyframes & titles_
-- `minimal-zine-poster/README.md` [RULE] **English** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
+- `minimal-zine-poster/README.md` [RULE] **English** · 简体中文 (`README.zh-CN.md`, not included) · 日本語 (`README.ja.md`, not included)
 - `minimal-zine-poster/SKILL.md` [SKILL] Generate or analyze poetic paper-texture minimal zine posters with large negative space, a small editorial collage or focal element, experimental typography, and one clear color accent. Use when the user gives a theme, sentence, article, mood, object, photo, c
 - `minimal-zine-poster/references/prompt-compiler.md` [PROMPT] Compile only information that can become visible pixels. Prefer one concrete visual decision over several vague aesthetic labels.
 - `minimal-zine-poster/references/quality-gate.md` [RULE] Inspect the actual raster before returning it.
@@ -4106,7 +4106,7 @@ _Video to Mixamo-rig 3D character animation in Blender_
 ## mografy (lib: 2 skills, 10 styles, 0 prompts, 1 recipes, 117 rules)
 _Canvas motion graphics: create, preview, export_
 - `mografy/AGENTS.md` [RULE] - Design and workflow: `packages/core/skill/references/dev-architecture.md` (the Skill's developer reference; `docs/architecture.md` points there); changes: `CHANGELOG.md` (the development log up to v0.1.3 is archived in `docs/archive/STATUS-2026.md`); usage: 
-- `mografy/CHANGELOG.zh-TW.md` [RULE] [English](CHANGELOG.md) | [繁體中文](CHANGELOG.zh-TW.md)
+- `mografy/CHANGELOG.zh-TW.md` [RULE] English (`CHANGELOG.md`, not included) | 繁體中文 (`CHANGELOG.zh-TW.md`, not included)
 - `mografy/CLAUDE.md` [RULE] @AGENTS.md
 - `mografy/README.md` [RULE] Mografy makes motion graphics with your coding agent. You describe a film to Claude Code or Codex; the agent writes it as Canvas code with the help of the `mografy` Skill; Mografy compiles it, trial-renders it in Chromium and shows it in a local editor, where 
 - `mografy/README.zh-TW.md` [RULE] Mografy 讓你用程式代理（coding agent）做動態設計。你跟 Claude Code 或 Codex 描述想要的影片，代理依照 `mografy` Skill 把它寫成 Canvas 程式碼。Mografy 接著編譯程式碼、在 Chromium 裡試算繪，再把結果顯示在本機的編輯器。你可以在編輯器裡播放影片、調整圖層的時間、換顏色，最後匯出。
@@ -4265,7 +4265,7 @@ _Independent critic loop, 28 launch film principles, sound design, Three.js_
 _Anti-slop motion graphics QA and designer polish_
 - `motionmaxxing/README.md` [RULE] **Looksmaxxing for motion graphics.**
 - `motionmaxxing/SKILL.md` [SKILL] Direct and build professional motion-graphics films (launch videos, product promos, feature reveals, brand stings, kinetic-type pieces, social ads, CTAs) that read as made by a senior motion designer, not AI slop. Finds an idea only this brand could own (from 
-- `motionmaxxing/docs/HOW-IT-WAS-BUILT.md` [RULE] This is the long version of the glow-up: how mid AI video got measured, diagnosed and maxxed. It covers what was measured, what went wrong along the way, and how the findings became scripts. The short version is in the [README](../README.md). Every number belo
+- `motionmaxxing/docs/HOW-IT-WAS-BUILT.md` [RULE] This is the long version of the glow-up: how mid AI video got measured, diagnosed and maxxed. It covers what was measured, what went wrong along the way, and how the findings became scripts. The short version is in the README (`../README.md`, not included). Every number belo
 - `motionmaxxing/docs/KNOWN-LIMITS.md` [RULE] motionmaxxing is an early release, so the glow-up is not finished. Even a maxxed film has flaws, and this page is the honest list of what it cannot do, what it cannot see, and where it is still rough. If a gate passes, that is a floor, not a verdict on taste: 
 - `motionmaxxing/docs/hero/NOTE.md` [RULE] The banner at the top of the README is a film made with this skill's own runtime (`runtime/motion.js`, measured eases) and checked with its own scripts. Source: `docs/hero/index.html`. 1600x500, 30 fps, 6.5 s (195 frames), no sound, loops. Outputs: `docs/media
 - `motionmaxxing/references/brand.md` [RULE] See also: idea.md (the inventory below feeds the idea; PAGE; cover-the-logo), judgment.md (what good is), world.md (grounds, light, surfaces), director.md (film system and storyboard), layout.md (type sizes, lockups, page chrome), type.md (weights, copy voice 
@@ -4284,11 +4284,11 @@ _Anti-slop motion graphics QA and designer polish_
 
 ## motlab (lib: 2 skills, 0 styles, 0 prompts, 0 recipes, 26 rules)
 _Canvas scenes rendered with WebCodecs in headless Chrome + review viewer_
-- `motlab/AGENTS.md` [RULE] Instructions for a coding agent working on this repository. If you are making a video for a user, you want the skill in [skills/motlab/SKILL.md](skills/motlab/SKILL.md), and for assets [skills/motlab-assets/SKILL.md](skills/motlab-assets/SKILL.md), not this fi
+- `motlab/AGENTS.md` [RULE] Instructions for a coding agent working on this repository. If you are making a video for a user, you want the skill in `skills/motlab/SKILL.md`, and for assets `skills/motlab-assets/SKILL.md`, not this fi
 - `motlab/DESIGN.md` [RULE] This covers `src/editor.html`. The viewer is only for looking at a project and pointing at "this one" to talk about in chat, so it stays quiet and does not compete with the preview. The UI text is in Indonesian and English, from one table (`TEXT` at the top of
 - `motlab/README.md` [RULE] A video engine where every scene is code, and an agent skill that writes the scenes for you.
 - `motlab/ROADMAP.md` [RULE] What is not built, what has not been tested, and ideas that came up while using motlab. Nothing here is promised.
-- `motlab/bench/README.md` [RULE] One scene rendered by motlab, Remotion and HyperFrames on the same machine. The results and what they leave out are in [docs/rendering.md](../docs/rendering.md#against-remotion-and-hyperframes).
+- `motlab/bench/README.md` [RULE] One scene rendered by motlab, Remotion and HyperFrames on the same machine. The results and what they leave out are in docs/rendering.md (`../docs/rendering.md#against-remotion-and-hyperframes`, not included).
 - `motlab/docs/cli.md` [RULE] ```text
 - `motlab/docs/install-for-agents.md` [RULE] Follow these steps when a user asks you to install or update motlab. Ask before running any command that installs system software, and never install anything the user did not agree to.
 - `motlab/docs/install.md` [RULE] motlab has two parts: the engine (the `motlab` command, the viewer and the renderer) and two agent skills: `skills/motlab/` makes videos, and `skills/motlab-assets/` makes reusable asset kits for them. There are two ways to install both: from npm, or from a cl
@@ -4319,7 +4319,7 @@ _Code-drawn music videos: song analysis -> character -> storyboard -> render_
 ## narrator-ai-skill (lib: 1 skills, 0 styles, 0 prompts, 0 recipes, 6 rules)
 _Narrator AI explainer skill wrapping narrator-ai-cli_
 - `narrator-ai-skill/README.md` [RULE] [中文文档](README_CN.md)
-- `narrator-ai-skill/README_CN.md` [RULE] [English](README.md)
+- `narrator-ai-skill/README_CN.md` [RULE] English (`README.md`, not included)
 - `narrator-ai-skill/SKILL.md` [SKILL] AI 电影/短剧解说视频自动生成（AI 解说大师 CLI Skill）。当用户需要创建电影解说视频、短剧解说、影视二创、AI 配音旁白视频、film commentary、video narration、drama dubbing、movie narration 时触发。内置电影素材库、BGM、多语种配音、解说模板。通过 narrator-ai-cli 命令行实现：搜片→选模板→选 BGM→选配音→生成文案→合成视频的全流程自动化。CLI client for Narrator AI video narration
 - `narrator-ai-skill/references/magic-video.md` [RULE] > ← Back to [SKILL.md](../SKILL.md)
 - `narrator-ai-skill/references/operations.md` [RULE] > ← Back to [SKILL.md](../SKILL.md)
@@ -4331,7 +4331,7 @@ _Stroke-by-stroke hand-drawn knowledge explainer_
 - `nikola-hand-drawn-explainer/LICENSE-MEDIA.md` [RULE] Except where a file or notice says otherwise, original example images, audio and videos under `examples/` are offered under the [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/) to the extent the repository 
 - `nikola-hand-drawn-explainer/README.md` [RULE] 作者 Nikola｜联系与交流：[X / Twitter @Nikola314159](https://x.com/Nikola314159)
 - `nikola-hand-drawn-explainer/SKILL.md` [SKILL] 制作、修改和验收中文手绘知识讲解视频，交付配音、字幕、时间轴、可编辑工程和真实 MP4。支持两条不可混淆的制作路线：同一画布持续落墨的逐笔故事动画，以及用 SVG/HTML/GSAP 编排流程卡片、关系图和知识图形的程序动画。逐笔路线可选择自然肤色 Q 版人物、小黑风格或其他手绘风格，并可采用单场景、多幕故事、左右双语义岛等画面结构。用户说“边讲边画”“一笔一笔画出来”“白板手绘”“先画左边再画右边”“知识讲解动画”或希望把文稿、SRT、人物故事做成手绘视频时使用。也支持只输出生图/图生视频提示词。不用于写实数字人
-- `nikola-hand-drawn-explainer/SKILL.zh-CN.md` [RULE] 权威说明位于 [SKILL.md](SKILL.md)。
+- `nikola-hand-drawn-explainer/SKILL.zh-CN.md` [RULE] 权威说明位于 `SKILL.md`。
 - `nikola-hand-drawn-explainer/docs/ARCHITECTURE.md` [RULE] ```text
 - `nikola-hand-drawn-explainer/docs/CONFIGURATION.md` [RULE] 公开仓库提供刘飞音色 ID 作为成片默认值，但不提供密钥或个人绝对路径。复制 `config/runtime.example.json` 到项目目录并按项目修改；项目 `DESIGN.md` 和用户当次指令优先。
 - `nikola-hand-drawn-explainer/docs/INSTALL.md` [RULE] 把仓库目录放到 Codex 的 Skills 目录，并确保文件夹名为 `hand-drawn-explainer-video-nikola`。提示词模式不需要媒体依赖；运行脚本需要 Python 3.10 或更高版本。Windows 若同时安装多个版本，可把下列 `python` 换成 `py -3.12` 或已确认的解释器绝对路径。
@@ -4341,7 +4341,7 @@ _Stroke-by-stroke hand-drawn knowledge explainer_
 - `nikola-hand-drawn-explainer/examples/program-animation/skill-demo/README.md` [RULE] 36 秒可编辑 HTML/SVG/HyperFrames 工程，展示八个镜头、整段旁白、时间轴和确定性文字。它适合流程、关系和独立元素运动，不是逐笔故事路线。
 - `nikola-hand-drawn-explainer/examples/stroke-story/steve-jobs/README.md` [RULE] 这是风格和工程结构示例，不是对人物或品牌的官方呈现，也不暗示 Steve Jobs、Apple、Pixar 或其权利人认可本项目。
 - `nikola-hand-drawn-explainer/examples/stroke-story/yuefa-sanzhang/README.md` [RULE] 这是最终采用的 38.5 秒横屏版本，1920×1080、30fps。它把完整口播拆成七幅连续历史故事画面，每幕从空白纸张开始，以 `skeleton` 连续落墨并完成彩色补全，完成后短暂停留，再自然切换到下一幕。
-- `nikola-hand-drawn-explainer/references/automation-workflow.md` [RULE] 检查现有原稿、完整配音、样片意见、角色/配色参考、输出目录和工具。先按 [preflight-and-recovery.md](preflight-and-recovery.md) 实测所选路线：渲染必需能力与可选独立语音复核分别检查，复用本地已验证配置。已有批准就是继续工作的依据；不要每个镜头都问确认。原稿变更与读音调整留痕。
+- `nikola-hand-drawn-explainer/references/automation-workflow.md` [RULE] 检查现有原稿、完整配音、样片意见、角色/配色参考、输出目录和工具。先按 `preflight-and-recovery.md` 实测所选路线：渲染必需能力与可选独立语音复核分别检查，复用本地已验证配置。已有批准就是继续工作的依据；不要每个镜头都问确认。原稿变更与读音调整留痕。
 - `nikola-hand-drawn-explainer/references/output-example.md` [RULE] 这是 1.0 的格式示例，严格使用当前 AI CapEx 文案的 7 个镜头，不加入无关人物或额外风格测试镜头。完整测试输出见项目 `outputs/q-doodle-flow-skill-v1-ai-capex-test.md`。
 - `nikola-hand-drawn-explainer/references/preflight-and-recovery.md` [RULE] 完整制作第一次进入配音或长渲染前读取本页；同项目仅改文案/颜色且环境未变时复用已有检查。提示词模式不执行环境检查。
 - `nikola-hand-drawn-explainer/references/prompt-workflow.md` [PROMPT] 仅在用户要求提示词、或明确选择 Flow/Nano Banana 外部生成时使用。本模式不调用 API、不购买额度、不渲染视频。
@@ -4351,7 +4351,7 @@ _Stroke-by-stroke hand-drawn knowledge explainer_
 _Warm notebook-style educational code-drawn scenes + automated QA_
 - `notebook-video/CONTRIBUTORS.md` [RULE] Notebook Video is created and maintained through human–AI collaboration.
 - `notebook-video/DEPENDENCIES.md` [RULE] Notebook Video keeps source downloads small and reproducible by separating manifests, installed dependencies and runtime assets.
-- `notebook-video/MAINTAINING.md` [RULE] > **仅维护者阅读；做片子请回到 [SKILL.md](SKILL.md)。** 本文件不进发布包（`.gitattributes` export-ignore）。
+- `notebook-video/MAINTAINING.md` [RULE] > **仅维护者阅读；做片子请回到 `SKILL.md`。** 本文件不进发布包（`.gitattributes` export-ignore）。
 - `notebook-video/README.en.md` [RULE] **Turn one idea into a 16:9 Chinese teaching video: a notebook page carries the real thing, components do the explaining, line drawings are optional — with an engine-level virtual camera that follows the narration, one command to render, and objective gates th
 - `notebook-video/README.md` [RULE] **把一个知识点变成一支 16:9 中文讲课视频：手账页承载真东西、组件负责讲清，线稿可选；引擎虚拟镜头跟着讲，一条命令出片，客观门禁自动修。**
 - `notebook-video/SKILL.md` [SKILL] Turn a topic into a Chinese 16:9 teaching video with React, TypeScript and Remotion. Draft-paper narration, no pen on screen; each element appears only when the voice-over reaches it and grows in progressively. Notebook pages (the `page` layout with real archi
@@ -4458,16 +4458,16 @@ _Let Codex, Claude Code, and the built-in agent read, edit, and export real vide
 _12 agentic production pipelines, 100+ tools, 700+ skill and production-knowledge files_
 - `openmontage/AGENTS.md` [RULE] **MANDATORY: Read `AGENT_GUIDE.md` before responding to ANY user message.**
 - `openmontage/AGENT_GUIDE.md` [RULE] Start here. This is the complete operating guide and agent contract for OpenMontage.
-- `openmontage/CLAUDE.md` [RULE] **MANDATORY: Read [`AGENT_GUIDE.md`](AGENT_GUIDE.md) before responding to ANY user message.**
-- `openmontage/CODEX.md` [RULE] > **Start here:** See [`AGENT_GUIDE.md`](AGENT_GUIDE.md) — the complete operating guide and agent contract.
-- `openmontage/COPILOT.md` [RULE] > **Start here:** See [`AGENT_GUIDE.md`](AGENT_GUIDE.md) — the complete operating guide and agent contract.
-- `openmontage/CURSOR.md` [RULE] > **Start here:** See [`AGENT_GUIDE.md`](AGENT_GUIDE.md) — the complete operating guide and agent contract.
+- `openmontage/CLAUDE.md` [RULE] **MANDATORY: Read `AGENT_GUIDE.md` before responding to ANY user message.**
+- `openmontage/CODEX.md` [RULE] > **Start here:** See `AGENT_GUIDE.md` — the complete operating guide and agent contract.
+- `openmontage/COPILOT.md` [RULE] > **Start here:** See `AGENT_GUIDE.md` — the complete operating guide and agent contract.
+- `openmontage/CURSOR.md` [RULE] > **Start here:** See `AGENT_GUIDE.md` — the complete operating guide and agent contract.
 - `openmontage/PROJECT_CONTEXT.md` [RULE] This is the single source of truth for project architecture and conventions. All platform-specific agent files (CLAUDE.md, CODEX.md, CURSOR.md, COPILOT.md) should point here instead of duplicating this content.
 - `openmontage/PROMPT_GALLERY.md` [PROMPT] Tested prompts that produce impressive videos. Copy any prompt into your AI coding assistant after running `make setup`.
-- `openmontage/README.md` [RULE] **English** | [Português (Brasil)](README_pt-BR.md) | [Español](README_es.md) | [简体中文](README_zh-CN.md)
-- `openmontage/README_es.md` [RULE] [English](README.md) | [Português (Brasil)](README_pt-BR.md) | **Español** | [简体中文](README_zh-CN.md)
-- `openmontage/README_pt-BR.md` [RULE] [English](README.md) | **Português (Brasil)** | [Español](README_es.md) | [简体中文](README_zh-CN.md)
-- `openmontage/README_zh-CN.md` [RULE] [English](README.md) | [Português (Brasil)](README_pt-BR.md) | [Español](README_es.md) | **简体中文**
+- `openmontage/README.md` [RULE] **English** | Português (Brasil) (`README_pt-BR.md`, not included) | Español (`README_es.md`, not included) | 简体中文 (`README_zh-CN.md`, not included)
+- `openmontage/README_es.md` [RULE] English (`README.md`, not included) | Português (Brasil) (`README_pt-BR.md`, not included) | **Español** | 简体中文 (`README_zh-CN.md`, not included)
+- `openmontage/README_pt-BR.md` [RULE] English (`README.md`, not included) | **Português (Brasil)** | Español (`README_es.md`, not included) | 简体中文 (`README_zh-CN.md`, not included)
+- `openmontage/README_zh-CN.md` [RULE] English (`README.md`, not included) | Português (Brasil) (`README_pt-BR.md`, not included) | Español (`README_es.md`, not included) | **简体中文**
 - `openmontage/.agents/skills/3d-asset-generation/SKILL.md` [SKILL] Generate, reconstruct, inspect, and route production 3D assets for OpenMontage worlds using Atlas Cloud, fal.ai, licensed catalogs, and Blender.
 - `openmontage/.agents/skills/acestep/SKILL.md` [SKILL] AI music generation with ACE-Step 1.5 — background music, vocal tracks, covers, stem extraction for video production. Use when generating music, soundtracks, jingles, or working with audio stems. Triggers include background music, soundtrack, jingle, music gen
 - `openmontage/.agents/skills/agents/SKILL.md` [SKILL] Build voice AI agents with ElevenLabs. Use when creating voice assistants, customer service bots, interactive voice characters, or any real-time voice conversation experience.
@@ -4666,11 +4666,11 @@ _12 agentic production pipelines, 100+ tools, 700+ skill and production-knowledg
 ## openmotion (lib: 431 skills, 0 styles, 1 prompts, 648 recipes, 754 rules)
 _Turn reference videos into editable motion graphics with brand kits_
 - `openmotion/AGENTS.md` [RULE] OpenMotion is a standalone container-first application at the repository root (stateless Hono API server `src/entrypoints/api.ts`, workload-split `api` / `worker-media` / `worker-render` / `catalog-sync` services backed by PostgreSQL, Redis/BullMQ, and S3 cont
-- `openmotion/CLAUDE.md` [RULE] Read and follow [AGENTS.md](AGENTS.md) before working in this repository. It is the shared source of instructions for all Agents.
-- `openmotion/CONTRIBUTING.zh-CN.md` [RULE] [English](CONTRIBUTING.md)
-- `openmotion/README.REVERSE-ENGINEERING.md` [RULE] **English** · [简体中文](docs/README.zh-CN.md) · [日本語](docs/README.ja.md)
-- `openmotion/README.md` [RULE] **English** · [简体中文](docs/README.zh-CN.md) · [日本語](docs/README.ja.md)
-- `openmotion/install.md` [RULE] Follow [the installation guide](docs/install.md).
+- `openmotion/CLAUDE.md` [RULE] Read and follow `AGENTS.md` before working in this repository. It is the shared source of instructions for all Agents.
+- `openmotion/CONTRIBUTING.zh-CN.md` [RULE] English (`CONTRIBUTING.md`, not included)
+- `openmotion/README.REVERSE-ENGINEERING.md` [RULE] **English** · 简体中文 (`docs/README.zh-CN.md`, not included) · 日本語 (`docs/README.ja.md`, not included)
+- `openmotion/README.md` [RULE] **English** · 简体中文 (`docs/README.zh-CN.md`, not included) · 日本語 (`docs/README.ja.md`, not included)
+- `openmotion/install.md` [RULE] Follow the installation guide (`docs/install.md`, not included).
 - `openmotion/.agents/skills/add-byok-provider/SKILL.md` [SKILL] Add or maintain a built-in BYOK media provider in the OpenMotion repository, including official API research, credentials, model discovery, generation adapters, editor configuration, provider references and verification. Use for contributor requests to integra
 - `openmotion/.agents/skills/add-byok-provider/references/wire-examples.md` [RULE] Shell equivalents of the requests the service sends for each built-in provider. They document the wire protocol for adapter work and user-run diagnostics; product Agents use the Tools and never call these endpoints. Use environment placeholders only; never pas
 - `openmotion/.agents/skills/odui-apply/SKILL.md` [SKILL] Apply an existing Open Design UI component in OpenMotion Studio. Use when wiring a shared control into a Studio feature, replacing a native button or range input, or reviewing whether a call site reuses the component library.
@@ -4679,17 +4679,17 @@ _Turn reference videos into editable motion graphics with brand kits_
 - `openmotion/.agents/skills/odui-dev/SKILL.md` [SKILL] Run and use the local Open Design UI catalogue while designing or reviewing components. Use when a designer or developer needs live previews, tokens, states, examples, code, HMR or screenshots.
 - `openmotion/.codex-plugin/onboarding/SKILL.md` [SKILL] Guide cloud MCP login, open the template library, and show the welcome and three curated template preview cards; accept current-chat MCP activation separately.
 - `openmotion/deploy/README.md` [RULE] OpenMotion runs as a container-first, stateless cloud stack backed by **PostgreSQL 17**, **Redis 7** (`noeviction` for BullMQ), and **S3-compatible object storage** (RustFS locally, S3/R2 in cloud).
-- `openmotion/docs/README.md` [RULE] 这里维护公开的使用说明、技术契约和可复现检查。每次变更时整体审视 [产品架构](product/architecture.md)，判断定位、核心流程、模块职责、依赖、数据与接口边界、当前能力和限制是否仍准确一致；仅在需要时更新，并按需调整相关说明。架构仍准确时保持文档不变，不要求每次提交或 PR 修改文档或新增需求记录。不将个人环境、客户资料、内部讨论或商业研究写入公开文档。
-- `openmotion/docs/agent-adapters.md` [RULE] 适配器继承外置运行时的 MCP 发布 profile，`scope.json.mcpProfile` 记录 legacy／phase1，不单独维护 Tool allowlist。注册与构建规则见[一期 MCP 契约](mcp-phase1-tools.md)；旧运行时没有此标记时按 legacy 记录，不据此宣称一期已验收。
+- `openmotion/docs/README.md` [RULE] 这里维护公开的使用说明、技术契约和可复现检查。每次变更时整体审视 产品架构 (`product/architecture.md`, not included)，判断定位、核心流程、模块职责、依赖、数据与接口边界、当前能力和限制是否仍准确一致；仅在需要时更新，并按需调整相关说明。架构仍准确时保持文档不变，不要求每次提交或 PR 修改文档或新增需求记录。不将个人环境、客户资料、内部讨论或商业研究写入公开文档。
+- `openmotion/docs/agent-adapters.md` [RULE] 适配器继承外置运行时的 MCP 发布 profile，`scope.json.mcpProfile` 记录 legacy／phase1，不单独维护 Tool allowlist。注册与构建规则见一期 MCP 契约 (`mcp-phase1-tools.md`, not included)；旧运行时没有此标记时按 legacy 记录，不据此宣称一期已验收。
 - `openmotion/docs/assets.md` [RULE] Assets stores reusable images, video and audio outside film projects. Upload local media or open AI Create for direct model generation. The Agent tab and Agent task-type filter are temporarily hidden; existing Agent conversations remain accessible through Task
-- `openmotion/docs/brand-kits.md` [RULE] Open **Brand Kit** using the palette beside workspace assets in the top-right header. It extracts a public HTTPS website or imports a curated design system into a local, downloadable [Motion Package](motion-package-spec.md). Its collections open in the same fu
-- `openmotion/docs/browser-runtime.md` [RULE] 更新：2026-11-05。状态：当前实现。产品关系与嵌入契约见 [会话架构](session-architecture.md)。
+- `openmotion/docs/brand-kits.md` [RULE] Open **Brand Kit** using the palette beside workspace assets in the top-right header. It extracts a public HTTPS website or imports a curated design system into a local, downloadable Motion Package (`motion-package-spec.md`, not included). Its collections open in the same fu
+- `openmotion/docs/browser-runtime.md` [RULE] 更新：2026-11-05。状态：当前实现。产品关系与嵌入契约见 会话架构 (`session-architecture.md`, not included)。
 - `openmotion/docs/design-studio.md` [RULE] Design Studio lets you create, preview, annotate, version, import and export HTML design deliverables while delegating all AI generation and code iteration to your external coding Agent (Codex, Claude Code or any MCP client) over OpenMotion's local MCP server.
-- `openmotion/docs/design-system.md` [RULE] The maintained system lives in [`packages/design-system`](../packages/design-system/README.md). `tokens.json` generates both browser `tokens.css` and Studio `studio/tokens.css`; Studio semantic aliases, fonts, controls, materials, loading states, icon renderin
-- `openmotion/docs/CHANGELOG/README.md` [RULE] [Changelog index](../../CHANGELOG.md) · [Release workflow](../release-workflows.md)
-- `openmotion/docs/collections/README.md` [RULE] **English** · [简体中文](README.zh-CN.md) · [OpenMotion](../../README.md)
-- `openmotion/docs/readme/brand-showcase/README.md` [RULE] These assets support the [main README](../../../README.md) and its Chinese and Japanese translations. They are viewing references and campaign imagery, with their original ownership retained. They are not OpenMotion-generated results, customer endorsements or 
-- `openmotion/docs/readme/models/README.md` [RULE] The model wall follows the built-in entries in [the gateway catalog](../../../gateway/catalog.ts). Badges label the model; where a model mark is unavailable, the icon identifies its developer (ByteDance for Seedance, Alibaba for Wan, Google for Veo) or its ser
+- `openmotion/docs/design-system.md` [RULE] The maintained system lives in `packages/design-system` (`../packages/design-system/README.md`, not included). `tokens.json` generates both browser `tokens.css` and Studio `studio/tokens.css`; Studio semantic aliases, fonts, controls, materials, loading states, icon renderin
+- `openmotion/docs/CHANGELOG/README.md` [RULE] Changelog index (`../../CHANGELOG.md`, not included) · Release workflow (`../release-workflows.md`, not included)
+- `openmotion/docs/collections/README.md` [RULE] **English** · 简体中文 (`README.zh-CN.md`, not included) · OpenMotion (`../../README.md`, not included)
+- `openmotion/docs/readme/brand-showcase/README.md` [RULE] These assets support the main README (`../../../README.md`, not included) and its Chinese and Japanese translations. They are viewing references and campaign imagery, with their original ownership retained. They are not OpenMotion-generated results, customer endorsements or 
+- `openmotion/docs/readme/models/README.md` [RULE] The model wall follows the built-in entries in the gateway catalog (`../../../gateway/catalog.ts`, not included). Badges label the model; where a model mark is unavailable, the icon identifies its developer (ByteDance for Seedance, Alibaba for Wan, Google for Veo) or its ser
 - `openmotion/docs/reviews/motion-mvp/README.md` [RULE] Captured from the local Studio build on 2026-11-09 using a disposable interaction-audit project. English text inside the video is project content, not untranslated editor chrome.
 - `openmotion/docs/reviews/motion-mvp-followup/README.md` [RULE] Representative states captured from the local interaction build on November 10–11, 2026. These screenshots accompany the follow-up to PR #198. Video text and filenames are authored test-project content.
 - `openmotion/docs/reviews/motion-mvp-ui-followup/README.md` [RULE] These changes follow the already merged PR #272. The new PR targets `feature/motion` independently and contains only the later interaction adjustments.
@@ -4700,7 +4700,7 @@ _Turn reference videos into editable motion graphics with brand kits_
 - `openmotion/examples/typography-eva/README.md` [RULE] A fixed-scene study of text roles and repeated technical typography, authored on 2026-11-13. The final treatment preserves every original phrase, the machine illustration, camera, animation and decoded audio. See the [evaluation report](../../docs/reports/typo
 - `openmotion/examples/wing-construction/README.md` [RULE] [Five-second comparison](comparison.mp4) · [OpenMotion export](film.mp4) · [Editable HTML](index.html)
 - `openmotion/integrations/dsh/README.md` [RULE] An optional local plugin that brings the OpenMotion workspace into DeepSeek Harness (DSH). Browse projects, templates, Brand Kits and Assets, then edit in Studio alongside the native Agent conversation. DSH keeps its native sidebar, composer, resizable right-h
-- `openmotion/library/README.md` [RULE] **English** · [简体中文](README.zh-CN.md) · [OpenMotion](../README.md)
+- `openmotion/library/README.md` [RULE] **English** · 简体中文 (`README.zh-CN.md`, not included) · OpenMotion (`../README.md`, not included)
 - `openmotion/library/components/README.md` [RECIPE] A component should explain one reusable piece of motion: its input, visible change, timing, editable choices and connection to surrounding scenes.
 - `openmotion/library/components/registry/README.md` [RECIPE] The packaged directory contains manifest metadata from the [HyperFrames registry](https://github.com/heygen-com/hyperframes/tree/8c799ebd1b673dc2a61a06b0ba4e283c1b42b2f4/registry), licensed under the included Apache 2.0 license. The cloud API serves cards from
 - `openmotion/library/components/showcase/README.md` [RECIPE] Editable source and browser dependencies for four more README demonstrations. Copy the complete selected folder, serve it over local HTTP, and review it before adapting it. Keep LICENSE and NOTICE with redistributed copies. These Library components do not regi
@@ -5150,8 +5150,8 @@ _Turn reference videos into editable motion graphics with brand kits_
 - `openmotion/library/skills/openmotion-whiteboard-marker/SKILL.md` [SKILL] OpenMotion — Add hand-written whiteboard graphics to a presenter video: marker keywords in blue and coral, arrows that link ideas as they are said. Use for concept breakdowns and lessons recorded by the creator.
 - `openmotion/library/skills/openmotion-wireframe-style/SKILL.md` [SKILL] OpenMotion — Package a presenter video with letter-by-letter wide red keywords, small script lead-ins and quick cuts to hollow line-drawn wireframes of the objects being named. Use for tech, gear and setup talks recorded by the creator.
 - `openmotion/packages/design-system/README.md` [RULE] This package is the maintained source for OpenMotion's interface appearance and brand resources. A shared theme decision flows from this package into the editor, startup screen, workspace, connection UI, template browser and component catalog.
-- `openmotion/packages/motion-package/README.md` [RULE] Create a portable creative package containing a design document, a motion document, materials and optional Agent instructions. The [specification](../../docs/motion-package-spec.md) defines the contract; [Product Story](examples/product-story/README.md) is a c
-- `openmotion/packages/motion-package/examples/product-story/README.md` [RULE] A portable recipe for a short promise → evidence → action story. Start with [MOTION.md](MOTION.md), which references the independent [DESIGN.md](DESIGN.md). An optional [SKILL.md](SKILL.md) gives an Agent the usage procedure. The [manifest](motion-package.json
+- `openmotion/packages/motion-package/README.md` [RULE] Create a portable creative package containing a design document, a motion document, materials and optional Agent instructions. The specification (`../../docs/motion-package-spec.md`, not included) defines the contract; Product Story (`examples/product-story/README.md`, not included) is a c
+- `openmotion/packages/motion-package/examples/product-story/README.md` [RULE] A portable recipe for a short promise → evidence → action story. Start with `MOTION.md`, which references the independent `DESIGN.md`. An optional `SKILL.md` gives an Agent the usage procedure. The [manifest](motion-package.json
 - `openmotion/packages/motion-package/examples/product-story/SKILL.md` [SKILL] Adapt the Product Story recipe to a supplied product or lesson brief using its visual identity, three-scene rhythm and input limits. Use when the user selects this package or asks to adapt its recipe.
 - `openmotion/packages/observability/README.md` [RULE] Dedicated observability package for OpenMotion cloud deployments, intentionally decoupled from `@openmotion/tracking` (`tracking/`).
 - `openmotion/packages/open-design-ui/README.md` [RULE] This directory owns the React package and its catalogue. After running `npm ci` in the repository root, use `npm pack ./packages/open-design-ui` to build a tarball. In the consuming React project run `npm install /path/to/open-design-ui-0.0.1.tgz`. Import `ope
@@ -5340,12 +5340,12 @@ _Books into animated narrated interactive web explainers_
 - `papermorph/.claude/skills/papermorph/references/core/review.md` [RULE] Watch your output in motion and judge it as a viewer would, against the storyboard and the approved chapters; fix what you find, recheck those parts, then deliver for the user's judgement. Serve `site/` with `serve.py` ([core/publish.md](publish.md#local-previ
 - `papermorph/.claude/skills/papermorph/references/core/sound.md` [RULE] Voices carry every book and everything else sits under them: in early cuts music and effects buried the lines, and viewers noticed that first. Each tier's own use of sound is in its file (a picture book's mouths and scene clips in [stories.md](../picture-books
 - `papermorph/.claude/skills/papermorph/references/core/style.md` [STYLE] Left to guess what the user wants, an agent's guesses diverge from run to run. So every book starts with a short conversation that ends in `books/<book>/style.json`, the anchor every chapter is made against. It fixes *what* the book looks and sounds like; *how
-- `papermorph/.claude/skills/papermorph/references/core/team.md` [RULE] A coordinator can hand each step of a chapter to a fresh subagent on the model that suits it. Each tier's file says how it splits the work: lessons by step of the chapter loop ([lessons.md](../lessons/lessons.md#team)), picture books by scene ([stories.md](../
+- `papermorph/.claude/skills/papermorph/references/core/team.md` [RULE] A coordinator can hand each step of a chapter to a fresh subagent on the model that suits it. Each tier's file says how it splits the work: lessons by step of the chapter loop (lessons.md (`../lessons/lessons.md#team`, not included)), picture books by scene ([stories.md](../
 - `papermorph/.claude/skills/papermorph/references/explore/explore.md` [RULE] An explorable page is one map the reader moves through in time. Each year (or step) plays its events on the map: the camera goes to the place, a pin drops, a card with a picture and a clip, a region lit, the borders redrawn when the story changes them. Then th
 - `papermorph/.claude/skills/papermorph/references/films/documentary.md` [RULE] A documentary is a narrated film on the wide stage about a book, an idea or a stretch of history. Its pictures are mostly found: public-domain engravings, paintings and photographs, a few line drawings that draw themselves on, words set large, a map or two (or
 - `papermorph/.claude/skills/papermorph/references/films/films.md` [RULE] A film is a narrated argument told in pictures moved in step with a voice. It comes in two shapes that share almost everything: a **documentary** on the wide stage, two minutes for one idea or ten to fifteen for a book's argument ([documentary.md](documentary.
 - `papermorph/.claude/skills/papermorph/references/films/scroll.md` [RULE] A scroll page tells a story the reader moves through with their own thumb: the text runs in cards, and a picture pinned beside it (above it on a phone) changes as they scroll. Scrolling back plays the picture in reverse. It is a film's material, the found pict
-- `papermorph/.claude/skills/papermorph/references/films/shorts.md` [RULE] A short is a narrated film on the upright 900 × 1600 stage (`<html data-stage="portrait">`, [core/engine.md](../core/engine.md#stage-and-state)) for YouTube Shorts, TikTok, Reels or X: one point in one to three minutes, a new picture every one to three seconds
+- `papermorph/.claude/skills/papermorph/references/films/shorts.md` [RULE] A short is a narrated film on the upright 900 × 1600 stage (`<html data-stage="portrait">`, core/engine.md (`../core/engine.md#stage-and-state`, not included)) for YouTube Shorts, TikTok, Reels or X: one point in one to three minutes, a new picture every one to three seconds
 - `papermorph/engine/vendor/mathjax/README.md` [RULE] `tex-svg-full.js` is the unmodified `es5/tex-svg-full.js` from npm `mathjax@3.2.2`, licensed under Apache-2.0 (`LICENSE`, from the same package). It holds TeX input with every extension and SVG output with the TeX fonts in one file, so a book renders formulas 
 - `papermorph/site/physics-clay/make/README.md` [RULE] Chapter 1 (`ch09/`) is drawn as a clay tabletop miniature rendered in Blender, all lesson beats (0-28; 29-31 are the
 - `papermorph/site/physics-notebook/lib/fonts/README.md` [RULE] Fonts used by this book (from github.com/google/fonts):
@@ -5534,19 +5534,19 @@ _AI video benchmarks, learning notes & tooling skills_
 - `reelbench-skills/demo-report/shots.md` [RULE] - 总时长：202.9 秒 镜头数：53 每分钟切次：15.7
 - `reelbench-skills/demo-report-en/shots.md` [RULE] - Duration: 287.37 s Shots: 46 Cuts per min: 9.6
 - `reelbench-skills/demo-scrub/README.md` [RULE] 这里是 [`video-scrub`](../skills/video-scrub/) 的**真实产出**，四段文字，不是手写的示意。
-- `reelbench-skills/skills/video-scrub/README.en.md` [RULE] [![中文](https://img.shields.io/badge/%E4%B8%AD%E6%96%87-ece9e7?style=for-the-badge&labelColor=ece9e7&color=8a8785)](README.md)
-- `reelbench-skills/skills/video-scrub/README.md` [RULE] [![中文](https://img.shields.io/badge/%E4%B8%AD%E6%96%87-a02128?style=for-the-badge)](README.md)
+- `reelbench-skills/skills/video-scrub/README.en.md` [RULE] ![中文](https://img.shields.io/badge/%E4%B8%AD%E6%96%87-ece9e7?style=for-the-badge&labelColor=ece9e7&color=8a8785) (`README.md`, not included)
+- `reelbench-skills/skills/video-scrub/README.md` [RULE] ![中文](https://img.shields.io/badge/%E4%B8%AD%E6%96%87-a02128?style=for-the-badge) (`README.md`, not included)
 - `reelbench-skills/skills/video-scrub/SKILL.md` [SKILL] |
 - `reelbench-skills/skills/video-scrub/references/profiles.md` [RULE] 清完之后文件是「无名」的——没有 tag，没有 handler 名，没有时间。
 - `reelbench-skills/skills/video-scrub/references/residue-map.md` [RULE] 清视频元数据不是一行 `-map_metadata -1` 的事。工具会把身份写进**五个地方**，
-- `reelbench-skills/skills/video-shots/README.en.md` [RULE] [![中文](https://img.shields.io/badge/%E4%B8%AD%E6%96%87-ece9e7?style=for-the-badge&labelColor=ece9e7&color=8a8785)](README.md)
-- `reelbench-skills/skills/video-shots/README.md` [RULE] [![中文](https://img.shields.io/badge/%E4%B8%AD%E6%96%87-a02128?style=for-the-badge)](README.md)
+- `reelbench-skills/skills/video-shots/README.en.md` [RULE] ![中文](https://img.shields.io/badge/%E4%B8%AD%E6%96%87-ece9e7?style=for-the-badge&labelColor=ece9e7&color=8a8785) (`README.md`, not included)
+- `reelbench-skills/skills/video-shots/README.md` [RULE] ![中文](https://img.shields.io/badge/%E4%B8%AD%E6%96%87-a02128?style=for-the-badge) (`README.md`, not included)
 - `reelbench-skills/skills/video-shots/SKILL.md` [SKILL] |
 - `reelbench-skills/skills/video-shots/references/analysis-pass.md` [RULE] 一次任务拉一批镜头（默认 ≤ 25 个，正好一张联系表）。你拿到：这一批的镜头底稿
 - `reelbench-skills/skills/video-shots/references/report-style.md` [RULE] 改样式前先读这份，别凭感觉发挥。
 - `reelbench-skills/skills/video-shots/references/schema.md` [RULE] 一层：**片 → 镜头（shot）**。没有段、没有场——拉片拆的是成片，成片里只有镜头。
-- `reelbench-skills/skills/video-sync/README.en.md` [RULE] [![中文](https://img.shields.io/badge/%E4%B8%AD%E6%96%87-ece9e7?style=for-the-badge&labelColor=ece9e7&color=8a8785)](README.md)
-- `reelbench-skills/skills/video-sync/README.md` [RULE] [![中文](https://img.shields.io/badge/%E4%B8%AD%E6%96%87-a02128?style=for-the-badge)](README.md)
+- `reelbench-skills/skills/video-sync/README.en.md` [RULE] ![中文](https://img.shields.io/badge/%E4%B8%AD%E6%96%87-ece9e7?style=for-the-badge&labelColor=ece9e7&color=8a8785) (`README.md`, not included)
+- `reelbench-skills/skills/video-sync/README.md` [RULE] ![中文](https://img.shields.io/badge/%E4%B8%AD%E6%96%87-a02128?style=for-the-badge) (`README.md`, not included)
 - `reelbench-skills/skills/video-sync/SKILL.md` [SKILL] |
 - _...plus 0 more prompts, 0 more recipes, 5 more rules indexed in `index.json`._
 
@@ -5568,7 +5568,7 @@ _2D animation style & pacing cloning from reference video_
 - `reelmimic/.claude/skills/embedded-captions/CATALOG.md` [RULE] This is the skill's single selection surface. **The user picks an IDENTITY from
 - `reelmimic/.claude/skills/embedded-captions/SKILL.md` [SKILL] Add captions or subtitles to an existing single-subject talking-head video without editing the footage. Use for plain verbatim captions, cinematic captions embedded behind the subject, VFX captions, “炸/特效/酷炫字幕,” or a named identity from the 35-style catalog. R
 - `reelmimic/.claude/skills/embedded-captions/dna/README.md` [RULE] A **DNA** is a complete, art-directed visual language: typeface, palette logic, motion
-- `reelmimic/.claude/skills/embedded-captions/modes/cinematic/README.md` [RULE] > Cinematic mode compiles **[../../dna/](../../dna/README.md)** through
+- `reelmimic/.claude/skills/embedded-captions/modes/cinematic/README.md` [RULE] > Cinematic mode compiles **../../dna/ (`../../dna/README.md`, not included)** through
 - `reelmimic/.claude/skills/embedded-captions/modes/cinematic/_archive/champion/spec.md` [RULE] **Look:** podcast / interview, upper-side column with intro→phrase→emph
 - `reelmimic/.claude/skills/embedded-captions/modes/cinematic/_archive/memory-wall/spec.md` [RULE] **Look:** introspective monologue, italic poem stacking on a back wall,
 - `reelmimic/.claude/skills/embedded-captions/modes/cinematic/_archive/portrait-header/spec.md` [RULE] **Look:** 9:16 portrait talking-head with captions on a horizontal strip
@@ -5628,7 +5628,7 @@ _2D animation style & pacing cloning from reference video_
 - `reelmimic/.claude/skills/video-clone/styles/whiteboard-explainer.md` [STYLE] - 畫面：白板或白紙底、麥克筆線條一筆一筆畫出來、常有一隻手拿筆跟著畫
 - `reelmimic/.claude/skills/video-clone/styles/_disabled/premium-product-3d.md` [STYLE] - 畫面：擬真 3D 渲染或棚拍質感的產品特寫；黑色／深色舞台、單側或輪廓光、光線掃過材質；玻璃、金屬、液體等材質細節
 - `reelmimic/.claude/skills/whiteboard/SKILL.md` [SKILL] Make hand-drawn whiteboard / doodle-explainer / sketch-note animation videos (MP4) with code — marker lines that draw themselves on, a cartoon hand holding a marker that follows the pen tip, handwritten text (Latin + CJK) written left to right, hatching and hi
-- `reelmimic/app/README.md` [RULE] Install and start it as described in the root [README](../README.md); how it works is in [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md).
+- `reelmimic/app/README.md` [RULE] Install and start it as described in the root README (`../README.md`, not included); how it works is in docs/ARCHITECTURE.md (`../docs/ARCHITECTURE.md`, not included).
 - _...plus 0 more prompts, 0 more recipes, 319 more rules indexed in `index.json`._
 
 ## remotion (lib: 69 skills, 0 styles, 0 prompts, 0 recipes, 71 rules)
@@ -5967,7 +5967,7 @@ _BPM-synced 1080p promos with 3D point clouds & screen-print shaders_
 
 ## runesleo-video-kit (lib: 1 skills, 0 styles, 0 prompts, 0 recipes, 28 rules)
 _Brief/script -> review receipt -> narrated 9:16 Remotion explainer_
-- `runesleo-video-kit/README.en.md` [RULE] The current English documentation is maintained in [README.md](README.md).
+- `runesleo-video-kit/README.en.md` [RULE] The current English documentation is maintained in `README.md`.
 - `runesleo-video-kit/README.md` [RULE] [![HOL registry trust and scan](https://img.shields.io/endpoint?url=https%3A%2F%2Fhol.org%2Fapi%2Fregistry%2Fbadges%2Fplugin%3Fslug%3Dleo%252Fvideo-explainer-kit%26metric%3Drelease)](https://hol.org/registry/plugins/leo%2Fvideo-explainer-kit)
 - `runesleo-video-kit/README.zh.md` [RULE] [![HOL registry trust and scan](https://img.shields.io/endpoint?url=https%3A%2F%2Fhol.org%2Fapi%2Fregistry%2Fbadges%2Fplugin%3Fslug%3Dleo%252Fvideo-explainer-kit%26metric%3Drelease)](https://hol.org/registry/plugins/leo%2Fvideo-explainer-kit)
 - `runesleo-video-kit/docs/DESIGN.md` [RULE] > Single source of truth for the visual system of `claude-video-kit`.
@@ -5992,10 +5992,10 @@ _Brief/script -> review receipt -> narrated 9:16 Remotion explainer_
 ## screenwriting-skills (lib: 27 skills, 0 styles, 0 prompts, 0 recipes, 57 rules)
 _Screenwriting, dramaturgy and episodic script skills_
 - `screenwriting-skills/README.md` [RULE] [中文版](README_ZH.md) · [日本語](README_JA.md) · [한국어](README_KO.md) · [Français](README_FR.md)
-- `screenwriting-skills/README_FR.md` [RULE] [English](README.md) · [中文版](README_ZH.md) · [日本語](README_JA.md) · [한국어](README_KO.md)
-- `screenwriting-skills/README_JA.md` [RULE] [English](README.md) · [中文版](README_ZH.md) · [한국어](README_KO.md) · [Français](README_FR.md)
-- `screenwriting-skills/README_KO.md` [RULE] [English](README.md) · [中文版](README_ZH.md) · [日本語](README_JA.md) · [Français](README_FR.md)
-- `screenwriting-skills/README_ZH.md` [RULE] [English](README.md) · [日本語](README_JA.md) · [한국어](README_KO.md) · [Français](README_FR.md)
+- `screenwriting-skills/README_FR.md` [RULE] English (`README.md`, not included) · [中文版](README_ZH.md) · [日本語](README_JA.md) · [한국어](README_KO.md)
+- `screenwriting-skills/README_JA.md` [RULE] English (`README.md`, not included) · [中文版](README_ZH.md) · [한국어](README_KO.md) · [Français](README_FR.md)
+- `screenwriting-skills/README_KO.md` [RULE] English (`README.md`, not included) · [中文版](README_ZH.md) · [日本語](README_JA.md) · [Français](README_FR.md)
+- `screenwriting-skills/README_ZH.md` [RULE] English (`README.md`, not included) · [日本語](README_JA.md) · [한국어](README_KO.md) · [Français](README_FR.md)
 - `screenwriting-skills/plugins/screenwriting/skills/chekhov-dramaturgy/SKILL.md` [SKILL] Writing plays and screenplays in the Chekhovian mode (契诃夫戏剧法) — distilled from the complete plays (没有父亲的人/普拉东诺夫, 伊凡诺夫, 林妖→万尼亚舅舅, 海鸥, 三姊妹, 樱桃园, nine one-acts) plus Chekhov's own letters, Stanislavsky's and Nemirovich-Danchenko's rehearsal notes and 焦菊隐/童道明 crit
 - `screenwriting-skills/plugins/screenwriting/skills/chekhov-dramaturgy/reference.md` [RULE] > 配合 SKILL.md 使用。译文：焦菊隐（伊凡诺夫、海鸥、万尼亚舅舅、三姊妹、樱桃园）、童道明（没有父亲的人、林妖）、李健吾（独幕剧）。
 - `screenwriting-skills/plugins/screenwriting/skills/ozu-screenplay-style/SKILL.md` [SKILL] Writing screenplays in the style of Ozu Yasujiro and Noda Kogo (小津安二郎・野田高梧) — distilled from six complete screenplays (晚春 Late Spring, 麦秋 Early Summer, 东京物语 Tokyo Story, 浮草 Floating Weeds, 秋日和 Late Autumn, 秋刀鱼之味 An Autumn Afternoon). Covers the "family member 
@@ -6208,7 +6208,7 @@ _3D animated cartoon Shorts in three.js with stage review gates_
 _Dense 9:16 cartoon explainer in Remotion, visual event on every word_
 - `skill-multik/README.md` [RULE] Скилл для [Claude Code](https://docs.claude.com/en/docs/claude-code/overview): говоришь «Мультик» — получаешь плотный объясняющий ролик 9:16 в **своём** стиле и со **своим** героем по трендам своей ниши. Под каждое слово что-то происходит: окна и папки нарисов
 - `skill-multik/.claude/skills/multik/SKILL.md` [SKILL] «Скилл Мультик» — объясняющий мультролик 9:16 в своём стиле и со своим героем: тренды ниши, разбор донора, сценарий, голос, событие под каждое слово, отправка в Telegram. Первый запуск проводит по онбордингу (Piratex AI или Viralex AI, ниша, стиль, герой по фо
-- `skill-multik/.claude/skills/multik/method.md` [RULE] Читай этот файл целиком перед раскадровкой и сценами. Порядок работы, онбординг и выбор донора — в [SKILL.md](SKILL.md): сюда приходим на шаге «Производство → 4».
+- `skill-multik/.claude/skills/multik/method.md` [RULE] Читай этот файл целиком перед раскадровкой и сценами. Порядок работы, онбординг и выбор донора — в `SKILL.md`: сюда приходим на шаге «Производство → 4».
 - `skill-multik/.claude/skills/multik/kit/examples/demo/storyboard.md` [RULE] Под каждой фразой — метка шапки, главный объект и что с ним на каждом смысловом слове, ударный заголовок (одно слово акцентом), «состояние» слева внизу и поза героя. Плотность 2–4 события в секунду.
 - `skill-multik/.claude/skills/multik/kit/style/STYLE.md` [STYLE] Это дизайн-система роликов этой студии. По ней написан `src/theme.ts`; меняешь стиль — меняй этот файл и пересобери `theme.ts` из него.
 
@@ -6217,19 +6217,19 @@ _Clean 2D sprites and animation atlases, component-row pipeline_
 - `sprite-gen/CONTRIBUTORS.md` [RULE] The following external contributors have work that is incorporated into, or materially informed, the current `sprite-gen` codebase.
 - `sprite-gen/README.es.md` [RULE] **English** · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh-Hans.md) · [Español](README.es.md) · [Français](README.fr.md)
 - `sprite-gen/README.md` [RULE] **English** · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh-Hans.md) · [Español](README.es.md) · [Français](README.fr.md)
-- `sprite-gen/README.zh-Hans.md` [RULE] [English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · **简体中文** · [Español](README.es.md) · [Français](README.fr.md)
+- `sprite-gen/README.zh-Hans.md` [RULE] English (`README.md`, not included) · [한국어](README.ko.md) · [日本語](README.ja.md) · **简体中文** · [Español](README.es.md) · [Français](README.fr.md)
 - `sprite-gen/SKILL.md` [SKILL] Generates images and game sprites through GPT or Grok with guided provider choices, separate saved defaults, automatic cleanup and optional curation. Handles sprite requests, ordinary image generation/editing, typography logos (로고, 타이포그래피, 타이틀 글자, 타이틀 로고, word
 - `sprite-gen/docs/README.md` [RULE] One CLI, two sprite pipelines, independent tool groups and optional scene creation.
-- `sprite-gen/docs/architecture.md` [RULE] > Owns: How the code is laid out: domains, stage ownership, the numeric SSoT, the cell model, extraction internals, runtime manifest · Index: [docs/README.md](README.md)
-- `sprite-gen/docs/asset-tools.md` [RULE] > Owns: Background recipes, repeating RGBA tiles, projected shadows, shared asset formats, motion/contact measurements and frames shown again · Index: [docs/README.md](README.md)
+- `sprite-gen/docs/architecture.md` [RULE] > Owns: How the code is laid out: domains, stage ownership, the numeric SSoT, the cell model, extraction internals, runtime manifest · Index: docs/README.md (`README.md`, not included)
+- `sprite-gen/docs/asset-tools.md` [RULE] > Owns: Background recipes, repeating RGBA tiles, projected shadows, shared asset formats, motion/contact measurements and frames shown again · Index: docs/README.md (`README.md`, not included)
 - `sprite-gen/docs/atlas-workflow.md` [RULE] This page owns the agent's row execution procedure. Start and finish conversation choices belong to [user-workflow](user-workflow.md). Stage data, numeric settings and output ownership belong to [run-contract](run-contract.md).
-- `sprite-gen/docs/breathing.md` [RULE] > Owns: The idle-breathing post-process layer and the static-pose row recipe · Index: [docs/README.md](README.md)
-- `sprite-gen/docs/capabilities.md` [RULE] > Owns: `sprite-gen capabilities`: the machine-readable list of every verb and argument, read off the CLI's parser, the providers each verb may call and be billed by, and the provider address and login variables · Index: [docs/README.md](README.md)
-- `sprite-gen/docs/chroma-alpha.md` [RULE] > Owns: Choosing the chroma key and diagnosing alpha cleanup after extraction · Index: [docs/README.md](README.md)
-- `sprite-gen/docs/curation.md` [RULE] > Owns: The webview, standalone candidate view, finished-sheet editing and every `curation.json` field · Index: [docs/README.md](README.md)
-- `sprite-gen/docs/directional-anchor-workflow.md` [RULE] > Owns: Directional / 45° rows: base → direction anchors → rows, the left-right gate · Index: [docs/README.md](README.md)
+- `sprite-gen/docs/breathing.md` [RULE] > Owns: The idle-breathing post-process layer and the static-pose row recipe · Index: docs/README.md (`README.md`, not included)
+- `sprite-gen/docs/capabilities.md` [RULE] > Owns: `sprite-gen capabilities`: the machine-readable list of every verb and argument, read off the CLI's parser, the providers each verb may call and be billed by, and the provider address and login variables · Index: docs/README.md (`README.md`, not included)
+- `sprite-gen/docs/chroma-alpha.md` [RULE] > Owns: Choosing the chroma key and diagnosing alpha cleanup after extraction · Index: docs/README.md (`README.md`, not included)
+- `sprite-gen/docs/curation.md` [RULE] > Owns: The webview, standalone candidate view, finished-sheet editing and every `curation.json` field · Index: docs/README.md (`README.md`, not included)
+- `sprite-gen/docs/directional-anchor-workflow.md` [RULE] > Owns: Directional / 45° rows: base → direction anchors → rows, the left-right gate · Index: docs/README.md (`README.md`, not included)
 - `sprite-gen/docs/effects.md` [RULE] `sprite-gen` creates non-looping additive visual effects (bursts, flashes, impacts) using pixel drawing or video workflows.
-- `sprite-gen/docs/engine-export.md` [RULE] > Owns: Aseprite-compatible export for Phaser and Flame · Index: [docs/README.md](README.md)
+- `sprite-gen/docs/engine-export.md` [RULE] > Owns: Aseprite-compatible export for Phaser and Flame · Index: docs/README.md (`README.md`, not included)
 - `sprite-gen/docs/prompt-assembly.md` [PROMPT] A prompt the engine sends is the caller's own text and then the engine's sentences. Every engine
 - `sprite-gen/scripts/dev/README.md` [RULE] These are not `sprite-gen` verbs and the skill never requires them. Each one is a
 - _...plus 0 more prompts, 0 more recipes, 26 more rules indexed in `index.json`._
@@ -6277,8 +6277,8 @@ _| Feature | Description |_
 
 ## stickman-video-director (lib: 1 skills, 0 styles, 6 prompts, 0 recipes, 126 rules)
 _20+ stickman video styles (A1-A8 & B1-B8) with voiceover, captions & SFX_
-- `stickman-video-director/README.en.md` [RULE] [**🇺🇸 EN**](README.en.md) · [🇨🇳 简中](README.zh-CN.md) · [🇯🇵 日本語](README.ja.md) · [🇰🇷 한국어](README.ko.md) · [🇫🇷 FR](README.fr.md) · [🇧🇷 PT-BR](README.pt-BR.md) · [🇹🇷 TR](README.tr.md) · [🇮🇩 ID](README.id.md)
-- `stickman-video-director/README.md` [RULE] [**🇺🇸 EN**](README.en.md) · [🇨🇳 简中](README.zh-CN.md) · [🇯🇵 日本語](README.ja.md) · [🇰🇷 한국어](README.ko.md) · [🇫🇷 FR](README.fr.md) · [🇧🇷 PT-BR](README.pt-BR.md) · [🇹🇷 TR](README.tr.md) · [🇮🇩 ID](README.id.md)
+- `stickman-video-director/README.en.md` [RULE] [**🇺🇸 EN**](README.en.md) · 🇨🇳 简中 (`README.zh-CN.md`, not included) · [🇯🇵 日本語](README.ja.md) · [🇰🇷 한국어](README.ko.md) · [🇫🇷 FR](README.fr.md) · [🇧🇷 PT-BR](README.pt-BR.md) · [🇹🇷 TR](README.tr.md) · [🇮🇩 ID](README.id.md)
+- `stickman-video-director/README.md` [RULE] [**🇺🇸 EN**](README.en.md) · 🇨🇳 简中 (`README.zh-CN.md`, not included) · [🇯🇵 日本語](README.ja.md) · [🇰🇷 한국어](README.ko.md) · [🇫🇷 FR](README.fr.md) · [🇧🇷 PT-BR](README.pt-BR.md) · [🇹🇷 TR](README.tr.md) · [🇮🇩 ID](README.id.md)
 - `stickman-video-director/docs/audio-license-archive/README.md` [RULE] These original web captures document the provenance of the Code Engine audio library. The manifest records their original source URLs and SHA-256 hashes. The files are plain-text snapshots.
 - `stickman-video-director/docs/superpowers/plans/2026-08-03-multilingual-readme-showcase.md` [RULE] > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 - `stickman-video-director/docs/superpowers/plans/2026-08-03-stickman-video-director-implementation.md` [RULE] > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
@@ -6478,7 +6478,7 @@ _Skill files that give Claude Code current, verified knowledge of three.js, so t
 ## unclejobs-motion-video (lib: 1 skills, 0 styles, 1 prompts, 6 recipes, 19 rules)
 _7 stage gates for 15-90s Remotion/HyperFrames promo & character videos_
 - `unclejobs-motion-video/README.md` [RULE] **English** · [한국어](README.ko.md)
-- `unclejobs-motion-video/docs/runtimes.md` [RULE] [한국어 README](../README.ko.md) | [English README](../README.md)
+- `unclejobs-motion-video/docs/runtimes.md` [RULE] [한국어 README](../README.ko.md) | English README (`../README.md`, not included)
 - `unclejobs-motion-video/docs/verification.md` [RULE] The stage gate remains the source of truth. The Remotion pipeline's `verify.mjs` adds one ordered table around it, not another implementation of frame counts or loudness. It also works on HyperFrames output. No render, dependency install, transcription or paid
 - `unclejobs-motion-video/docs/assets/README.md` [RULE] `hero`, `workflow` and `reference` are rendered from the HTML sources in [`../diagrams/`](../diagrams/). Each source holds its English and Korean strings; `name.png` is English and `name.ko.png` is Korean. The READMEs show `hero` and `workflow`. `skills/motion
 - `unclejobs-motion-video/skills/motion-video-production/SKILL.md` [SKILL] Plan, build and verify 15–90 second motion graphics, promo and character videos. Take a reference video apart with OpenCV into measured targets, then produce through gated stages (story, character, keyframes, clips, voice and music, assembly) on a bundled engi
@@ -6555,7 +6555,7 @@ _Narrated video recap cutting, commentary & mix_
 - `video-recap-skills/.agents/notes/implemented/architecture/2026-10-02-strict-full-mode-no-silent-rewrite.md` [RULE] Status: implemented
 - `video-recap-skills/.agents/notes/implemented/architecture/2026-10-02-voiceover-no-default-truncation.md` [RULE] Status: implemented
 - `video-recap-skills/.clawhub/README.md` [RULE] This directory is the source of truth for publishing this repository's product skills to ClawHub. `publish.json` enumerates every product skill; no workflow may infer publishable entries by scanning directories.
-- `video-recap-skills/examples/guohuo-60s/README.md` [RULE] > **归档说明**：本目录为 `v0.7.0` 时期产出的完整脱敏案例存档（对应历史多阶段 CLI 与 `timeline.json` v2 产物，保留供创作复盘参考）；新版原子 CLI 与 `timeline.json` v3 用法请见仓库根 [`README.md`](../../README.md) 与 [`skills/video-recap/SKILL.md`](../../skills/video-recap/SKILL.md)。
+- `video-recap-skills/examples/guohuo-60s/README.md` [RULE] > **归档说明**：本目录为 `v0.7.0` 时期产出的完整脱敏案例存档（对应历史多阶段 CLI 与 `timeline.json` v2 产物，保留供创作复盘参考）；新版原子 CLI 与 `timeline.json` v3 用法请见仓库根 `README.md` (`../../README.md`, not included) 与 [`skills/video-recap/SKILL.md`](../../skills/video-recap/SKILL.md)。
 - `video-recap-skills/examples/resource-library/README.md` [RULE] 本目录用于演示 [material-library.md](../../skills/video-recap/references/material-library.md) 定义的扁平素材库 `catalog.json` 与频道预设 `presets/*.json` 规范。库内所有媒体文件均由数学公式合成（正弦波音频、纯色测试视频、带透明通道的简单色块 PNG），测试画布 `900×1600` 刻意避开常规交付规格；真实生产用的 BGM、音效、字体与成片请放在本地私有目录，不要提交进代码仓库。
 - `video-recap-skills/skills/video-recap/SKILL.md` [SKILL] General-purpose AI video editing and narration recap skill powered by minimal atomic CLIs (Python stdlib + ffmpeg/ffprobe) and a single canonical timeline.json. Supports multi-source cutting, multimodal frame inspection, local-first ASR/TTS (with optional remo
 - `video-recap-skills/skills/video-reference/SKILL.md` [SKILL] Analyze a finished reference video locally to extract shot rhythm, loudness/audio density, and contact sheets, then distill reusable editing and storytelling patterns into plain Markdown REFERENCE_NOTES.md without leaking source plot details. 按需拆解优秀成片：本地实测镜头节奏
@@ -6836,10 +6836,10 @@ _Reusable editable video templates for 25+ coding agents_
 - `vvv-templates/docs/releasing.md` [RULE] A checklist for maintainers, using 0.1.0 as the example. Run every step from the repository root.
 - `vvv-templates/docs/templates.md` [RULE] VVV currently ships eight editable Remotion templates, all wedding films, and one reusable effect. List them with `vvv.py templates --kit kits/remotion`, see one template's inputs with `vvv.py describe --kit kits/remotion --template ID`, and choose the templat
 - `vvv-templates/docs/troubleshooting.md` [RULE] Your agent checks the setup and recovers from errors by itself: every helper error tells it what to do next. You should only be asked for things only you can give: permission to install software, more photos, a fact about your story or a music track you have t
-- `vvv-templates/docs/verification.md` [RULE] Run from the repository root (see [CONTRIBUTING](../CONTRIBUTING.md) for setup):
+- `vvv-templates/docs/verification.md` [RULE] Run from the repository root (see CONTRIBUTING (`../CONTRIBUTING.md`, not included) for setup):
 - `vvv-templates/examples/README.md` [RULE] Start from a wedding template, give your agent a brief, and check the render before you deliver it. Add an image asset when a scene needs one.
 - `vvv-templates/kits/remotion/examples/README.md` [RULE] Reproducible wedding films using the kit's editable scene code and explicitly selected demonstration assets:
-- `vvv-templates/kits/remotion/public/music/README.md` [RULE] [`sources.json`](sources.json) lists every track the templates can use, with its source, license, size and SHA-256.
+- `vvv-templates/kits/remotion/public/music/README.md` [RULE] `sources.json` lists every track the templates can use, with its source, license, size and SHA-256.
 - `vvv-templates/kits/remotion/src/effects/papercut-frame/README.md` [RULE] A red page with drifting gold paper-cut clouds (`RedBackdrop`), and gold paper-cut corners for any photo box (`GoldCorners`). Comedy uses both for its wedding gallery.
 - `vvv-templates/kits/remotion/src/templates/album/README.md` [RECIPE] Album has a 197.5-second landscape story and a dedicated portrait gallery
 - `vvv-templates/kits/remotion/src/templates/cinema/README.md` [RECIPE] `VVV-Cinema` 是给婚礼现场大屏用的黑底开场片，16:9，约 1 分 55 秒（随配乐节拍略有变化）。顺序是：黄昏天空上打字“欢迎来到我们的婚礼 / 这是属于我们的故事” → 两张圆角童年照，配新郎新娘姓名与生日 → 四张童年照从两侧滑进一排 → 画一条线、打出相遇日期，第一张合照从这条线里展开成满屏 → “我们已经一起走过 N 天”数字跑上去 → 恋爱照片三栏一栏一栏铺满、再换一组 → 一句话 → 又一组三栏 → 一句话 → 婚纱满屏 → 两张并排、再换一对 → 三栏 → 两行打字 → 笑脸近景 → 线
@@ -6915,8 +6915,8 @@ _Hand-drawn whiteboard explainer with voice-over and captions_
 
 ## wshuyi-remotion-skill (lib: 1 skills, 0 styles, 0 prompts, 0 recipes, 2 rules)
 _Tested 4/4 Remotion programmatic video skill_
-- `wshuyi-remotion-skill/README.md` [RULE] [中文文档](README_CN.md)
-- `wshuyi-remotion-skill/README_CN.md` [RULE] [English](README.md)
+- `wshuyi-remotion-skill/README.md` [RULE] 中文文档 (`README_CN.md`, not included)
+- `wshuyi-remotion-skill/README_CN.md` [RULE] English (`README.md`, not included)
 - `wshuyi-remotion-skill/SKILL.md` [SKILL] |
 
 ## xianxia-director (lib: 1 skills, 0 styles, 1 prompts, 0 recipes, 7 rules)
@@ -7040,8 +7040,8 @@ _Black-canvas Remotion explainer with TTS voiceover, subtitles, and chapter prog
 - _...plus 0 more prompts, 0 more recipes, 19 more rules indexed in `index.json`._
 
 ## awesome-claude-video-skills (vendor: 0 skills, 0 styles, 0 prompts, 0 recipes, 1 rules)
-_[中文](README.zh-CN.md)_
-- `awesome-claude-video-skills/README.md` [RULE] [中文](README.zh-CN.md)
+_中文 (`README.zh-CN.md`, not included)_
+- `awesome-claude-video-skills/README.md` [RULE] 中文 (`README.zh-CN.md`, not included)
 
 ## awesome-opus5-5-videos (vendor: 0 skills, 0 styles, 703 prompts, 0 recipes, 1 rules)
 _Viral videos people made with **Claude Opus 5.5**, each with the prompt the creator shared (or, where no prompt was published, their original post)._
@@ -7228,7 +7228,7 @@ _Nate Herk's video-editing kit for **Codex and Claude Code**, built on HyperFram
 - `herk-edit-kit/.agents/skills/gsap/SKILL.md` [SKILL] GSAP animation reference for HyperFrames. Covers gsap.to(), from(), fromTo(), easing, stagger, defaults, timelines (gsap.timeline(), position parameter, labels, nesting, playback), and performance (transforms, will-change, quickTo). Use when writing GSAP anima
 - `herk-edit-kit/.agents/skills/gsap/references/effects.md` [RULE] Drop-in animation patterns for HyperFrames compositions. Each effect is self-contained with HTML, CSS, and code.
 - `herk-edit-kit/.agents/skills/hyperframes/SKILL.md` [SKILL] Create video compositions, animations, title cards, overlays, captions, voiceovers, audio-reactive visuals, and scene transitions in HyperFrames HTML. Use when asked to build any HTML-based video content, add captions or subtitles synced to audio, generate tex
-- `herk-edit-kit/.agents/skills/hyperframes/data-in-motion.md` [RULE] Light guidance for data and stats in video compositions. The [house style](./house-style.md) handles aesthetics — this just addresses data-specific pitfalls.
+- `herk-edit-kit/.agents/skills/hyperframes/data-in-motion.md` [RULE] Light guidance for data and stats in video compositions. The house style (`./house-style.md`, not included) handles aesthetics — this just addresses data-specific pitfalls.
 - `herk-edit-kit/.agents/skills/hyperframes/house-style.md` [RULE] Creative direction for compositions when no `visual-style.md` is provided. These are starting points — override anything that doesn't serve the content.
 - `herk-edit-kit/.agents/skills/hyperframes/patterns.md` [RULE] Animate a wrapper div for position/size. The video fills the wrapper. The wrapper has NO data attributes.
 - `herk-edit-kit/.agents/skills/hyperframes/visual-styles.md` [RULE] Named visual identities for HyperFrames videos. Each style is grounded in a real graphic design tradition. Use them to give your video a specific visual personality, not just generic "clean" or "bold."
@@ -7288,12 +7288,12 @@ _Nate Herk's video-editing kit for **Codex and Claude Code**, built on HyperFram
 _**<!--n-->99<!--/n--> film styles for your coding agent. Pick one, bring your story, and the agent makes the film, entirely in code.**_
 - `lemo-opuscar/AGENTS.md` [RULE] This repository is a library of film styles. Each style has a `styles/<slug>/STYLE.md` (what the style is) and one demo film made entirely in code (`DEMO.md` and `demo/`). People pick a style and ask for a film about **their own** topic. Your job is to direct 
 - `lemo-opuscar/CLAUDE.md` [RULE] @AGENTS.md
-- `lemo-opuscar/DIRECTOR.md` [RULE] The directing method behind every film in this library. Pair it with one `styles/<slug>/STYLE.md` (the style) and [`TECHNIQUE.md`](TECHNIQUE.md) (how to build).
-- `lemo-opuscar/MAINTAINING.md` [RULE] **For the repository owner only.** If you are making a film for a user, go back to [`AGENTS.md`](AGENTS.md): nothing here applies.
+- `lemo-opuscar/DIRECTOR.md` [RULE] The directing method behind every film in this library. Pair it with one `styles/<slug>/STYLE.md` (the style) and `TECHNIQUE.md` (how to build).
+- `lemo-opuscar/MAINTAINING.md` [RULE] **For the repository owner only.** If you are making a film for a user, go back to `AGENTS.md`: nothing here applies.
 - `lemo-opuscar/MY-STYLES.md` [RULE] A user makes a style of their own, in one of two ways: **change a library style**, or **start from a blank page**. You plan it with them, one question at a time or in free conversation, prove the look with a style frame and make a short demo film. When they co
 - `lemo-opuscar/README.md` [RULE] **<!--n-->99<!--/n--> film styles for your coding agent. Pick one, bring your story, and the agent makes the film, entirely in code.**
-- `lemo-opuscar/TECHNIQUE.md` [RULE] Every film here is made from code: no video generation, no stock footage. This page explains the pipeline, to reproduce with our tools in `core/` or in your own stack. Pair it with [`DIRECTOR.md`](DIRECTOR.md) and one `styles/<slug>/STYLE.md`. Every command an
-- `lemo-opuscar/core/README.md` [RULE] Command reference for `core/` and `tools/`. How the pieces fit together is in [`TECHNIQUE.md`](../TECHNIQUE.md). Run commands from the library root (`$LIB` in skill mode); Python is the library's `.venv/bin/python`. `<demo>` is any folder with an `index.html`.
+- `lemo-opuscar/TECHNIQUE.md` [RULE] Every film here is made from code: no video generation, no stock footage. This page explains the pipeline, to reproduce with our tools in `core/` or in your own stack. Pair it with `DIRECTOR.md` and one `styles/<slug>/STYLE.md`. Every command an
+- `lemo-opuscar/core/README.md` [RULE] Command reference for `core/` and `tools/`. How the pieces fit together is in `TECHNIQUE.md` (`../TECHNIQUE.md`, not included). Run commands from the library root (`$LIB` in skill mode); Python is the library's `.venv/bin/python`. `<demo>` is any folder with an `index.html`.
 - `lemo-opuscar/core/assets/polyhaven/SOURCES.md` [RULE] - lythwood_lounge_2k.hdr — https://polyhaven.com/a/lythwood_lounge
 - `lemo-opuscar/core/audio/INSTRUMENTS.md` [RULE] For writing **original scores** for Lemo-Opuscar style films. Everything is synthesised offline with numpy/soxr at **48 kHz**, with the same conventions as `sfx.py` (`SR`, `add()`, `limit()`).
 - `lemo-opuscar/core/fonts/OFL.md` [RULE] `fonts.css` declares four font families, all licensed under the **SIL Open Font License 1.1** (OFL). The `f0`–`f7.woff2` files are **subsets**: Google Fonts-style `unicode-range` slices that hold only the glyphs listed in `fonts.css`, not the full fonts. The f
@@ -7450,7 +7450,7 @@ _**<!--n-->99<!--/n--> film styles for your coding agent. Pick one, bring your s
 - `lemo-opuscar/styles/news-package/DEMO.md` [STYLE] One example among many. Don't reuse its story, arc, shots, props or timings.
 - `lemo-opuscar/styles/news-package/STYLE.md` [STYLE] > A television newsroom's on-air package, built entirely in code: a sting that becomes the channel bug, a rundown of today's stories that opens and closes the bulletin, a lower-third strap that never leaves the bottom of the frame, and full-frame graphics (spl
 - `lemo-opuscar/styles/news-package/demo/FACTS.md` [STYLE] Checked on 2026-10-21 (each source below was checked page by page; wherever a primary source could be found it was added; event details reported by a single source only are kept off screen and out of the voice-over).
-- `lemo-opuscar/styles/news-package/demo/SOURCES.md` [STYLE] This film uses no third-party footage or photographs. Everything on screen is drawn in code, except two illustrative background plates made with an image generator. Facts and their sources, with quoted wording, are in [`FACTS.md`](FACTS.md).
+- `lemo-opuscar/styles/news-package/demo/SOURCES.md` [STYLE] This film uses no third-party footage or photographs. Everything on screen is drawn in code, except two illustrative background plates made with an image generator. Facts and their sources, with quoted wording, are in `FACTS.md`.
 - `lemo-opuscar/styles/newsreel/DEMO.md` [STYLE] One example among many. Don't reuse its story, arc, shots, props or timings.
 - `lemo-opuscar/styles/newsreel/STYLE.md` [STYLE] > A sound newsreel of the late 1920s, cut from real archive material: a searchlight-and-globe ident with a brass fanfare, a newspaper that spins into the lens, a fast and cheerful announcer on an optical soundtrack, place-and-date cards, maps, magazine pages a
 - `lemo-opuscar/styles/newsreel/demo/FACTS.md` [STYLE] Every claim in the narration and on screen, with its source and the quoted wording. Checked against the final script on 2026-10-20. The newsreel ("THE SPOTLIGHT NEWS", "ENTER MR. FORD", "THAT'S THE NEWS!") is invented packaging; the archive material and the fa
@@ -7614,12 +7614,12 @@ _unslop finds formulaic or unclear writing and makes targeted edits while preser
 ## video-3d-kit (vendor: 0 skills, 0 styles, 0 prompts, 0 recipes, 0 rules)
 
 ## video-shotcraft (vendor: 1 skills, 0 styles, 0 prompts, 0 recipes, 280 rules)
-_**English** | [中文](README_CN.md) | [繁體中文](README_TW.md) | [日本語](README_JA.md) | [Русский](README_RU.md)_
-- `video-shotcraft/README.md` [RULE] **English** | [中文](README_CN.md) | [繁體中文](README_TW.md) | [日本語](README_JA.md) | [Русский](README_RU.md)
-- `video-shotcraft/README_CN.md` [RULE] [English](README.md) | **中文** | [繁體中文](README_TW.md) | [日本語](README_JA.md) | [Русский](README_RU.md)
-- `video-shotcraft/README_JA.md` [RULE] [English](README.md) | [中文](README_CN.md) | [繁體中文](README_TW.md) | **日本語** | [Русский](README_RU.md)
-- `video-shotcraft/README_RU.md` [RULE] [English](README.md) | [中文](README_CN.md) | [繁體中文](README_TW.md) | [日本語](README_JA.md) | **Русский**
-- `video-shotcraft/README_TW.md` [RULE] [English](README.md) | [简体中文](README_CN.md) | **繁體中文** | [日本語](README_JA.md) | [Русский](README_RU.md)
+_**English** | 中文 (`README_CN.md`, not included) | 繁體中文 (`README_TW.md`, not included) | 日本語 (`README_JA.md`, not included) | Русский (`README_RU.md`, not included)_
+- `video-shotcraft/README.md` [RULE] **English** | 中文 (`README_CN.md`, not included) | 繁體中文 (`README_TW.md`, not included) | 日本語 (`README_JA.md`, not included) | Русский (`README_RU.md`, not included)
+- `video-shotcraft/README_CN.md` [RULE] English (`README.md`, not included) | **中文** | 繁體中文 (`README_TW.md`, not included) | 日本語 (`README_JA.md`, not included) | Русский (`README_RU.md`, not included)
+- `video-shotcraft/README_JA.md` [RULE] English (`README.md`, not included) | 中文 (`README_CN.md`, not included) | 繁體中文 (`README_TW.md`, not included) | **日本語** | Русский (`README_RU.md`, not included)
+- `video-shotcraft/README_RU.md` [RULE] English (`README.md`, not included) | 中文 (`README_CN.md`, not included) | 繁體中文 (`README_TW.md`, not included) | 日本語 (`README_JA.md`, not included) | **Русский**
+- `video-shotcraft/README_TW.md` [RULE] English (`README.md`, not included) | 简体中文 (`README_CN.md`, not included) | **繁體中文** | 日本語 (`README_JA.md`, not included) | Русский (`README_RU.md`, not included)
 - `video-shotcraft/SKILL.md` [SKILL] Create cinematic product videos from frontend projects or webpages with Remotion, real page captures, shot cards, the Ink Press template, beat sync and sound design. Use for full product promos, reproducing Ink Press, single shot-card effects, or finding, addi
 - `video-shotcraft/assets/audio/ATTRIBUTION.md` [RULE] `assets/audio/` 只保留 BGM 备选。SFX 从 Freesound 按项目下载，来源和许可写入
 - `video-shotcraft/assets/brand/BRAND.md` [RULE] 标志名：**镜刻 / Frame Chisel**
@@ -7633,5 +7633,5 @@ _**English** | [中文](README_CN.md) | [繁體中文](README_TW.md) | [日本�
 - `video-shotcraft/gallery/source/basic-3d-scene.md` [RULE] 把"翻页"变成"在想法的空间里旅行"：每张卡不仅有位置还有姿态（第二站世界左转 38°、第三站整个画框侧躺 90°），相机对齐它时观众的世界也跟着转——空间变化本身成为"进入新章节"的仪式感。
 - `video-shotcraft/videos/readme-workflow/AGENTS.md` [RULE] **Always invoke the relevant skill before writing or modifying compositions.** Skills encode framework-specific patterns (e.g., `window.__timelines` registration, `data-*` attribute semantics, shader-compatible CSS rules) that are NOT in generic web docs. Skip
 - `video-shotcraft/videos/readme-workflow/README.md` [RULE] Editable source for the shared workflow banner in the English, Chinese and
-- `video-shotcraft/workbench/README.md` [RULE] > 面向使用者的图文指南（各区域与功能、截图）见 [GUIDE.md](GUIDE.md)；本文是技术说明。
+- `video-shotcraft/workbench/README.md` [RULE] > 面向使用者的图文指南（各区域与功能、截图）见 `GUIDE.md`；本文是技术说明。
 - _...plus 0 more prompts, 0 more recipes, 265 more rules indexed in `index.json`._

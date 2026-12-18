@@ -58,10 +58,10 @@ If the user already requested B/C/`full eval` in the triggering message, treat a
 
 This skill is **self-contained**. Protocol, scripts, and judge prompts live under this skill directory (the folder that contains this `SKILL.md`). Resolve `SKILL_DIR` as that directory — never assume another install path.
 
-- Read [references/PROTOCOL.md](references/PROTOCOL.md) **completely** before the first run in a session (and again if scripts fail).
-- Read [references/judge-prompts.md](references/judge-prompts.md) when spawning Track B or Track C judges.
-- Plain-language terms: [references/GLOSSARY.md](references/GLOSSARY.md) (also embedded at the top of `04` / `07` / `10` reports).
-- Claim record shape: [references/claims.schema.json](references/claims.schema.json) (for tooling; agents do not need to load it every run).
+- Read [references/PROTOCOL.md](from-tech-leads-club-harness-eval/references/PROTOCOL.md) **completely** before the first run in a session (and again if scripts fail).
+- Read [references/judge-prompts.md](from-tech-leads-club-harness-eval/references/judge-prompts.md) when spawning Track B or Track C judges.
+- Plain-language terms: [references/GLOSSARY.md](from-tech-leads-club-harness-eval/references/GLOSSARY.md) (also embedded at the top of `04` / `07` / `10` reports).
+- Claim record shape: `references/claims.schema.json` (for tooling; agents do not need to load it every run).
 - Run scripts as `python3 "$SKILL_DIR/scripts/<name>.py" ...`.
 
 Run **outputs** (not protocol) go to the target repo at `.harness-eval/runs/<run-id>/`.
