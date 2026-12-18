@@ -336,7 +336,3 @@
 - `debug-issue` — graph-powered bug navigation (callers, flows, impact)
 - `refactor-safely` — refactor with dependency analysis
 - `review-changes` — diff review via change detection and impact
-| `differential-review` | trailofbits/skills (CC-BY-SA-4.0) | Security review of a PR/commit/diff: blast radius, git blame, test gaps, markdown report. Use for reviewing changes for vulnerabilities or regressions. |
-| `fp-check` | trailofbits/skills (CC-BY-SA-4.0) | Verify a suspected security bug: TRUE/FALSE POSITIVE verdict with evidence. Use for 'is this finding real/exploitable?', not for hunting new bugs. |
-| `property-based-testing` | trailofbits/skills (CC-BY-SA-4.0) | Write and review property-based tests (Hypothesis, fast-check, proptest, jqwik). Use for roundtrips, parsers, normalizers, numeric types, invariants. |
-| `agentic-actions-auditor` | trailofbits/skills (CC-BY-SA-4.0) | Audit GitHub Actions that run AI agents (Claude Code, Gemini, Codex) for prompt injection, unsafe sandbox and allowlists. Use for CI workflow security. |

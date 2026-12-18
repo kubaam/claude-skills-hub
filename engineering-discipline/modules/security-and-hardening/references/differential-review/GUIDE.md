@@ -1,9 +1,3 @@
----
-name: differential-review
-description: "Security review of a PR/commit/diff: blast radius, git blame, test gaps, markdown report. Use for reviewing changes for vulnerabilities or regressions."
-allowed-tools: Read Write Grep Glob Bash
----
-
 > Imported without the plugin's subagents: where this skill names one, do that role yourself or give its instructions to a general-purpose agent.
 
 # Differential Security Review

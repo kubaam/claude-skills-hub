@@ -1,9 +1,3 @@
----
-name: property-based-testing
-effort: low
-description: "Write and review property-based tests (Hypothesis, fast-check, proptest, jqwik). Use for roundtrips, parsers, normalizers, numeric types, invariants."
----
-
 # Property-Based Testing
 
 An example test asserts one point. A property asserts a rule over the whole input

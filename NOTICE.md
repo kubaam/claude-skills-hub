@@ -148,10 +148,10 @@ Modules with their own license file:
 - `design-visuals/modules/ui-ux-pro-max`
 - `dev-workflows/modules/webapp-testing`
 - `engineering-discipline`
-- `engineering-discipline/modules/agentic-actions-auditor`
-- `engineering-discipline/modules/differential-review`
-- `engineering-discipline/modules/fp-check`
-- `engineering-discipline/modules/property-based-testing`
+- `engineering-discipline/modules/security-and-hardening/references/agentic-actions-auditor`
+- `engineering-discipline/modules/security-and-hardening/references/differential-review`
+- `engineering-discipline/modules/security-and-hardening/references/fp-check`
+- `engineering-discipline/modules/test-driven-development/references/property-based-testing`
 - `engineering-discipline/modules/agent-introspection-debugging`
 - `engineering-discipline/modules/agent-sort`
 - `engineering-discipline/modules/agentic-engineering`
