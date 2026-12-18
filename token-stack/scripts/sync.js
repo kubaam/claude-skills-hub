@@ -63,7 +63,6 @@ const ghToken = claudeSettings?.env?.GITHUB_PERSONAL_ACCESS_TOKEN || "";
 const noterPy = bin("Desktop/chackere/!_AI/noter/.venv-yt/Scripts/python.exe");
 const noterScript = bin("Desktop/chackere/!_AI/noter/noter_toolkit.py");
 const noterRoot = bin("Desktop/chackere/!_AI/noter");
-const noter2Bin = bin("Desktop/chackere/!_AI/nOTERINO/.venv/Scripts/noter2.exe");
 const bridgeExe = "C:\\Users\\jakub\\Desktop\\New folder (2)\\antigravity-switcher.exe";
 
 const agyBaseServers = {
@@ -110,14 +109,6 @@ if (fs.existsSync(noterPy) && fs.existsSync(noterScript)) {
     env: { PYTHONIOENCODING: "utf-8", PYTHONUNBUFFERED: "1" },
   };
 }
-if (fs.existsSync(noter2Bin)) {
-  agyBaseServers.noter2 = {
-    command: noter2Bin,
-    args: ["mcp-stdio"],
-    env: { PYTHONUNBUFFERED: "1", PYTHONUTF8: "1" },
-  };
-}
-
 const agyServers = {
   "token-savior": {
     command: bin(".local/bin/token-savior.exe"),
@@ -278,13 +269,6 @@ if (fs.existsSync(noterPy) && fs.existsSync(noterScript)) {
   desktopServers.noter = {
     command: noterPy,
     args: [noterScript, "--project-root", noterRoot, "--mcp"],
-    env: { PYTHONIOENCODING: "utf-8", PYTHONUNBUFFERED: "1", ...pyNoBytecodeEnv },
-  };
-}
-if (fs.existsSync(noter2Bin)) {
-  desktopServers.noter2 = {
-    command: noter2Bin,
-    args: ["mcp-stdio"],
     env: { PYTHONIOENCODING: "utf-8", PYTHONUNBUFFERED: "1", ...pyNoBytecodeEnv },
   };
 }
