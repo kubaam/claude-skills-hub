@@ -16,3 +16,7 @@ trader/
 design-visuals/modules/logo-design/assets/library/**/*.svg
 
 
+
+# machine-local: app-synced skills (paths carry account IDs) and trash
+synced/
+.trash/
