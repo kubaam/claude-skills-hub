@@ -59,8 +59,8 @@
 | `direction-qa` | 1711 | 3 | 12 | [`PLAYBOOK.md`](modules/direction-qa/PLAYBOOK.md) |
 | `viral` (UPGRADED) | — | 3 | — | [`VIRAL.md`](modules/viral/VIRAL.md) · [`AUTHENTICITY.md`](modules/viral/AUTHENTICITY.md) · [`CHANNEL_BENCHMARKS_75.md`](modules/viral/CHANNEL_BENCHMARKS_75.md) |
 | `ai-video-prompts` | 77 | 2 | 10 | [`PLAYBOOK.md`](modules/ai-video-prompts/PLAYBOOK.md) |
-| `writing-video` (MERGED) | — | 190+ modules | — | [`SKILL.md`](modules/writing-video/SKILL.md) · [`MODULES.md`](modules/writing-video/MODULES.md) |
-| `video-studio` (MERGED) | — | 3 | — | [`SKILL.md`](modules/video-studio/SKILL.md) · [`MODULES.md`](modules/video-studio/MODULES.md) |
+| `writing-video` (MERGED) | — | 190+ modules | — | [`SKILL.md`](modules/writing-video/GUIDE.md) · [`MODULES.md`](modules/writing-video/MODULES.md) |
+| `video-studio` (MERGED) | — | 3 | — | [`SKILL.md`](modules/video-studio/GUIDE.md) · [`MODULES.md`](modules/video-studio/MODULES.md) |
 
 ## Bundled Production Scripts (`scripts/`)
 All scripts: `--help` on every flag, input validation (exit 2 on bad input), final `<NAME>: PASS|FAIL` line; audio/video outputs are verified with `ffprobe`.

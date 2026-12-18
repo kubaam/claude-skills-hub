@@ -2,7 +2,7 @@
 
 Deliver what the user asked for, at the quality you would sign. The checks are the floor and the
 evidence, not the target; the route is yours. No task list and no per-task review tables. The bar
-is [SKILL.md](../SKILL.md) rules 2, 3 and 6.
+is [SKILL.md](../GUIDE.md) rules 2, 3 and 6.
 
 ## Build against the source
 
@@ -55,7 +55,7 @@ Surgical: do not improve adjacent code or formatting, and remove only what your 
 
 Outside the plan's scope, do not touch it: surface a bug, note an improvement. Inside it, nothing
 is missing: what a control needs to work for real is the work even when no check names it. Pushes
-and deploys: [SKILL.md](../SKILL.md) rule 8.
+and deploys: [SKILL.md](../GUIDE.md) rule 8.
 
 ## Before you stop (features with a screen)
 

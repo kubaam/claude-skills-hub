@@ -18,8 +18,8 @@ effectiveness. These require different evidence.
 | Current official documentation | The stated interface/support contract | Every older release or third-party integration follows it |
 | Versioned observation from a defined environment | The observed result in that environment | A universal capability, absence of detection or attribution |
 
-The repository's [description generator](../../../../scripts/generate-descriptions-cli.py)
-uses archived material, and its [wiki updater](../../../../scripts/update-wiki-cli.py)
+The repository's description generator (`../../../../scripts/generate-descriptions-cli.py`, not included)
+uses archived material, and its wiki updater (`../../../../scripts/update-wiki-cli.py`, not included)
 builds compiled pages. Trace the actual inputs for the claim instead of assuming
 every page followed the same pipeline. Derived pages can amplify one mistake.
 

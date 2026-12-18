@@ -605,7 +605,7 @@ Evidence: 1 reference so far (dash cam). Raise a rule's count as more references
 ## 9. Type devices
 *Source: `VisualxIntelligence` | signal=33.4*
 
-**Emphasis is quiet and one kind** ([type emphasis and dimension](devices/type-emphasis.md)). A film picks ONE
+**Emphasis is quiet and one kind** (type emphasis and dimension (`devices/type-emphasis.md`, not included)). A film picks ONE
 emphasis kind (by default the key words in the accent colour; else weight, scale, swell, outline or sweep) and puts it
 on at most 60 % of its lines, on the key words the script names (`keys`, or *marks*: "Brook is a *water bottle*.");
 the other lines are plain. `fx/TypeEmphasis` `filmEmphasis` deals it; `<TypeLine>` adds no device of its own. A box, a
@@ -619,8 +619,8 @@ the subject: `fx/TypeStack`, `fx/TypeDepth`, `fx/TypeBehind`.
 
 Primitives that do one decisive thing to type each: `LineSnap`, `FocusWord`, `HueSweep`, `Letters`, `MaskRise`,
 `Scramble`, `TypeOn`, plus `TypeFx`, `TypeFill`, `TypeMask`, `Knockout`, `Echoes`, `Streak`, `PenStroke` and
-`Brackets` (the device book's [type arrivals](devices/type-arrivals.md), [lines, layout and swaps](devices/lines-layout-and-swaps.md)
-and [type exits](devices/type-exits.md) families). **One text voice per film:** one entry (a preset of §8 or one of
+`Brackets` (the device book's type arrivals (`devices/type-arrivals.md`, not included), lines, layout and swaps (`devices/lines-layout-and-swaps.md`, not included)
+and type exits (`devices/type-exits.md`, not included) families). **One text voice per film:** one entry (a preset of §8 or one of
 these devices) for most of the film's lines (half of them or more; the word build with a re-centre is the house voice),
 plus at most one contrasting entry per 30 s for the hero line (the last word's snap, a decode, a split round a
 picture, a slot roll), chosen for what that line says. A new animation on every line reads as a template. Inside a

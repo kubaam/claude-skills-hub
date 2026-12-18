@@ -98,7 +98,7 @@ project/
 
 ## Learn More
 
-See the full [SKILL.md](./SKILL.md) for detailed instructions, troubleshooting, and best practices.
+See the full [SKILL.md](../../SKILL.md) for detailed instructions, troubleshooting, and best practices.
 
 ## License
 

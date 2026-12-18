@@ -16,7 +16,7 @@ The README contains:
 
 For project selection, load [repository resource selection](repository-resources.md) on demand. Use the shared [repository navigation](../../overview/references/repository-navigation.md) for local discovery layers, filename case, missing snapshots and currentness. Generated descriptions and wiki pages are discovery aids, not independent evidence.
 
-For topic discovery, see the [compiled mobile-security overview](../../../../wiki/overviews/mobile-security.md). Verify its technical claims against primary sources and the actual target context.
+For topic discovery, see the [compiled mobile-security overview](../../../wiki/overviews/mobile-security.md). Verify its technical claims against primary sources and the actual target context.
 
 ## Data Source
 
@@ -27,13 +27,13 @@ are retained here so source lookup does not depend on loading another skill.
 
 ### 0. Compiled Wiki
 
-Start with [wiki/index.md](../../../../wiki/index.md) for topical synthesis and
-cross-project connections. [Wiki schema](../../../../wiki/AGENTS.md) describes its
+Start with [wiki/index.md](../../../wiki/index.md) for topical synthesis and
+cross-project connections. [Wiki schema](../../../wiki/AGENTS.md) describes its
 structure. Generated wiki pages are discovery aids; follow their original
 citations before adopting technical claims.
 
 Raw catalog: [wiki/index.md](https://raw.githubusercontent.com/gmh5225/awesome-game-security/refs/heads/main/wiki/index.md).
-For this domain, read [wiki/overviews/mobile-security.md](../../../../wiki/overviews/mobile-security.md).
+For this domain, read [wiki/overviews/mobile-security.md](../../../wiki/overviews/mobile-security.md).
 Raw URL: [mobile-security overview](https://raw.githubusercontent.com/gmh5225/awesome-game-security/refs/heads/main/wiki/overviews/mobile-security.md).
 
 A direct project question can start with its README entry or description below;

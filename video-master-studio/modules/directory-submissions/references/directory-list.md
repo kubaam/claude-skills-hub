@@ -536,7 +536,7 @@ Industry-specific directories. Only submit if your product genuinely fits the ve
 
 ## Verification
 
-After a submission goes live, follow [Verify the Actual Backlink](../SKILL.md#verify-the-actual-backlink). Inspect the product's destination anchor in fetched HTML or the rendered DOM and record its `href` and `rel` tokens, including `nofollow`, `sponsored`, and `ugc`. HTTP headers or a canonical tag do not establish a backlink. Record missing or inaccessible links separately from observed unqualified links; none guarantees ranking credit.
+After a submission goes live, follow [Verify the Actual Backlink](../GUIDE.md#verify-the-actual-backlink). Inspect the product's destination anchor in fetched HTML or the rendered DOM and record its `href` and `rel` tokens, including `nofollow`, `sponsored`, and `ugc`. HTTP headers or a canonical tag do not establish a backlink. Record missing or inaccessible links separately from observed unqualified links; none guarantees ranking credit.
 
 Catalog descriptions and tracker defaults are planning assumptions, not evidence for your particular listing. An SEO tool's backlink report can help find a listing, but verify the current anchor and timestamp the observation before reporting its link type.
 

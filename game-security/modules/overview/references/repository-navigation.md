@@ -22,14 +22,14 @@ The archiver excludes many asset/binary formats and has snapshot, lightweight
 and truncation fallbacks. A text archive is not guaranteed to be a complete
 checkout. A project-path header is not an upstream commit identifier. Do not
 infer that an absent file, symbol or binary never existed upstream.
-See the actual [archiver](../../../../scripts/archive-repos.py).
+See the actual archiver (`../../../../scripts/archive-repos.py`, not included).
 
 ## Locate Actual Paths
 
 README spellings, description directories and archive filenames can differ in
 case. Resolve the two layers independently. Report multiple case-only matches
 as ambiguous; do not silently select whichever file is largest. The existing
-[description path helper](../../../../scripts/description_paths.py) documents
+description path helper (`../../../../scripts/description_paths.py`, not included) documents
 the repository's write-path convention; discovery should expose actual matches.
 
 Use the bundled read-only helper from the repository root:
