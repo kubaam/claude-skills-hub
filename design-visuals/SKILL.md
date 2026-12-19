@@ -7,7 +7,7 @@ description: "UI and visuals: web UI build/polish, design systems, brand, banner
 
 Names below are module folders: open `modules/<name>/SKILL.md`, or `modules/<name>/GUIDE.md` when it has no `SKILL.md`. Families (start here): `brand-graphics`, `diagrams`, `figma-stitch`, `frontend-design`, `react-ui`, `web-audit`.
 
-One best module per job. Read `modules/<module>/SKILL.md`. Use alternates only when the best pick does not fit.
+One best module per job. Read `modules/<module>/SKILL.md` (or `GUIDE.md`). Use alternates only when the best pick does not fit.
 
 YT factory use: see ~/Desktop/chackere/!_AI/uzvicneplsnotere/.agents/skills/packaging-seo/modules/thumbnail-craft.md (thumbnails), .agents/skills/motion-graphics (charts, diagrams), .agents/skills/film-styles and storyboard (looks, frame composition), .agents/skills/prompt-catalog (image/video prompts).
 

@@ -7,7 +7,7 @@ description: "Use for understand code and documents: codebase/diff explanation, 
 
 Names below are module folders: open `modules/<name>/SKILL.md`, or `modules/<name>/GUIDE.md` when it has no `SKILL.md`. Families (start here): `understand`.
 
-One best module per job. Read `modules/<module>/SKILL.md`. Use alternates only when the best pick does not fit.
+One best module per job. Read `modules/<module>/SKILL.md` (or `GUIDE.md`). Use alternates only when the best pick does not fit.
 
 | Job | Best pick | Alternates |
 |---|---|---|

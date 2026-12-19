@@ -12,7 +12,7 @@ BLOG_SCRIPT_DIR="${CLAUDE_BLOG_SCRIPTS_DIR:-<resolved skill dir>/../../scripts}"
 case "$BLOG_SCRIPT_DIR" in /*) ;; *) echo "ERROR: script dir must be absolute" >&2; exit 1 ;; esac
 ```
 
-(`blog-write/SKILL.md` substitutes the resolved skill directory; reference files
+(`blog-write/GUIDE.md` substitutes the resolved skill directory; reference files
 are not expanded by the host, so the owning skill passes the resolved path.)
 
 ## Gate Steps

@@ -4,7 +4,7 @@
 > GitHub: https://github.com/YCSE/nanobanana-mcp
 >
 > The default generation route is the direct API through the repo's
-> `generate_hero.py` (see `blog-image/SKILL.md`, Step 5). This MCP is optional.
+> `generate_hero.py` (see `blog-image/GUIDE.md`, Step 5). This MCP is optional.
 > The pinned release `@ycse/nanobanana-mcp@1.1.1` only supports model IDs that
 > Google shut down on 2026-06-25, so image calls through it are expected to
 > fail. Install it only if you accept that.

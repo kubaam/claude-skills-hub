@@ -42,7 +42,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 # Auto-relaunch into the ready venv when invoked from system python lacking scipy/edge_tts/PIL
-if not os.environ.get("STICKSTUDIO_NO_VENV"):
+if __name__ == "__main__" and not os.environ.get("STICKSTUDIO_NO_VENV"):
     try:
         import PIL, numpy, scipy, edge_tts  # noqa: F401
     except ImportError:
