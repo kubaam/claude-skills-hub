@@ -245,4 +245,4 @@ Contributions to improve this skill are welcome! See the root CONTRIBUTING.md (`
 
 ## License
 
-See [LICENSE](../../../../LICENSE) in the repository root.
+See LICENSE in the root of the upstream repository.
