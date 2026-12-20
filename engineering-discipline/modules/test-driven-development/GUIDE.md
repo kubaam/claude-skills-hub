@@ -328,3 +328,7 @@ Otherwise → not TDD
 ```
 
 No exceptions without your human partner's permission.
+
+## Further guides
+
+- [property-based-testing](references/property-based-testing/GUIDE.md): property-based tests (Hypothesis, fast-check, proptest, jqwik)

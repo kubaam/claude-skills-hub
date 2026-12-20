@@ -214,3 +214,9 @@ After implementing security-relevant code:
 - [ ] LLM/model output validated and encoded before use (if AI features present)
 - [ ] Personal data is classified, minimized to a stated purpose, and has a retention limit
 - [ ] Deletion and export requests work end-to-end (including backups, caches, and analytics copies)
+
+## Further guides
+
+- [differential-review](references/differential-review/GUIDE.md): security review of a PR/commit/diff (blast radius, git blame, test gaps)
+- [fp-check](references/fp-check/GUIDE.md): verify a suspected security bug: TRUE/FALSE POSITIVE with evidence
+- [agentic-actions-auditor](references/agentic-actions-auditor/GUIDE.md): audit GitHub Actions that run AI agents

@@ -21,7 +21,6 @@
 | `triage` | skills | Move issues and external PRs through a state machine of triage roles, categorise, verify, grill if needed, and write agent-ready briefs. |
 | `wayfinder` | skills | Plan a huge chunk of work (more than one agent session can hold) as a shared map of decision tickets on your issue tracker, and resolve them one at a time until the way to the destination is clear. |
 | `wizard` | skills | Generate an interactive bash wizard that walks a human through steps only they can perform. Use when provisioning infrastructure, setting up credentials or CI secrets, walking an unfamiliar third-party dashboard, or runn |
-| `grill-me` | skills | A relentless interview to sharpen a plan or design. |
 | `grilling` | skills | Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trigger phrases. |
 | `handoff` | skills | Compact the current conversation into a handoff document for another agent to pick up. |
 | `teach` | skills | Teach the user a new skill or concept, within this workspace. |
@@ -333,6 +332,3 @@
 | `visual-edit-precision` | wshobson-agents | Use when making UI/frontend changes guided by visual context, when the user |
 | `workflow-orchestration-patterns` | wshobson-agents | Design durable workflows with Temporal for distributed systems. Covers workflow vs activity separation, saga patterns, state management, and determinism constraints. Use when building long-running processes, distributed  |
 | `workflow-patterns` | wshobson-agents | Use this skill when implementing tasks according to Conductor's TDD workflow, handling phase checkpoints, managing git commits for tasks, or understanding the verification protocol. |
-- `debug-issue` — graph-powered bug navigation (callers, flows, impact)
-- `refactor-safely` — refactor with dependency analysis
-- `review-changes` — diff review via change detection and impact

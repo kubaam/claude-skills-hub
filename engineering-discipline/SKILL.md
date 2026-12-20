@@ -13,7 +13,7 @@ One best module per job. Read `modules/<module>/SKILL.md` (or `GUIDE.md`). Use a
 |---|---|---|
 | Every coding task (baseline rules) | `karpathy-guidelines` | ponytail |
 | Write less code / cut bloat | `ponytail` | code-simplification |
-| Clarify vague idea | `brainstorming` | grill-me, idea-refine, interview-me |
+| Clarify vague idea | `brainstorming` | grilling, idea-refine, interview-me |
 | Spec / plan | `writing-plans` | to-spec, spec-driven-development, planning-and-task-breakdown, tlc-spec-driven, kiro-spec-quick (cc-sdd: requirements→design→tasks) |
 | Architecture decision record / RFC | `architecture-decision-records` | create-adr, create-rfc |
 | Monolith → modules / DDD | `modular-decomposition` | tactical-ddd, coupling-analysis, domain-analysis |
@@ -21,6 +21,10 @@ One best module per job. Read `modules/<module>/SKILL.md` (or `GUIDE.md`). Use a
 | Payments (Stripe/PayPal/PCI) | `stripe-integration` | paypal-integration, pci-compliance, billing-automation |
 | Execute a plan | `subagent-driven-development` | executing-plans, implement, incremental-implementation |
 | TDD | `test-driven-development` | tdd, tdd-workflow |
+| Security review of a diff / PR | `security-and-hardening` → references/differential-review | - |
+| Is this security finding real? | `security-and-hardening` → references/fp-check | - |
+| Property-based tests | `test-driven-development` → references/property-based-testing | - |
+| AI agents in GitHub Actions | `security-and-hardening` → references/agentic-actions-auditor | - |
 | Debug a bug | `diagnosing-bugs` | debugging-and-error-recovery; deep: dev-workflows/modules/trace/systematic-debugging |
 | Done? prove it | `verification-before-completion` | verification-loop |
 | Code review | `code-review` | requesting/receiving-code-review, code-review-and-quality, ponytail-review |

@@ -37,6 +37,10 @@ Modules with their own license file:
 - `design-visuals/modules/ui-ux-pro-max`
 - `dev-workflows/modules/webapp-testing`
 - `engineering-discipline`
+- `engineering-discipline/modules/security-and-hardening/references/agentic-actions-auditor`
+- `engineering-discipline/modules/security-and-hardening/references/differential-review`
+- `engineering-discipline/modules/security-and-hardening/references/fp-check`
+- `engineering-discipline/modules/test-driven-development/references/property-based-testing`
 - `engineering-discipline/modules/agent-introspection-debugging`
 - `engineering-discipline/modules/agent-sort`
 - `engineering-discipline/modules/agentic-engineering`
@@ -96,7 +100,6 @@ Modules with their own license file:
 - `engineering-discipline/modules/git-workflow-and-versioning`
 - `engineering-discipline/modules/golang-patterns`
 - `engineering-discipline/modules/golang-testing`
-- `engineering-discipline/modules/grill-me`
 - `engineering-discipline/modules/grill-with-docs`
 - `engineering-discipline/modules/grilling`
 - `engineering-discipline/modules/handoff`
