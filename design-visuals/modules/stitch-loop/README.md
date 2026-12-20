@@ -51,4 +51,4 @@ stitch-loop/
 
 ## Learn More
 
-See [SKILL.md](./SKILL.md) for complete instructions.
+See [SKILL.md](./GUIDE.md) for complete instructions.

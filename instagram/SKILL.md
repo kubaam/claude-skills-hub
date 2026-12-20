@@ -5,7 +5,9 @@ description: "Use for Instagram reels, carousels, stories, captions, DMs, commen
 
 # instagram: Reels, Carousels, Stories, Captions, DMs, Profile, Viral Outliers
 
-Reels, carousels, stories, captions, DMs, comments, profile audit, weekly plan, viral outliers, repurposing. Auto-execute `modules/<module>/SKILL.md`, never slash commands. Every draft filtered through `ig-human` before delivery.
+Names below are module folders: open `modules/<name>/SKILL.md`, or `modules/<name>/GUIDE.md` when it has no `SKILL.md`. Families (start here): `ig`.
+
+Reels, carousels, stories, captions, DMs, comments, profile audit, weekly plan, viral outliers, repurposing. Auto-execute `modules/<module>/SKILL.md` (or `GUIDE.md`), never slash commands. Every draft filtered through `ig-human` before delivery.
 
 ## 1. Meta Algorithm
 
@@ -42,7 +44,7 @@ Feed scroll threshold 0.8s. Opening needs:
 
 ## 5. Modules
 
-Read `modules/<module>/SKILL.md` and run:
+Read `modules/<module>/SKILL.md` (or `GUIDE.md`) and run:
 
 | Module | Purpose |
 |--------|---------|

@@ -42,14 +42,17 @@ def shingles(body: str) -> set[tuple[str, ...]]:
 def check(root: Path, base: str) -> list[str]:
     limits = json.loads((root / "auto-router" / "budget.json").read_text(encoding="utf-8"))
     tracked = [f for f in git(root, "ls-files") if (root / f).is_file()]
-    skills = [f for f in tracked if f == "SKILL.md" or f.endswith("/SKILL.md")]
-    hubs = [f for f in skills if f.count("/") == 1]
+    skills = [f for f in tracked if f.rsplit("/", 1)[-1] in ("SKILL.md", "GUIDE.md")]
+    hubs = [f for f in skills if f.count("/") == 1 and f.endswith("/SKILL.md")]
+    listed = sum(f.endswith("SKILL.md") for f in skills)
     added = [f for f in git(root, "diff", "--name-only", "--diff-filter=A", "--find-renames", base)
              if (root / f).is_file()]
     errors: list[str] = []
 
     if len(skills) > limits["max_skills"]:
-        errors.append(f"{len(skills)} SKILL.md files, budget {limits['max_skills']}: merge or remove before adding")
+        errors.append(f"{len(skills)} skill and guide files, budget {limits['max_skills']}: merge or remove before adding")
+    if listed > limits["max_listed"]:
+        errors.append(f"{listed} SKILL.md files, budget {limits['max_listed']}: add a GUIDE.md to a family instead")
     if len(hubs) > limits["max_hubs"]:
         errors.append(f"{len(hubs)} hubs, budget {limits['max_hubs']}: put the new skill in a hub's modules/")
     for rel in hubs:

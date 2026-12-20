@@ -19,7 +19,7 @@
 | `archscribe` | lib | explainer | [lazypay/Archscribe](https://github.com/lazypay/Archscribe) | 7 | Hand-drawn dark-background animated architecture & process diagrams |
 | `artemiimillier-cartoon-skill` | lib | 2d-cartoon | [artemiimillier/cartoon-skill](https://github.com/artemiimillier/cartoon-skill) | 5 | Word-driven vertical animated explainers with Remotion |
 | `awesome-agent-skills` | lib | core-kit | - | 1 | Hand-picked, not AI-slop generated. |
-| `awesome-claude-video-skills` | lib | core-kit | - | 1 | [中文](README.zh-CN.md) |
+| `awesome-claude-video-skills` | lib | core-kit | - | 1 | 中文 (`README.zh-CN.md`, not included) |
 | `awesome-video-skills` | lib | core-kit | - | 1 | From story and visual direction to motion, audio, rendering, and final review. |
 | `bang-motion` | lib | core-kit | - | 10 | **An agent skill that turns your AI coding agent into a motion designer.**<br> |
 | `baocut` | lib | editing | [JimLiu/baocut](https://github.com/JimLiu/baocut) | 717 | AI video agent with editable timeline, subtitles & cuts |
@@ -220,7 +220,7 @@
 | `xilo-opus-video` | lib | styles-catalog | [Kianzzz/xilo-opus-video](https://github.com/Kianzzz/xilo-opus-video) | 6 | 3-concept preview + frame-by-frame Canvas/WebGL/Three.js/Remotion render |
 | `youtube-ai-motion-graphics` | lib | explainer | [sirioberati/YouTube-AI-Motion-Graphics](https://github.com/sirioberati/YouTube-AI-Motion-Graphics) | 38 | 74 animated HTML explainer boards: charts, diagrams, Venn, timeline, heatmap |
 | `anything2explainer` | vendor | explainer | [Vincentwei1021/anything2explainer](https://github.com/Vincentwei1021/anything2explainer) | 36 | Black-canvas Remotion explainer with TTS voiceover, subtitles, and chapter progress bar |
-| `awesome-claude-video-skills` | vendor | vendor | - | 1 | [中文](README.zh-CN.md) |
+| `awesome-claude-video-skills` | vendor | vendor | - | 1 | 中文 (`README.zh-CN.md`, not included) |
 | `awesome-opus5-5-videos` | vendor | vendor | - | 704 | Viral videos people made with **Claude Opus 5.5**, each with the prompt the creator shared (or, where no prompt was publ |
 | `claude-animation-skills` | vendor | vendor | - | 7 | Skills for Claude Code that make animations for reels, with no footage needed. You type `/map-route home to the gym, 2.8 |
 | `claude-code-video-toolkit` | vendor | vendor | - | 224 | [![GitHub release](https://img.shields.io/github/v/release/digitalsamba/claude-code-video-toolkit)](https://github.com/d |
@@ -231,4 +231,4 @@
 | `unslop` | vendor | vendor | - | 8 | Created by Damir Sokolovsky ([@heydamir](https://x.com/heydamir)), who started the [Unslopping series](https://x.com/hey |
 | `unslop-clay` | vendor | vendor | - | 165 | unslop finds formulaic or unclear writing and makes targeted edits while preserving |
 | `video-3d-kit` | vendor | vendor | - | 0 |  |
-| `video-shotcraft` | vendor | vendor | - | 281 | **English** / [中文](README_CN.md) / [繁體中文](README_TW.md) / [日本語](README_JA.md) / [Русский](README_RU.md) |
+| `video-shotcraft` | vendor | vendor | - | 281 | **English** / 中文 (`README_CN.md`, not included) / 繁體中文 (`README_TW.md`, not included) / 日本語 (`README_JA.md`, not included) / Русский (`README_RU.md`, not included) |

@@ -9,7 +9,7 @@
 2. [`AGENTS.md`](AGENTS.md) — pipeline, file contract and failure protocol.
 3. [`PREFLIGHT.md`](PREFLIGHT.md) — binary checklist with a fix for every item.
 4. [`modules/viral/VIRAL.md`](modules/viral/VIRAL.md) — viral scoring, retention benchmarks, drop diagnosis.
-5. Turnkey engines (`engines/claude-animator/SKILL.md`, `engines/ultra-hybrid-shorts/SKILL.md`) when a turnkey pipeline fits, or the matching `agents/` contract + `modules/<domain>/PLAYBOOK.md` (plus `modules/writing-video/SKILL.md` for copy/humanizer/motion doctrine).
+5. Turnkey engines (`engines/claude-animator/SKILL.md`, `engines/ultra-hybrid-shorts/SKILL.md`) when a turnkey pipeline fits, or the matching `agents/` contract + `modules/<domain>/PLAYBOOK.md` (plus `modules/writing-video/GUIDE.md` for copy/humanizer/motion doctrine).
 Pull anything else on demand: `python -X utf8 scripts/query_skill.py "<query>" --snippet`.
 
 ## Gates (each must print PASS and be logged in `gate_log.md`)

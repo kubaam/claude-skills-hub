@@ -13,7 +13,7 @@ Search ranking factors (approximate influence):
 | Content quality & relevance       | ~40%      | Partial (structure)                                |
 | Backlinks & authority             | ~25%      | ✗                                                  |
 | Technical SEO                     | ~15%      | ✓                                                  |
-| Page experience (Core Web Vitals) | ~10%      | See [Core Web Vitals](../core-web-vitals/SKILL.md) |
+| Page experience (Core Web Vitals) | ~10%      | See [Core Web Vitals](../../design-visuals/modules/core-web-vitals/GUIDE.md) |
 | On-page SEO                       | ~10%      | ✓                                                  |
 
 ---
@@ -521,5 +521,5 @@ body {
 
 - [Google Search Central](https://developers.google.com/search)
 - [Schema.org](https://schema.org/)
-- [Core Web Vitals](../core-web-vitals/SKILL.md)
-- [Web Quality Audit](../web-quality-audit/SKILL.md)
+- [Core Web Vitals](../../design-visuals/modules/core-web-vitals/GUIDE.md)
+- [Web Quality Audit](../../design-visuals/modules/web-quality-audit/GUIDE.md)

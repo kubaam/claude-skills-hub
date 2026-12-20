@@ -7,7 +7,7 @@ description: Step-by-step cookbook for setting up cryptographically signed audit
 
 Cookbook-style walkthrough for cryptographically signed receipts on every
 Claude Code tool call. This is the teaching skill. For the runtime
-implementation, install the [`protect-mcp`](../../../engineering-discipline/modules/protect-mcp-setup/SKILL.md) plugin.
+implementation, install the [`protect-mcp`](../../../engineering-discipline/modules/protect-mcp-setup/GUIDE.md) plugin.
 
 ## What this gives you
 
@@ -234,9 +234,9 @@ create the policy in Step 2.
 
 ## Related in this marketplace
 
-- [`protect-mcp`](../../../engineering-discipline/modules/protect-mcp-setup/SKILL.md) — the runtime hook implementation
+- [`protect-mcp`](../../../engineering-discipline/modules/protect-mcp-setup/GUIDE.md) — the runtime hook implementation
   (use this plugin in production)
-- [`review-agent-governance`](../../../engineering-discipline/modules/review-agent-setup/SKILL.md) — require
+- [`review-agent-governance`](../../../engineering-discipline/modules/review-agent-setup/GUIDE.md) — require
   human approval before review-surface actions; composes with protect-mcp
 
 ## References

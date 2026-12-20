@@ -5,6 +5,8 @@ description: "Use for any video/animation (Short/long, 2D/3D/Blender/Three.js/Re
 
 # Video Master Studio — Unified Two-Tier Edition
 
+Names below are module folders: open `modules/<name>/SKILL.md`, or `modules/<name>/GUIDE.md` when it has no `SKILL.md`. Families (start here): `ads`, `ai-generation`, `audio-voice`, `blender`, `blog`, `creator-pipeline`, `data-viz`, `editing`, `gsap`, `hyperframes`, `manim`, `marketing`, `motion-graphics`.
+
 One **100% self-contained** master skill uniting two tiers: **(1) Turnkey Autonomous Engines** (`engines/claude-animator`, `engines/ultra-hybrid-shorts`, `engines/anim-hybrid`) and **(2) Consolidated Craft Playbooks, YouTube Creator Pipeline (`modules/creator-pipeline`, `modules/yt-*`), Copywriting/Humanizer/Motion Hub (`modules/writing-video`, `modules/video-studio`, flattened `modules/*`), 13 Specialist Agents, and the Viral Engine** (§16-§18) for always-good, algorithm-boosted results. Nothing is outsourced to external skills or repositories.
 
 > **ALWAYS READ FIRST → `PREFLIGHT.md`** (§18) before ANY render. **Quality > Token Saving. NEVER use premade scenes, generic stages, or cookie-cutter backgrounds.**
@@ -109,8 +111,8 @@ This skill works identically in **Claude Code, Antigravity, Codex, Cursor, Winds
 | **Launch Films / Brand Motion / Kinetic Type / UI Demos** | HyperFrames (HTML+CSS+GSAP+Three.js) or Remotion | §2, §7, §8, §9, §10 |
 | **Talking-Head / Reel Edit / Silence Cut / Captions / Beat-Sync** | Python + FFmpeg + HyperFrames / Remotion overlays | §2, §7G, §9, §10, §17 |
 | **AI-Hybrid Diorama / Flow / Veo 3.1 / Seedance 2.0–2.5** | Google Flow / Nano Banana / Veo / Seedance + FFmpeg | §2, §4, §9, §10, §11, §16 |
-| **Hook Audit / Packaging / Titles / Thumbnails / Retention** | `modules/creator-pipeline/SKILL.md` + `modules/yt-*` + Viral Engine | §4, §16, §17, §18 |
-| **Copywriting / Anti-Slop Humanizer / Motion Doctrine / Ads** | `modules/writing-video/SKILL.md` (`modules/humanizer`, `modules/copywriting`, `modules/cut-the-curve`, `modules/motion-doctrine`) | §2.11, §4 |
+| **Hook Audit / Packaging / Titles / Thumbnails / Retention** | `modules/creator-pipeline/GUIDE.md` + `modules/yt-*` + Viral Engine | §4, §16, §17, §18 |
+| **Copywriting / Anti-Slop Humanizer / Motion Doctrine / Ads** | `modules/writing-video/GUIDE.md` (`modules/humanizer`, `modules/copywriting`, `modules/cut-the-curve`, `modules/motion-doctrine`) | §2.11, §4 |
 | **Viral Short (Algorithm Optimized)** | Any engine + Viral Engine overlay | §4, §16, §17, §18 |
 
 ### 1.2 The 75-Channel Viral & Authenticity Matrix (`modules/viral/CHANNEL_BENCHMARKS_75.md` + `AUTHENTICITY.md`)

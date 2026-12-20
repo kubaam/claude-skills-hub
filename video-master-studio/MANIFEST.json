@@ -1956,7 +1956,7 @@
    "bytes": 5615
   },
   {
-   "path": "modules/3d-blender/SKILL.md",
+   "path": "modules/3d-blender/GUIDE.md",
    "kind": "guide",
    "domain": "3d-blender",
    "title": "3d-blender",
@@ -2028,7 +2028,7 @@
    "bytes": 6750
   },
   {
-   "path": "modules/ab-testing/SKILL.md",
+   "path": "modules/ab-testing/GUIDE.md",
    "kind": "guide",
    "domain": "ab-testing",
    "title": "A/B Test Setup",
@@ -2036,7 +2036,7 @@
    "bytes": 13012
   },
   {
-   "path": "modules/acestep/SKILL.md",
+   "path": "modules/acestep/GUIDE.md",
    "kind": "guide",
    "domain": "acestep",
    "title": "ACE-Step 1.5 Music Generation",
@@ -2148,7 +2148,7 @@
    "bytes": 24018
   },
   {
-   "path": "modules/ad-creative/SKILL.md",
+   "path": "modules/ad-creative/GUIDE.md",
    "kind": "guide",
    "domain": "ad-creative",
    "title": "Ad Creative",
@@ -2292,7 +2292,7 @@
    "bytes": 3777
   },
   {
-   "path": "modules/ads/SKILL.md",
+   "path": "modules/ads/GUIDE.md",
    "kind": "guide",
    "domain": "ads",
    "title": "Paid Ads",
@@ -2300,7 +2300,7 @@
    "bytes": 31198
   },
   {
-   "path": "modules/ads-amazon/SKILL.md",
+   "path": "modules/ads-amazon/GUIDE.md",
    "kind": "guide",
    "domain": "ads-amazon",
    "title": "Amazon Ads Audit",
@@ -2308,7 +2308,7 @@
    "bytes": 2257
   },
   {
-   "path": "modules/ads-apple/SKILL.md",
+   "path": "modules/ads-apple/GUIDE.md",
    "kind": "guide",
    "domain": "ads-apple",
    "title": "Apple Ads Audit",
@@ -2316,7 +2316,7 @@
    "bytes": 2260
   },
   {
-   "path": "modules/ads-attribution/SKILL.md",
+   "path": "modules/ads-attribution/GUIDE.md",
    "kind": "guide",
    "domain": "ads-attribution",
    "title": "Attribution Audit",
@@ -2324,7 +2324,7 @@
    "bytes": 1995
   },
   {
-   "path": "modules/ads-audit/SKILL.md",
+   "path": "modules/ads-audit/GUIDE.md",
    "kind": "guide",
    "domain": "ads-audit",
    "title": "Paid Advertising Audit",
@@ -2332,7 +2332,7 @@
    "bytes": 6688
   },
   {
-   "path": "modules/ads-budget/SKILL.md",
+   "path": "modules/ads-budget/GUIDE.md",
    "kind": "guide",
    "domain": "ads-budget",
    "title": "Budget and Bidding",
@@ -2340,7 +2340,7 @@
    "bytes": 1205
   },
   {
-   "path": "modules/ads-competitor/SKILL.md",
+   "path": "modules/ads-competitor/GUIDE.md",
    "kind": "guide",
    "domain": "ads-competitor",
    "title": "Competitor Ad Intelligence",
@@ -2348,7 +2348,7 @@
    "bytes": 1310
   },
   {
-   "path": "modules/ads-create/SKILL.md",
+   "path": "modules/ads-create/GUIDE.md",
    "kind": "guide",
    "domain": "ads-create",
    "title": "Campaign Concepts and Copy",
@@ -2356,7 +2356,7 @@
    "bytes": 2114
   },
   {
-   "path": "modules/ads-creative/SKILL.md",
+   "path": "modules/ads-creative/GUIDE.md",
    "kind": "guide",
    "domain": "ads-creative",
    "title": "Creative Audit",
@@ -2364,7 +2364,7 @@
    "bytes": 1229
   },
   {
-   "path": "modules/ads-dna/SKILL.md",
+   "path": "modules/ads-dna/GUIDE.md",
    "kind": "guide",
    "domain": "ads-dna",
    "title": "Brand and Offer Profile",
@@ -2372,7 +2372,7 @@
    "bytes": 1114
   },
   {
-   "path": "modules/ads-generate/SKILL.md",
+   "path": "modules/ads-generate/GUIDE.md",
    "kind": "guide",
    "domain": "ads-generate",
    "title": "Generate Ad Images",
@@ -2380,7 +2380,7 @@
    "bytes": 1608
   },
   {
-   "path": "modules/ads-google/SKILL.md",
+   "path": "modules/ads-google/GUIDE.md",
    "kind": "guide",
    "domain": "ads-google",
    "title": "Google Ads Audit",
@@ -2388,7 +2388,7 @@
    "bytes": 3723
   },
   {
-   "path": "modules/ads-landing/SKILL.md",
+   "path": "modules/ads-landing/GUIDE.md",
    "kind": "guide",
    "domain": "ads-landing",
    "title": "Landing-Page Audit",
@@ -2396,7 +2396,7 @@
    "bytes": 2474
   },
   {
-   "path": "modules/ads-launch/SKILL.md",
+   "path": "modules/ads-launch/GUIDE.md",
    "kind": "guide",
    "domain": "ads-launch",
    "title": "Campaign Launch",
@@ -2404,7 +2404,7 @@
    "bytes": 1302
   },
   {
-   "path": "modules/ads-linkedin/SKILL.md",
+   "path": "modules/ads-linkedin/GUIDE.md",
    "kind": "guide",
    "domain": "ads-linkedin",
    "title": "LinkedIn Ads Audit",
@@ -2412,7 +2412,7 @@
    "bytes": 2174
   },
   {
-   "path": "modules/ads-math/SKILL.md",
+   "path": "modules/ads-math/GUIDE.md",
    "kind": "guide",
    "domain": "ads-math",
    "title": "Paid Media Financial Model",
@@ -2420,7 +2420,7 @@
    "bytes": 1100
   },
   {
-   "path": "modules/ads-meta/SKILL.md",
+   "path": "modules/ads-meta/GUIDE.md",
    "kind": "guide",
    "domain": "ads-meta",
    "title": "Meta Ads Audit",
@@ -2428,7 +2428,7 @@
    "bytes": 3831
   },
   {
-   "path": "modules/ads-microsoft/SKILL.md",
+   "path": "modules/ads-microsoft/GUIDE.md",
    "kind": "guide",
    "domain": "ads-microsoft",
    "title": "Microsoft Advertising Audit",
@@ -2436,7 +2436,7 @@
    "bytes": 2913
   },
   {
-   "path": "modules/ads-monitor/SKILL.md",
+   "path": "modules/ads-monitor/GUIDE.md",
    "kind": "guide",
    "domain": "ads-monitor",
    "title": "Paid Media Monitoring",
@@ -2444,7 +2444,7 @@
    "bytes": 1243
   },
   {
-   "path": "modules/ads-optimize/SKILL.md",
+   "path": "modules/ads-optimize/GUIDE.md",
    "kind": "guide",
    "domain": "ads-optimize",
    "title": "Paid Media Optimization",
@@ -2452,7 +2452,7 @@
    "bytes": 1904
   },
   {
-   "path": "modules/ads-photoshoot/SKILL.md",
+   "path": "modules/ads-photoshoot/GUIDE.md",
    "kind": "guide",
    "domain": "ads-photoshoot",
    "title": "Product Photography Variants",
@@ -2460,7 +2460,7 @@
    "bytes": 1316
   },
   {
-   "path": "modules/ads-pinterest/SKILL.md",
+   "path": "modules/ads-pinterest/GUIDE.md",
    "kind": "guide",
    "domain": "ads-pinterest",
    "title": "Pinterest Ads Audit",
@@ -2564,7 +2564,7 @@
    "bytes": 2219
   },
   {
-   "path": "modules/ads-plan/SKILL.md",
+   "path": "modules/ads-plan/GUIDE.md",
    "kind": "guide",
    "domain": "ads-plan",
    "title": "Paid Media Plan",
@@ -2572,7 +2572,7 @@
    "bytes": 2171
   },
   {
-   "path": "modules/ads-reddit/SKILL.md",
+   "path": "modules/ads-reddit/GUIDE.md",
    "kind": "guide",
    "domain": "ads-reddit",
    "title": "Reddit Ads Audit",
@@ -2580,7 +2580,7 @@
    "bytes": 1828
   },
   {
-   "path": "modules/ads-report/SKILL.md",
+   "path": "modules/ads-report/GUIDE.md",
    "kind": "guide",
    "domain": "ads-report",
    "title": "Render Paid Media Reports",
@@ -2588,7 +2588,7 @@
    "bytes": 1153
   },
   {
-   "path": "modules/ads-research/SKILL.md",
+   "path": "modules/ads-research/GUIDE.md",
    "kind": "guide",
    "domain": "ads-research",
    "title": "Paid Media Research Refresh",
@@ -2596,7 +2596,7 @@
    "bytes": 1990
   },
   {
-   "path": "modules/ads-server-side-tracking/SKILL.md",
+   "path": "modules/ads-server-side-tracking/GUIDE.md",
    "kind": "guide",
    "domain": "ads-server-side-tracking",
    "title": "Server-Side Tracking Audit",
@@ -2604,7 +2604,7 @@
    "bytes": 1326
   },
   {
-   "path": "modules/ads-setup/SKILL.md",
+   "path": "modules/ads-setup/GUIDE.md",
    "kind": "guide",
    "domain": "ads-setup",
    "title": "Paid Media Setup",
@@ -2612,7 +2612,7 @@
    "bytes": 2478
   },
   {
-   "path": "modules/ads-snapchat/SKILL.md",
+   "path": "modules/ads-snapchat/GUIDE.md",
    "kind": "guide",
    "domain": "ads-snapchat",
    "title": "Snapchat Ads Audit",
@@ -2620,7 +2620,7 @@
    "bytes": 1851
   },
   {
-   "path": "modules/ads-test/SKILL.md",
+   "path": "modules/ads-test/GUIDE.md",
    "kind": "guide",
    "domain": "ads-test",
    "title": "Paid Media Experiment",
@@ -2628,7 +2628,7 @@
    "bytes": 1245
   },
   {
-   "path": "modules/ads-tiktok/SKILL.md",
+   "path": "modules/ads-tiktok/GUIDE.md",
    "kind": "guide",
    "domain": "ads-tiktok",
    "title": "TikTok Ads Audit",
@@ -2636,7 +2636,7 @@
    "bytes": 2227
   },
   {
-   "path": "modules/ads-validate/SKILL.md",
+   "path": "modules/ads-validate/GUIDE.md",
    "kind": "guide",
    "domain": "ads-validate",
    "title": "Validate Claude Ads",
@@ -2644,7 +2644,7 @@
    "bytes": 2146
   },
   {
-   "path": "modules/ads-x/SKILL.md",
+   "path": "modules/ads-x/GUIDE.md",
    "kind": "guide",
    "domain": "ads-x",
    "title": "X Ads Audit",
@@ -2652,7 +2652,7 @@
    "bytes": 1819
   },
   {
-   "path": "modules/ads-youtube/SKILL.md",
+   "path": "modules/ads-youtube/GUIDE.md",
    "kind": "guide",
    "domain": "ads-youtube",
    "title": "YouTube Ads Audit",
@@ -2724,7 +2724,7 @@
    "bytes": 1710
   },
   {
-   "path": "modules/ai-cold-outreach/SKILL.md",
+   "path": "modules/ai-cold-outreach/GUIDE.md",
    "kind": "guide",
    "domain": "ai-cold-outreach",
    "title": "AI Cold Outreach",
@@ -2748,7 +2748,7 @@
    "bytes": 2524
   },
   {
-   "path": "modules/ai-pricing/SKILL.md",
+   "path": "modules/ai-pricing/GUIDE.md",
    "kind": "guide",
    "domain": "ai-pricing",
    "title": "AI Pricing Skill",
@@ -2772,7 +2772,7 @@
    "bytes": 1912
   },
   {
-   "path": "modules/ai-sdr/SKILL.md",
+   "path": "modules/ai-sdr/GUIDE.md",
    "kind": "guide",
    "domain": "ai-sdr",
    "title": "AI SDR Skill",
@@ -2916,7 +2916,7 @@
    "bytes": 4544
   },
   {
-   "path": "modules/ai-seo/SKILL.md",
+   "path": "modules/ai-seo/GUIDE.md",
    "kind": "guide",
    "domain": "ai-seo",
    "title": "AI SEO",
@@ -2924,7 +2924,7 @@
    "bytes": 37440
   },
   {
-   "path": "modules/ai-ugc-ads/SKILL.md",
+   "path": "modules/ai-ugc-ads/GUIDE.md",
    "kind": "guide",
    "domain": "ai-ugc-ads",
    "title": "AI UGC Ads",
@@ -2932,7 +2932,7 @@
    "bytes": 20473
   },
   {
-   "path": "modules/ai-video-gen/SKILL.md",
+   "path": "modules/ai-video-gen/GUIDE.md",
    "kind": "guide",
    "domain": "ai-video-gen",
    "title": "SKILL.md",
@@ -2964,7 +2964,7 @@
    "bytes": 47251
   },
   {
-   "path": "modules/ai-video-prompts/SKILL.md",
+   "path": "modules/ai-video-prompts/GUIDE.md",
    "kind": "guide",
    "domain": "ai-video-prompts",
    "title": "ai-video-prompts",
@@ -3004,7 +3004,7 @@
    "bytes": 8809
   },
   {
-   "path": "modules/analytics/SKILL.md",
+   "path": "modules/analytics/GUIDE.md",
    "kind": "guide",
    "domain": "analytics",
    "title": "Analytics Tracking",
@@ -3060,7 +3060,7 @@
    "bytes": 13969
   },
   {
-   "path": "modules/aso/SKILL.md",
+   "path": "modules/aso/GUIDE.md",
    "kind": "guide",
    "domain": "aso",
    "title": "ASO Audit",
@@ -3068,7 +3068,7 @@
    "bytes": 16261
   },
   {
-   "path": "modules/atlas-cloud/SKILL.md",
+   "path": "modules/atlas-cloud/GUIDE.md",
    "kind": "guide",
    "domain": "atlas-cloud",
    "title": "Atlas Cloud",
@@ -3116,7 +3116,7 @@
    "bytes": 10684
   },
   {
-   "path": "modules/attribution/SKILL.md",
+   "path": "modules/attribution/GUIDE.md",
    "kind": "guide",
    "domain": "attribution",
    "title": "Attribution",
@@ -3148,7 +3148,7 @@
    "bytes": 46011
   },
   {
-   "path": "modules/audio-sound/SKILL.md",
+   "path": "modules/audio-sound/GUIDE.md",
    "kind": "guide",
    "domain": "audio-sound",
    "title": "audio-sound",
@@ -3284,7 +3284,7 @@
    "bytes": 9302
   },
   {
-   "path": "modules/avatar-video/SKILL.md",
+   "path": "modules/avatar-video/GUIDE.md",
    "kind": "guide",
    "domain": "avatar-video",
    "title": "Avatar Video",
@@ -3292,7 +3292,7 @@
    "bytes": 6611
   },
   {
-   "path": "modules/azure-speech-to-text/SKILL.md",
+   "path": "modules/azure-speech-to-text/GUIDE.md",
    "kind": "guide",
    "domain": "azure-speech-to-text",
    "title": "Azure AI Speech — Speech-to-Text",
@@ -3300,7 +3300,7 @@
    "bytes": 5284
   },
   {
-   "path": "modules/azure-text-to-speech/SKILL.md",
+   "path": "modules/azure-text-to-speech/GUIDE.md",
    "kind": "guide",
    "domain": "azure-text-to-speech",
    "title": "Azure AI Speech — Text-to-Speech",
@@ -3332,7 +3332,7 @@
    "bytes": 5751
   },
   {
-   "path": "modules/beautiful-mermaid/SKILL.md",
+   "path": "modules/beautiful-mermaid/GUIDE.md",
    "kind": "guide",
    "domain": "beautiful-mermaid",
    "title": "Beautiful Mermaid Diagram Rendering",
@@ -3404,7 +3404,7 @@
    "bytes": 8426
   },
   {
-   "path": "modules/bfl-api/SKILL.md",
+   "path": "modules/bfl-api/GUIDE.md",
    "kind": "guide",
    "domain": "bfl-api",
    "title": "BFL API Integration Guide",
@@ -3604,7 +3604,7 @@
    "bytes": 98613
   },
   {
-   "path": "modules/blog/SKILL.md",
+   "path": "modules/blog/GUIDE.md",
    "kind": "guide",
    "domain": "blog",
    "title": "SKILL.md",
@@ -3708,7 +3708,7 @@
    "bytes": 10488
   },
   {
-   "path": "modules/blog-analyze/SKILL.md",
+   "path": "modules/blog-analyze/GUIDE.md",
    "kind": "guide",
    "domain": "blog-analyze",
    "title": "SKILL.md",
@@ -3764,7 +3764,7 @@
    "bytes": 5488
   },
   {
-   "path": "modules/blog-audio/SKILL.md",
+   "path": "modules/blog-audio/GUIDE.md",
    "kind": "guide",
    "domain": "blog-audio",
    "title": "SKILL.md",
@@ -3772,7 +3772,7 @@
    "bytes": 14858
   },
   {
-   "path": "modules/blog-audit/SKILL.md",
+   "path": "modules/blog-audit/GUIDE.md",
    "kind": "guide",
    "domain": "blog-audit",
    "title": "SKILL.md",
@@ -3780,7 +3780,7 @@
    "bytes": 11616
   },
   {
-   "path": "modules/blog-brand/SKILL.md",
+   "path": "modules/blog-brand/GUIDE.md",
    "kind": "guide",
    "domain": "blog-brand",
    "title": "SKILL.md",
@@ -3788,7 +3788,7 @@
    "bytes": 11234
   },
   {
-   "path": "modules/blog-brief/SKILL.md",
+   "path": "modules/blog-brief/GUIDE.md",
    "kind": "guide",
    "domain": "blog-brief",
    "title": "SKILL.md",
@@ -3796,7 +3796,7 @@
    "bytes": 14320
   },
   {
-   "path": "modules/blog-calendar/SKILL.md",
+   "path": "modules/blog-calendar/GUIDE.md",
    "kind": "guide",
    "domain": "blog-calendar",
    "title": "SKILL.md",
@@ -3804,7 +3804,7 @@
    "bytes": 12917
   },
   {
-   "path": "modules/blog-cannibalization/SKILL.md",
+   "path": "modules/blog-cannibalization/GUIDE.md",
    "kind": "guide",
    "domain": "blog-cannibalization",
    "title": "SKILL.md",
@@ -3828,7 +3828,7 @@
    "bytes": 26836
   },
   {
-   "path": "modules/blog-chart/SKILL.md",
+   "path": "modules/blog-chart/GUIDE.md",
    "kind": "guide",
    "domain": "blog-chart",
    "title": "Blog Chart: Built-In SVG Data Visualization",
@@ -3860,7 +3860,7 @@
    "bytes": 8388
   },
   {
-   "path": "modules/blog-cluster/SKILL.md",
+   "path": "modules/blog-cluster/GUIDE.md",
    "kind": "guide",
    "domain": "blog-cluster",
    "title": "SKILL.md",
@@ -3868,7 +3868,7 @@
    "bytes": 23074
   },
   {
-   "path": "modules/blog-decay/SKILL.md",
+   "path": "modules/blog-decay/GUIDE.md",
    "kind": "guide",
    "domain": "blog-decay",
    "title": "Blog Decay",
@@ -3884,7 +3884,7 @@
    "bytes": 2737
   },
   {
-   "path": "modules/blog-discourse/SKILL.md",
+   "path": "modules/blog-discourse/GUIDE.md",
    "kind": "guide",
    "domain": "blog-discourse",
    "title": "SKILL.md",
@@ -3892,7 +3892,7 @@
    "bytes": 15270
   },
   {
-   "path": "modules/blog-factcheck/SKILL.md",
+   "path": "modules/blog-factcheck/GUIDE.md",
    "kind": "guide",
    "domain": "blog-factcheck",
    "title": "SKILL.md",
@@ -4172,7 +4172,7 @@
    "bytes": 2403
   },
   {
-   "path": "modules/blog-flow/SKILL.md",
+   "path": "modules/blog-flow/GUIDE.md",
    "kind": "guide",
    "domain": "blog-flow",
    "title": "SKILL.md",
@@ -4180,7 +4180,7 @@
    "bytes": 12817
   },
   {
-   "path": "modules/blog-geo/SKILL.md",
+   "path": "modules/blog-geo/GUIDE.md",
    "kind": "guide",
    "domain": "blog-geo",
    "title": "SKILL.md",
@@ -4364,7 +4364,7 @@
    "bytes": 14997
   },
   {
-   "path": "modules/blog-google/SKILL.md",
+   "path": "modules/blog-google/GUIDE.md",
    "kind": "guide",
    "domain": "blog-google",
    "title": "SKILL.md",
@@ -4412,7 +4412,7 @@
    "bytes": 14862
   },
   {
-   "path": "modules/blog-image/SKILL.md",
+   "path": "modules/blog-image/GUIDE.md",
    "kind": "guide",
    "domain": "blog-image",
    "title": "SKILL.md",
@@ -4420,7 +4420,7 @@
    "bytes": 18780
   },
   {
-   "path": "modules/blog-locale-audit/SKILL.md",
+   "path": "modules/blog-locale-audit/GUIDE.md",
    "kind": "guide",
    "domain": "blog-locale-audit",
    "title": "SKILL.md",
@@ -4428,7 +4428,7 @@
    "bytes": 10505
   },
   {
-   "path": "modules/blog-localize/SKILL.md",
+   "path": "modules/blog-localize/GUIDE.md",
    "kind": "guide",
    "domain": "blog-localize",
    "title": "SKILL.md",
@@ -4436,7 +4436,7 @@
    "bytes": 13052
   },
   {
-   "path": "modules/blog-multilingual/SKILL.md",
+   "path": "modules/blog-multilingual/GUIDE.md",
    "kind": "guide",
    "domain": "blog-multilingual",
    "title": "SKILL.md",
@@ -4548,7 +4548,7 @@
    "bytes": 11361
   },
   {
-   "path": "modules/blog-notebooklm/SKILL.md",
+   "path": "modules/blog-notebooklm/GUIDE.md",
    "kind": "guide",
    "domain": "blog-notebooklm",
    "title": "SKILL.md",
@@ -4556,7 +4556,7 @@
    "bytes": 15365
   },
   {
-   "path": "modules/blog-outline/SKILL.md",
+   "path": "modules/blog-outline/GUIDE.md",
    "kind": "guide",
    "domain": "blog-outline",
    "title": "SKILL.md",
@@ -4564,7 +4564,7 @@
    "bytes": 6647
   },
   {
-   "path": "modules/blog-persona/SKILL.md",
+   "path": "modules/blog-persona/GUIDE.md",
    "kind": "guide",
    "domain": "blog-persona",
    "title": "SKILL.md",
@@ -4572,7 +4572,7 @@
    "bytes": 11289
   },
   {
-   "path": "modules/blog-repurpose/SKILL.md",
+   "path": "modules/blog-repurpose/GUIDE.md",
    "kind": "guide",
    "domain": "blog-repurpose",
    "title": "SKILL.md",
@@ -4580,7 +4580,7 @@
    "bytes": 14836
   },
   {
-   "path": "modules/blog-rewrite/SKILL.md",
+   "path": "modules/blog-rewrite/GUIDE.md",
    "kind": "guide",
    "domain": "blog-rewrite",
    "title": "SKILL.md",
@@ -4588,7 +4588,7 @@
    "bytes": 21614
   },
   {
-   "path": "modules/blog-schema/SKILL.md",
+   "path": "modules/blog-schema/GUIDE.md",
    "kind": "guide",
    "domain": "blog-schema",
    "title": "SKILL.md",
@@ -4596,7 +4596,7 @@
    "bytes": 13853
   },
   {
-   "path": "modules/blog-seo-check/SKILL.md",
+   "path": "modules/blog-seo-check/GUIDE.md",
    "kind": "guide",
    "domain": "blog-seo-check",
    "title": "SKILL.md",
@@ -4604,7 +4604,7 @@
    "bytes": 12696
   },
   {
-   "path": "modules/blog-strategy/SKILL.md",
+   "path": "modules/blog-strategy/GUIDE.md",
    "kind": "guide",
    "domain": "blog-strategy",
    "title": "SKILL.md",
@@ -4612,7 +4612,7 @@
    "bytes": 19038
   },
   {
-   "path": "modules/blog-style/SKILL.md",
+   "path": "modules/blog-style/GUIDE.md",
    "kind": "guide",
    "domain": "blog-style",
    "title": "Blog Style - Writing Style Learning",
@@ -4620,7 +4620,7 @@
    "bytes": 4903
   },
   {
-   "path": "modules/blog-taxonomy/SKILL.md",
+   "path": "modules/blog-taxonomy/GUIDE.md",
    "kind": "guide",
    "domain": "blog-taxonomy",
    "title": "SKILL.md",
@@ -4644,7 +4644,7 @@
    "bytes": 6225
   },
   {
-   "path": "modules/blog-translate/SKILL.md",
+   "path": "modules/blog-translate/GUIDE.md",
    "kind": "guide",
    "domain": "blog-translate",
    "title": "SKILL.md",
@@ -4668,7 +4668,7 @@
    "bytes": 5596
   },
   {
-   "path": "modules/blog-write/SKILL.md",
+   "path": "modules/blog-write/GUIDE.md",
    "kind": "guide",
    "domain": "blog-write",
    "title": "SKILL.md",
@@ -4732,7 +4732,7 @@
    "bytes": 4581
   },
   {
-   "path": "modules/changelog-video/SKILL.md",
+   "path": "modules/changelog-video/GUIDE.md",
    "kind": "guide",
    "domain": "changelog-video",
    "title": "Changelog → Branded Video",
@@ -4764,7 +4764,7 @@
    "bytes": 14477
   },
   {
-   "path": "modules/churn-prevention/SKILL.md",
+   "path": "modules/churn-prevention/GUIDE.md",
    "kind": "guide",
    "domain": "churn-prevention",
    "title": "Churn Prevention",
@@ -5788,7 +5788,7 @@
    "bytes": 4954
   },
   {
-   "path": "modules/claude-ads/SKILL.md",
+   "path": "modules/claude-ads/GUIDE.md",
    "kind": "guide",
    "domain": "claude-ads",
    "title": "Claude Ads",
@@ -5812,7 +5812,7 @@
    "bytes": 8211
   },
   {
-   "path": "modules/co-marketing/SKILL.md",
+   "path": "modules/co-marketing/GUIDE.md",
    "kind": "guide",
    "domain": "co-marketing",
    "title": "Before Starting",
@@ -5908,7 +5908,7 @@
    "bytes": 3068
   },
   {
-   "path": "modules/cold-email/SKILL.md",
+   "path": "modules/cold-email/GUIDE.md",
    "kind": "guide",
    "domain": "cold-email",
    "title": "Cold Email Writing",
@@ -5916,7 +5916,7 @@
    "bytes": 12785
   },
   {
-   "path": "modules/comfyui/SKILL.md",
+   "path": "modules/comfyui/GUIDE.md",
    "kind": "guide",
    "domain": "comfyui",
    "title": "ComfyUI Workflows in OpenMontage",
@@ -5940,7 +5940,7 @@
    "bytes": 4109
   },
   {
-   "path": "modules/community-marketing/SKILL.md",
+   "path": "modules/community-marketing/GUIDE.md",
    "kind": "guide",
    "domain": "community-marketing",
    "title": "Community Marketing",
@@ -5972,7 +5972,7 @@
    "bytes": 13446
   },
   {
-   "path": "modules/competitor-profiling/SKILL.md",
+   "path": "modules/competitor-profiling/GUIDE.md",
    "kind": "guide",
    "domain": "competitor-profiling",
    "title": "Competitor Profiling",
@@ -6004,7 +6004,7 @@
    "bytes": 5875
   },
   {
-   "path": "modules/competitors/SKILL.md",
+   "path": "modules/competitors/GUIDE.md",
    "kind": "guide",
    "domain": "competitors",
    "title": "Competitor & Alternative Pages",
@@ -6036,7 +6036,7 @@
    "bytes": 8777
   },
   {
-   "path": "modules/content-strategy/SKILL.md",
+   "path": "modules/content-strategy/GUIDE.md",
    "kind": "guide",
    "domain": "content-strategy",
    "title": "Content Strategy",
@@ -6060,7 +6060,7 @@
    "bytes": 2910
   },
   {
-   "path": "modules/content-to-pipeline/SKILL.md",
+   "path": "modules/content-to-pipeline/GUIDE.md",
    "kind": "guide",
    "domain": "content-to-pipeline",
    "title": "Content-to-Pipeline: Turning Content Into Revenue",
@@ -6660,7 +6660,7 @@
    "bytes": 3335
   },
   {
-   "path": "modules/conversion-tracking/SKILL.md",
+   "path": "modules/conversion-tracking/GUIDE.md",
    "kind": "guide",
    "domain": "conversion-tracking",
    "title": "Conversion Tracking",
@@ -6700,7 +6700,7 @@
    "bytes": 8652
   },
   {
-   "path": "modules/copy-editing/SKILL.md",
+   "path": "modules/copy-editing/GUIDE.md",
    "kind": "guide",
    "domain": "copy-editing",
    "title": "Copy Editing",
@@ -6740,7 +6740,7 @@
    "bytes": 5817
   },
   {
-   "path": "modules/copywriting/SKILL.md",
+   "path": "modules/copywriting/GUIDE.md",
    "kind": "guide",
    "domain": "copywriting",
    "title": "Copywriting",
@@ -6780,7 +6780,7 @@
    "bytes": 14963
   },
   {
-   "path": "modules/create-video/SKILL.md",
+   "path": "modules/create-video/GUIDE.md",
    "kind": "guide",
    "domain": "create-video",
    "title": "Create Video",
@@ -6788,7 +6788,7 @@
    "bytes": 5359
   },
   {
-   "path": "modules/creator-pipeline/SKILL.md",
+   "path": "modules/creator-pipeline/GUIDE.md",
    "kind": "guide",
    "domain": "creator-pipeline",
    "title": "creator-pipeline: YouTube/Instagram Content Playbook",
@@ -6820,7 +6820,7 @@
    "bytes": 10754
   },
   {
-   "path": "modules/cro/SKILL.md",
+   "path": "modules/cro/GUIDE.md",
    "kind": "guide",
    "domain": "cro",
    "title": "Conversion Rate Optimization (CRO)",
@@ -6852,7 +6852,7 @@
    "bytes": 16641
   },
   {
-   "path": "modules/customer-research/SKILL.md",
+   "path": "modules/customer-research/GUIDE.md",
    "kind": "guide",
    "domain": "customer-research",
    "title": "Customer Research",
@@ -6868,7 +6868,7 @@
    "bytes": 10070
   },
   {
-   "path": "modules/cut-the-curve/SKILL.md",
+   "path": "modules/cut-the-curve/GUIDE.md",
    "kind": "guide",
    "domain": "cut-the-curve",
    "title": "Cut the Curve — the technique catalog",
@@ -6908,7 +6908,7 @@
    "bytes": 12079
   },
   {
-   "path": "modules/d3-viz/SKILL.md",
+   "path": "modules/d3-viz/GUIDE.md",
    "kind": "guide",
    "domain": "d3-viz",
    "title": "D3.js Visualisation",
@@ -6916,7 +6916,7 @@
    "bytes": 21764
   },
   {
-   "path": "modules/dashscope/SKILL.md",
+   "path": "modules/dashscope/GUIDE.md",
    "kind": "guide",
    "domain": "dashscope",
    "title": "DashScope",
@@ -6940,7 +6940,7 @@
    "bytes": 6613
   },
   {
-   "path": "modules/direction-qa/SKILL.md",
+   "path": "modules/direction-qa/GUIDE.md",
    "kind": "guide",
    "domain": "direction-qa",
    "title": "direction-qa",
@@ -6972,7 +6972,7 @@
    "bytes": 9641
   },
   {
-   "path": "modules/directory-submissions/SKILL.md",
+   "path": "modules/directory-submissions/GUIDE.md",
    "kind": "guide",
    "domain": "directory-submissions",
    "title": "Directory Submissions",
@@ -6980,7 +6980,7 @@
    "bytes": 27502
   },
   {
-   "path": "modules/doubao-tts/SKILL.md",
+   "path": "modules/doubao-tts/GUIDE.md",
    "kind": "guide",
    "domain": "doubao-tts",
    "title": "Doubao TTS",
@@ -7012,7 +7012,7 @@
    "bytes": 6392
   },
   {
-   "path": "modules/editing-ffmpeg/SKILL.md",
+   "path": "modules/editing-ffmpeg/GUIDE.md",
    "kind": "guide",
    "domain": "editing-ffmpeg",
    "title": "editing-ffmpeg",
@@ -7036,7 +7036,7 @@
    "bytes": 4941
   },
   {
-   "path": "modules/elevenlabs/SKILL.md",
+   "path": "modules/elevenlabs/GUIDE.md",
    "kind": "guide",
    "domain": "elevenlabs",
    "title": "ElevenLabs Audio Generation",
@@ -7076,7 +7076,7 @@
    "bytes": 4077
   },
   {
-   "path": "modules/emails/SKILL.md",
+   "path": "modules/emails/GUIDE.md",
    "kind": "guide",
    "domain": "emails",
    "title": "Email Sequence Design",
@@ -7124,7 +7124,7 @@
    "bytes": 8279
   },
   {
-   "path": "modules/events/SKILL.md",
+   "path": "modules/events/GUIDE.md",
    "kind": "guide",
    "domain": "events",
    "title": "Event Marketing",
@@ -7132,7 +7132,7 @@
    "bytes": 12271
   },
   {
-   "path": "modules/faceswap/SKILL.md",
+   "path": "modules/faceswap/GUIDE.md",
    "kind": "guide",
    "domain": "faceswap",
    "title": "Face Swap (HeyGen API)",
@@ -7140,7 +7140,7 @@
    "bytes": 7263
   },
   {
-   "path": "modules/fish-audio-tts/SKILL.md",
+   "path": "modules/fish-audio-tts/GUIDE.md",
    "kind": "guide",
    "domain": "fish-audio-tts",
    "title": "fish.audio TTS",
@@ -7252,7 +7252,7 @@
    "bytes": 5807
   },
   {
-   "path": "modules/flux-best-practices/SKILL.md",
+   "path": "modules/flux-best-practices/GUIDE.md",
    "kind": "guide",
    "domain": "flux-best-practices",
    "title": "FLUX Best Practices",
@@ -7284,7 +7284,7 @@
    "bytes": 4229
   },
   {
-   "path": "modules/free-tools/SKILL.md",
+   "path": "modules/free-tools/GUIDE.md",
    "kind": "guide",
    "domain": "free-tools",
    "title": "Free Tool Strategy (Engineering as Marketing)",
@@ -7292,7 +7292,7 @@
    "bytes": 7595
   },
   {
-   "path": "modules/gemini-omni/SKILL.md",
+   "path": "modules/gemini-omni/GUIDE.md",
    "kind": "guide",
    "domain": "gemini-omni",
    "title": "Gemini Omni Flash (Google DeepMind)",
@@ -7300,7 +7300,7 @@
    "bytes": 9970
   },
   {
-   "path": "modules/grok-media/SKILL.md",
+   "path": "modules/grok-media/GUIDE.md",
    "kind": "guide",
    "domain": "grok-media",
    "title": "Grok Media",
@@ -7308,7 +7308,7 @@
    "bytes": 3799
   },
   {
-   "path": "modules/gsap-frameworks/SKILL.md",
+   "path": "modules/gsap-frameworks/GUIDE.md",
    "kind": "guide",
    "domain": "gsap-frameworks",
    "title": "GSAP with Vue, Svelte, and Other Frameworks",
@@ -7316,7 +7316,7 @@
    "bytes": 6588
   },
   {
-   "path": "modules/gsap-plugins/SKILL.md",
+   "path": "modules/gsap-plugins/GUIDE.md",
    "kind": "guide",
    "domain": "gsap-plugins",
    "title": "GSAP Plugins",
@@ -7324,7 +7324,7 @@
    "bytes": 20839
   },
   {
-   "path": "modules/gsap-react/SKILL.md",
+   "path": "modules/gsap-react/GUIDE.md",
    "kind": "guide",
    "domain": "gsap-react",
    "title": "GSAP with React",
@@ -7332,7 +7332,7 @@
    "bytes": 6565
   },
   {
-   "path": "modules/gsap-scrolltrigger/SKILL.md",
+   "path": "modules/gsap-scrolltrigger/GUIDE.md",
    "kind": "guide",
    "domain": "gsap-scrolltrigger",
    "title": "GSAP ScrollTrigger",
@@ -7340,7 +7340,7 @@
    "bytes": 18390
   },
   {
-   "path": "modules/humanizer/SKILL.md",
+   "path": "modules/humanizer/GUIDE.md",
    "kind": "guide",
    "domain": "humanizer",
    "title": "Humanizer: remove AI writing patterns",
@@ -7988,7 +7988,7 @@
    "bytes": 8328
   },
   {
-   "path": "modules/hyperframes-animation/SKILL.md",
+   "path": "modules/hyperframes-animation/GUIDE.md",
    "kind": "guide",
    "domain": "hyperframes-animation",
    "title": "HyperFrames Animation",
@@ -8180,7 +8180,7 @@
    "bytes": 3635
   },
   {
-   "path": "modules/hyperframes-cli/SKILL.md",
+   "path": "modules/hyperframes-cli/GUIDE.md",
    "kind": "guide",
    "domain": "hyperframes-cli",
    "title": "HyperFrames CLI",
@@ -8284,7 +8284,7 @@
    "bytes": 5206
   },
   {
-   "path": "modules/hyperframes-core/SKILL.md",
+   "path": "modules/hyperframes-core/GUIDE.md",
    "kind": "guide",
    "domain": "hyperframes-core",
    "title": "HyperFrames Core",
@@ -8812,7 +8812,7 @@
    "bytes": 8328
   },
   {
-   "path": "modules/hyperframes-creative/SKILL.md",
+   "path": "modules/hyperframes-creative/GUIDE.md",
    "kind": "guide",
    "domain": "hyperframes-creative",
    "title": "HyperFrames Creative",
@@ -8988,7 +8988,7 @@
    "bytes": 5486
   },
   {
-   "path": "modules/hyperframes-media/SKILL.md",
+   "path": "modules/hyperframes-media/GUIDE.md",
    "kind": "guide",
    "domain": "hyperframes-media",
    "title": "HyperFrames Media",
@@ -9068,7 +9068,7 @@
    "bytes": 1723
   },
   {
-   "path": "modules/hyperframes-registry/SKILL.md",
+   "path": "modules/hyperframes-registry/GUIDE.md",
    "kind": "guide",
    "domain": "hyperframes-registry",
    "title": "HyperFrames Registry",
@@ -9100,7 +9100,7 @@
    "bytes": 8495
   },
   {
-   "path": "modules/image/SKILL.md",
+   "path": "modules/image/GUIDE.md",
    "kind": "guide",
    "domain": "image",
    "title": "Image",
@@ -9148,7 +9148,7 @@
    "bytes": 8999
   },
   {
-   "path": "modules/influencer-marketing/SKILL.md",
+   "path": "modules/influencer-marketing/GUIDE.md",
    "kind": "guide",
    "domain": "influencer-marketing",
    "title": "Influencer & Creator Marketing",
@@ -9156,7 +9156,7 @@
    "bytes": 20559
   },
   {
-   "path": "modules/kling-official/SKILL.md",
+   "path": "modules/kling-official/GUIDE.md",
    "kind": "guide",
    "domain": "kling-official",
    "title": "Kling Official Direct API",
@@ -9188,7 +9188,7 @@
    "bytes": 3850
   },
   {
-   "path": "modules/launch/SKILL.md",
+   "path": "modules/launch/GUIDE.md",
    "kind": "guide",
    "domain": "launch",
    "title": "Launch Strategy",
@@ -9244,7 +9244,7 @@
    "bytes": 6022
   },
   {
-   "path": "modules/lead-magnets/SKILL.md",
+   "path": "modules/lead-magnets/GUIDE.md",
    "kind": "guide",
    "domain": "lead-magnets",
    "title": "Lead Magnets",
@@ -9284,7 +9284,7 @@
    "bytes": 7318
   },
   {
-   "path": "modules/link-building/SKILL.md",
+   "path": "modules/link-building/GUIDE.md",
    "kind": "guide",
    "domain": "link-building",
    "title": "Link Building",
@@ -9292,7 +9292,7 @@
    "bytes": 14013
   },
   {
-   "path": "modules/ltx2/SKILL.md",
+   "path": "modules/ltx2/GUIDE.md",
    "kind": "guide",
    "domain": "ltx2",
    "title": "LTX-2.3 Video Generation",
@@ -9308,7 +9308,7 @@
    "bytes": 8818
   },
   {
-   "path": "modules/lyria/SKILL.md",
+   "path": "modules/lyria/GUIDE.md",
    "kind": "guide",
    "domain": "lyria",
    "title": "Google Lyria 3",
@@ -9340,7 +9340,7 @@
    "bytes": 5599
   },
   {
-   "path": "modules/manim-composer/SKILL.md",
+   "path": "modules/manim-composer/GUIDE.md",
    "kind": "guide",
    "domain": "manim-composer",
    "title": "Workflow",
@@ -9612,7 +9612,7 @@
    "bytes": 5309
   },
   {
-   "path": "modules/manimce-best-practices/SKILL.md",
+   "path": "modules/manimce-best-practices/GUIDE.md",
    "kind": "guide",
    "domain": "manimce-best-practices",
    "title": "How to use",
@@ -10452,7 +10452,7 @@
    "bytes": 10226
   },
   {
-   "path": "modules/manimgl-best-practices/SKILL.md",
+   "path": "modules/manimgl-best-practices/GUIDE.md",
    "kind": "guide",
    "domain": "manimgl-best-practices",
    "title": "How to use",
@@ -10604,7 +10604,7 @@
    "bytes": 4069
   },
   {
-   "path": "modules/marketing-council/SKILL.md",
+   "path": "modules/marketing-council/GUIDE.md",
    "kind": "guide",
    "domain": "marketing-council",
    "title": "Marketing Council",
@@ -10636,7 +10636,7 @@
    "bytes": 15766
   },
   {
-   "path": "modules/marketing-ideas/SKILL.md",
+   "path": "modules/marketing-ideas/GUIDE.md",
    "kind": "guide",
    "domain": "marketing-ideas",
    "title": "Marketing Ideas for SaaS",
@@ -10708,7 +10708,7 @@
    "bytes": 8487
   },
   {
-   "path": "modules/marketing-loops/SKILL.md",
+   "path": "modules/marketing-loops/GUIDE.md",
    "kind": "guide",
    "domain": "marketing-loops",
    "title": "Marketing Loops",
@@ -10836,7 +10836,7 @@
    "bytes": 14815
   },
   {
-   "path": "modules/marketing-plan/SKILL.md",
+   "path": "modules/marketing-plan/GUIDE.md",
    "kind": "guide",
    "domain": "marketing-plan",
    "title": "Marketing Plan",
@@ -10852,7 +10852,7 @@
    "bytes": 6124
   },
   {
-   "path": "modules/marketing-psychology/SKILL.md",
+   "path": "modules/marketing-psychology/GUIDE.md",
    "kind": "guide",
    "domain": "marketing-psychology",
    "title": "Marketing Psychology & Mental Models",
@@ -11004,7 +11004,7 @@
    "bytes": 5760
   },
   {
-   "path": "modules/minimax-h3/SKILL.md",
+   "path": "modules/minimax-h3/GUIDE.md",
    "kind": "guide",
    "domain": "minimax-h3",
    "title": "MiniMax H3",
@@ -11036,7 +11036,7 @@
    "bytes": 5755
   },
   {
-   "path": "modules/motion-doctrine/SKILL.md",
+   "path": "modules/motion-doctrine/GUIDE.md",
    "kind": "guide",
    "domain": "motion-doctrine",
    "title": "Motion Doctrine (Gateway)",
@@ -11252,7 +11252,7 @@
    "bytes": 10674
   },
   {
-   "path": "modules/motion-graphics-kit/SKILL.md",
+   "path": "modules/motion-graphics-kit/GUIDE.md",
    "kind": "guide",
    "domain": "motion-graphics-kit",
    "title": "SKILL.md",
@@ -11276,7 +11276,7 @@
    "bytes": 1578
   },
   {
-   "path": "modules/multi-platform-launch/SKILL.md",
+   "path": "modules/multi-platform-launch/GUIDE.md",
    "kind": "guide",
    "domain": "multi-platform-launch",
    "title": "Multi-Platform Launch Skill",
@@ -11668,7 +11668,7 @@
    "bytes": 17334
   },
   {
-   "path": "modules/music-to-video/SKILL.md",
+   "path": "modules/music-to-video/GUIDE.md",
    "kind": "guide",
    "domain": "music-to-video",
    "title": "music-to-video — one music-grounded, beat-synced video workflow",
@@ -11748,7 +11748,7 @@
    "bytes": 8017
   },
   {
-   "path": "modules/offers/SKILL.md",
+   "path": "modules/offers/GUIDE.md",
    "kind": "guide",
    "domain": "offers",
    "title": "Offer Design",
@@ -11788,7 +11788,7 @@
    "bytes": 3201
   },
   {
-   "path": "modules/onboarding/SKILL.md",
+   "path": "modules/onboarding/GUIDE.md",
    "kind": "guide",
    "domain": "onboarding",
    "title": "Onboarding CRO",
@@ -11820,7 +11820,7 @@
    "bytes": 5456
   },
   {
-   "path": "modules/paywalls/SKILL.md",
+   "path": "modules/paywalls/GUIDE.md",
    "kind": "guide",
    "domain": "paywalls",
    "title": "Paywall and Upgrade Screen CRO",
@@ -11836,7 +11836,7 @@
    "bytes": 6679
   },
   {
-   "path": "modules/popups/SKILL.md",
+   "path": "modules/popups/GUIDE.md",
    "kind": "guide",
    "domain": "popups",
    "title": "Popup CRO",
@@ -11884,7 +11884,7 @@
    "bytes": 7431
   },
   {
-   "path": "modules/pricing/SKILL.md",
+   "path": "modules/pricing/GUIDE.md",
    "kind": "guide",
    "domain": "pricing",
    "title": "Pricing Strategy",
@@ -11908,7 +11908,7 @@
    "bytes": 8464
   },
   {
-   "path": "modules/product-marketing/SKILL.md",
+   "path": "modules/product-marketing/GUIDE.md",
    "kind": "guide",
    "domain": "product-marketing",
    "title": "Product Marketing Context",
@@ -11940,7 +11940,7 @@
    "bytes": 8613
   },
   {
-   "path": "modules/programmatic-seo/SKILL.md",
+   "path": "modules/programmatic-seo/GUIDE.md",
    "kind": "guide",
    "domain": "programmatic-seo",
    "title": "Programmatic SEO",
@@ -12036,7 +12036,7 @@
    "bytes": 6829
   },
   {
-   "path": "modules/prospecting/SKILL.md",
+   "path": "modules/prospecting/GUIDE.md",
    "kind": "guide",
    "domain": "prospecting",
    "title": "Prospecting",
@@ -12116,7 +12116,7 @@
    "bytes": 6596
   },
   {
-   "path": "modules/public-relations/SKILL.md",
+   "path": "modules/public-relations/GUIDE.md",
    "kind": "guide",
    "domain": "public-relations",
    "title": "Public Relations & Earned Media",
@@ -12188,7 +12188,7 @@
    "bytes": 6159
   },
   {
-   "path": "modules/referrals/SKILL.md",
+   "path": "modules/referrals/GUIDE.md",
    "kind": "guide",
    "domain": "referrals",
    "title": "Referral & Affiliate Programs",
@@ -12972,7 +12972,7 @@
    "bytes": 10926
   },
   {
-   "path": "modules/revops/SKILL.md",
+   "path": "modules/revops/GUIDE.md",
    "kind": "guide",
    "domain": "revops",
    "title": "RevOps",
@@ -13036,7 +13036,7 @@
    "bytes": 4371
   },
   {
-   "path": "modules/sales-enablement/SKILL.md",
+   "path": "modules/sales-enablement/GUIDE.md",
    "kind": "guide",
    "domain": "sales-enablement",
    "title": "Sales Enablement",
@@ -13052,7 +13052,7 @@
    "bytes": 2043
   },
   {
-   "path": "modules/sales-motion-design/SKILL.md",
+   "path": "modules/sales-motion-design/GUIDE.md",
    "kind": "guide",
    "domain": "sales-motion-design",
    "title": "Sales Motion Design",
@@ -13076,7 +13076,7 @@
    "bytes": 9690
   },
   {
-   "path": "modules/schema/SKILL.md",
+   "path": "modules/schema/GUIDE.md",
    "kind": "guide",
    "domain": "schema",
    "title": "Schema Markup",
@@ -13148,7 +13148,7 @@
    "bytes": 5622
   },
   {
-   "path": "modules/seo-audit/SKILL.md",
+   "path": "modules/seo-audit/GUIDE.md",
    "kind": "guide",
    "domain": "seo-audit",
    "title": "SEO Audit",
@@ -13388,7 +13388,7 @@
    "bytes": 6331
   },
   {
-   "path": "modules/signup/SKILL.md",
+   "path": "modules/signup/GUIDE.md",
    "kind": "guide",
    "domain": "signup",
    "title": "Signup Flow CRO",
@@ -13436,7 +13436,7 @@
    "bytes": 9917
   },
   {
-   "path": "modules/site-architecture/SKILL.md",
+   "path": "modules/site-architecture/GUIDE.md",
    "kind": "guide",
    "domain": "site-architecture",
    "title": "Site Architecture",
@@ -13484,7 +13484,7 @@
    "bytes": 16454
   },
   {
-   "path": "modules/sms/SKILL.md",
+   "path": "modules/sms/GUIDE.md",
    "kind": "guide",
    "domain": "sms",
    "title": "SMS Marketing",
@@ -13572,7 +13572,7 @@
    "bytes": 7182
   },
   {
-   "path": "modules/social/SKILL.md",
+   "path": "modules/social/GUIDE.md",
    "kind": "guide",
    "domain": "social",
    "title": "Social Content",
@@ -13620,7 +13620,7 @@
    "bytes": 10811
   },
   {
-   "path": "modules/video/SKILL.md",
+   "path": "modules/video/GUIDE.md",
    "kind": "guide",
    "domain": "video",
    "title": "Video",
@@ -13628,7 +13628,7 @@
    "bytes": 17225
   },
   {
-   "path": "modules/video-outreach/SKILL.md",
+   "path": "modules/video-outreach/GUIDE.md",
    "kind": "guide",
    "domain": "video-outreach",
    "title": "Video-First Cold Outreach",
@@ -13660,7 +13660,7 @@
    "bytes": 1017
   },
   {
-   "path": "modules/video-studio/SKILL.md",
+   "path": "modules/video-studio/GUIDE.md",
    "kind": "guide",
    "domain": "video-studio",
    "title": "/video-studio",
@@ -13716,7 +13716,7 @@
    "bytes": 30444
   },
   {
-   "path": "modules/writing-video/SKILL.md",
+   "path": "modules/writing-video/GUIDE.md",
    "kind": "guide",
    "domain": "writing-video",
    "title": "writing-video: Copy & Video Production Hub",
@@ -13724,7 +13724,7 @@
    "bytes": 3210
   },
   {
-   "path": "modules/youtube-strategy/SKILL.md",
+   "path": "modules/youtube-strategy/GUIDE.md",
    "kind": "guide",
    "domain": "youtube-strategy",
    "title": "youtube-strategy",
@@ -13780,7 +13780,7 @@
    "bytes": 3819
   },
   {
-   "path": "modules/yt-chapters/SKILL.md",
+   "path": "modules/yt-chapters/GUIDE.md",
    "kind": "guide",
    "domain": "yt-chapters",
    "title": "yt-chapters",
@@ -13788,7 +13788,7 @@
    "bytes": 1309
   },
   {
-   "path": "modules/yt-dream-team/SKILL.md",
+   "path": "modules/yt-dream-team/GUIDE.md",
    "kind": "guide",
    "domain": "yt-dream-team",
    "title": "yt-dream-team",
@@ -14060,7 +14060,7 @@
    "bytes": 4330
   },
   {
-   "path": "modules/yt-edit/SKILL.md",
+   "path": "modules/yt-edit/GUIDE.md",
    "kind": "guide",
    "domain": "yt-edit",
    "title": "yt-edit",
@@ -14068,7 +14068,7 @@
    "bytes": 1524
   },
   {
-   "path": "modules/yt-package/SKILL.md",
+   "path": "modules/yt-package/GUIDE.md",
    "kind": "guide",
    "domain": "yt-package",
    "title": "yt-package: YouTube Titles & Thumbnail Briefs",
@@ -14092,7 +14092,7 @@
    "bytes": 4756
   },
   {
-   "path": "modules/yt-retention/SKILL.md",
+   "path": "modules/yt-retention/GUIDE.md",
    "kind": "guide",
    "domain": "yt-retention",
    "title": "yt-retention: YouTube Retention Diagnostics",
@@ -14116,7 +14116,7 @@
    "bytes": 5832
   },
   {
-   "path": "modules/yt-script/SKILL.md",
+   "path": "modules/yt-script/GUIDE.md",
    "kind": "guide",
    "domain": "yt-script",
    "title": "yt-script: YouTube Scripts & Hooks",
@@ -14124,7 +14124,7 @@
    "bytes": 2638
   },
   {
-   "path": "modules/yt-viral/SKILL.md",
+   "path": "modules/yt-viral/GUIDE.md",
    "kind": "guide",
    "domain": "yt-viral",
    "title": "yt-viral: Find Viral Outliers in a Niche",

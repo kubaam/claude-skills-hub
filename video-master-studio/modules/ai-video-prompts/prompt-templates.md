@@ -303,7 +303,7 @@ Rates of the earlier hosted API, in credits, read from its bills.
 | 1080p | 675.4 | 406.1 |
 | 4K | 1085.3 | 673 |
 
-- A draft bills the 480p rate. Its final bills the 1080p rate. The saving of a draft is the lower resolution, not a lower rate ([definition](tein-endpoint.md#what-a-draft-is)).
+- A draft bills the 480p rate. Its final bills the 1080p rate. The saving of a draft is the lower resolution, not a lower rate (definition (`tein-endpoint.md#what-a-draft-is`, not included)).
 - With a video reference the billed seconds are input plus output, and never fewer than the output plus two thirds of the output, rounded up (a 30 s output bills at least 50 s).
 - Images and audio add nothing.
 - The minimum explains the extend bills: a 30 s extension from a 12 s tail (STORY03) billed 50 s x 72.9 = 3,645 credits (observed), and 50 s x 406.1 = 20,305 at 1080p (observed).
@@ -344,14 +344,14 @@ Word start = the word's spoken start time. Chunk end = the next chunk's start, o
 ## Limits to design for
 *Source: `VisualxIntelligence` | signal=23.4*
 
-All per Tein's docs. The provider's own limits, as read from its documentation, are in one table in [seedance-notes.md](seedance-notes.md#2-limits).
+All per Tein's docs. The provider's own limits, as read from its documentation, are in one table in seedance-notes.md (`seedance-notes.md#2-limits`, not included).
 
-- Reference videos: up to 10, each 2 to 30 s (an edit source at least 4 s), together at most 30 s. **Keep references under 29 s.** Tein's check adds the clip lengths and refuses a total over 30.05 s (30.00 s and 30.05 s pass; [tein/limits.md](tein/limits.md)). The earlier hosted API used in the original tests refused some clips at 30.00 s, and the 29 s film here was sent with a 28.92 s reference, so this repo keeps the margin.
+- Reference videos: up to 10, each 2 to 30 s (an edit source at least 4 s), together at most 30 s. **Keep references under 29 s.** Tein's check adds the clip lengths and refuses a total over 30.05 s (30.00 s and 30.05 s pass; `tein/limits.md`). The earlier hosted API used in the original tests refused some clips at 30.00 s, and the 29 s film here was sent with a 28.92 s reference, so this repo keeps the margin.
 - Images: up to 30, each side 300 to 6000 px, at most 30 MB, aspect 0.40 to 2.50. Outside that the request is refused, unless `auto_fit_images: true`.
 - Audio: up to 10 clips, each 2 to 30 s, together at most 30 s. Anything not mp3 or wav is converted.
 - Output: 4 to 30 s.
 - Filters refuse the job and charge nothing: `content_blocked`, `face_detected` (set `pass_faces: true`), `copyright_blocked`. Creative mode needs an approved application.
-- Tein has a `reference_roles` field (Omni Reference only, see [tein/api-reference.md](tein/api-reference.md)). This repo sets roles in the prompt text, so nothing here depends on it.
+- Tein has a `reference_roles` field (Omni Reference only, see `tein/api-reference.md`). This repo sets roles in the prompt text, so nothing here depends on it.
 
 ---
 
@@ -387,7 +387,7 @@ Chunk end ✎ = the next chunk's first word + 0.12 s, with a linear 0.12 s cross
 - Words come from the dialogue block. Other voices are generated.
 - Seedance does not obey seconds in the text. The first word landed about 2 s early, and when the first word was asked at 9.5 s and 10 s it landed near 8 s. A supplied recording padded with silence put the first word on target (a 20.9 s recording padded to 29.4 s).
 - Seedance drops words from long lines and speaks faster than expected. Measured speech was about 11 s where 17 s was planned.
-- Lip sync with a supplied recording is unverified. The mouth check shows movement, not sync (see [qa-prompt-and-video.md](qa-prompt-and-video.md)). Judging sync needs a person who listens.
+- Lip sync with a supplied recording is unverified. The mouth check shows movement, not sync (see `qa-prompt-and-video.md`). Judging sync needs a person who listens.
 
 ---
 

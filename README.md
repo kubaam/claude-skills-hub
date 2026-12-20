@@ -1,10 +1,10 @@
 # claude-skills-hub
 
-**914 agent skills behind 25 entry points. One folder, four agents: Claude Code, Codex, Gemini CLI and Antigravity.**
+**802 agent skills behind 24 entry points. One folder, four agents: Claude Code, Codex, Gemini CLI and Antigravity.**
 
 Most skill collections dump hundreds of `SKILL.md` files into your agent. Every one of them costs context on every session, and the agent picks the wrong one half the time. This repo does it differently:
 
-- **25 hubs are listed. 914 modules are not.** A hub's `SKILL.md` is a short routing table; the agent opens `modules/<name>/SKILL.md` only when the task needs it. You pay context for 26 descriptions, not 914.
+- **24 hubs are listed. 802 skills are not.** A hub's `SKILL.md` is a short routing table; the agent opens a module (`SKILL.md`, a family index, or `GUIDE.md`) only when the task needs it. You pay context for 24 descriptions, not 914.
 - **One router.** `auto-router` maps a task to 1–3 hubs, and a generated `INDEX.md` lists every module with a one-line "use for".
 - **One tree, every agent.** `link_platforms.py` points Claude Code, Codex (`~/.agents/skills`), Gemini CLI and Antigravity at the same folder: junctions on Windows, symlinks on macOS/Linux. Edit a skill once, every agent sees it.
 
@@ -44,10 +44,9 @@ pwsh -NoProfile -File ~/.claude/skills/auto-router/scripts/build-index.ps1
 
 | Hub | Modules | Use for |
 |---|---:|---|
-| `engineering-discipline` | 345 | Minimal diffs, TDD, debugging, review, architecture, security, performance |
-| `video-master-studio` | 217 + 3 engines | Video and animation: Blender, Three.js, Remotion, Manim, FFmpeg; YouTube hooks, retention, packaging |
-| `big-projects` | 113 | PRD, architecture, epics, QA, ship, retro; autonomous loops (Ralph, autoresearch) |
-| `design-visuals` | 51 | Web UI, design systems, brand, diagrams, slide decks |
+| `engineering-discipline` | 349 | Minimal diffs, TDD, debugging, review, architecture, security, performance |
+| `video-master-studio` | 219 + 3 engines | Video and animation: Blender, Three.js, Remotion, Manim, FFmpeg; YouTube hooks, retention, packaging |
+| `design-visuals` | 53 | Web UI, design systems, brand, diagrams, slide decks |
 | `dev-workflows` | 45 | Scaffold, deploy, webhooks/APIs/MCP, incidents, Playwright QA, Streamlit |
 | `seo` | 33 | Technical SEO, Core Web Vitals, schema, GEO/AI citability, backlinks |
 | `game-security` | 31 | Anti-cheat, anti-tamper, binary analysis, kernel telemetry (defensive research) |
@@ -56,8 +55,8 @@ pwsh -NoProfile -File ~/.claude/skills/auto-router/scripts/build-index.ps1
 | `instagram` | 13 | Reels, carousels, captions, profile audits, outliers |
 | `systems-engineering` | 10 | C/C++/Rust, Win32/NT, SIMD, lock-free, WinDbg/GDB, profiling |
 | `noter` | 6 | Author's YouTube factory (example of a project hub) |
-| `gemini` | 5 | Google Gemini API code |
-| `cli-tools` | 4 | Pick the right CLI: ffmpeg, yt-dlp, pandoc, ast-grep, duckdb… |
+| `gemini` | 4 | Google Gemini API code |
+| `cli-tools` | 1 | Pick the right CLI: ffmpeg, yt-dlp, pandoc, ast-grep, duckdb… |
 | `humanizer` | 2 | Rewrite prose without AI tells (CZ + EN) |
 | `auto-router`, `block-pipeline`, `delegate`, `graphify`, `secure-release`, `ship-it`, `task-observer`, `token-stack`, `game-modding-engine`, `unity-csharp-scripting` | — | Playbooks and single-purpose skills |
 

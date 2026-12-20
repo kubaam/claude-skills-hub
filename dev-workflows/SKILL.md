@@ -5,7 +5,9 @@ description: "Delivery: scaffold, deploy, webhooks/APIs/MCP, incidents, systemat
 
 # dev-workflows
 
-Read `modules/<module>/SKILL.md` for the matching task.
+Names below are module folders: open `modules/<name>/SKILL.md`, or `modules/<name>/GUIDE.md` when it has no `SKILL.md`. Families (start here): `browser-qa`, `cloud-infra`, `data-pipelines`, `observability`.
+
+Read `modules/<module>/SKILL.md` (or `GUIDE.md`) for the matching task.
 
 | Module | Use for |
 |---|---|

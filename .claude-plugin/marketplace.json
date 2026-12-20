@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "claude-skills-hub",
-  "description": "914 agent skills behind 25 hubs. Install one hub or all of them.",
+  "description": "998 agent skills behind 26 hubs. Install one hub or all of them.",
   "owner": {
     "name": "kubaam",
     "url": "https://github.com/kubaam"
@@ -9,13 +9,12 @@
   "plugins": [
     {
       "name": "skills-hub-all",
-      "description": "All 25 hubs (914+ modules) with the auto-router. One install for everything.",
+      "description": "All 24 hubs (998+ modules) with the auto-router. One install for everything.",
       "source": "./",
       "strict": false,
       "skills": [
         "./agy-toolkit",
         "./auto-router",
-        "./big-projects",
         "./block-pipeline",
         "./cli-tools",
         "./delegate",
@@ -65,19 +64,8 @@
       "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/auto-router"
     },
     {
-      "name": "big-projects",
-      "description": "Use for multi-phase projects with fewer tokens: product plans, CEO/eng reviews, PRD, architecture, epics, QA, ship, retro, caveman terse mode, context save.",
-      "source": "./big-projects",
-      "strict": false,
-      "skills": [
-        "./"
-      ],
-      "category": "productivity",
-      "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/big-projects"
-    },
-    {
       "name": "block-pipeline",
-      "description": "Use for any multi-step change (rename + migration, audit + UI fix, refactors, features with 2+ parts). Coordinates block tracking and commits in .claude/blocks.md so state survives auto-compact; a Stop hook continues to the next pending block automatically. Use specialized subagents, MCP connectors, and CLI tools inside blocks whenever they fit.",
+      "description": "Use for any multi-step change (refactor, migration, 2+ part feature): tracks blocks in .claude/blocks.md, one test and commit per block, a Stop hook continues to the next.",
       "source": "./block-pipeline",
       "strict": false,
       "skills": [
@@ -88,7 +76,7 @@
     },
     {
       "name": "cli-tools",
-      "description": "Use for picking the right installed CLI program for a job (video/audio, downloads, docs conversion, images/metadata, structural code search/rewrite, diffs, data/SQL, YAML/JSON, HTTP, benchmarks, lint, secret scan, archives) instead of writing ad-hoc scripts. Claude Code and Antigravity.",
+      "description": "Use for picking the right installed CLI (media, docs, images, code search/rewrite, diffs, data, HTTP, lint, secrets, archives) instead of an ad-hoc script.",
       "source": "./cli-tools",
       "strict": false,
       "skills": [
@@ -132,7 +120,7 @@
     },
     {
       "name": "engineering-discipline",
-      "description": "Senior coding process: minimal diffs, plan, TDD, debugging, verification, review, architecture, security, performance. Use for any feature, refactor, bugfix or review.",
+      "description": "Use for coding discipline and delivery: minimal diffs, planning, PRD, architecture, TDD, debugging, review, security, performance, git/CI and language patterns.",
       "source": "./engineering-discipline",
       "strict": false,
       "skills": [
@@ -143,7 +131,7 @@
     },
     {
       "name": "game-modding-engine",
-      "description": "Use for any BeamNG.drive work (the one BeamNG skill): JBeam node-beam structure, powertrain and engine thermodynamics (EA211, turbo, torque curves), GE/vehicle Lua, DAE meshes, physics tuning, log diagnostics.",
+      "description": "Use for any BeamNG.drive work: JBeam structure, powertrain and engine thermodynamics, GE/vehicle Lua, DAE meshes, physics tuning, log diagnostics.",
       "source": "./game-modding-engine",
       "strict": false,
       "skills": [
@@ -176,7 +164,7 @@
     },
     {
       "name": "graphify",
-      "description": "Use for any question about a codebase, its architecture, file relationships, or project content — especially when graphify-out/ exists, where the question should be treated as a graphify query first. Turns any input (code, docs, papers, images, videos) into a persistent knowledge graph with god nodes, community detection, and query/path/explain tools.",
+      "description": "Use for any question about a codebase, its architecture or file relationships, especially when graphify-out/ exists; builds a queryable knowledge graph from code, docs or media.",
       "source": "./graphify",
       "strict": false,
       "skills": [
@@ -187,7 +175,7 @@
     },
     {
       "name": "humanizer",
-      "description": "Use when writing or rewriting prose (articles, posts, emails, descriptions) for natural human style: varied rhythm, clear wording, no AI filler or clichés, plus automatic style/false-positive readability check. CZ + EN.",
+      "description": "Use when writing or rewriting prose (articles, posts, emails) in CZ or EN: natural rhythm, clear wording, no AI filler, plus a readability check.",
       "source": "./humanizer",
       "strict": false,
       "skills": [
@@ -253,7 +241,7 @@
     },
     {
       "name": "ship-it",
-      "description": "The one build-to-ship playbook: clarify, plan, TDD, debug, verify, review + security, commit/deploy; mission-critical mode adds recon, fuzzing, hardening and canary. Use when a feature, app or fix must be finished and tested, not for one-line edits.",
+      "description": "Use when a feature, app or fix must be finished and tested: clarify, plan, TDD, debug, review, security, commit, deploy. Not for one-line edits.",
       "source": "./ship-it",
       "strict": false,
       "skills": [

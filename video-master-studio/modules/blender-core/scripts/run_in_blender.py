@@ -55,7 +55,7 @@ def migrated_script(value):
         replacement = skill_aliases().get(path.parent.parent.name)
         if replacement:
             target = path.parents[2] / replacement / "scripts" / path.name
-            if target.is_file() and (target.parents[1] / "SKILL.md").is_file():
+            if target.is_file() and (target.parents[1] / "GUIDE.md").is_file():
                 return str(target)
     return value
 
@@ -68,10 +68,10 @@ def catalog():
     for path in sorted(root.glob("blender-*/scripts/*.py")):
         if path.name.startswith("_") or path.stem in {"run_in_blender", "track_camera"}:
             continue
-        if (path.parents[1] / "SKILL.md").is_file():
+        if (path.parents[1] / "GUIDE.md").is_file():
             # A copied 2.0 installation may still contain the former skill.
             replacement = aliases.get(path.parents[1].name)
-            if (replacement and (root / replacement / "SKILL.md").is_file()
+            if (replacement and (root / replacement / "GUIDE.md").is_file()
                     and (root / replacement / "scripts" / path.name).is_file()):
                 continue
             if path.stem in tools:

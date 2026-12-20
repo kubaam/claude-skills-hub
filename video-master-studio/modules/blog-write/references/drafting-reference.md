@@ -1,6 +1,6 @@
 # Blog Write: Drafting Reference
 
-Detail moved out of `blog-write/SKILL.md` to keep the entrypoint short. Load it
+Detail moved out of `blog-write/GUIDE.md` to keep the entrypoint short. Load it
 when drafting. Markers shown here (`[INTERNAL-LINK: ...]`, `[IMAGE: ...]`,
 `[CHART: ...]`) are draft-only: the orchestrator resolves every one before the
 render (step 2 of the canonical delivery sequence), and the delivery gates block
