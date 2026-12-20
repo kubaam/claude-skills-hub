@@ -1,7 +1,7 @@
 ---
 name: review
 family: true
-description: "Use for code review and verification: ai-debt-detector, blast-radius, change-impact, code-review, code-review-and-quality, code-simplification, coding-standards, constraint-driven-development, doubt-driven-development, karpathy-guidelines, receiving-code-review, refactor-safely, requesting-code-review, changes, the-fool, the-judge, the-jury, verification-before-completion, verification-loop."
+description: "Use for code review and verification: ai-debt-detector, blast-radius, change-impact, code-review, code-review-and-quality, code-simplification, coding-standards, constraint-driven-development, doubt-driven-development, karpathy-guidelines, receiving-code-review, explore-codebase, requesting-code-review, the-fool, the-judge, the-jury, verification-before-completion, verification-loop."
 ---
 
 # review
@@ -21,9 +21,8 @@ Read only the guide that fits the task.
 | [doubt-driven-development](../doubt-driven-development/GUIDE.md) | Subjects every non-trivial decision to a fresh-context adversarial review before it stands. Use when you wa... |
 | [karpathy-guidelines](../karpathy-guidelines/GUIDE.md) | Behavioral guidelines to reduce common LLM coding mistakes. Use when writing, reviewing, or refactoring cod... |
 | [receiving-code-review](../receiving-code-review/GUIDE.md) | Use when receiving code review feedback, before implementing suggestions, especially if feedback seems uncl... |
-| [refactor-safely](../refactor-safely/GUIDE.md) | Use for planning and executing a safe refactor with dependency analysis. |
+| [explore-codebase](../../../research-understanding/modules/explore-codebase/SKILL.md) | Use for a safe refactor or a structured diff review with the code graph (dependencies, change detection, impact). |
 | [requesting-code-review](../requesting-code-review/GUIDE.md) | Use when completing tasks, implementing major features, or before merging to verify work meets requirements |
-| [review-changes](../review-changes/GUIDE.md) | Use for a structured code review of a diff using change detection and impact. |
 | [the-fool](../the-fool/GUIDE.md) | Use when challenging ideas, plans, decisions, or proposals. Invoke to play devil's advocate, run a pre-mort... |
 | [the-judge](../the-judge/GUIDE.md) | Evidence-first pull request judge that reviews a PR and posts one consolidated GitHub review with inline co... |
 | [the-jury](../the-jury/GUIDE.md) | Use when a question, decision, plan, tradeoff, or claim needs a rigorous verdict and one perspective is not... |

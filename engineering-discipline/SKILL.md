@@ -13,7 +13,7 @@ One best module per job. Read `modules/<module>/SKILL.md` (or `GUIDE.md`). Use a
 |---|---|---|
 | Every coding task (baseline rules) | `karpathy-guidelines` | ponytail |
 | Write less code / cut bloat | `ponytail` | code-simplification |
-| Clarify vague idea | `brainstorming` | grill-me, idea-refine, interview-me |
+| Clarify vague idea | `brainstorming` | grilling, idea-refine, interview-me |
 | Spec / plan | `writing-plans` | to-spec, spec-driven-development, planning-and-task-breakdown, tlc-spec-driven, kiro-spec-quick (cc-sdd: requirements→design→tasks) |
 | Architecture decision record / RFC | `architecture-decision-records` | create-adr, create-rfc |
 | Monolith → modules / DDD | `modular-decomposition` | tactical-ddd, coupling-analysis, domain-analysis |

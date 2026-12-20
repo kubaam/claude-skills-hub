@@ -100,7 +100,6 @@ Modules with their own license file:
 - `engineering-discipline/modules/git-workflow-and-versioning`
 - `engineering-discipline/modules/golang-patterns`
 - `engineering-discipline/modules/golang-testing`
-- `engineering-discipline/modules/grill-me`
 - `engineering-discipline/modules/grill-with-docs`
 - `engineering-discipline/modules/grilling`
 - `engineering-discipline/modules/handoff`

@@ -1,7 +1,7 @@
 ---
 name: planning
 family: true
-description: "Use for specs, plans and requirements: before-you-build, brainstorming, create-adr, create-rfc, create-technical-design-doc, decomposition-planning-roadmap, documentation-and-adrs, executing-plans, grill-me, grill-with-docs, grilling, idea-refine, implement, implement-spec, incremental-implementation, interview-me, plan-canvas, and-task-breakdown, product-capability, prototype, spec-driven-development, spec-driven-eval, to-questionnaire, to-spec, to-tickets, wayfinder, writing-plans."
+description: "Use for specs, plans and requirements: before-you-build, brainstorming, create-adr, create-rfc, create-technical-design-doc, decomposition-planning-roadmap, documentation-and-adrs, executing-plans, grill-with-docs, grilling, idea-refine, implement, implement-spec, incremental-implementation, interview-me, plan-canvas, and-task-breakdown, product-capability, prototype, spec-driven-development, spec-driven-eval, to-questionnaire, to-spec, to-tickets, wayfinder, writing-plans."
 ---
 
 # planning
@@ -18,7 +18,6 @@ Read only the guide that fits the task.
 | [decomposition-planning-roadmap](../decomposition-planning-roadmap/GUIDE.md) | Creates step-by-step decomposition plans and migration roadmaps for breaking apart monolithic applications.... |
 | [documentation-and-adrs](../documentation-and-adrs/GUIDE.md) | Records decisions and documentation. Use when you need to document an architecture decision (ADR) or the re... |
 | [executing-plans](../executing-plans/GUIDE.md) | Use when executing an implementation plan in the current session as the implementer yourself — your human p... |
-| [grill-me](../grill-me/GUIDE.md) | A relentless interview to sharpen a plan or design. |
 | [grill-with-docs](../grill-with-docs/GUIDE.md) | A relentless interview to sharpen a plan or design, which also creates docs (ADR's and glossary) as we go. |
 | [grilling](../grilling/GUIDE.md) | Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their t... |
 | [idea-refine](../idea-refine/GUIDE.md) | Refines raw ideas into sharp, actionable concepts through structured divergent and convergent thinking. Use... |

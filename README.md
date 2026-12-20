@@ -70,7 +70,7 @@ engineering-discipline/
 ├── MODULES.md      # every module, with source
 └── modules/
     ├── diagnosing-bugs/SKILL.md
-    ├── refactor-safely/SKILL.md
+    ├── grilling/GUIDE.md
     └── … 343 more
 ```
 
