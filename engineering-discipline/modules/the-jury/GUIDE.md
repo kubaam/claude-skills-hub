@@ -83,15 +83,7 @@ Record final positions, final confidences, and each flip's cited reason.
 
 ### Phase 4: Foreman tally and synthesis (you, the foreman)
 
-Compute the verdict deterministically. If code execution is available, run the tally script:
-
-```
-python scripts/tally.py --input jury.json
-```
-
-where `jury.json` holds each juror's `initial_choice`, `initial_confidence`, `final_choice`, `final_confidence`, `flip_reason`, `evidence_grade`, and a panel-level `diversity` note. The script returns the confidence-weighted scores, flip and bandwagon flags, the homogeneity caveat, and a recommended verdict. See the header of `scripts/tally.py` for the exact JSON shape.
-
-If code execution is not available, apply the same cascade by hand:
+Compute the verdict deterministically with this cascade:
 
 1. **Confidence-weighted score** per option, from the FINAL votes: sum each option's supporting jurors' confidences.
 2. **Flip audit**: for every juror who changed initial to final, check for a cited new reason. If more than half of the flips are unjustified, or every flip moved toward the earliest-stated majority, mark the deliberation SUSPECT.
@@ -216,7 +208,6 @@ Proximo passo: pedir ao fornecedor a tabela de preco por faixa de volume e rodar
 
 - `references/juror-archetypes.md`: the persona and role library organized by domain, orthogonality guidance, and panel-size guidance. Read during Phase 1, every time.
 - `references/deliberation-craft.md`: the six critical lenses (the Fool's rigor), the anti-sycophancy and anti-anchoring details, the Round 1 and Round 2 subagent prompt templates, a compact cognitive-bias checklist, and the evidence base. Read before Phase 1 (to assign lenses) and keep open through Phase 3 (for the prompt templates).
-- `scripts/tally.py`: deterministic confidence-weighted aggregation plus flip, bandwagon, and homogeneity checks. Run in Phase 4 when code execution is available; otherwise follow the by-hand cascade in Phase 4.
 
 ## Troubleshooting
 

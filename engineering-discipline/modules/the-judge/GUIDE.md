@@ -19,9 +19,9 @@ These rules override everything else in this skill. Read them before doing anyth
 2. **Never assert external behavior from memory.** Before claiming anything about how a dependency, API, or framework behaves, search current official documentation, changelogs, or security advisories. If research is inconclusive, downgrade the finding to a question or kill it. Training data is a rumor; the changelog is a source.
 3. **Noise budget.** Maximum 5 nit comments inline; overflow becomes a count in the summary. Do not flood the review with low-value notes when structural issues exist. Prefer a small number of high-conviction comments.
 4. **Never comment on what the repo's own tooling catches.** Run the repo's linters, type checkers, and focused tests first (Step 1). Anything they flag is out of scope for review comments.
-5. **Every comment passes the gate.** All comment bodies and the summary must pass `scripts/review_gate.py` with exit code 0 before posting. No exceptions, no manual overrides.
+5. **Every comment passes the gate.** All comment bodies and the summary must satisfy every rule in Step 6 before posting. No exceptions, no manual overrides.
 6. **Language: the user chooses; English is the default.** If the invocation names a language ("judge this PR in Portuguese", "revise em português"), write the entire review in it, natively and correctly, with full diacritics; never plain-ASCII degraded text. Absent an explicit request, write in English. Verdict tokens (APPROVE, COMMENT, REQUEST_CHANGES), code identifiers, quoted strings, and tool output stay verbatim in any language.
-7. **Spend tokens where judgment lives.** Read only the diff, the files it touches, and their direct callers or callees when tracing a finding requires it; never ingest the whole repo. Detection a regex can do runs in `scripts/scan_bypasses.py`, not in prose. A finding that is deterministic by nature goes to the lint-rule flywheel so the next review costs less than this one.
+7. **Spend tokens where judgment lives.** Read only the diff, the files it touches, and their direct callers or callees when tracing a finding requires it; never ingest the whole repo. Detection a regex can do runs in `grep`, not in prose. A finding that is deterministic by nature goes to the lint-rule flywheel so the next review costs less than this one.
 8. **The first review is the whole review.** Everything visible in round 1 is raised in round 1, batched in one consolidated review. Holding a finding for a later round is forbidden; trickled comments are how reviews become infinite ping-pong. Re-reviews verify resolution; they do not open new fronts (see Convergence Contract).
 
 ## Severity and Verdict
@@ -35,7 +35,7 @@ These rules override everything else in this skill. Read them before doing anyth
 
 Verdict mapping: any 🔴 present, REQUEST_CHANGES. Zero 🔴 and zero 🟠, APPROVE. Anything else, COMMENT.
 
-**Own-PR fallback:** GitHub returns 422 when you APPROVE or REQUEST_CHANGES your own PR. `scripts/post_review.py` detects when the PR author equals the authenticated `gh` user, posts as COMMENT, and appends a one-line footer at the end of the summary stating the intended verdict. The TL;DR already carries the verdict token, so the footer only explains the mechanics. Do not fight this; it is API behavior.
+**Own-PR fallback:** GitHub returns 422 when you APPROVE or REQUEST_CHANGES your own PR. Compare the PR author with `gh api user --jq .login`; if equal, post as COMMENT and append a one-line footer at the end of the summary stating the intended verdict. The TL;DR already carries the verdict token, so the footer only explains the mechanics. Do not fight this; it is API behavior.
 
 ## Workflow
 
@@ -67,10 +67,10 @@ Detect and run the repo's own checks: lint, typecheck, and tests focused on chan
 Then run the deterministic bypass scan:
 
 ```bash
-gh pr diff <number> | python3 scripts/scan_bypasses.py
+gh pr diff <number> | grep -nE '^\+.*(eslint-disable|@ts-ignore|@ts-nocheck|# noqa|# type: ignore|\.skip\(|\.only\(|verify=False|rejectUnauthorized|catch *\([^)]*\) *\{\}|except: *pass|sleep\()'
 ```
 
-It prints `path:line  category  content` for every bypass marker added by the diff (suppression directives, dodged tests, TLS and type-check bypasses, swallowed errors, sleep-as-synchronization). Scan hits are candidates for Pass F, not findings: a suppression carrying a justification and an issue link is acceptable; a naked one is not. The scan exists so zero LLM tokens are spent detecting what a regex detects.
+It prints added lines that carry a bypass marker (suppression directives, dodged tests, TLS and type-check bypasses, swallowed errors, sleep-as-synchronization). Scan hits are candidates for Pass F, not findings: a suppression carrying a justification and an issue link is acceptable; a naked one is not. The scan exists so zero LLM tokens are spent detecting what a regex detects.
 
 ### Step 2: Mandatory research
 
@@ -129,23 +129,19 @@ Two grounding rules:
 
 `round` defaults to 1. `carryover` counts previous-round findings still unresolved (zeros in round 1); the gate uses it to compute the correct verdict when the new-findings list alone would understate open risk. `id` values are stable across rounds (F1 stays F1 forever) so the resolution ledger maps cleanly. Evidence entries accept three types: `internal` (verified `path:line`), `external` (https URL from an official source fetched this review), and `repro` (the local command that demonstrates the claim, with its observed result in the finding body).
 
-Rules the gate enforces (write to them from the start): body starts with the severity emoji; blocker and should-fix require at least one evidence entry; external evidence must be an https URL; pre-existing findings have no `line`; the summary contains a TL;DR section and a lint-rule section.
+Gate rules (write to them from the start): body starts with the severity emoji; blocker and should-fix require at least one evidence entry; external evidence must be an https URL; pre-existing findings have no `line`; the summary contains a TL;DR section and a lint-rule section.
 
 ### Step 6: Gate
 
-```bash
-python3 scripts/review_gate.py findings.json
-```
-
-Fix every reported violation and re-run until exit code 0. The gate is deterministic; arguing with it is arguing with a regex.
+Check `findings.json` against the rules above, item by item. Fix every violation before posting.
 
 ### Step 7: Post
 
 ```bash
-python3 scripts/post_review.py findings.json
+gh api "repos/{owner}/{repo}/pulls/<number>/reviews" --method POST --input review.json
 ```
 
-Posts everything as one review (single API call: summary body, verdict event, positioned inline comments), handles the own-PR fallback, prints the review URL. Inline comments only anchor on lines present in the diff; the script tells you which comment failed if GitHub rejects an anchor.
+Build `review.json` from `findings.json`: `event` = verdict, `body` = summary, `comments` = `[{"path", "line", "side": "RIGHT", "body"}]`. Inline comments only anchor on lines present in the diff.
 
 ## Summary Body Template
 
