@@ -1,5 +1,5 @@
 ---
-name: reverse-engineering-tools
+name: reverse-engineering
 description: Binary reverse engineering, disassembly, decompilation, and debugging for security assessments.
 ---
 

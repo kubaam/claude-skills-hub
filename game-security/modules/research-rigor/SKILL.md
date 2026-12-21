@@ -1,5 +1,5 @@
 ---
-name: game-security-research-rigor
+name: research-rigor
 description: Apply evidentiary rigor, primary sourcing, and reproducible validation to game security and systems claims.
 ---
 

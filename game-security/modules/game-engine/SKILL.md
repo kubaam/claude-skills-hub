@@ -1,5 +1,5 @@
 ---
-name: game-engine-resources
+name: game-engine
 description: Analyze game engine internals, object models, and runtime architectures for Unreal, Unity, Godot, and Source.
 ---
 

@@ -1,5 +1,5 @@
 ---
-name: awesome-game-security-overview
+name: overview
 description: Navigate, categorize, and maintain resources across awesome-game-security directories and topics.
 ---
 

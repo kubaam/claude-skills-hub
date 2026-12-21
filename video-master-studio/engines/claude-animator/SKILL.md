@@ -1,5 +1,5 @@
 ---
-name: claude-animator-ultimate
+name: claude-animator
 description: "Use for making narrated cartoon / stickman videos entirely from code: vertical Shorts (<= 60 s) and vertical long-form (>= 8 min, chapters) - RicksClips-style story, explainer or what-if ('make a video', 'animate this', 'stickman short', 'cartoon short', 'long cartoon video'). One CLI (scripts/studio.py) turns a JSON spec into an MP4: Python-drawn 2D characters with outfits, props and cartoon acting in a closed, auto-dressed Blender toon world (92 set pieces), fitted edge-tts narration, stereo music with chapter moods, SFX and auto foley, burned captions, script/retention lint, closed-world, QA and pacing gates. Works from any coding agent."
 ---
 

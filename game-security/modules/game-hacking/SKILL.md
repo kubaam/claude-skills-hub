@@ -1,5 +1,5 @@
 ---
-name: game-hacking-techniques
+name: game-hacking
 description: Classify game cheat mechanisms across memory injection, input, and render pipelines for defensive analysis.
 ---
 

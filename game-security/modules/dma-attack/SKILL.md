@@ -1,5 +1,5 @@
 ---
-name: dma-attack-techniques
+name: dma-attack
 description: Analyze PCIe DMA threats, host-mediated memory acquisition, FPGA behavior, and IOMMU hardware security defenses.
 ---
 

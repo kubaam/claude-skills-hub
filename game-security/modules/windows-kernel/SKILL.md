@@ -1,5 +1,5 @@
 ---
-name: windows-kernel-security
+name: windows-kernel
 description: Windows driver security, kernel memory internals, callbacks, IRQL, DSE, PatchGuard, and VBS/HVCI analysis.
 ---
 
