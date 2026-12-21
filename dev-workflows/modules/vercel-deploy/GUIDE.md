@@ -25,26 +25,7 @@ vercel deploy [path] -y
 
 **Important:** Use a 10 minute (600000ms) timeout for the deploy command since builds can take a while.
 
-If that fails with "No existing credentials found", use the fallback method below.
-
-## Fallback (No Auth)
-
-If CLI fails with auth error, use the deploy script:
-
-```bash
-# Deploy current directory
-bash scripts/deploy.sh
-
-# Deploy specific project
-bash scripts/deploy.sh /path/to/project
-
-# Deploy existing tarball
-bash scripts/deploy.sh /path/to/project.tgz
-```
-
-The script handles framework detection, packaging, and deployment. It waits for the build to complete and returns JSON with `previewUrl` and `claimUrl`.
-
-**Tell the user:** "Your deployment is ready at [previewUrl]. Claim it at [claimUrl] to manage your deployment."
+If that fails with "No existing credentials found", ask the user to run `vercel login` (or set `VERCEL_TOKEN` in their environment), then retry. The upstream no-auth upload script is not vendored here.
 
 ## Production Deploys
 
@@ -56,7 +37,7 @@ vercel deploy [path] --prod -y
 
 ## Output
 
-Show the user the deployment URL. For fallback deployments, also show the claim URL.
+Show the user the deployment URL.
 
 **Do not** curl or fetch the deployed URL to verify it works. Just return the link.
 
