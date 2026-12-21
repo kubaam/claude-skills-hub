@@ -148,7 +148,7 @@ Load references as needed:
 
 Verify the architecture holds before shipping.
 
-1. **State isolation check** — Run `scripts/validate-isolation.sh` or the entity duplication detection from `references/state-isolation.md`
+1. **State isolation check** — Run the checks under "Quick Anti-Pattern Detection" or the entity duplication detection from `references/state-isolation.md`
 2. **Boundary check** — Verify no direct cross-module imports
 3. **Test coverage** — Unit tests for domain, integration for boundaries
 4. **Communication check** — Events flow correctly between modules
@@ -269,7 +269,7 @@ When designing architecture (not implementing), provide:
 
 ## Quick Anti-Pattern Detection
 
-Before finalizing any module, run `scripts/validate-isolation.sh` or verify manually:
+Before finalizing any module, run these checks:
 
 ```bash
 # Check duplicate entity names across modules
