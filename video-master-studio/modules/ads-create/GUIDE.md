@@ -9,7 +9,7 @@ description: "Create source-grounded paid-ad campaign concepts, messaging, copy,
    platform/placement requirements, policy context, and optional audit findings.
 2. Separate factual claims, operator-approved claims, and creative hypotheses.
 3. For Meta work, collect the account, Pixel, and conversion cold-start
-   dimensions per the contract in `~/.claude/skills/writing-video/modules/ads-meta/GUIDE.md`. When any
+   dimensions per the contract in `../ads-platform-audit/GUIDE.md`. When any
    dimension is cold or `unknown`, state that in the brief, do not reuse
    mature-account creative benchmarks or performance claims, and never label
    existing creative bad merely because the Pixel is new.
@@ -17,7 +17,7 @@ description: "Create source-grounded paid-ad campaign concepts, messaging, copy,
 5. For each concept, define insight, promise, proof, hook, narrative, CTA, objections,
    platform adaptations, destination, and experiment hypothesis.
 6. Validate copy limits and policy against current platform references. Load only
-   the active files among `ads/references/google-creative-specs.md` (resolve it from the plugin root, the directory that holds `ads/` and `skills/`, or from the skills directory in a standalone install),
+   the active files among `../claude-ads/references/google-creative-specs.md` (resolve it from the plugin root, the directory that holds `ads/` and `skills/`, or from the skills directory in a standalone install),
    `meta-creative-specs.md`, `youtube-creative-specs.md`,
    `linkedin-creative-specs.md`, `tiktok-creative-specs.md`, and
    `microsoft-creative-specs.md`; use the dated source ledger for every current
