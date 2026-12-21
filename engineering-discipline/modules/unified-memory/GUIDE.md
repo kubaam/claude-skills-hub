@@ -23,7 +23,7 @@ ecc memory --help
 command -v ecc-memory-mcp
 ```
 
-A repository checkout may instead run the CLI as
+A checkout of the upstream ECC repository may instead run the CLI as
 `node scripts/ecc.js memory ...`, but MCP configurations that name
 `ecc-memory-mcp` still require that binary on `PATH`.
 

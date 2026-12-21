@@ -133,6 +133,8 @@ The more specific your acceptance criteria, the better Ralph performs.
 
 ### Running the Loop
 
+The loop scripts are not part of this skill; the upstream setup creates them in your project. Review them before running.
+
 ```bash
 # Start building (Claude Code)
 ./scripts/ralph-loop.sh

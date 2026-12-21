@@ -85,6 +85,9 @@ Match the image type to blog use case:
 
 ## Generation Routes
 
+`generate_hero.py` is not vendored here, so route 1 works only with a full upstream install that sets
+`CLAUDE_BLOG_SCRIPTS_DIR`. Without it, use an image tool the session already has, or ask the user for an image.
+
 1. **Direct API (default).** The repo's `generate_hero.py` calls the Gemini
    API with `GOOGLE_AI_API_KEY` (the `google-genai` SDK must be installed),
    then falls back to premium stock and Openverse. It needs no MCP server.
