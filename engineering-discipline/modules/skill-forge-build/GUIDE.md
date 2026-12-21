@@ -7,7 +7,7 @@ description: >
   "scaffold skill", "generate skill", "create SKILL.md", or "implement skill".
 ---
 
-> Commands below that run `scripts/<name>.py` mean `../skill-forge/scripts/<name>.py`, relative to this folder.
+> Commands below that run `scripts/<name>.py` mean `../skill-forge/scripts/<name>.py`, relative to this folder. `references/` files live in `../skill-forge/references/` when not found here.
 
 # Skill Builder — Scaffold & Generate
 

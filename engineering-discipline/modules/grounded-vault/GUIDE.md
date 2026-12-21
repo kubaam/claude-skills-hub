@@ -90,6 +90,9 @@ check runs in milliseconds and spends no model tokens.
 
 ## Commit gate
 
+The script is not shipped as a file. Copy it from `references/details.md` into your project as
+`scripts/check_vault.py` first.
+
 Run both checks from a pre-commit hook or a CI step so a page cannot land with an unverifiable
 number or a stale fingerprint:
 

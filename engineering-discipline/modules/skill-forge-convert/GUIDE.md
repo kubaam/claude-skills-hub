@@ -11,7 +11,7 @@ description: >
   "convert to antigravity", or "convert to cursor".
 ---
 
-> Commands below that run `scripts/<name>.py` mean `../skill-forge/scripts/<name>.py`, relative to this folder.
+> Commands below that run `scripts/<name>.py` mean `../skill-forge/scripts/<name>.py`, relative to this folder. `references/` files live in `../skill-forge/references/` when not found here.
 
 # Skill Conversion — Multi-Platform
 
