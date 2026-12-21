@@ -57,7 +57,7 @@ Live runs with a fast free model: Emu War and Great Molasses Flood pass every ga
 ## Quick start
 
 ```bash
-cd ~/.claude/skills/claude-animator-ultimate
+cd ~/.claude/skills/video-master-studio/engines/claude-animator
 python -X utf8 scripts/studio.py doctor                       # deps, ffmpeg, Blender, GPU, fonts, write access
 python -X utf8 scripts/studio.py new work/my-short.json --template story   # or explainer | whatif | long
 python -X utf8 scripts/studio.py validate work/my-short.json  # schema + lint + hook/script scores
