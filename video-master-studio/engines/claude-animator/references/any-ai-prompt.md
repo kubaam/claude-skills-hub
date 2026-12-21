@@ -6,7 +6,7 @@ The full prompt below asks the agent to write a whole film spec. A small model d
 prompt instead; the studio does the craft and gives the model only small, checked jobs:
 
 ```text
-cd ~/.claude/skills/claude-animator-ultimate
+cd ~/.claude/skills/video-master-studio/engines/claude-animator
 Run: python -X utf8 scripts/studio.py auto "<TOPIC>" --llm-cmd "<a command that sends stdin to you and prints your answer>"
 If it ends with "=> FAIL", read the log: a research failure means pick another topic, or pass a web page that
 states the facts with --source URL; otherwise run it again. Deliver the MP4 and package it prints.
@@ -30,7 +30,7 @@ spec: a closed, auto-dressed toon Blender world, 2D characters drawn in code wit
 a fitted edge-tts voice, stereo music, SFX and foley, burned captions, and QA gates. You only write the spec and run
 commands.
 
-STUDIO   = ~/.claude/skills/claude-animator-ultimate   (cd there first)
+STUDIO   = ~/.claude/skills/video-master-studio/engines/claude-animator   (cd there first)
 CLI      = python -X utf8 scripts/studio.py
 GUIDE    = references/authoring-guide.md   (read it fully before writing the spec)
 TOPIC    = <TOPIC>

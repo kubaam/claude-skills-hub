@@ -15,7 +15,16 @@ Guide to find the open PR for the current branch and address its comments with g
 
 ## 1) Inspect comments needing attention
 
-- Run scripts/fetch_comments.py which will print out all the comments and review threads on the PR
+The upstream helper script (github.com/openai/skills) is not vendored here; use the commands below.
+
+```bash
+gh pr view --json number,url
+gh api "repos/{owner}/{repo}/pulls/<n>/comments" --paginate    # inline review comments
+gh api "repos/{owner}/{repo}/pulls/<n>/reviews" --paginate     # review summaries
+gh api "repos/{owner}/{repo}/issues/<n>/comments" --paginate   # conversation comments
+```
+
+These REST calls do not report whether a thread is resolved. Check `in_reply_to_id` and the replies, or query `reviewThreads { isResolved }` through `gh api graphql`.
 
 ## 2) Ask the user for clarification
 

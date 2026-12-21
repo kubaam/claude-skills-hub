@@ -11,6 +11,8 @@ description: >
   "convert to antigravity", or "convert to cursor".
 ---
 
+> Commands below that run `scripts/<name>.py` mean `../skill-forge/scripts/<name>.py`, relative to this folder.
+
 # Skill Conversion — Multi-Platform
 
 Convert Claude Code skills to work on OpenAI Codex, Google Gemini CLI, Google

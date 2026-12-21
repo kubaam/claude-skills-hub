@@ -1,5 +1,5 @@
 ---
-name: seo
+name: agentic-seo
 description: Technical SEO audits, schema validation, performance metrics, and content optimization for web and GitHub.
 ---
 

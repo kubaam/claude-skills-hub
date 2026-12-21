@@ -1,5 +1,5 @@
 ---
-name: graphics-api-hooking
+name: graphics-api
 description: Analyze Direct3D, DXGI, Vulkan, and OpenGL rendering pipelines, frame capture, presentation, and overlay hooks.
 ---
 

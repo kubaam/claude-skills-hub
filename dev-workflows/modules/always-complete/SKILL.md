@@ -1,5 +1,5 @@
 ---
-name: always-complete-code-and-files
+name: always-complete
 description: Enforces writing, editing, or outputting full complete code without placeholders, ellipses, or truncated snippets.
 ---
 

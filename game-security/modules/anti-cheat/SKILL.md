@@ -1,5 +1,5 @@
 ---
-name: anti-cheat-systems
+name: anti-cheat
 description: Analyze anti-cheat architectures, telemetry, detection mechanisms, and enforcement tradeoffs for game security.
 ---
 

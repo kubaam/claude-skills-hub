@@ -3,7 +3,7 @@
 Paste this prompt into **ANY AI** (ChatGPT, Claude, Gemini, Grok, DeepSeek, Llama, Qwen, Codex) to generate a production-ready `spec.json` with zero 3D coding needed.
 Then render automatically via:
 ```bash
-python -X utf8 ~/.claude/skills/claude-animator-ultimate/scripts/animator-ultimate.py \
+python -X utf8 ~/.claude/skills/video-master-studio/engines/claude-animator/scripts/animator-ultimate.py \
   build-3d <slug> --spec spec.json --channel <redline|main|infamous|social_cz|nightferry|learning_cz>
 ```
 
