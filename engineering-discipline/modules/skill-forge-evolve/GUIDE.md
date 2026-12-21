@@ -8,6 +8,8 @@ description: >
   "skill triggers too much", "update skill", or "evolve skill".
 ---
 
+> Commands below that run `scripts/<name>.py` mean `../skill-forge/scripts/<name>.py`, relative to this folder.
+
 # Skill Evolution & Improvement
 
 ## Process

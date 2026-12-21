@@ -10,6 +10,8 @@ description: >
   "skill regression test", or "skill A/B test".
 ---
 
+> Commands below that run `scripts/<name>.py` mean `../skill-forge/scripts/<name>.py`, relative to this folder.
+
 # Skill Benchmarking & Performance Tracking
 
 Measure and compare skill performance across iterations with statistical

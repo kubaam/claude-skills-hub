@@ -7,6 +7,8 @@ description: >
   "package skill", "distribute skill", or "release skill".
 ---
 
+> Commands below that run `scripts/<name>.py` mean `../skill-forge/scripts/<name>.py`, relative to this folder.
+
 # Skill Publishing & Distribution
 
 ## Process
