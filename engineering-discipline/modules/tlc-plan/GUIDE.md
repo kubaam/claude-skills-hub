@@ -1,6 +1,6 @@
 ---
 name: tlc-plan
-description: 'Turns a request, ticket, PRD, design or thread into one plan a human approves and a builder can act on without the conversation: asks every gray area until no product decision is left to the builder, then writes the problem, EARS criteria with concrete values, the path and the data it touches (drawn in mermaid), the interface, and only the decisions that are hard to reverse. Captures that come with the request bind. Use when the user says "plan this", "plan feature", "specify feature", "write the plan", "cut this PRD into tasks", or "tlc-plan". Do NOT use to implement (that is tlc-implement), for a standalone design document, or when nobody has decided what to build.'
+description: 'Turns a request, ticket, PRD, design or thread into one plan a human approves and a builder can act on without the conversation: asks every gray area until no product decision is left to the builder, then writes the problem, EARS criteria with concrete values, the path and the data it touches (drawn in mermaid), the interface, and only the decisions that are hard to reverse. Captures that come with the request bind. Use when the user says "plan this", "plan feature", "specify feature", "write the plan", "cut this PRD into tasks", or "tlc-plan". Do NOT use to implement (that is tlc-spec-lean), for a standalone design document, or when nobody has decided what to build.'
 license: CC-BY-4.0
 metadata:
   author: Tech Leads Club - github.com/tech-leads-club
@@ -13,7 +13,7 @@ Ask until nothing is the builder's to decide. Write it down so a stranger can bu
 
 ```
 ┌─────┐   ┌───────┐   ┌──────┐   ┌─────────┐
-│ ASK │ → │ SHAPE │ → │ CHECK│ → │ APPROVE │ → tlc-implement
+│ ASK │ → │ SHAPE │ → │ CHECK│ → │ APPROVE │ → tlc-spec-lean
 └─────┘   └───────┘   └──────┘   └─────────┘
 ```
 
@@ -75,7 +75,7 @@ nothing on its own - a nullable column, a client with no caller - is a commit, n
 ```
 
 The plan format, how to ask, the surface walk and EARS: [references/plan.md](references/plan.md).
-Its section headings are a schema **tlc-implement** and the validator read; prose follows the
+Its section headings are a schema **tlc-spec-lean** and the validator read; prose follows the
 project's language, and identifiers are never translated.
 
 ## Decisions and lessons
@@ -98,7 +98,7 @@ there instead. Every `active` entry constrains the plan: conform, or append one 
 binding source is a decision: it says what the product shows instead, and its rationale quotes the
 question and the option chosen.
 
-Lessons are written by **tlc-implement** from real verification findings. Read the confirmed ones
+Lessons are written by **tlc-spec-lean** from real verification findings. Read the confirmed ones
 for the area before asking anything:
 
 ```bash
