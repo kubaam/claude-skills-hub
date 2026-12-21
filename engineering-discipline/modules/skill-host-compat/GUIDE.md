@@ -43,7 +43,7 @@ sees `.agents/skills/`. This script is the cross-tree gate:
 
 ## Code Examples
 
-From the repo root:
+The script lives in the upstream ECC repo and is not vendored here. From an ECC checkout root (elsewhere, apply the checks above by hand):
 
 ```bash
 node scripts/ci/validate-skill-host-compat.js

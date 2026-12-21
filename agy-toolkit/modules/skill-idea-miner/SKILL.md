@@ -11,9 +11,9 @@ prioritized backlog for downstream skill generation.
 
 ## When to Use
 
-- Weekly automated pipeline run (Saturday 06:00 via Windows Task Scheduler: `schtasks /Create /SC WEEKLY /D SAT /ST 06:00 /TN SkillIdeaMiner /TR "python scripts/run_skill_generation_pipeline.py --mode weekly"`)
+- Weekly mining run, scheduled with the OS task scheduler
 un_skill_generation_pipeline.py --mode weekly"`)
-- Manual backlog refresh: `python3 scripts/run_skill_generation_pipeline.py --mode weekly`
+- Manual backlog refresh: run the two commands under Quick Start
 - Dry-run to preview candidates without LLM scoring
 
 ## Prerequisites

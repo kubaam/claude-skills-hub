@@ -49,7 +49,7 @@ A useful mental image: the house has well-divided rooms (modules). Inside each r
 | Resilience | Backoff + full jitter, circuit breaker, retry budget, idempotency, bulkhead, timeouts | `references/resilience.md` |
 | Stack 2026 | Frontend, backend, data, observability, durable workflow, decisions | `references/stack-2026.md` |
 | Architecture doc | Building the elegant, self-contained HTML architecture document with SVG diagrams | `references/architecture-doc.md` + `assets/architecture-template.html` |
-| Validation | Deterministic checks for structure and module boundaries | `scripts/validate-structure.mjs`, `scripts/validate-boundaries.mjs` |
+| Validation | Deterministic checks for structure and module boundaries | Lint rules (see "Automated checks") |
 
 Do not load all references at once. Read a reference only when the current phase needs it (the workflow below states when).
 
@@ -129,12 +129,12 @@ Exit: a single self-contained HTML file with consistent diagrams and working in-
 
 ## Automated checks
 
-Make the principles executable instead of relying on review. Run these in CI and before merge (both are zero-dependency Node ESM scripts; pass the libs/packages root, or let them autodetect):
+Make the principles executable instead of relying on review. No checker ships with this skill; use the project's tooling in CI:
 
-- `node scripts/validate-structure.mjs [root]` — enforces flat-by-aggregate (P11–P17): no technical-layer folders, no single-file folders (except `__test__/`), depth ≤ 3, no README inside aggregates.
-- `node scripts/validate-boundaries.mjs [root]` — enforces modular boundaries (P1, P3, P8): no deep cross-module imports (only via barrel/facade), no duplicate or unprefixed entity names, no cross-context relations.
+- Boundaries: ESLint `no-restricted-imports` or dependency-cruiser to forbid deep cross-module imports.
+- Structure: a short CI script or review checklist for technical-layer folders, single-file folders and depth over 3.
 
-Both exit non-zero on violation and print the offending paths. Treat structural failures as blocking; treat boundary findings as blocking once the team adopts the convention.
+Treat structural failures as blocking; treat boundary findings as blocking once the team adopts the convention.
 
 ---
 
@@ -185,4 +185,3 @@ Actions: read `references/acl-and-communication.md`; define `ErpLedgerPort` in d
 | `references/resilience.md` | Phase 5: backoff/jitter, circuit breaker, idempotency, bulkhead, durable execution. |
 | `references/stack-2026.md` | Phase 0/6: concrete stack choices and trade-offs. |
 | `references/architecture-doc.md` + `assets/architecture-template.html` | Phase 7: producing the HTML architecture document and its diagrams. |
-| `scripts/validate-structure.mjs`, `scripts/validate-boundaries.mjs` | Validation: enforcing structure and module boundaries in CI or before merge. |

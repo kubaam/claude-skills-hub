@@ -11,12 +11,12 @@ description: "Create a professional paid-advertising strategy covering objective
    regulated category, time horizon, and success criteria.
 3. Evaluate channel roles and exclusions from first principles; do not require every
    supported platform. For a channel outside the twelve-platform contract, load
-   `ads/references/additional-platforms.md` (resolve it from the plugin root, the directory that holds `ads/` and `skills/`, or from the skills directory in a standalone install) and return a research lead unless
+   `../claude-ads/references/additional-platforms.md` and return a research lead unless
    its current buying, eligibility, measurement, and creative evidence is present.
 4. Before proposing Meta budgets, learning-phase expectations, bidding,
    consolidation, or performance forecasts, collect the account, Pixel, and
    conversion cold-start dimensions per the contract in
-   `~/.claude/skills/writing-video/modules/ads-meta/GUIDE.md`. When any dimension is cold or `unknown`, plan
+   `../ads-platform-audit/GUIDE.md`. When any dimension is cold or `unknown`, plan
    for measurement validation, explicit creative hypotheses, staged reversible
    tests, and confidence labels; do not apply mature-account benchmarks to
    missing history.

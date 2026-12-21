@@ -40,7 +40,7 @@ Read `modules/<module>/SKILL.md` and run directly:
 | CRO/pricing | `cro` | `pricing`, `paywalls`, `signup` |
 | Emails | `emails` | `cold-email`, `sms` |
 | Ads | `ads` | `ad-creative`, `ab-testing` |
-| Multi-channel ads | `claude-ads` | `ads-meta`, `ads-google`, `ads-tiktok` |
+| Multi-channel ads | `claude-ads` | `ads-platform-audit` |
 | Code video series | `code-video-series` | `remotion`, `hyperframes` |
 | Remotion (React) | `remotion` | `remotion/remotion-render`, `remotion/remotion-captions` |
 | HyperFrames (HTML/CSS/JS) | `hyperframes` | `hyperframes-media`, `motion-doctrine` |

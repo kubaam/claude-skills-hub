@@ -1,13 +1,13 @@
 {
  "skill": "video-master-studio",
- "file_count": 1898,
+ "file_count": 1887,
  "counts": {
   "agent": 13,
   "core": 5,
   "template": 205,
   "script": 100,
   "engine": 4,
-  "guide": 1619,
+  "guide": 1608,
   "playbook": 7
  },
  "items": [
@@ -2300,20 +2300,12 @@
    "bytes": 31198
   },
   {
-   "path": "modules/ads-amazon/GUIDE.md",
+   "path": "modules/ads-platform-audit/GUIDE.md",
    "kind": "guide",
-   "domain": "ads-amazon",
-   "title": "Amazon Ads Audit",
-   "preview": "---\nname: ads-amazon\ndescription: \"Audit Amazon Ads profiles, regions, Sponsored Products, Sponsored Brands, Sponsored Display, DSP, portfolios, targeting, search terms, retail readiness, creative, budgets, ACOS, TACOS, reporting, and policy. Use for Amazon Ads, sponsored ads, Amazon PPC, ACOS, TACOS, ASIN advertising, Amazon DSP, or retail-media optimization.\"\n---\n\n# Amazon Ads Audit\n\n## Procedure\n\n1. Read the main `ads` operating contract and thinking framework.\n2. Collect objective, conversion definition, account and campaign age, geography,\n   date window, timezone, currency, spend, target",
-   "bytes": 2257
-  },
-  {
-   "path": "modules/ads-apple/GUIDE.md",
-   "kind": "guide",
-   "domain": "ads-apple",
-   "title": "Apple Ads Audit",
-   "preview": "---\nname: ads-apple\ndescription: \"Audit Apple Ads measurement, AdServices and AdAttributionKit, campaign and keyword structure, Search Match, App Store placements, custom product pages, bidding, budgets, MMP reconciliation, and policy. Use for Apple Ads, Apple Search Ads, App Store ads, Search Match, custom product pages, AdServices, or Apple app-install campaigns.\"\n---\n\n# Apple Ads Audit\n\n## Procedure\n\n1. Read the main `ads` operating contract and thinking framework.\n2. Collect objective, conversion definition, account and campaign age, geography,\n   date window, timezone, currency, spend, ta",
-   "bytes": 2260
+   "domain": "ads-platform-audit",
+   "title": "Ad Platform Audit",
+   "preview": "---\nname: ads-platform-audit\ndescription: \"Audit one ad platform: Google, Meta, Microsoft, Amazon, Apple, LinkedIn, TikTok, YouTube, Pinterest, Reddit, Snapchat or X Ads. Covers measurement, structure, targeting, creative, bidding, budgets and policy. Use for PPC, pixel or conversion tracking, PMax, Advantage+, ACOS or any single-platform ad account review. Read-only; use ads-optimize to change campaigns.\"\n---\n\n# Ad Platform Audit\n\n## Procedure\n\n1. Read the main [`ads`](../ads/GUIDE.md) operating contract and thinking framework.\n2. Collect objective, conversion definition, account and campaign age, geography,\n   date window, timezone, currency, spend, targets, and available data sources\n   (exports or authenticated reads). For Meta, also follow the cold-start contract below.\n3. Read `../claude-ads/references/<platform>-audit.md` (`<platform>` = lowercase name from the table)\n   and only the relevant shared measurement, benchmark, creative, automation, policy, and scoring\n   references in the same folder. For Google, read `gaql-notes.md` there before building keyword,\n   negative-keyword, or search-term evidence from an API, MCP server, or export.\n4. Normalize inputs and retain lineage to each export, screenshot, API result, or manual value.\n5. Evaluate applicable controls from the platform row below.\n6. Separate observations, diagnoses, recommendations, opportunities, and proposed\n   mutations. Mark uncertainty, contradictions, and stale sources.\n7. Return schema-valid findings to the conductor. Do not calculate final scores in\n   the prompt or write a shared result or report file.\n8. Render a platform report only from the validated JSON run bundle.\n\n## Platforms\n\n| Platform | Use for | Controls |\n|---|---|---|\n| Amazon | Amazon Ads, sponsored ads, Amazon PPC, ACOS, TACOS, ASIN advertising, Amazon DSP, or retail-media optimization | profiles and regions, measurement, portfolios, sponsored and DSP formats, targeting, search terms, retail readiness, creative, budgets,",
+   "bytes": 8552
   },
   {
    "path": "modules/ads-attribution/GUIDE.md",
@@ -2380,14 +2372,6 @@
    "bytes": 1608
   },
   {
-   "path": "modules/ads-google/GUIDE.md",
-   "kind": "guide",
-   "domain": "ads-google",
-   "title": "Google Ads Audit",
-   "preview": "---\nname: ads-google\ndescription: \"Audit Google Ads measurement, Search, Shopping, Performance Max, Demand Gen, YouTube-linked inventory, keywords and search terms, negative-keyword generation or review, creative assets, bidding, budgets, settings, and policy. Use for Google Ads, AdWords, Search campaigns, search terms reports, broad negatives, Shopping, Performance Max, PMax, Demand Gen, GAQL, or Google conversion tracking. Read-only; use ads-optimize to change campaigns.\"\n---\n\n# Google Ads Audit\n\n## Procedure\n\n1. Read the main `ads` operating contract and thinking framework.\n2. Collect objec",
-   "bytes": 3723
-  },
-  {
    "path": "modules/ads-landing/GUIDE.md",
    "kind": "guide",
    "domain": "ads-landing",
@@ -2404,36 +2388,12 @@
    "bytes": 1302
   },
   {
-   "path": "modules/ads-linkedin/GUIDE.md",
-   "kind": "guide",
-   "domain": "ads-linkedin",
-   "title": "LinkedIn Ads Audit",
-   "preview": "---\nname: ads-linkedin\ndescription: \"Audit LinkedIn Ads measurement, Insight Tag and conversions, professional audiences, lead generation, ABM, creative, bidding, budgets, pacing, automation, and policy. Use for LinkedIn Ads, Campaign Manager, Insight Tag, Lead Gen Forms, Thought Leader Ads, ABM campaigns, or B2B paid media.\"\n---\n\n# LinkedIn Ads Audit\n\n## Procedure\n\n1. Read the main `ads` operating contract and thinking framework.\n2. Collect objective, conversion definition, account and campaign age, geography,\n   date window, timezone, currency, spend, targets, and available data sources.\n3. ",
-   "bytes": 2174
-  },
-  {
    "path": "modules/ads-math/GUIDE.md",
    "kind": "guide",
    "domain": "ads-math",
    "title": "Paid Media Financial Model",
    "preview": "---\nname: ads-math\ndescription: \"Calculate and model paid-media CPA, CPL, CPC, CPM, ROAS, MER, break-even targets, contribution margin, LTV:CAC, impression-share opportunity, budgets, forecasts, and experiment economics. Use for PPC math, ad calculator, break-even analysis, ROAS calculator, CPA calculator, budget forecast, LTV CAC, or MER.\"\n---\n\n# Paid Media Financial Model\n\n1. Identify the decision and collect units, currency, period, tax/refund treatment,\n   margin, attribution basis, and uncertainty.\n2. Show the formula and map every input to an operator value or cited artifact.\n3. Validate",
    "bytes": 1100
-  },
-  {
-   "path": "modules/ads-meta/GUIDE.md",
-   "kind": "guide",
-   "domain": "ads-meta",
-   "title": "Meta Ads Audit",
-   "preview": "---\nname: ads-meta\ndescription: \"Audit Meta Ads measurement, Pixel and Events Manager, attribution, Facebook and Instagram creative, audiences, placements, automation, budgets, account structure, and policy. Use for Meta Ads, Facebook Ads, Instagram Ads, Advantage+, Pixel, Events Manager, or Meta account structure. Read-only; use ads-server-side-tracking for server-side events and ads-optimize to change campaigns.\"\n---\n\n# Meta Ads Audit\n\n## Procedure\n\n1. Read the main `ads` operating contract and thinking framework.\n2. Collect objective, conversion definition, geography, date window, timezone,",
-   "bytes": 3831
-  },
-  {
-   "path": "modules/ads-microsoft/GUIDE.md",
-   "kind": "guide",
-   "domain": "ads-microsoft",
-   "title": "Microsoft Advertising Audit",
-   "preview": "---\nname: ads-microsoft\ndescription: \"Audit Microsoft Advertising measurement, UET, search and audience campaigns, Google imports, syndication, keywords, creative, bidding, budgets, Copilot inventory, and policy. Use for Microsoft Ads, Bing Ads, UET, Microsoft Audience Network, or Google Ads import. Read-only; use ads-optimize to change campaigns.\"\n---\n\n# Microsoft Advertising Audit\n\n## Procedure\n\n1. Read the main `ads` operating contract and thinking framework.\n2. Collect objective, conversion definition, account and campaign age, geography,\n   date window, timezone, currency, spend, targets,",
-   "bytes": 2913
   },
   {
    "path": "modules/ads-monitor/GUIDE.md",
@@ -2458,14 +2418,6 @@
    "title": "Product Photography Variants",
    "preview": "---\nname: ads-photoshoot\ndescription: \"Generate rights-cleared paid-ad product photography variants from an authorized source image and validated brand profile. Triggers on: product photo, product photography, virtual photoshoot, photoshoot, enhance product image, studio shot, lifestyle shot, lifestyle product image, floating product image, ingredient shot.\"\n---\n\n# Product Photography Variants\n\n1. Confirm rights to the product image and collect the validated brand profile,\n   product facts, intended placements, provider capability, cost ceiling, and output\n   root.\n2. Preserve product geometry",
    "bytes": 1316
-  },
-  {
-   "path": "modules/ads-pinterest/GUIDE.md",
-   "kind": "guide",
-   "domain": "ads-pinterest",
-   "title": "Pinterest Ads Audit",
-   "preview": "---\nname: ads-pinterest\ndescription: \"Audit Pinterest Ads measurement, Pinterest Tag and Conversions API, catalog and shopping readiness, visual creative, audiences, Performance+ intent, budgets, brand safety, and reporting. Use for Pinterest Ads, promoted Pins, shopping ads, catalog sales, Pinterest Tag, Pinterest Conversions API, or Pinterest Performance+.\"\n---\n\n# Pinterest Ads Audit\n\n## Procedure\n\n1. Read the main `ads` operating contract and thinking framework.\n2. Collect business objective, account age, date window, timezone, currency,\n   spend, conversion definition, and available export",
-   "bytes": 1859
   },
   {
    "path": "modules/ads-plan/assets/agency.md",
@@ -2572,14 +2524,6 @@
    "bytes": 2171
   },
   {
-   "path": "modules/ads-reddit/GUIDE.md",
-   "kind": "guide",
-   "domain": "ads-reddit",
-   "title": "Reddit Ads Audit",
-   "preview": "---\nname: ads-reddit\ndescription: \"Audit Reddit Ads measurement, campaign structure, community and interest targeting, creative-native fit, catalog advertising, budgets, brand safety, and reporting. Use for Reddit Ads, conversation ads, community targeting, Reddit Pixel, Reddit Conversions API, or Reddit dynamic product ads.\"\n---\n\n# Reddit Ads Audit\n\n## Procedure\n\n1. Read the main `ads` operating contract and thinking framework.\n2. Collect business objective, account age, date window, timezone, currency,\n   spend, conversion definition, and available exports or authenticated reads.\n3. Read `ad",
-   "bytes": 1828
-  },
-  {
    "path": "modules/ads-report/GUIDE.md",
    "kind": "guide",
    "domain": "ads-report",
@@ -2612,14 +2556,6 @@
    "bytes": 2478
   },
   {
-   "path": "modules/ads-snapchat/GUIDE.md",
-   "kind": "guide",
-   "domain": "ads-snapchat",
-   "title": "Snapchat Ads Audit",
-   "preview": "---\nname: ads-snapchat\ndescription: \"Audit Snapchat Ads measurement, Snap Pixel and Conversions API, mobile and app campaigns, creative, AR and catalog formats, audiences, budgets, brand safety, and reporting. Use for Snapchat Ads, Snap Ads, Snap Pixel, Snapchat Conversions API, AR Lens ads, app-install campaigns, or Snapchat dynamic product ads.\"\n---\n\n# Snapchat Ads Audit\n\n## Procedure\n\n1. Read the main `ads` operating contract and thinking framework.\n2. Collect business objective, account age, date window, timezone, currency,\n   spend, conversion definition, and available exports or authenti",
-   "bytes": 1851
-  },
-  {
    "path": "modules/ads-test/GUIDE.md",
    "kind": "guide",
    "domain": "ads-test",
@@ -2628,36 +2564,12 @@
    "bytes": 1245
   },
   {
-   "path": "modules/ads-tiktok/GUIDE.md",
-   "kind": "guide",
-   "domain": "ads-tiktok",
-   "title": "TikTok Ads Audit",
-   "preview": "---\nname: ads-tiktok\ndescription: \"Audit TikTok Ads measurement, Pixel, mobile-first creative, audiences, Smart+, Shop and commerce campaigns, bidding, budgets, pacing, attribution, and policy. Use for TikTok Ads, TikTok Pixel, Smart+, TikTok Shop Ads, GMV Max, or Spark Ads. Read-only; use ads-server-side-tracking for server-side events and ads-optimize to change campaigns.\"\n---\n\n# TikTok Ads Audit\n\n## Procedure\n\n1. Read the main `ads` operating contract and thinking framework.\n2. Collect objective, conversion definition, account and campaign age, geography,\n   date window, timezone, currency,",
-   "bytes": 2227
-  },
-  {
    "path": "modules/ads-validate/GUIDE.md",
    "kind": "guide",
    "domain": "ads-validate",
    "title": "Validate Claude Ads",
    "preview": "---\nname: ads-validate\ndescription: \"Validate Claude Ads contracts, scoring inputs, run bundles, capabilities, source freshness, safety, installation, uninstall, or release readiness. Use for ads validate, ads status, ads next, maturity checks, ownership-manifest uninstall, preserving unrelated ads-* skills, checksum verification, preflight, QA, or release audits.\"\n---\n\n# Validate Claude Ads\n\nChoose the narrowest validation target:\n\n- Contract or bundle: use the deterministic core validator.\n- Scores: validate controls, findings, category weights, and coverage.\n- Run: verify manifest completen",
    "bytes": 2146
-  },
-  {
-   "path": "modules/ads-x/GUIDE.md",
-   "kind": "guide",
-   "domain": "ads-x",
-   "title": "X Ads Audit",
-   "preview": "---\nname: ads-x\ndescription: \"Audit X Ads measurement, X Pixel and Conversions API, campaign objectives, keyword and conversation targeting, creative, budgets, brand safety, app measurement, and reporting. Use for X Ads, Twitter Ads, promoted posts, X Pixel, X Conversions API, conversation targeting, or paid campaigns on X.\"\n---\n\n# X Ads Audit\n\n## Procedure\n\n1. Read the main `ads` operating contract and thinking framework.\n2. Collect business objective, account age, date window, timezone, currency,\n   spend, conversion definition, and available exports or authenticated reads.\n3. Read `ads/refe",
-   "bytes": 1819
-  },
-  {
-   "path": "modules/ads-youtube/GUIDE.md",
-   "kind": "guide",
-   "domain": "ads-youtube",
-   "title": "YouTube Ads Audit",
-   "preview": "---\nname: ads-youtube\ndescription: \"Audit YouTube Ads campaign setup, video inventory, Shorts, in-stream, CTV, creative, audiences, brand safety, bidding, and measurement. Use for YouTube Ads, video ads, pre-roll, bumper ads, skippable in-stream, Shorts ads, VAC migration, or CTV. Read-only; use ads-google for Google-managed campaign types and ads-optimize to change campaigns.\"\n---\n\n# YouTube Ads Audit\n\n## Procedure\n\n1. Read the main `ads` operating contract and thinking framework.\n2. Collect objective, conversion definition, account and campaign age, geography,\n   date window, timezone, curre",
-   "bytes": 2252
   },
   {
    "path": "modules/agents/references/agent-configuration.md",

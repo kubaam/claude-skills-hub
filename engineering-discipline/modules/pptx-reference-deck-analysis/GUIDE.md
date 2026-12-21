@@ -26,17 +26,17 @@ Implement required extraction on demand with a small task-local `python-pptx` sc
 
 ## OOXML package inspection
 
-Install `defusedxml` from `requirements.txt` before using the bundled utilities.
+The bundled utilities are not vendored. A `.pptx` is a ZIP, so inspect it with the standard library:
 
-1. Run `scripts/inspect.py <deck.pptx>` for a compact JSON report of slide order, text, theme tokens, relationships, notes, comments, animations, and media.
-2. Run `scripts/validate_package.py <deck.pptx> --output <report.json>` for malformed XML, broken internal relationships, content-type gaps, duplicate layout links, and orphaned parts.
-3. Run `scripts/unpack.py <deck.pptx> <output-dir>` only when raw-package evidence is necessary.
-4. Resolve relationship targets relative to the `.rels` owner; never infer slide order from filenames.
+1. `python -m zipfile -l <deck.pptx>` lists the parts.
+2. `python -m zipfile -e <deck.pptx> <empty-output-dir>` extracts them, only when raw XML evidence is needed.
+3. Read slide order from `ppt/presentation.xml` and its `.rels`; never infer it from filenames.
+4. Resolve relationship targets relative to the `.rels` owner.
 
 ### Safety
 
 - Never modify a supplied deck or blindly copy package parts into a new deck.
-- Run the scripts from a trusted workspace; they reject path traversal, symlinks, oversized members, and archive bombs.
+- Check member sizes in the listing before extracting; stop on absurdly large entries (archive bombs).
 - Parse untrusted XML with `defusedxml`; do not enable entity expansion, DTD loading, or network access.
 - Treat theme colors as tokens unless fully resolved against the color scheme.
 

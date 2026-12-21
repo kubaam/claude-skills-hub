@@ -281,7 +281,7 @@ Use for any video/animation (Short/long, 2D/3D/Blender/Three.js/Remotion/HyperFr
 | Module (`video-master-studio/modules/<m>/SKILL.md`) | Use for |
 |---|---|
 | `3d-threejs` | Use for Three.js, R3F, WebGL2, GLSL toon pipelines, and 2D-in-3D studio rendering. |
-| `ads` | Use for paid advertising audits, creative and budgets: ad-creative, ads, amazon, apple, attribution, audit, budget, competitor, create, creative, dna, generate, google, landing, launch, linkedin, math, meta, microsoft, monitor, optimize, photoshoot, pinterest, plan, reddit, report, research, server-side-tracking, setup, snapchat, test, tiktok, validate, x, youtube, claude-ads. |
+| `ads` | Use for paid advertising audits, creative and budgets: ad-creative, ads, attribution, audit, budget, competitor, create, creative, dna, generate, landing, launch, math, monitor, optimize, photoshoot, plan, platform-audit (Google, Meta, Microsoft, Amazon, Apple, LinkedIn, TikTok, YouTube, Pinterest, Reddit, Snapchat, X), report, research, server-side-tracking, setup, test, validate, claude-ads. |
 | `agents` | Build voice AI agents with ElevenLabs. Use when creating voice assistants, customer service bots, interacti... |
 | `ai-generation` | Use for AI image, video and avatar generators: video-gen, video-prompts, atlas-cloud, avatar-video, bfl-api, comfyui, create-video, dashscope, faceswap, flux-best-practices, gemini-omni, grok-media, image, kling-official, ltx2, minimax-h3, video. |
 | `audio-voice` | Use for speech, music and sound: acestep, sound, azure-speech-to-text, azure-text-to-speech, doubao-tts, elevenlabs, fish-audio-tts, lyria. |

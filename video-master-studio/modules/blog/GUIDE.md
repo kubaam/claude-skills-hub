@@ -200,7 +200,7 @@ Load on-demand as needed (22 references, load only what the task needs):
   prose-quality review with no authorship inference or Google scoring effect
   (introduced in v1.8.0)
 - `${CLAUDE_SKILL_DIR}/../blog/references/editorial-heuristics.md`: ordinal 0-4 rubric with P0-P3 severity (v1.8.0, adapted from Nielsen heuristics)
-- `${CLAUDE_SKILL_DIR}/../blog/references/cognitive-load.md`: per-section concept-density model with `scripts/cognitive_load.py` (v1.8.0)
+- `${CLAUDE_SKILL_DIR}/../blog/references/cognitive-load.md`: per-section concept-density model (v1.8.0; its scorer script is not vendored, apply the model by hand)
 - `${CLAUDE_SKILL_DIR}/../blog/references/research-quality.md`: 5-dim research rubric, pre-flight trap classes, cross-source clustering, freshness floors (v1.8.0)
 - `${CLAUDE_SKILL_DIR}/../blog/references/synthesis-contract.md`: 6 LAWs for research-synthesis output (v1.8.0)
 - `${CLAUDE_SKILL_DIR}/../blog/references/blog-delivery-contract.md`: 5-gate enforcement between content generation and user delivery (v1.9.0)

@@ -7,6 +7,8 @@ metadata:
   version: 4.1.0
 ---
 
+> `scripts/lessons.py` and other gate scripts are not all vendored. When one is missing, take it from upstream tech-leads-club/agent-skills or run that step by hand and say so.
+
 # Tech Lead's Club - Spec-Driven Development
 
 Plan and implement features with precision. Granular tasks. Clear dependencies. Right tools. Zero ceremony.

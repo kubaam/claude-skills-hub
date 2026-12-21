@@ -96,16 +96,16 @@ Expert AWS consulting with accuracy-first approach using MCP tools.
 ```
 1. Gather requirements (functional, non-functional, constraints)
 2. Search relevant patterns → topic: general
-3. Run: scripts/well_architected_review.py → generates review questions
+3. Write review questions per Well-Architected pillar (references/checklists.md)
 4. Discuss trade-offs with user
-5. Run: scripts/generate_diagram.py → visualize architecture
+5. Draw the architecture as a Mermaid diagram
 ```
 
 ### Security Review Flow
 
 ```
 1. Understand architecture scope
-2. Run: scripts/security_review.py → generates checklist
+2. Build a security checklist from references/checklists.md
 3. Search security docs → topic: general, query: "[service] security"
 4. Provide specific recommendations with IAM policies, SG rules
 ```
@@ -119,18 +119,6 @@ Load only when needed:
 | [mcp-guide.md](references/mcp-guide.md)           | Optimizing MCP usage, complex queries |
 | [decision-trees.md](references/decision-trees.md) | Service selection questions           |
 | [checklists.md](references/checklists.md)         | Reviews, validations, discovery       |
-
-## Scripts
-
-Run scripts for structured outputs (code never enters context):
-
-| Script                               | Purpose                              |
-| ------------------------------------ | ------------------------------------ |
-| `scripts/well_architected_review.py` | Generate W-A review questions        |
-| `scripts/security_review.py`         | Generate security checklist          |
-| `scripts/generate_diagram.py`        | Create Mermaid architecture diagrams |
-| `scripts/architecture_validator.py`  | Validate architecture description    |
-| `scripts/cost_considerations.py`     | List cost factors to evaluate        |
 
 ## Code Examples
 

@@ -240,7 +240,7 @@ that will be enforced. Persist the active persona pointer to
 explicitly to any Task call for blog-write or blog-rewrite. Conversation-local
 state alone is not durable enough for sub-skill calls.
 
-Known scorer limitation: `scripts/analyze_blog.py` currently scores readability
+Known scorer limitation: `../blog/scripts/analyze_blog.py` currently scores readability
 against the consumer band regardless of the active persona. Activating a persona
 with `/blog persona use <name>` changes writer and rewriter guidance, but it does
 not change the analyzer readability score yet. State this honestly if the user

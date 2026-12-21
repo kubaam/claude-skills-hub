@@ -7,6 +7,8 @@ metadata:
   version: 1.1.1
 ---
 
+> `scripts/lessons.py` and other gate scripts are not all vendored. When one is missing, take it from upstream tech-leads-club/agent-skills or run that step by hand and say so.
+
 # TLC Plan
 
 Ask until nothing is the builder's to decide. Write it down so a stranger can build it.

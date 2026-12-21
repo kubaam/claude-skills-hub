@@ -287,7 +287,7 @@ Consult `references/examples.md` for the full anti-pattern list. The critical on
 ### 4.1 — Structural Validation
 
 Run the full checklist from `references/quality-checklist.md` and execute
-`scripts/validate_skill.py` against the generated skill to check:
+`../skill-forge/scripts/validate_skill.py` against the generated skill to check:
 
 - SKILL.md exists with correct casing
 - Frontmatter has required fields with correct format

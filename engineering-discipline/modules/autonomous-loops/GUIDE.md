@@ -110,13 +110,14 @@ claude -p --allowedTools "Read,Write,Edit,Bash" "Implement the fixes from securi
 
 **ECC's built-in persistent loop.** A session-aware REPL that calls `claude -p` synchronously with full conversation history.
 
-```bash
-# Start the default session
-node scripts/claw.js
+`scripts/claw.js` ships with the upstream ECC repo and is not vendored here. Outside an ECC checkout, continue a session with the CLI:
 
-# Named session with skill context
-CLAW_SESSION=my-project CLAW_SKILLS=tdd-workflow,security-review node scripts/claw.js
+```bash
+claude -p "first task"
+claude -c -p "follow-up in the same conversation"
 ```
+
+The rest of this section describes the upstream REPL.
 
 ### How It Works
 
