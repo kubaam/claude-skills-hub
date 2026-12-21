@@ -111,7 +111,7 @@ Use for coding discipline and delivery: minimal diffs, planning, PRD, architectu
 | `scan` | Scans the codebase to generate project-doc.md and AGENTS.md. Use when bootstrapping a new agent-driven repo... |
 | `security-payments` | Use for security, auth, payments and compliance: auth-implementation-patterns, billing-automation, mtls-configuration, nft-standards, paypal-integration, pci-compliance, and-hardening, review, stride-analysis-patterns, stripe-integration. |
 | `testing` | Use for tests and TDD: browser-testing-with-devtools, e2e-testing, screen-reader-testing, tdd, tdd-workflow, test-collaboration, test-driven-development. |
-| `tlc` | Use for TLC spec and delivery workflow: discover, generative-engine-optimization, implement, plan, prd, spec-driven, spec-lean. |
+| `tlc` | Use for TLC spec and delivery workflow: discover, generative-engine-optimization, plan, prd, spec-driven, spec-lean. |
 | `visual-edit-precision` | Use when making UI/frontend changes guided by visual context, when the user selects elements visually, draw... |
 | `web-js` | Use for JavaScript, TypeScript, React, Node: angular-migration, bun-runtime, frontend-blueprint, frontend-patterns, frontend-ui-engineering, javascript-testing-patterns, migrate-to-shoehorn, modern-javascript-patterns, monorepo-management, nestjs-modular-monolith, nestjs-patterns, nextjs-app-router-patterns, nextjs-turbopack, nodejs-backend-patterns, nx-generate, nx-run-tasks, nx-workspace, react-patterns, react-testing, shopify-developer, turborepo-caching, typescript-advanced-types. |
 

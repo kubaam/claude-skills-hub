@@ -1,6 +1,6 @@
 ---
 name: tlc-spec-lean
-description: 'Spec-driven feature work that freezes obligations instead of the plan: one human-reviewed plan with EARS criteria, path, entities, interface and one-way doors, then proof-backed checks, then build, then an independent Verifier. Use when the user says "tlc-spec-lean", "plan feature", "specify feature", "write the checks", "build this plan", or "verify work". Do NOT use for standalone design documents unattached to a feature, architecture decomposition analysis, or work that already has a task list or checklist to execute.'
+description: 'Spec-driven feature work that freezes obligations instead of the plan: one human-reviewed plan with EARS criteria, path, entities, interface and one-way doors, then proof-backed checks, then build, then an independent Verifier. Also builds an already approved plan.md from tlc-plan, or a small ticket. Use when the user says "tlc-spec-lean", "tlc-implement", "plan feature", "specify feature", "write the checks", "build this plan", "implement this plan", "build this ticket", or "verify work". Do NOT use for standalone design documents unattached to a feature, architecture decomposition analysis, or work that already has a task list or checklist to execute.'
 license: CC-BY-4.0
 metadata:
   author: Tech Leads Club - github.com/tech-leads-club
@@ -24,6 +24,11 @@ and a verifier that is not the author, so the budget goes there and not into cho
 model. A human confirms what must be true and how it is being built in one document; only then does
 it become obligations with proofs. There is no task breakdown and no component catalogue: what is
 hard to reverse gets a one-way door with its literal shape, and the rest is decided while building.
+
+**Starting from an existing plan.** An approved `.specs/features/<feature>/plan.md` from **tlc-plan**
+(it carries the `**Approved**:` line) is the whole brief: skip Plan and start at Checks, even with
+none of the conversation that produced it. A plan with an open `blocks` question goes back to
+**tlc-plan**. A small ticket follows the under-three-files rule in Artifacts.
 
 ## Rules
 
@@ -71,7 +76,8 @@ These hold even if no reference file is read. Each one lives here; the reference
     the plan's `## Differences from the source` with `Confirmed: y - AD-NNN`.
 11. **The files hold the run; the chat does not survive a compaction.** The user's approval is
     written in plan.md as `**Approved**: <date> - user: "<their words>"` - never one the user did
-    not give. Each answer goes into its file in the turn it arrives. Each sub-agent goes on the
+    not give. Each answer goes into its file in the turn it arrives; what the user settles while
+    building goes on `checks.md`'s `**Settled mid-build:**` line. Each sub-agent goes on the
     `**Dispatched:**` line of `checks.md` `## Handoff` before it is sent. After a compaction or in a
     new session, re-read this file and the current phase's reference, then resume from the files
     ([memory.md](references/memory.md)).
@@ -117,7 +123,9 @@ Decisions and lessons: [memory.md](references/memory.md).
 ## Scripts
 
 Resolve `<skill-dir>` as the directory containing this `SKILL.md` and run
-`python3 <skill-dir>/scripts/<name>.py`. Pass `--root` when cwd is not the project root. A non-zero
+`python3 <skill-dir>/scripts/<name>.py`. This hub vendors only `scripts/fixtures/`: when a script is
+missing, take it from upstream tech-leads-club/agent-skills or run that gate by hand and say so in
+the report. Pass `--root` when cwd is not the project root. A non-zero
 exit means stop and fix. Run a script rather than read it: its messages say what to change. On
 Windows, where `python3` may be the Microsoft Store alias, run `python` or `py -3`.
 

@@ -2,7 +2,7 @@
 
 The one artifact a human reads to understand the work and object to it, before any claim
 carries a test selector. Two halves: what must be true, then what is being built. They share a
-file because they are one review. The checks come later, in **tlc-implement**, from this file:
+file because they are one review. The checks come later, in **tlc-spec-lean**, from this file:
 deriving them in the same pass that decides the shape produces checks that ratify whatever was
 already assumed.
 
@@ -75,7 +75,7 @@ decide. There is no table for it in the plan.
 
 The two that hide best: the error shape (decided by whoever writes the first handler) and the empty
 state (invisible until a new account opens the page). State, persistence and contracts are the
-nine dimensions **tlc-implement** sweeps when it writes the checks, not this list.
+nine dimensions **tlc-spec-lean** sweeps when it writes the checks, not this list.
 
 ## Write the criteria in EARS
 
@@ -219,7 +219,7 @@ Every unresolved decision is a criterion, an `Assumptions` row, or an open quest
 
 **Approved**: <written when the user approves - YYYY-MM-DD - user: "their words">
 
-> Build this with **tlc-implement**. Every criterion becomes a check with a proof; nothing under
+> Build this with **tlc-spec-lean**. Every criterion becomes a check with a proof; nothing under
 > the open questions is settled while building.
 
 ## Problem
@@ -333,10 +333,10 @@ approved by the user.>
 
 Present the plan and stop: this is the one stop for a human. Name `Shape`, any `Landing` door
 with a live alternative, and anything that changes existing data or a consumed contract. Apply what
-the user changes, rerun the validator, and stop again at approval: the build is **tlc-implement**'s,
+the user changes, rerun the validator, and stop again at approval: the build is **tlc-spec-lean**'s,
 from this file alone, and it may be a different agent with none of this conversation. When the user
 approves, write `**Approved**: <YYYY-MM-DD> - user: "<their words>"` under the title; one the user
-did not give is never written, and **tlc-implement** refuses to start without it.
+did not give is never written, and **tlc-spec-lean** refuses to start without it.
 
 ## Notes
 
