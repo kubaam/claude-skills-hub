@@ -25,71 +25,48 @@ If the token is missing, give the user these steps:
 
 - Never ask the user to paste the full token in chat. Ask them to set it locally and confirm when ready.
 
-## Core tasks (use bundled script)
+## Core tasks
 
-Use `scripts/sentry_api.py` for deterministic API calls. It handles pagination and retries once on transient errors.
+The upstream helper script (github.com/openai/skills) is not vendored here; use the commands below.
 
-## Skill path (set once)
-
-```bash
-export AGENT_SKILLS_HOME="${AGENT_SKILLS_HOME:-$HOME/.agent-skills}"
-export SENTRY_API="$AGENT_SKILLS_HOME/skills/sentry/scripts/sentry_api.py"
-```
-
-User-scoped skills install under `$AGENT_SKILLS_HOME/skills` (default: `~/.agent-skills/skills`).
-
-### 1) List issues (ordered by most recent)
+### 1) List issues
 
 ```bash
-python3 "$SENTRY_API" \
-  list-issues \
-  --org {your-org} \
-  --project {your-project} \
-  --environment prod \
-  --time-range 24h \
-  --limit 20 \
-  --query "is:unresolved"
+curl -fsS -H "Authorization: Bearer $SENTRY_AUTH_TOKEN" \
+  "${SENTRY_BASE_URL:-https://sentry.io}/api/0/projects/<org>/<project>/issues/?query=is:unresolved+environment:prod&statsPeriod=24h&limit=20"
 ```
 
-### 2) Resolve an issue short ID to issue ID
+### 2) Resolve a short ID to an issue ID
 
 ```bash
-python3 "$SENTRY_API" \
-  list-issues \
-  --org {your-org} \
-  --project {your-project} \
-  --query "ABC-123" \
-  --limit 1
+curl -fsS -H "Authorization: Bearer $SENTRY_AUTH_TOKEN" \
+  "${SENTRY_BASE_URL:-https://sentry.io}/api/0/organizations/<org>/shortids/ABC-123/"
 ```
 
-Use the returned `id` for issue detail or events.
+Use the returned `groupId` below.
 
 ### 3) Issue detail
 
 ```bash
-python3 "$SENTRY_API" \
-  issue-detail \
-  1234567890
+curl -fsS -H "Authorization: Bearer $SENTRY_AUTH_TOKEN" \
+  "${SENTRY_BASE_URL:-https://sentry.io}/api/0/issues/<issue_id>/"
 ```
 
 ### 4) Issue events
 
 ```bash
-python3 "$SENTRY_API" \
-  issue-events \
-  1234567890 \
-  --limit 20
+curl -fsS -H "Authorization: Bearer $SENTRY_AUTH_TOKEN" \
+  "${SENTRY_BASE_URL:-https://sentry.io}/api/0/issues/<issue_id>/events/"
 ```
 
-### 5) Event detail (no stack traces by default)
+### 5) Event detail
 
 ```bash
-python3 "$SENTRY_API" \
-  event-detail \
-  --org {your-org} \
-  --project {your-project} \
-  abcdef1234567890
+curl -fsS -H "Authorization: Bearer $SENTRY_AUTH_TOKEN" \
+  "${SENTRY_BASE_URL:-https://sentry.io}/api/0/projects/<org>/<project>/events/<event_id>/"
 ```
+
+Longer result lists are paginated through the `Link` response header.
 
 ## API requirements
 
@@ -107,7 +84,7 @@ Always use these endpoints (GET only):
 - `environment`: default `prod`.
 - `limit`: default 20, max 50 (paginate until limit reached).
 - `search_query`: optional `query` parameter.
-- `issue_short_id`: resolve via list-issues query first.
+- `issue_short_id`: resolve with the shortids endpoint first.
 
 ## Output formatting rules
 
