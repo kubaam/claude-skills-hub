@@ -2,9 +2,12 @@
 
 **802 agent skills behind 24 entry points. One folder, four agents: Claude Code, Codex, Gemini CLI and Antigravity.**
 
+[![License: MIT](https://img.shields.io/github/license/kubaam/claude-skills-hub)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/kubaam/claude-skills-hub?style=flat)](https://github.com/kubaam/claude-skills-hub/stargazers)
+
 Most skill collections dump hundreds of `SKILL.md` files into your agent. Every one of them costs context on every session, and the agent picks the wrong one half the time. This repo does it differently:
 
-- **24 hubs are listed. 802 skills are not.** A hub's `SKILL.md` is a short routing table; the agent opens a module (`SKILL.md`, a family index, or `GUIDE.md`) only when the task needs it. You pay context for 24 descriptions, not 914.
+- **24 hubs are listed. 802 skills are not.** A hub's `SKILL.md` is a short routing table; the agent opens a module (`SKILL.md`, a family index, or `GUIDE.md`) only when the task needs it. You pay context for 24 descriptions, not 873.
 - **One router.** `auto-router` maps a task to 1–3 hubs, and a generated `INDEX.md` lists every module with a one-line "use for".
 - **One tree, every agent.** `link_platforms.py` points Claude Code, Codex (`~/.agents/skills`), Gemini CLI and Antigravity at the same folder: junctions on Windows, symlinks on macOS/Linux. Edit a skill once, every agent sees it.
 
