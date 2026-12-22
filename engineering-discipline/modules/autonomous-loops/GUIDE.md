@@ -6,11 +6,6 @@ origin: ECC
 
 # Autonomous Loops Skill
 
-> Compatibility note (v1.8.0): `autonomous-loops` is retained for one release.
-> The canonical skill name is now `continuous-agent-loop`. New loop guidance
-> should be authored there, while this skill remains available to avoid
-> breaking existing workflows.
-
 Patterns, architectures, and reference implementations for running Claude Code autonomously in loops. Covers everything from simple `claude -p` pipelines to full RFC-driven multi-agent DAG orchestration.
 
 ## When to Use
@@ -29,6 +24,7 @@ From simplest to most sophisticated:
 | Pattern | Complexity | Best For |
 |---------|-----------|----------|
 | [Sequential Pipeline](#1-sequential-pipeline-claude--p) | Low | Daily dev steps, scripted workflows |
+| [Spec Loop (Ralph Wiggum)](#spec-loop-ralph-wiggum) | Low | Several written specs, one per iteration, no parallelism |
 | [NanoClaw REPL](#2-nanoclaw-repl) | Low | Interactive persistent sessions |
 | [Infinite Agentic Loop](#3-infinite-agentic-loop) | Medium | Parallel content generation, spec-driven work |
 | [Continuous Claude PR Loop](#4-continuous-claude-pr-loop) | Medium | Multi-day iterative projects with CI gates |
@@ -103,6 +99,31 @@ claude -p --allowedTools "Read,Grep,Glob" "Audit this codebase for security vuln
 # Write-only implementation pass
 claude -p --allowedTools "Read,Write,Edit,Bash" "Implement the fixes from security-audit.md..."
 ```
+
+### Spec Loop (Ralph Wiggum)
+
+Repeat one prompt with a fresh process per iteration. Each iteration picks one unfinished spec, implements it, tests it and commits. State lives only on disk, so context never overflows:
+
+- `specs/*.md`: one feature each, with a checklist of acceptance criteria
+- `IMPLEMENTATION_PLAN.md` (optional): task breakdown from a separate planning run
+- `ralph_history.txt`: breakthroughs, blockers and learnings for the next iteration
+
+Criteria decide whether the loop works. Good: "User can log in with Google and the session survives a reload". Bad: "Auth works correctly".
+
+```bash
+#!/bin/bash
+# spec-loop.sh <max-iterations> <test command...>
+max="$1"; shift
+mkdir -p logs
+for ((i = 1; i <= max; i++)); do
+  claude -p --allowedTools "Read,Write,Edit,Bash" "Read ralph_history.txt, then pick ONE spec in specs/ with unchecked criteria. Implement it, run the tests, check off only criteria you verified, append learnings to ralph_history.txt and commit. If every spec was already complete, print <promise>DONE</promise>." | tee "logs/iter_$i.log"
+  if grep -q '<promise>DONE</promise>' "logs/iter_$i.log" && "$@"; then exit 0; fi
+done
+echo "Stopped after $max iterations without a verified DONE" >&2
+exit 1
+```
+
+The loop runs the tests itself before it accepts `DONE`; the agent's claim alone is not proof. Allowing `Bash` lets the agent run any command, and `--dangerously-skip-permissions` removes the remaining checks, so run unattended loops only in a sandbox.
 
 ---
 
@@ -555,7 +576,7 @@ Is the task a single focused change?
 └─ No → Is there a written spec/RFC?
          ├─ Yes → Do you need parallel implementation?
          │        ├─ Yes → Ralphinho (DAG orchestration)
-         │        └─ No → Continuous Claude (iterative PR loop)
+         │        └─ No → Spec Loop (local commits) or Continuous Claude (PRs with CI)
          └─ No → Do you need many variations of the same thing?
                   ├─ Yes → Infinite Agentic Loop (spec-driven generation)
                   └─ No → Sequential Pipeline with de-sloppify
@@ -604,6 +625,7 @@ These patterns compose well:
 
 | Project | Author | Link |
 |---------|--------|------|
+| Ralph Wiggum | fstandhartinger, after Geoffrey Huntley | https://github.com/fstandhartinger/ralph-wiggum (MIT), https://github.com/ghuntley/how-to-ralph-wiggum |
 | Ralphinho | enitrat | credit: @enitrat |
 | Infinite Agentic Loop | disler | credit: @disler |
 | Continuous Claude | AnandChowdhary | credit: @AnandChowdhary |

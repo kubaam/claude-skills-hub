@@ -20,6 +20,7 @@ One best module per job. Read `modules/<module>/SKILL.md` (or `GUIDE.md`). Use a
 | RAG / embeddings / LLM eval | `rag-implementation` | hybrid-search-implementation, embedding-strategies, llm-evaluation |
 | Payments (Stripe/PayPal/PCI) | `stripe-integration` | paypal-integration, pci-compliance, billing-automation |
 | Execute a plan | `subagent-driven-development` | executing-plans, implement, incremental-implementation |
+| Unattended agent loop | `autonomous-loops` | autoresearch (optimize a measurable metric) |
 | TDD | `test-driven-development` | tdd, tdd-workflow |
 | Security review of a diff / PR | `security-and-hardening` → references/differential-review | - |
 | Is this security finding real? | `security-and-hardening` → references/fp-check | - |
