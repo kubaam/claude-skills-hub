@@ -174,8 +174,6 @@ data:
 - Consider using one ConfigMap per component
 - Version ConfigMaps when making changes
 
-**Reference:** See `assets/configmap-template.yaml` for examples
-
 ### 5. Create Secret
 
 Create secrets from files supplied by your secret manager or deployment environment.
@@ -183,7 +181,7 @@ Keep those files outside the repository and restrict their local permissions. Re
 the paths below with the intended inputs, and set `APP_NAME` and `NAMESPACE` for the
 application. Use the same namespace as the Deployment (`production` in the full
 example in `references/deployment-spec.md`). The commands below match that full
-example. For the Step 2 template or `assets/deployment-template.yaml`, first change
+example. For the Step 2 template, first change
 `envFrom[].secretRef.name` from `<app-name>-secret` to `app-secrets` to match the
 application Secret created below.
 Do not copy placeholder credentials into a manifest. Plain Kubernetes YAML does not
@@ -421,7 +419,7 @@ kube-linter lint manifest.yaml
 - Secret for API keys
 - HorizontalPodAutoscaler (optional)
 
-**Reference:** See `assets/deployment-template.yaml`
+**Reference:** See "Complete Deployment Specification" in `references/deployment-spec.md`
 
 ### Pattern 2: Stateful Database Application
 
@@ -459,13 +457,8 @@ kube-linter lint manifest.yaml
 
 ## Templates
 
-The following templates are available in the `assets/` directory:
-
-- `deployment-template.yaml` - Standard deployment with best practices
-- `service-template.yaml` - Service configurations (ClusterIP, LoadBalancer, NodePort)
-- `configmap-template.yaml` - ConfigMap examples with different data types
-- `secret-template.yaml` - Secret examples (to be generated, not committed)
-- `pvc-template.yaml` - PersistentVolumeClaim templates
+Start from the manifests in the numbered steps above. `references/deployment-spec.md` has a full
+Deployment and `references/service-spec.md` has the Service types.
 
 ## Reference Documentation
 

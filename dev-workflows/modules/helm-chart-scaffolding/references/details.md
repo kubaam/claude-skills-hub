@@ -86,7 +86,7 @@ dependencies:
     condition: redis.enabled
 ```
 
-**Reference:** See `assets/Chart.yaml.template` for complete example
+**Reference:** See "Chart.yaml Specification" in `references/chart-structure.md` for all fields
 
 ### 3. Design values.yaml Structure
 
@@ -155,7 +155,7 @@ redis:
   enabled: false
 ```
 
-**Reference:** See `assets/values.yaml.template` for complete structure
+**Reference:** See "Values Files Organization" in `references/chart-structure.md` for a fuller file
 
 ### 4. Create Template Files
 
@@ -317,8 +317,6 @@ helm template test-release . --validate
 
 echo "All validations passed!"
 ```
-
-**Reference:** See `scripts/validate-chart.sh`
 
 ### 8. Package and Distribute
 

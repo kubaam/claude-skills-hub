@@ -188,12 +188,10 @@ render deploys create <service-id> --wait
 
 ### Templates by Framework
 
-- Node.js Express: `../assets/node-express.yaml`
-- Next.js + Postgres: `../assets/nextjs-postgres.yaml`
-- Django + Worker: `../assets/python-django.yaml`
-- Static Site: `../assets/static-site.yaml`
-- Go API: `../assets/go-api.yaml`
-- Docker: `../assets/docker.yaml`
+- Web, worker, cron, static site and databases in one file: "Complete Example" in [blueprint-spec.md](blueprint-spec.md)
+- Build and start commands per language: [runtimes.md](runtimes.md)
+- Ready-made `render.yaml` for Express, Next.js, Django, static, Go and Docker (not vendored here):
+  https://github.com/render-oss/skills/tree/main/skills/render-deploy/assets
 
 ### Documentation
 

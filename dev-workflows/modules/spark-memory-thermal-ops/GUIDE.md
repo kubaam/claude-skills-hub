@@ -171,11 +171,13 @@ explain away:
   training logs, not after a slowdown is
   noticed — every 30-60 seconds correlates a
   throughput drop with a thermal event. Keep
-  the CSV output format `assets/thermal-sample.sh`
-  writes, so timestamps line up against the log:
+  the timestamp column, so samples line up
+  against the training log:
 
   ```bash
-  bash assets/thermal-sample.sh 30 thermal.log
+  nvidia-smi --format=csv -l 30 \
+    --query-gpu=timestamp,temperature.gpu,power.draw \
+    > thermal.log
   ```
 
 - **A sustained ~100W power draw is the platform
