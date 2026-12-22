@@ -56,7 +56,7 @@ def build() -> dict[str, object]:
         raise ValueError(f"add a category for: {', '.join(missing)}")
     plugins: list[dict[str, object]] = [{
         "name": "skills-hub-all",
-        "description": f"All {len(found)} hubs (998+ modules) with the auto-router. One install for everything.",
+        "description": f"All {len(found)} hubs (800+ modules) with the auto-router. One install for everything.",
         "source": "./",
         "strict": False,
         "skills": [f"./{h.name}" for h in found],
@@ -76,7 +76,7 @@ def build() -> dict[str, object]:
     return {
         "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
         "name": "claude-skills-hub",
-        "description": "998 agent skills behind 26 hubs. Install one hub or all of them.",
+        "description": f"800+ agent skills behind {len(found)} hubs. Install one hub or all of them.",
         "owner": OWNER,
         "plugins": plugins,
     }

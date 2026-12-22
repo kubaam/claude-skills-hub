@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "claude-skills-hub",
-  "description": "998 agent skills behind 26 hubs. Install one hub or all of them.",
+  "description": "800+ agent skills behind 24 hubs. Install one hub or all of them.",
   "owner": {
     "name": "kubaam",
     "url": "https://github.com/kubaam"
@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "skills-hub-all",
-      "description": "All 24 hubs (998+ modules) with the auto-router. One install for everything.",
+      "description": "All 24 hubs (800+ modules) with the auto-router. One install for everything.",
       "source": "./",
       "strict": false,
       "skills": [
