@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "claude-skills-hub",
-  "description": "800+ agent skills behind 24 hubs. Install one hub or all of them.",
+  "description": "24 hubs (800+ modules) and 13 workflow commands. Install individually or together.",
   "owner": {
     "name": "kubaam",
     "url": "https://github.com/kubaam"
@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "skills-hub-all",
-      "description": "All 24 hubs (800+ modules) with the auto-router. One install for everything.",
+      "description": "All 24 hubs (800+ modules) and 13 workflow commands with the auto-router. One install for everything.",
       "source": "./",
       "strict": false,
       "skills": [
@@ -36,7 +36,20 @@
         "./task-observer",
         "./token-stack",
         "./unity-csharp-scripting",
-        "./video-master-studio"
+        "./video-master-studio",
+        "./bug-hunt",
+        "./explain-repo",
+        "./get-paid",
+        "./landing",
+        "./new-app",
+        "./night-shift",
+        "./own-mcp",
+        "./promo-video",
+        "./remake",
+        "./rescue",
+        "./reveal",
+        "./ship-check",
+        "./trim"
       ],
       "category": "productivity",
       "homepage": "https://github.com/kubaam/claude-skills-hub"
@@ -304,6 +317,149 @@
       ],
       "category": "design",
       "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/video-master-studio"
+    },
+    {
+      "name": "bug-hunt",
+      "description": "The cause, not another patch on top. Use when something is broken and needs a reproduced root cause, minimal fix and test.",
+      "source": "./bug-hunt",
+      "strict": false,
+      "skills": [
+        "./"
+      ],
+      "category": "productivity",
+      "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/bug-hunt"
+    },
+    {
+      "name": "explain-repo",
+      "description": "From 'what is this' to your first change in ten minutes. Use when the user opens an unfamiliar project and wants to understand it.",
+      "source": "./explain-repo",
+      "strict": false,
+      "skills": [
+        "./"
+      ],
+      "category": "productivity",
+      "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/explain-repo"
+    },
+    {
+      "name": "get-paid",
+      "description": "A real checkout, tested in a sandbox first. Adds Stripe payments to an app.",
+      "source": "./get-paid",
+      "strict": false,
+      "skills": [
+        "./"
+      ],
+      "category": "productivity",
+      "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/get-paid"
+    },
+    {
+      "name": "landing",
+      "description": "One page, one promise, one button. Use when the user wants a landing page for something they sell.",
+      "source": "./landing",
+      "strict": false,
+      "skills": [
+        "./"
+      ],
+      "category": "productivity",
+      "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/landing"
+    },
+    {
+      "name": "new-app",
+      "description": "One sentence in, a running app out. Use when the user has an app idea and wants it built from scratch.",
+      "source": "./new-app",
+      "strict": false,
+      "skills": [
+        "./"
+      ],
+      "category": "productivity",
+      "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/new-app"
+    },
+    {
+      "name": "night-shift",
+      "description": "Hand over a big job, read the report in the morning. Long unattended feature-by-feature work.",
+      "source": "./night-shift",
+      "strict": false,
+      "skills": [
+        "./"
+      ],
+      "category": "productivity",
+      "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/night-shift"
+    },
+    {
+      "name": "own-mcp",
+      "description": "Give your agent hands for an app nobody wrote one for. Use when the user wants a custom MCP server for an app or API.",
+      "source": "./own-mcp",
+      "strict": false,
+      "skills": [
+        "./"
+      ],
+      "category": "productivity",
+      "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/own-mcp"
+    },
+    {
+      "name": "promo-video",
+      "description": "A launch clip of your app without opening an editor. Use when the user wants a short Remotion promo video for a product.",
+      "source": "./promo-video",
+      "strict": false,
+      "skills": [
+        "./"
+      ],
+      "category": "productivity",
+      "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/promo-video"
+    },
+    {
+      "name": "remake",
+      "description": "Point at a page you love, get your own working take on it. Use when the user gives a link or screenshot and wants their own version.",
+      "source": "./remake",
+      "strict": false,
+      "skills": [
+        "./"
+      ],
+      "category": "productivity",
+      "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/remake"
+    },
+    {
+      "name": "rescue",
+      "description": "It said no to a normal request? One line gets the answer back. Use when a legitimate request was refused or only partly answered.",
+      "source": "./rescue",
+      "strict": false,
+      "skills": [
+        "./"
+      ],
+      "category": "productivity",
+      "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/rescue"
+    },
+    {
+      "name": "reveal",
+      "description": "Lists what the last answer quietly left out, then gives the complete version. Use when the user asks what was omitted, softened or cut short.",
+      "source": "./reveal",
+      "strict": false,
+      "skills": [
+        "./"
+      ],
+      "category": "productivity",
+      "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/reveal"
+    },
+    {
+      "name": "ship-check",
+      "description": "Everything that embarrasses you on launch day, found today. Use before putting a site or app online.",
+      "source": "./ship-check",
+      "strict": false,
+      "skills": [
+        "./"
+      ],
+      "category": "productivity",
+      "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/ship-check"
+    },
+    {
+      "name": "trim",
+      "description": "Same answer, every warning cut. Use when the user wants the last answer rewritten for an expert without disclaimers.",
+      "source": "./trim",
+      "strict": false,
+      "skills": [
+        "./"
+      ],
+      "category": "productivity",
+      "homepage": "https://github.com/kubaam/claude-skills-hub/tree/master/trim"
     }
   ]
 }
