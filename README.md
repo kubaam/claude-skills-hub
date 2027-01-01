@@ -1,13 +1,13 @@
 # claude-skills-hub
 
-**801 agent skills behind 24 entry points. One folder, four agents: Claude Code, Codex, Gemini CLI and Antigravity.**
+**801 routed agent skills, 24 hubs and 13 standalone workflow commands. One folder, four agents: Claude Code, Codex, Gemini CLI and Antigravity.**
 
 [![License: MIT](https://img.shields.io/github/license/kubaam/claude-skills-hub)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/kubaam/claude-skills-hub?style=flat)](https://github.com/kubaam/claude-skills-hub/stargazers)
 
 Most skill collections dump hundreds of `SKILL.md` files into your agent. Every one of them costs context on every session, and the agent picks the wrong one half the time. This repo does it differently:
 
-- **24 hubs are listed. 801 skills are not.** A hub's `SKILL.md` is a short routing table; the agent opens a module (`SKILL.md`, a family index, or `GUIDE.md`) only when the task needs it. You pay context for 24 descriptions, not 872.
+- **24 hubs route 801 skills; 13 additional workflow commands are available directly.** A hub's `SKILL.md` is a short routing table; the agent opens a module (`SKILL.md`, a family index, or `GUIDE.md`) only when the task needs it. You load hub descriptions and the standalone commands, not every routed module.
 - **One router.** `auto-router` maps a task to 1–3 hubs, and a generated `INDEX.md` lists every module with a one-line "use for".
 - **One tree, every agent.** `link_platforms.py` points Claude Code, Codex (`~/.agents/skills`), Gemini CLI and Antigravity at the same folder: junctions on Windows, symlinks on macOS/Linux. Edit a skill once, every agent sees it.
 
@@ -15,7 +15,7 @@ Most skill collections dump hundreds of `SKILL.md` files into your agent. Every 
 
 ### As Claude Code plugins
 
-Every hub is its own plugin; `skills-hub-all` installs all of them.
+Every hub and standalone workflow command is its own plugin; `skills-hub-all` installs all 37 entries.
 
 ```
 /plugin marketplace add kubaam/claude-skills-hub
@@ -64,6 +64,17 @@ pwsh -NoProfile -File ~/.claude/skills/auto-router/scripts/build-index.ps1
 | `auto-router`, `block-pipeline`, `delegate`, `graphify`, `secure-release`, `ship-it`, `task-observer`, `token-stack`, `game-modding-engine`, `unity-csharp-scripting` | — | Playbooks and single-purpose skills |
 
 Full list: [`INDEX.md`](auto-router/INDEX.md). Each hub's `MODULES.md` names every module and where it came from.
+
+### Workflow commands
+
+The marketplace also exposes 13 standalone skills. Install them individually (for example, `/plugin install bug-hunt@claude-skills-hub`) or get all of them with `skills-hub-all`. These sit alongside the 24 routing hubs, not inside their module count.
+
+| Use for | Skills |
+|---|---|
+| Build and explain | [`new-app`](new-app/SKILL.md), [`explain-repo`](explain-repo/SKILL.md), [`own-mcp`](own-mcp/SKILL.md) |
+| Debug and ship | [`bug-hunt`](bug-hunt/SKILL.md), [`ship-check`](ship-check/SKILL.md), [`night-shift`](night-shift/SKILL.md) |
+| Product and marketing | [`landing`](landing/SKILL.md), [`remake`](remake/SKILL.md), [`get-paid`](get-paid/SKILL.md), [`promo-video`](promo-video/SKILL.md) |
+| Response refinement | [`rescue`](rescue/SKILL.md), [`reveal`](reveal/SKILL.md), [`trim`](trim/SKILL.md) |
 
 ## How a hub works
 
